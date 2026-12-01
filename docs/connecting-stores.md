@@ -384,6 +384,36 @@ never divided by another store's page views. The country filter and the source b
 same data; Google Play reports countries and traffic sources in separate files, so a country filter with a source
 breakdown shows only the stores that report both together.
 
+## Revenue
+
+The [dashboard](dashboard.md) reads revenue from the stores' sales reports with the connections you already have, read
+only. Set the sources in **Dashboard > Revenue sources**.
+
+| Store | Source | What the owner sets up |
+|---|---|---|
+| App Store | Sales and Trends: `GET /v1/salesReports`, report type SALES, sub type SUMMARY, frequency DAILY, version 1_0 (one gzip file per day: units, developer proceeds per unit, customer price, currencies, country, product type) | Enter the **vendor number** on the App Store connection (App Store Connect, **Payments and Financial Reports**, the number at the top left; it is not a secret). The connection's API key needs the **Sales**, **Finance** or **Admin** role. A key without it answers 403; storeasy then shows "No access" with what to change. Reads go back 90 days on the first run, then repeat the last 7 days. |
+| Google Play | The same Cloud Storage reports bucket as store performance: `sales/salesreport_<yyyyMM>.zip` (estimated sales, daily) and `earnings/earnings_<yyyyMM>.zip` (actual earnings, monthly) | Nothing new to enter. The service account needs **View financial data** set for the whole account (global) in Play Console, next to the bulk reports permission. Without it Google refuses the `sales/` and `earnings/` files and the source shows "No access". The first read takes the last 3 months. |
+| Microsoft Store | None | Partner Center's analytics API has acquisitions, installs, usage, ratings and reviews but no revenue endpoint, so Microsoft Store revenue is not shown. |
+
+Amounts are converted to the reporting currency with the European Central Bank's daily reference rates
+(`eurofxref-hist-90d.xml`, public, no key).
+
+### RevenueCat (optional)
+
+RevenueCat's own figures (MRR, revenue, active subscriptions and trials, new customers) are shown next to the store
+revenue, never added to it.
+
+1. In the RevenueCat dashboard open the project, **API keys**, **+ New secret API key**, choose API version 2 and give it
+   read only access to **Charts & metrics** and **Project configuration**. Grant nothing else: storeasy never writes.
+2. Paste the key in **Dashboard > Revenue sources > RevenueCat** (Manage connections permission). storeasy reads the
+   project list with it to check it, seals it like store credentials and shows only a fingerprint. MCP never handles it.
+3. On each app's **Store performance** tab, pick its RevenueCat project (Edit content permission).
+
+RevenueCat secret keys belong to one project. storeasy keeps one key per organization, so apps in different RevenueCat
+projects cannot all be linked yet. RevenueCat allows 25 charts and metrics requests a minute; storeasy reads each linked
+project once a day and on **Fetch now**, in USD (`Storeasy:Revenue:RevenueCatCurrency`), and converts like the store
+reports. Remove the key in storeasy and revoke it in RevenueCat to cut storeasy off.
+
 ## Package registries
 
 Releases and registry operations of the [package registries module](package-registries.md) use one GitHub token and one

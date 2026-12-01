@@ -306,6 +306,31 @@ EAS Submit, isteğe bağlı olarak derleme test kanalına ulaşınca App Store i
 hazırlama; planlar hiçbir zaman kendiliğinden onaylanmaz, kendi izin ve yazılı onaylarını korur. Web'de uygulamanın EAS
 sekmesi, MCP'de `eas_*` araçları. Ayrıntı [eas-builds.md](eas-builds.md).
 
+### 7.4 Pano ve gelir (yapıldı)
+
+İstek (Buğra): tüm uygulamaların mağaza, büyüme ve gelir durumunu tek yerde görmek. **Yapıldı (1 Aralık 2026).**
+Kuruluş panosu artık giriş sonrası ilk ekran ve menünün ilk öğesi (`/dashboard`): 7/30/90 gün veya özel dönem, önceki
+dönemle karşılaştırma; gelir, satış adedi, indirme, sayfa görüntüleme, dönüşüm, ortalama puan, yeni yorum ve aktif
+abonelik kutuları (her biri kaynağıyla etiketli); günlük gelir ve indirme grafiği (tümü veya tek uygulama); uygulama
+tablosu (gelir, indirme, değişim, puan, mağaza başına sürüm durumu, açık red, son yayın); "ilgilenmen gerekenler"
+listesi (reddedilen veya süresi dolan anahtarlar, redler, onay bekleyen planlar, 30 gün içindeki uyum tarihleri,
+başarısız işler ve EAS derlemeleri, paket uyarıları). Uygulamanın mağaza performansı sekmesinde Gelir bölümü (günlük,
+ülkeye ve ürün türüne göre).
+
+Gelir yalnız okuyarak, mevcut bağlantılarla gelir: App Store Sales and Trends (`GET /v1/salesReports`, SALES SUMMARY
+DAILY, App Store bağlantısında satıcı numarası, anahtarın Sales, Finance veya Admin rolü), Google Play raporlama
+paketindeki `sales/salesreport_YYYYMM.zip` (tahmini) ve `earnings/earnings_YYYYMM.zip` (gerçek; geldiğinde ayın
+tahminlerinin yerine geçer). Microsoft Store'un resmi gelir API'si yok, arayüz bunu söyler. Tutarlar ECB günlük
+kurlarıyla kuruluşun raporlama para birimine çevrilir (varsayılan USD, TRY seçilebilir). Her sabah 05:30 UTC ve "Şimdi
+çek" ile adımları denetlenen işler; ilk okumada App Store 90 gün, Play 3 ay geriye gider. İsteğe bağlı RevenueCat: kuruluş
+başına şifreli gizli API anahtarı (v2, yalnız parmak izi, MCP'de yok), uygulama başına proje bağlantısı, MRR, aktif
+abonelik ve deneme gibi ölçümler; mağaza gelirinin yanında ayrı gösterilir, asla toplanmaz. MCP: `dashboard_get`,
+`revenue_get` ve kaynak araçları. Ayrıntı [dashboard.md](dashboard.md).
+
+Kalan: RevenueCat anahtarı tek projeye bağlı olduğundan farklı RevenueCat projelerindeki uygulamalar için kuruluş başına
+birden fazla anahtar; App Store abonelik raporları (SUBSCRIPTION, SUBSCRIPTION_EVENT) henüz okunmuyor; canlı doğrulama
+(Buğra satıcı numarasını yayından sonra girecek).
+
 ## 8. Güvenlik
 
 - Mağaza gizli değerleri: zarf şifreleme (K6), yalnız `StoreJobRunner` ve doğrulama komutu çözer, bellekte kısa süre.

@@ -2959,6 +2959,27 @@
         <member name="M:Storeasy.Infrastructure.Jobs.RegistrySyncJob.RunAsync(System.IServiceProvider,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
+        <member name="T:Storeasy.Infrastructure.Jobs.RevenueSyncJob">
+            <summary>
+            Daily: queues the revenue reads of every organization with a sales report source or a RevenueCat key
+            (<see cref="M:Storeasy.Application.Interfaces.IRevenueService.QueueScheduledAsync(System.Threading.CancellationToken)"/>).
+            </summary>
+            <param name="scheduleConfig"></param>
+            <param name="scopeFactory"></param>
+            <param name="options"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Jobs.RevenueSyncJob.#ctor(Milvasoft.JobScheduling.IScheduleConfig,Microsoft.Extensions.DependencyInjection.IServiceScopeFactory,Storeasy.Application.Utils.Models.EventScheduleOptions)">
+            <summary>
+            Daily: queues the revenue reads of every organization with a sales report source or a RevenueCat key
+            (<see cref="M:Storeasy.Application.Interfaces.IRevenueService.QueueScheduledAsync(System.Threading.CancellationToken)"/>).
+            </summary>
+            <param name="scheduleConfig"></param>
+            <param name="scopeFactory"></param>
+            <param name="options"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Jobs.RevenueSyncJob.RunAsync(System.IServiceProvider,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
         <member name="T:Storeasy.Infrastructure.Jobs.ReviewSyncJob">
             <summary>
             Every 30 minutes: queues the review syncs.
@@ -3720,6 +3741,36 @@
             EAS Submit submissions storeasy started.
             </summary>
         </member>
+        <member name="P:Storeasy.Infrastructure.Persistence.Context.StoreasyDbContext.RevenueDays">
+            <summary>
+            Daily sales of the store connections.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Infrastructure.Persistence.Context.StoreasyDbContext.RevenueFeeds">
+            <summary>
+            Sales report reading per store connection.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Infrastructure.Persistence.Context.StoreasyDbContext.ExchangeRates">
+            <summary>
+            ECB euro reference rates.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Infrastructure.Persistence.Context.StoreasyDbContext.RevenueCatConnections">
+            <summary>
+            RevenueCat keys of the organizations.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Infrastructure.Persistence.Context.StoreasyDbContext.RevenueCatProjectLinks">
+            <summary>
+            RevenueCat projects linked to apps.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Infrastructure.Persistence.Context.StoreasyDbContext.RevenueCatSnapshots">
+            <summary>
+            RevenueCat metrics per app and day.
+            </summary>
+        </member>
         <member name="M:Storeasy.Infrastructure.Persistence.Context.StoreasyDbContext.OnModelCreating(Microsoft.EntityFrameworkCore.ModelBuilder)">
             <summary>
             Configures what attributes cannot express, in addition to the base Milvasoft model configuration.
@@ -4312,6 +4363,288 @@
         </member>
         <member name="M:Storeasy.Infrastructure.Registries.RegistryWriter.WriteAsync(Storeasy.Domain.Enums.RegistryPlanKind,Storeasy.Domain.Enums.PackageRegistry,System.String,System.String,System.String,System.String,System.Threading.CancellationToken)">
             <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Infrastructure.Revenue.DashboardService">
+            <summary>
+            <see cref="T:Storeasy.Application.Interfaces.IDashboardService"/>: one read of every figure the dashboard shows. Revenue comes from the store sales
+            reports (<see cref="T:Storeasy.Infrastructure.Revenue.RevenueService"/>), downloads, page views and conversion from the store page metrics, ratings from the
+            synced reviews; RevenueCat is added as its own figures and never into the store revenue. "Needs attention" collects the
+            existing signals: open rejection cases, plans waiting for approval, expiring or refused credentials, failed jobs, open
+            package alerts and failed EAS builds.
+            </summary>
+            <param name="revenueService"></param>
+            <param name="appRepository"></param>
+            <param name="metricRepository"></param>
+            <param name="reviewRepository"></param>
+            <param name="versionRepository"></param>
+            <param name="rejectionRepository"></param>
+            <param name="planRepository"></param>
+            <param name="connectionRepository"></param>
+            <param name="jobRepository"></param>
+            <param name="alertRepository"></param>
+            <param name="easBuildRepository"></param>
+            <param name="feedRepository"></param>
+            <param name="timeProvider"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.DashboardService.#ctor(Storeasy.Application.Interfaces.IRevenueService,Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.StoreMetric},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.StoreReview},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Events.AppVersionState},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.RejectionCase},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Content.ChangePlan},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Stores.StoreConnection},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Stores.StoreJob},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Registries.PackageAlert},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Eas.EasBuild},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueFeed},System.TimeProvider)">
+            <summary>
+            <see cref="T:Storeasy.Application.Interfaces.IDashboardService"/>: one read of every figure the dashboard shows. Revenue comes from the store sales
+            reports (<see cref="T:Storeasy.Infrastructure.Revenue.RevenueService"/>), downloads, page views and conversion from the store page metrics, ratings from the
+            synced reviews; RevenueCat is added as its own figures and never into the store revenue. "Needs attention" collects the
+            existing signals: open rejection cases, plans waiting for approval, expiring or refused credentials, failed jobs, open
+            package alerts and failed EAS builds.
+            </summary>
+            <param name="revenueService"></param>
+            <param name="appRepository"></param>
+            <param name="metricRepository"></param>
+            <param name="reviewRepository"></param>
+            <param name="versionRepository"></param>
+            <param name="rejectionRepository"></param>
+            <param name="planRepository"></param>
+            <param name="connectionRepository"></param>
+            <param name="jobRepository"></param>
+            <param name="alertRepository"></param>
+            <param name="easBuildRepository"></param>
+            <param name="feedRepository"></param>
+            <param name="timeProvider"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.DashboardService.GetAsync(System.Int32,System.Nullable{System.DateOnly},System.Nullable{System.DateOnly},System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Infrastructure.Revenue.RevenueCatClient">
+            <summary>
+            <see cref="T:Storeasy.Application.Interfaces.IRevenueCatApi"/> over RevenueCat API v2 (named HTTP client <see cref="F:Storeasy.Infrastructure.Revenue.RevenueCatClient.HttpClientName"/>,
+            <c>Authorization: Bearer</c> with a secret v2 key; www.revenuecat.com/docs/api-v2). Charts and metrics are limited to
+            25 requests a minute per key; the sync reads two per linked app.
+            </summary>
+            <param name="httpClientFactory"></param>
+            <param name="options"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueCatClient.#ctor(System.Net.Http.IHttpClientFactory,Storeasy.Application.Utils.Models.RevenueOptions)">
+            <summary>
+            <see cref="T:Storeasy.Application.Interfaces.IRevenueCatApi"/> over RevenueCat API v2 (named HTTP client <see cref="F:Storeasy.Infrastructure.Revenue.RevenueCatClient.HttpClientName"/>,
+            <c>Authorization: Bearer</c> with a secret v2 key; www.revenuecat.com/docs/api-v2). Charts and metrics are limited to
+            25 requests a minute per key; the sync reads two per linked app.
+            </summary>
+            <param name="httpClientFactory"></param>
+            <param name="options"></param>
+        </member>
+        <member name="F:Storeasy.Infrastructure.Revenue.RevenueCatClient.HttpClientName">
+            <summary>
+            Name of the HTTP client.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueCatClient.ListProjectsAsync(System.String,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueCatClient.GetOverviewAsync(System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueCatClient.GetDailyRevenueAsync(System.String,System.String,System.String,System.DateOnly,System.DateOnly,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Infrastructure.Revenue.RevenueGateway">
+            <summary>
+            <see cref="T:Storeasy.Application.Interfaces.IRevenueGateway"/> over <see cref="T:Storeasy.Infrastructure.StoreClients.StoreApiClient"/>: App Store Connect <c>GET /v1/salesReports</c> with the
+            connection's API key (developer.apple.com/documentation/appstoreconnectapi/get-v1-salesreports: frequency DAILY,
+            reportType SALES, reportSubType SUMMARY, version 1_0, a gzip answer), the Play reports bucket with the service account
+            (read only storage scope) and the ECB reference rates (no credential).
+            </summary>
+            <param name="client"></param>
+            <param name="options"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueGateway.#ctor(Storeasy.Infrastructure.StoreClients.StoreApiClient,Storeasy.Application.Utils.Models.RevenueOptions)">
+            <summary>
+            <see cref="T:Storeasy.Application.Interfaces.IRevenueGateway"/> over <see cref="T:Storeasy.Infrastructure.StoreClients.StoreApiClient"/>: App Store Connect <c>GET /v1/salesReports</c> with the
+            connection's API key (developer.apple.com/documentation/appstoreconnectapi/get-v1-salesreports: frequency DAILY,
+            reportType SALES, reportSubType SUMMARY, version 1_0, a gzip answer), the Play reports bucket with the service account
+            (read only storage scope) and the ECB reference rates (no credential).
+            </summary>
+            <param name="client"></param>
+            <param name="options"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueGateway.ReadAppleSalesAsync(System.String,System.String,System.DateOnly,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueGateway.ReadPlayFileAsync(System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueGateway.ReadEuroRatesAsync(System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Infrastructure.Revenue.SyncRevenueJobHandler">
+            <summary>
+            <see cref="F:Storeasy.Domain.Enums.StoreJobKind.SyncRevenue"/>: reads the sales reports of the organization's store connections.
+            </summary>
+            <param name="revenueService"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.SyncRevenueJobHandler.#ctor(Storeasy.Application.Interfaces.IRevenueService)">
+            <summary>
+            <see cref="F:Storeasy.Domain.Enums.StoreJobKind.SyncRevenue"/>: reads the sales reports of the organization's store connections.
+            </summary>
+            <param name="revenueService"></param>
+        </member>
+        <member name="P:Storeasy.Infrastructure.Revenue.SyncRevenueJobHandler.Kind">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.SyncRevenueJobHandler.ExecuteAsync(Storeasy.Application.Interfaces.IStoreJobContext,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Infrastructure.Revenue.SyncRevenueCatJobHandler">
+            <summary>
+            <see cref="F:Storeasy.Domain.Enums.StoreJobKind.SyncRevenueCat"/>: reads RevenueCat for the organization's linked apps.
+            </summary>
+            <param name="revenueService"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.SyncRevenueCatJobHandler.#ctor(Storeasy.Application.Interfaces.IRevenueService)">
+            <summary>
+            <see cref="F:Storeasy.Domain.Enums.StoreJobKind.SyncRevenueCat"/>: reads RevenueCat for the organization's linked apps.
+            </summary>
+            <param name="revenueService"></param>
+        </member>
+        <member name="P:Storeasy.Infrastructure.Revenue.SyncRevenueCatJobHandler.Kind">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.SyncRevenueCatJobHandler.ExecuteAsync(Storeasy.Application.Interfaces.IStoreJobContext,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Infrastructure.Revenue.RevenueService">
+            <summary>
+            <see cref="T:Storeasy.Application.Interfaces.IRevenueService"/> (docs/dashboard.md). Sales reports are read with the store connections' existing
+            credentials: the App Store daily summary sales report needs the connection's vendor number and a key with the Sales,
+            Finance or Admin role; the Play sales and earnings reports come from the reports bucket the store metrics already read.
+            The read days are replaced as a whole, so a refund or a late report row is never counted twice. Amounts stay in the
+            reports' currencies and are converted with the ECB reference rates when shown. RevenueCat metrics are kept apart and
+            never added to the store revenue.
+            </summary>
+            <param name="dayRepository"></param>
+            <param name="feedRepository"></param>
+            <param name="rateRepository"></param>
+            <param name="connectionRepository"></param>
+            <param name="storeAppRepository"></param>
+            <param name="appRepository"></param>
+            <param name="organizationRepository"></param>
+            <param name="revenueCatRepository"></param>
+            <param name="revenueCatLinkRepository"></param>
+            <param name="snapshotRepository"></param>
+            <param name="gateway"></param>
+            <param name="revenueCat"></param>
+            <param name="secretProtector"></param>
+            <param name="storeJobQueue"></param>
+            <param name="auditTrail"></param>
+            <param name="options"></param>
+            <param name="timeProvider"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueDay},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueFeed},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.ExchangeRate},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Stores.StoreConnection},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.Organization},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueCatConnection},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueCatProjectLink},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueCatSnapshot},Storeasy.Application.Interfaces.IRevenueGateway,Storeasy.Application.Interfaces.IRevenueCatApi,Storeasy.Application.Interfaces.ISecretProtector,Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Utils.Models.RevenueOptions,System.TimeProvider)">
+            <summary>
+            <see cref="T:Storeasy.Application.Interfaces.IRevenueService"/> (docs/dashboard.md). Sales reports are read with the store connections' existing
+            credentials: the App Store daily summary sales report needs the connection's vendor number and a key with the Sales,
+            Finance or Admin role; the Play sales and earnings reports come from the reports bucket the store metrics already read.
+            The read days are replaced as a whole, so a refund or a late report row is never counted twice. Amounts stay in the
+            reports' currencies and are converted with the ECB reference rates when shown. RevenueCat metrics are kept apart and
+            never added to the store revenue.
+            </summary>
+            <param name="dayRepository"></param>
+            <param name="feedRepository"></param>
+            <param name="rateRepository"></param>
+            <param name="connectionRepository"></param>
+            <param name="storeAppRepository"></param>
+            <param name="appRepository"></param>
+            <param name="organizationRepository"></param>
+            <param name="revenueCatRepository"></param>
+            <param name="revenueCatLinkRepository"></param>
+            <param name="snapshotRepository"></param>
+            <param name="gateway"></param>
+            <param name="revenueCat"></param>
+            <param name="secretProtector"></param>
+            <param name="storeJobQueue"></param>
+            <param name="auditTrail"></param>
+            <param name="options"></param>
+            <param name="timeProvider"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.SyncStoresAsync(Storeasy.Application.Interfaces.IStoreJobContext,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.ReadAppleAsync(System.Int32,Storeasy.Domain.Stores.StoreConnection,System.String,Storeasy.Domain.Analytics.RevenueFeed,System.Collections.Generic.List{Storeasy.Domain.Apps.StoreApp},System.Collections.Generic.IEnumerable{Storeasy.Domain.Analytics.RevenueDay},System.DateOnly,System.Threading.CancellationToken)">
+            <summary>
+            The App Store days to read: the last <see cref="F:Storeasy.Application.Utils.Revenue.RevenueRules.AppleBackfillDays"/> days the first time, then from a
+            week before the latest day read. Apple's daily reports end yesterday.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.ReadPlayAsync(System.Int32,Storeasy.Domain.Stores.StoreConnection,System.String,Storeasy.Domain.Analytics.RevenueFeed,System.Collections.Generic.List{Storeasy.Domain.Apps.StoreApp},System.DateOnly,System.Threading.CancellationToken)">
+            <summary>
+            The Play months to read: <see cref="F:Storeasy.Application.Utils.Revenue.RevenueRules.PlayBackfillMonths"/> the first time, then this month and the last.
+            A month with an earnings report replaces everything of the month; otherwise its estimated sales replace the month's
+            estimated rows.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.SaveAsync(System.Int32,System.Collections.Generic.List{Storeasy.Infrastructure.Revenue.RevenueService.ReadResult},System.Threading.CancellationToken)">
+            <summary>
+            Replaces the read ranges of every source with the new rows: deletes first, then adds, so a re-read day never counts
+            twice.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.RefreshRatesAsync(Storeasy.Application.Interfaces.IStoreJobContext,System.Threading.CancellationToken)">
+            <summary>
+            Stores the ECB rates of the last 90 days that are not stored yet. A failure leaves the rates as they are.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.SyncRevenueCatAsync(Storeasy.Application.Interfaces.IStoreJobContext,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.SaveRevenueCatAsync(System.Int32,System.String,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.RemoveRevenueCatAsync(System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.ListRevenueCatProjectsAsync(System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.LinkRevenueCatProjectAsync(System.Int32,System.Int32,System.String,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.QueueAsync(System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.QueueScheduledAsync(System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.GetSourcesAsync(System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.SetVendorNumberAsync(System.Int32,System.Int32,System.String,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.SetReportingCurrencyAsync(System.Int32,System.String,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.GetRevenueAsync(Storeasy.Application.Dtos.RevenueDtos.RevenueFilter,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.RatesAsync(System.DateOnly,System.DateOnly,System.Threading.CancellationToken)">
+            <summary>
+            The ECB rates of a period, with the days before it the conversion may look back to.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.RevenueCatFiguresAsync(System.Int32,System.Collections.Generic.List{System.Int32},System.DateOnly,System.DateOnly,System.String,Storeasy.Application.Utils.Revenue.ExchangeRates,System.Threading.CancellationToken)">
+            <summary>
+            RevenueCat figures per linked app of the organization (or of <paramref name="appIds"/>), in the reporting currency.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Infrastructure.Revenue.RevenueServiceCollectionExtensions">
+            <summary>
+            Registers revenue and the dashboard (docs/dashboard.md): the sales report reader, the RevenueCat client, the services,
+            the sync jobs and the daily schedule.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueServiceCollectionExtensions.AddRevenueServices(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfigurationManager)">
+            <summary>
+            Adds the revenue services.
+            </summary>
+            <param name="services"></param>
+            <param name="configurationManager"></param>
+            <returns></returns>
         </member>
         <member name="T:Storeasy.Infrastructure.Rules.ContentNormalizer">
             <summary>

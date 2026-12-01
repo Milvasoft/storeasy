@@ -238,6 +238,11 @@ export const AuditAction = {
   EasSubmissionFailed: 540,
   EasReviewPlanPrepared: 541,
   EasChainSaved: 542,
+  VendorNumberUpdated: 550,
+  ReportingCurrencyUpdated: 551,
+  RevenueCatConnectionSaved: 552,
+  RevenueCatConnectionRemoved: 553,
+  RevenueCatProjectLinked: 554,
 } as const
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction]
 
@@ -256,6 +261,8 @@ export const StoreJobKind = {
   AsoKeywordResearch: 110,
   SyncStoreMetrics: 120,
   EnableAppleAnalytics: 121,
+  SyncRevenue: 125,
+  SyncRevenueCat: 126,
   WingetSync: 130,
   ChromeSync: 140,
   FirefoxSync: 150,

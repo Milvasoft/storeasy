@@ -159,7 +159,7 @@ describe('InvitePage', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Katıl' }))
 
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/apps'))
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/dashboard'))
     expect(lastRequestTo('/Organizations/invitation/accept')?.body).toEqual({ Token: 'tok-9' })
     expect(await screen.findByText('Organizasyona katıldın')).toBeInTheDocument()
   })

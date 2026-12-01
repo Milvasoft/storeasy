@@ -29,6 +29,11 @@ public class StoreConnection : FullAuditableEntity<int>
     public const int ReportBucketMaxLength = 222;
 
     /// <summary>
+    /// Column length of <see cref="VendorNumber"/>.
+    /// </summary>
+    public const int VendorNumberMaxLength = 20;
+
+    /// <summary>
     /// Owning organization.
     /// </summary>
     public int OrganizationId { get; set; }
@@ -100,6 +105,13 @@ public class StoreConnection : FullAuditableEntity<int>
     /// </summary>
     [MaxLength(ReportBucketMaxLength)]
     public string ReportBucket { get; set; }
+
+    /// <summary>
+    /// App Store Connect vendor number of the account, for Sales and Trends reports (App Store Connect, Payments and
+    /// Financial Reports). Not a secret.
+    /// </summary>
+    [MaxLength(VendorNumberMaxLength)]
+    public string VendorNumber { get; set; }
 
     /// <summary>
     /// Navigation property of the organization.

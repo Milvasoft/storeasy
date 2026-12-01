@@ -324,9 +324,75 @@ export const defaultHandlers: HttpHandler[] = [
 /**
  * Endpoints of the feature screens the shell itself calls on every page (the notification bell), answered empty by
  * default; test/support/phase4.ts answers them with data. Kept apart from defaultHandlers, which mirror endpoints.ts. The
- * connections page also shows the Expo connection section (test/support/eas.ts answers the EAS screens with data).
+ * connections page also shows the Expo connection section (test/support/eas.ts answers the EAS screens with data). The
+ * home route is the dashboard and every app's store performance tab shows its revenue, so those reads answer an empty
+ * organization by default (test/support/dashboard.ts answers them with data).
  */
+const NO_FIGURE = { Value: null, Previous: null, Change: null }
+
 export const shellHandlers: HttpHandler[] = [
+  endpoint('get', '/dashboard/summary', () =>
+    json(
+      envelope({
+        From: '2026-11-01',
+        To: '2026-11-30',
+        PreviousFrom: '2026-10-02',
+        PreviousTo: '2026-10-31',
+        Currency: 'USD',
+        Revenue: NO_FIGURE,
+        Units: NO_FIGURE,
+        Downloads: NO_FIGURE,
+        PageViews: NO_FIGURE,
+        Conversion: NO_FIGURE,
+        AverageRating: NO_FIGURE,
+        NewReviews: NO_FIGURE,
+        RevenueCat: null,
+        RevenueEstimated: false,
+        Unconverted: [],
+        HasRevenueSource: false,
+        Daily: [],
+        Apps: [],
+        Attention: [],
+      }),
+    ),
+  ),
+  endpoint('get', '/dashboard/revenue', () =>
+    json(
+      envelope({
+        From: '2026-11-01',
+        To: '2026-11-30',
+        Currency: 'USD',
+        Proceeds: 0,
+        PreviousProceeds: 0,
+        ProceedsChange: null,
+        Sales: 0,
+        Units: 0,
+        Estimated: false,
+        Unconverted: [],
+        Daily: [],
+        ByCountry: [],
+        ByProductType: [],
+        ByApp: [],
+        ByStore: [],
+        PreviousByApp: [],
+        PreviousUnits: 0,
+        RevenueCat: null,
+        RevenueCatByApp: {},
+      }),
+    ),
+  ),
+  endpoint('get', '/dashboard/revenue/sources', () =>
+    json(
+      envelope({
+        ReportingCurrency: 'USD',
+        ReportingCurrencies: ['USD', 'EUR', 'TRY'],
+        Feeds: [],
+        RevenueCat: null,
+        RevenueCatLinks: [],
+        RatesDate: null,
+      }),
+    ),
+  ),
   endpoint('get', '/eas/connection', () => json(envelope(null))),
   endpoint('patch', '/Account/notifications', () => json(listEnvelope([]))),
   endpoint('put', '/Account/notifications/seen', () => json(envelope(null))),

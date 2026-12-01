@@ -4,6 +4,7 @@ import { expect } from './fixtures'
 // The sidebar of a single team administrator (Turkish UI), in order: address, link label, the page's heading. Each link
 // must open its own page; a page that sends the user elsewhere (or nowhere) looks like a dead link.
 export const SIDEBAR_TR: Array<{ path: string; label: string; heading: string }> = [
+  { path: '/dashboard', label: 'Pano', heading: 'Pano' },
   { path: '/apps', label: 'Uygulamalar', heading: 'Uygulamalar' },
   { path: '/activity', label: 'Canlı akış', heading: 'Canlı akış' },
   { path: '/reviews', label: 'Yorumlar', heading: 'Yorumlar' },

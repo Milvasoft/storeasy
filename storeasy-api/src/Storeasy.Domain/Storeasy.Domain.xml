@@ -88,6 +88,342 @@
             Optional related detail in JSON format (extra routing/display context for the related record).
             </summary>
         </member>
+        <member name="T:Storeasy.Domain.Analytics.ExchangeRate">
+            <summary>
+            A euro foreign exchange reference rate of the European Central Bank: how many units of <see cref="P:Storeasy.Domain.Analytics.ExchangeRate.Currency"/> one euro
+            was worth on <see cref="P:Storeasy.Domain.Analytics.ExchangeRate.Date"/>. Shared by every organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.ExchangeRate.Date">
+            <summary>
+            Rate day (a TARGET working day).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.ExchangeRate.Currency">
+            <summary>
+            ISO 4217 currency code.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.ExchangeRate.PerEuro">
+            <summary>
+            Units of <see cref="P:Storeasy.Domain.Analytics.ExchangeRate.Currency"/> per euro.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Analytics.RevenueCatConnection">
+            <summary>
+            The organization's RevenueCat secret API key (v2), one per organization. Sealed with the same envelope encryption as
+            store connection secrets and never returned; only its last characters are shown.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.RevenueCatConnection.FingerprintMaxLength">
+            <summary>
+            Maximum length of <see cref="P:Storeasy.Domain.Analytics.RevenueCatConnection.Fingerprint"/>.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.RevenueCatConnection.ErrorMaxLength">
+            <summary>
+            Maximum length of <see cref="P:Storeasy.Domain.Analytics.RevenueCatConnection.LastVerifyError"/>.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatConnection.OrganizationId">
+            <summary>
+            Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatConnection.Fingerprint">
+            <summary>
+            The end of the key and how many projects it reaches.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatConnection.EncryptedSecret">
+            <summary>
+            Secret sealed with the data key.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatConnection.EncryptedDataKey">
+            <summary>
+            Data key sealed with the master key.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatConnection.KeyVersion">
+            <summary>
+            Master key version.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatConnection.Status">
+            <summary>
+            Result of the last check.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatConnection.LastVerifiedDate">
+            <summary>
+            When RevenueCat last accepted the key.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatConnection.LastVerifyError">
+            <summary>
+            Why the last check or read failed.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Analytics.RevenueCatProjectLink">
+            <summary>
+            The RevenueCat project of a storeasy app (at most one per app).
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.RevenueCatProjectLink.ShortMaxLength">
+            <summary>
+            Maximum length of the short text columns.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatProjectLink.OrganizationId">
+            <summary>
+            Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatProjectLink.AppId">
+            <summary>
+            storeasy app.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatProjectLink.ProjectId">
+            <summary>
+            RevenueCat project id.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatProjectLink.ProjectName">
+            <summary>
+            Project name.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatProjectLink.SyncedDate">
+            <summary>
+            When the metrics were last read.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatProjectLink.SyncError">
+            <summary>
+            Why the last read failed.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Analytics.RevenueCatSnapshot">
+            <summary>
+            RevenueCat's overview metrics of an app's project on one day (MRR, active subscriptions and trials, new customers,
+            revenue of the last 28 days, in the currency asked for), and its daily revenue from the revenue chart.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatSnapshot.OrganizationId">
+            <summary>
+            Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatSnapshot.AppId">
+            <summary>
+            storeasy app.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatSnapshot.Date">
+            <summary>
+            Day.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatSnapshot.Currency">
+            <summary>
+            Currency of the amounts.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatSnapshot.Revenue">
+            <summary>
+            Revenue of the day from the revenue chart; null when RevenueCat gave none.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatSnapshot.HasOverview">
+            <summary>
+            Whether the overview metrics were read on this day (later days of the chart carry only <see cref="P:Storeasy.Domain.Analytics.RevenueCatSnapshot.Revenue"/>).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatSnapshot.Mrr">
+            <summary>
+            Monthly recurring revenue.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatSnapshot.Revenue28Days">
+            <summary>
+            Revenue of the last 28 days, as the overview gives it.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatSnapshot.ActiveSubscriptions">
+            <summary>
+            Active paid subscriptions.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatSnapshot.ActiveTrials">
+            <summary>
+            Active trials.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatSnapshot.NewCustomers">
+            <summary>
+            New customers of the last 28 days.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatSnapshot.Metrics">
+            <summary>
+            Every overview metric as RevenueCat named it.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Analytics.RevenueDay">
+            <summary>
+            One day of sales of one product of one store connection in one country and currency, read from the store's sales
+            reports (App Store Connect Sales and Trends, Google Play sales and earnings reports). Amounts stay in the report's
+            currencies; the dashboard converts them with <see cref="T:Storeasy.Domain.Analytics.ExchangeRate"/>. Text keys are empty rather than null, so the
+            unique key also guards two reads of the same day running at once.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.RevenueDay.SkuMaxLength">
+            <summary>
+            Maximum length of <see cref="P:Storeasy.Domain.Analytics.RevenueDay.Sku"/>.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueDay.OrganizationId">
+            <summary>
+            Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueDay.StoreConnectionId">
+            <summary>
+            Store connection whose report it came from.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueDay.Store">
+            <summary>
+            Store.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueDay.AppId">
+            <summary>
+            storeasy app, when the product belongs to a linked store record.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueDay.StoreAppId">
+            <summary>
+            Store record, when linked.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueDay.AppExternalId">
+            <summary>
+            The app's store id (Apple Identifier of the app, or the Play package name).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueDay.Sku">
+            <summary>
+            The product's SKU (the app's SKU, an in-app purchase's product id).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueDay.ProductType">
+            <summary>
+            What was sold.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueDay.Date">
+            <summary>
+            Sales day.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueDay.Country">
+            <summary>
+            ISO 3166 country code of the buyer.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueDay.Units">
+            <summary>
+            Units sold (refunds negative).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueDay.CustomerCurrency">
+            <summary>
+            Currency the customers paid in.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueDay.CustomerAmount">
+            <summary>
+            What the customers paid, without tax where the report says so.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueDay.ProceedsCurrency">
+            <summary>
+            Currency of the proceeds.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueDay.ProceedsAmount">
+            <summary>
+            What the developer earns after the store's commission and taxes.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueDay.Estimated">
+            <summary>
+            Whether the proceeds are estimated (Google Play sales before the month's earnings report).
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Analytics.RevenueFeed">
+            <summary>
+            The sales report reading of one store connection: its state and how far it has read.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.RevenueFeed.ErrorMaxLength">
+            <summary>
+            Maximum length of <see cref="P:Storeasy.Domain.Analytics.RevenueFeed.LastError"/>.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueFeed.OrganizationId">
+            <summary>
+            Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueFeed.StoreConnectionId">
+            <summary>
+            Store connection.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueFeed.Store">
+            <summary>
+            Store.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueFeed.Status">
+            <summary>
+            State of the reading.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueFeed.LastFetchedDate">
+            <summary>
+            Last read attempt.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueFeed.LastSucceededDate">
+            <summary>
+            Last successful read.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueFeed.EarliestDataDate">
+            <summary>
+            Earliest sales day read.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueFeed.LatestDataDate">
+            <summary>
+            Latest sales day read.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueFeed.LastError">
+            <summary>
+            Why the last read failed or what it needs.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueFeed.LastJobId">
+            <summary>
+            Job of the last read.
+            </summary>
+        </member>
         <member name="T:Storeasy.Domain.Analytics.StoreMetric">
             <summary>
             One day of store page performance of one store record, for one slice: every country and source
@@ -3630,6 +3966,21 @@
         <member name="F:Storeasy.Domain.Enums.AuditAction.EasChainSaved">
             <summary>The app's after build defaults were saved.</summary>
         </member>
+        <member name="F:Storeasy.Domain.Enums.AuditAction.VendorNumberUpdated">
+            <summary>An App Store Connect connection's vendor number (for sales reports) was set or cleared.</summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.AuditAction.ReportingCurrencyUpdated">
+            <summary>The organization's reporting currency was changed.</summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.AuditAction.RevenueCatConnectionSaved">
+            <summary>The organization's RevenueCat key was saved or replaced (fingerprint only).</summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.AuditAction.RevenueCatConnectionRemoved">
+            <summary>The organization's RevenueCat key was removed.</summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.AuditAction.RevenueCatProjectLinked">
+            <summary>An app was linked to a RevenueCat project, or unlinked.</summary>
+        </member>
         <member name="T:Storeasy.Domain.Enums.BetaInviteType">
             <summary>
             How a TestFlight tester joined. Values are explicit and never reused.
@@ -6194,6 +6545,31 @@
             Released on a date (or on approval, if later).
             </summary>
         </member>
+        <member name="T:Storeasy.Domain.Enums.RevenueProductType">
+            <summary>
+            What a revenue row was sold for.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.RevenueProductType.App">
+            <summary>
+            The app itself (a paid or free download).
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.RevenueProductType.InApp">
+            <summary>
+            A one time in-app purchase.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.RevenueProductType.Subscription">
+            <summary>
+            A subscription (auto-renewable or not).
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.RevenueProductType.Other">
+            <summary>
+            Anything else the report names.
+            </summary>
+        </member>
         <member name="T:Storeasy.Domain.Enums.ReviewReplyState">
             <summary>
             State of the developer reply of a store review. Values are explicit and never reused.
@@ -6535,6 +6911,18 @@
         <member name="F:Storeasy.Domain.Enums.StoreJobKind.EnableAppleAnalytics">
             <summary>
             Asks App Store Connect for the ONGOING analytics reports of one app (a one time write a member confirmed).
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.StoreJobKind.SyncRevenue">
+            <summary>
+            Reads the sales reports of the organization's store connections (App Store Connect Sales and Trends, Google Play
+            sales and earnings reports) and the ECB reference rates, and replaces the read days. Read only. Numbered in the store
+            metrics band.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.StoreJobKind.SyncRevenueCat">
+            <summary>
+            Reads RevenueCat's overview metrics and daily revenue of the organization's linked apps. Read only.
             </summary>
         </member>
         <member name="F:Storeasy.Domain.Enums.StoreJobKind.AsoKeywordResearch">
@@ -11142,6 +11530,36 @@
             Request body.
             </summary>
         </member>
+        <member name="T:Storeasy.Domain.JsonModels.RevenueCatMetric">
+            <summary>
+            One overview metric of RevenueCat (<c>GET /v2/projects/{project_id}/metrics/overview</c>).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.JsonModels.RevenueCatMetric.Id">
+            <summary>
+            Metric id (for example <c>mrr</c>, <c>active_trials</c>).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.JsonModels.RevenueCatMetric.Name">
+            <summary>
+            Name as RevenueCat shows it.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.JsonModels.RevenueCatMetric.Unit">
+            <summary>
+            Unit (<c>$</c>, <c>#</c>...).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.JsonModels.RevenueCatMetric.Period">
+            <summary>
+            Period (<c>P0D</c> now, <c>P28D</c> the last 28 days).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.JsonModels.RevenueCatMetric.Value">
+            <summary>
+            Value.
+            </summary>
+        </member>
         <member name="T:Storeasy.Domain.JsonModels.WingetStateChange">
             <summary>
             One state a winget pull request was seen in, with the first time storeasy saw it.
@@ -12588,6 +13006,11 @@
         <member name="P:Storeasy.Domain.Organizations.Organization.DefaultLocale">
             <summary>
             Default language of the organization's store texts (e.g. tr-TR); null when not chosen.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Organizations.Organization.ReportingCurrency">
+            <summary>
+            ISO 4217 currency the dashboard reports revenue in (USD by default).
             </summary>
         </member>
         <member name="P:Storeasy.Domain.Organizations.Organization.LogoKey">
@@ -15064,6 +15487,11 @@
             Column length of <see cref="P:Storeasy.Domain.Stores.StoreConnection.ReportBucket"/> (a Cloud Storage bucket name has at most 222 characters).
             </summary>
         </member>
+        <member name="F:Storeasy.Domain.Stores.StoreConnection.VendorNumberMaxLength">
+            <summary>
+            Column length of <see cref="P:Storeasy.Domain.Stores.StoreConnection.VendorNumber"/>.
+            </summary>
+        </member>
         <member name="P:Storeasy.Domain.Stores.StoreConnection.OrganizationId">
             <summary>
             Owning organization.
@@ -15130,6 +15558,12 @@
             <summary>
             Google Play: the Cloud Storage bucket Play Console exports the statistics reports to (e.g.
             <c>pubsite_prod_rev_01234567890987654321</c>), read for the store page metrics. Null when not set. Not a secret.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Stores.StoreConnection.VendorNumber">
+            <summary>
+            App Store Connect vendor number of the account, for Sales and Trends reports (App Store Connect, Payments and
+            Financial Reports). Not a secret.
             </summary>
         </member>
         <member name="P:Storeasy.Domain.Stores.StoreConnection.Organization">

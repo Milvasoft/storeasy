@@ -337,6 +337,7 @@ export const en = {
       system: 'System',
     },
     team: 'Team',
+    dashboard: 'Dashboard',
     apps: 'Apps',
     activity: 'Live activity',
     reviews: 'Reviews',
@@ -1095,6 +1096,8 @@ export const en = {
       registrySync: 'Sync package registries',
       registryPlanApply: 'Apply a registry plan',
       easSync: 'Sync EAS builds',
+      syncRevenue: 'Read sales reports',
+      syncRevenueCat: 'Read RevenueCat metrics',
     },
     state: {
       queued: 'Queued',
@@ -1372,6 +1375,11 @@ export const en = {
       easSubmissionFailed: 'EAS submission failed',
       easReviewPlanPrepared: 'Review plan prepared',
       easChainSaved: 'EAS defaults saved',
+      vendorNumberUpdated: 'Vendor number updated',
+      reportingCurrencyUpdated: 'Reporting currency updated',
+      revenueCatConnectionSaved: 'RevenueCat key saved',
+      revenueCatConnectionRemoved: 'RevenueCat key removed',
+      revenueCatProjectLinked: 'RevenueCat project linked',
     },
   },
 }

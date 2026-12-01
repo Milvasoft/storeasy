@@ -68,6 +68,7 @@ public static class ResponseStatusCodes
         [MessageKey.TrackedPackageNotFound] = StatusCodes.Status404NotFound,
         [MessageKey.TokenReminderNotFound] = StatusCodes.Status404NotFound,
         [MessageKey.PackageGroupNotFound] = StatusCodes.Status404NotFound,
+        [MessageKey.RevenueCatProjectNotFound] = StatusCodes.Status404NotFound,
         [MessageKey.EasProjectNotFound] = StatusCodes.Status404NotFound,
         [MessageKey.EasBuildNotFound] = StatusCodes.Status404NotFound,
         [MessageKey.EasSubmissionNotFound] = StatusCodes.Status404NotFound,
@@ -163,6 +164,7 @@ public static class ResponseStatusCodes
         // 502 - the store did not answer.
         [MessageKey.StoreUnreachable] = StatusCodes.Status502BadGateway,
         [MessageKey.RegistryUnreachable] = StatusCodes.Status502BadGateway,
+        [MessageKey.RevenueCatUnreachable] = StatusCodes.Status502BadGateway,
         [MessageKey.ExpoUnreachable] = StatusCodes.Status502BadGateway,
         [MessageKey.RegistryGitHubUnreachable] = StatusCodes.Status502BadGateway,
 

@@ -171,6 +171,20 @@ public enum StoreJobKind : short
     EnableAppleAnalytics = 121,
 
     /// <summary>
+    /// Reads the sales reports of the organization's store connections (App Store Connect Sales and Trends, Google Play
+    /// sales and earnings reports) and the ECB reference rates, and replaces the read days. Read only. Numbered in the store
+    /// metrics band.
+    /// </summary>
+    [Description("Sync revenue")]
+    SyncRevenue = 125,
+
+    /// <summary>
+    /// Reads RevenueCat's overview metrics and daily revenue of the organization's linked apps. Read only.
+    /// </summary>
+    [Description("Sync RevenueCat")]
+    SyncRevenueCat = 126,
+
+    /// <summary>
     /// Measures up to 20 search keywords of one store record from the stores' public data (ASO keyword research) and keeps
     /// the measurements as the job's result. Store requests are paced, so it runs as a job. Numbered in the ASO keywords band.
     /// </summary>

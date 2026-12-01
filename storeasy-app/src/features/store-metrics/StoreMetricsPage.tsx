@@ -1,10 +1,9 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { BarChart3, RefreshCw, TrendingDown, TrendingUp } from 'lucide-react'
+import { BarChart3, RefreshCw } from 'lucide-react'
 import { Badge, StoreTag, storeName } from '@/components/ui/Badge'
 import { useConfirm } from '@/components/ui/ConfirmProvider'
-import { DateRangePicker, type DateRange } from '@/components/ui/DatePicker'
 import { Callout } from '@/components/ui/Feedback'
 import { ScreenState } from '@/components/ui/ScreenState'
 import { Select } from '@/components/ui/Select'
@@ -16,7 +15,6 @@ import { interpolate } from '@/lib/i18n/interpolate'
 import { useCurrentOrganization, useOrganization } from '@/lib/org/OrganizationContext'
 import { showToast } from '@/lib/toast/toast'
 import { cn } from '@/lib/utils/cn'
-import { addDays, todayDateOnly } from '@/lib/utils/date'
 import { AppWorkspace, type WorkspaceContext } from '@/features/common/AppWorkspace'
 import { useLiveRefresh } from '@/features/notifications/live'
 import { useImpactEvents } from '@/features/aso-impact/api'
@@ -26,24 +24,14 @@ import { RecentImpact } from '@/features/aso-impact/RecentImpact'
 import { ImpactDateSource } from '@/features/aso-impact/types'
 import { storeMetricsApi, storeMetricsKeys, useMetricFeeds, useMetricsSummary, useStoreMetrics } from './api'
 import { useStoreMetricsText, type StoreMetricsDictionary } from './i18n'
-import {
-  countryName,
-  feedStatusView,
-  formatChange,
-  formatMetric,
-  formatPercent,
-  METRIC_KEYS,
-  metricLabel,
-  metricValue,
-  SOURCES,
-  sourceLabel,
-} from './labels'
+import { countryName, feedStatusView, formatMetric, METRIC_KEYS, metricLabel, metricValue, SOURCES, sourceLabel } from './labels'
 import { MetricChart } from './MetricChart'
+import { ChangeBadge, RangePicker, toRange, type RangeChoice } from './RangeControls'
+import { RevenueSection } from '@/features/dashboard/RevenueSection'
 import {
   MetricFeedStatus,
   type MetricFilter,
   type MetricKey,
-  type MetricRange,
   type StoreMetricBreakdownDto,
   type StoreMetricChangesDto,
   type StoreMetricFeedDto,
@@ -56,62 +44,6 @@ import {
 // store write is enabling the App Store analytics reports (confirmed, ManageConnections).
 
 const LIVE_TYPES = ['job.succeeded', 'job.failed'] as const
-const PRESET_DAYS = [7, 30, 90] as const
-
-type RangeChoice = { days: number } | { custom: DateRange }
-
-function toRange(choice: RangeChoice): MetricRange {
-  return 'days' in choice ? { Days: choice.days } : { From: choice.custom.from, To: choice.custom.to }
-}
-
-/** 7 / 30 / 90 days, or a custom period (ending at the latest yesterday). */
-function RangePicker({ value, onChange }: { value: RangeChoice; onChange: (value: RangeChoice) => void }) {
-  const t = useStoreMetricsText()
-  return (
-    <div className="toolbar" role="group" aria-label={t.range.label}>
-      {PRESET_DAYS.map((days) => (
-        <button
-          key={days}
-          type="button"
-          className={cn('chip', 'days' in value && value.days === days && 'on')}
-          aria-pressed={'days' in value && value.days === days}
-          onClick={() => onChange({ days })}
-        >
-          {interpolate(t.range.days, { days })}
-        </button>
-      ))}
-      <DateRangePicker
-        label={t.range.customLabel}
-        value={'custom' in value ? value.custom : null}
-        max={addDays(todayDateOnly(), -1)}
-        onChange={(range) => onChange(range ? { custom: range } : { days: 30 })}
-      />
-    </div>
-  )
-}
-
-function ChangeBadge({ change }: { change: number | null | undefined }) {
-  const t = useStoreMetricsText()
-  const { lang } = useI18n()
-  const text = formatChange(change, lang)
-  if (text == null || change == null) {
-    return <span className="text-xs text-fg3">{t.change.none}</span>
-  }
-  const up = change > 0
-  const label =
-    change === 0 ? t.change.flat : interpolate(up ? t.change.up : t.change.down, { value: formatPercent(Math.abs(change), lang) })
-  return (
-    <span
-      className={cn('inline-flex items-center gap-1 text-xs tabular-nums', up ? 'text-success' : change < 0 ? 'text-danger' : 'text-fg3')}
-      title={label}
-    >
-      {up ? <TrendingUp className="h-3.5 w-3.5" aria-hidden /> : change < 0 ? <TrendingDown className="h-3.5 w-3.5" aria-hidden /> : null}
-      <span aria-hidden>{text}</span>
-      <span className="sr-only">{label}</span>
-    </span>
-  )
-}
-
 function KpiTiles({ totals, changes }: { totals: StoreMetricValuesDto; changes: StoreMetricChangesDto }) {
   const t = useStoreMetricsText()
   const { lang } = useI18n()
@@ -585,6 +517,8 @@ function StoreMetrics({ context }: { context: WorkspaceContext }) {
           )}
         </div>
       )}
+
+      <RevenueSection context={context} range={toRange(range)} store={store} />
 
       <div className="mt-4">
         {feeds.isLoading ? (

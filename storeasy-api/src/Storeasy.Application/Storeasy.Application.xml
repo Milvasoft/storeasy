@@ -11785,6 +11785,463 @@
             The plan as a DTO (after a write in memory).
             </summary>
         </member>
+        <member name="T:Storeasy.Application.Dtos.RevenueDtos.RevenueSyncSummary">
+            <summary>
+            What a revenue read did.
+            </summary>
+            <param name="Sources">Sources read.</param>
+            <param name="Rows">Rows written.</param>
+            <param name="Failed">Sources that could not be read, with the reason.</param>
+        </member>
+        <member name="M:Storeasy.Application.Dtos.RevenueDtos.RevenueSyncSummary.#ctor(System.Int32,System.Int32,System.Collections.Generic.List{System.String})">
+            <summary>
+            What a revenue read did.
+            </summary>
+            <param name="Sources">Sources read.</param>
+            <param name="Rows">Rows written.</param>
+            <param name="Failed">Sources that could not be read, with the reason.</param>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueSyncSummary.Sources">
+            <summary>Sources read.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueSyncSummary.Rows">
+            <summary>Rows written.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueSyncSummary.Failed">
+            <summary>Sources that could not be read, with the reason.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.RevenueDtos.RevenueFilter">
+            <summary>
+            A revenue report request.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueFilter.OrganizationId">
+            <summary>Organization.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueFilter.AppId">
+            <summary>One app.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueFilter.Store">
+            <summary>One store.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueFilter.Country">
+            <summary>One country (ISO 3166 alpha-2).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueFilter.ProductType">
+            <summary>One product type.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueFilter.From">
+            <summary>First day.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueFilter.To">
+            <summary>Last day.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueFilter.Days">
+            <summary>Last days ending yesterday, when no dates are given (default 30).</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.RevenueDtos.RevenueFeedDto">
+            <summary>
+            A store connection's sales report reading.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueFeedDto.ConnectionId">
+            <summary>Connection.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueFeedDto.ConnectionName">
+            <summary>Connection name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueFeedDto.Store">
+            <summary>Store.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueFeedDto.Status">
+            <summary>State.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueFeedDto.VendorNumber">
+            <summary>App Store vendor number.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueFeedDto.ReportBucket">
+            <summary>Play reports bucket.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueFeedDto.LastSucceededDate">
+            <summary>Last read.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueFeedDto.LatestDataDate">
+            <summary>Latest sales day read.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueFeedDto.LastError">
+            <summary>Why the last read failed or what it needs.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueFeedDto.Supported">
+            <summary>Whether the store offers a sales API storeasy reads (false for the Microsoft Store and other channels).</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.RevenueDtos.RevenueCatConnectionDto">
+            <summary>
+            The organization's RevenueCat key: never the key.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatConnectionDto.Id">
+            <summary>Id.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatConnectionDto.Fingerprint">
+            <summary>The end of the key and the projects it reaches.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatConnectionDto.Status">
+            <summary>Result of the last check.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatConnectionDto.LastVerifiedDate">
+            <summary>When RevenueCat last accepted the key.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatConnectionDto.LastVerifyError">
+            <summary>Why the last check or read failed.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.RevenueDtos.RevenueCatProjectDto">
+            <summary>
+            A RevenueCat project and the app linked to it.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatProjectDto.Id">
+            <summary>Project id.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatProjectDto.Name">
+            <summary>Name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatProjectDto.AppId">
+            <summary>App linked to it.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatProjectDto.SyncedDate">
+            <summary>When its metrics were last read.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatProjectDto.SyncError">
+            <summary>Why the last read failed.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.RevenueDtos.RevenueSourcesDto">
+            <summary>
+            The organization's revenue sources.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueSourcesDto.ReportingCurrency">
+            <summary>Reporting currency.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueSourcesDto.ReportingCurrencies">
+            <summary>Currencies that can be chosen.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueSourcesDto.Feeds">
+            <summary>Store connections.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueSourcesDto.RevenueCat">
+            <summary>RevenueCat key, or null.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueSourcesDto.RevenueCatLinks">
+            <summary>RevenueCat project links of the apps.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueSourcesDto.RatesDate">
+            <summary>Latest ECB rate day stored.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.RevenueDtos.RevenueSliceDto">
+            <summary>
+            A labelled amount.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueSliceDto.Key">
+            <summary>Key (a country code, a product type name, an app id).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueSliceDto.Label">
+            <summary>Label (an app name).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueSliceDto.Proceeds">
+            <summary>Proceeds in the reporting currency.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueSliceDto.Sales">
+            <summary>What the customers paid, in the reporting currency.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueSliceDto.Units">
+            <summary>Units.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.RevenueDtos.RevenueDayDto">
+            <summary>
+            One day of revenue.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueDayDto.Date">
+            <summary>Day.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueDayDto.Proceeds">
+            <summary>Proceeds in the reporting currency.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueDayDto.Sales">
+            <summary>Sales in the reporting currency.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueDayDto.Units">
+            <summary>Units.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueDayDto.ByApp">
+            <summary>Proceeds per app id.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.RevenueDtos.RevenueCatFiguresDto">
+            <summary>
+            RevenueCat figures of an app or the organization (in the reporting currency).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatFiguresDto.Date">
+            <summary>Day the overview was read.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatFiguresDto.Mrr">
+            <summary>Monthly recurring revenue.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatFiguresDto.Revenue28Days">
+            <summary>Revenue of the last 28 days.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatFiguresDto.PeriodRevenue">
+            <summary>Revenue of the period from the revenue chart.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatFiguresDto.ActiveSubscriptions">
+            <summary>Active paid subscriptions.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatFiguresDto.ActiveTrials">
+            <summary>Active trials.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatFiguresDto.NewCustomers">
+            <summary>New customers of the last 28 days.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto">
+            <summary>
+            The revenue report of a period.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto.From">
+            <summary>First day.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto.To">
+            <summary>Last day.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto.Currency">
+            <summary>Reporting currency.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto.Proceeds">
+            <summary>Proceeds from the store reports.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto.PreviousProceeds">
+            <summary>Proceeds of the previous period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto.ProceedsChange">
+            <summary>Change of the proceeds.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto.Sales">
+            <summary>What the customers paid.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto.Units">
+            <summary>Units.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto.Estimated">
+            <summary>Whether some proceeds are estimated (Play sales before the month's earnings report).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto.Unconverted">
+            <summary>Currencies without a reference rate: their amounts are left out.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto.Daily">
+            <summary>Days.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto.ByCountry">
+            <summary>By country, largest first.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto.ByProductType">
+            <summary>By product type.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto.ByApp">
+            <summary>By app (sales not matched to an app are under key 0).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto.ByStore">
+            <summary>By store.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto.PreviousByApp">
+            <summary>By app in the previous period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto.PreviousUnits">
+            <summary>Units of the previous period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto.RevenueCat">
+            <summary>RevenueCat, shown apart from the store reports and never added to them.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto.RevenueCatByApp">
+            <summary>RevenueCat figures per linked app.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.RevenueDtos.DashboardFigureDto">
+            <summary>
+            A dashboard figure with its change against the previous period.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardFigureDto.Value">
+            <summary>Value.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardFigureDto.Previous">
+            <summary>Value of the previous period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardFigureDto.Change">
+            <summary>Change as a fraction.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.RevenueDtos.DashboardVersionDto">
+            <summary>
+            A store version of an app on the dashboard.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardVersionDto.Store">
+            <summary>Store.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardVersionDto.Version">
+            <summary>Version.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardVersionDto.State">
+            <summary>State as the store names it.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardVersionDto.ChangedDate">
+            <summary>When it changed.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.RevenueDtos.DashboardAppDto">
+            <summary>
+            One app on the dashboard.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardAppDto.AppId">
+            <summary>App.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardAppDto.Name">
+            <summary>Name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardAppDto.IconUrl">
+            <summary>Icon.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardAppDto.Revenue">
+            <summary>Proceeds.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardAppDto.Downloads">
+            <summary>Downloads (store page metrics).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardAppDto.AverageRating">
+            <summary>Average rating of the period's reviews.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardAppDto.NewReviews">
+            <summary>Reviews of the period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardAppDto.Versions">
+            <summary>Latest version state per store.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardAppDto.OpenRejections">
+            <summary>Open rejection cases.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardAppDto.LastReleaseDate">
+            <summary>Last time a version reached the store.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardAppDto.RevenueCat">
+            <summary>RevenueCat figures, when the app is linked.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.RevenueDtos.DashboardDayDto">
+            <summary>
+            One point of the dashboard chart.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDayDto.Date">
+            <summary>Day.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDayDto.Revenue">
+            <summary>Proceeds.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDayDto.Downloads">
+            <summary>Downloads.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDayDto.RevenueByApp">
+            <summary>Proceeds per app id.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDayDto.DownloadsByApp">
+            <summary>Downloads per app id.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.RevenueDtos.AttentionItemDto">
+            <summary>
+            Something that needs attention.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.AttentionItemDto.Kind">
+            <summary>Kind: rejection, plan, credential, compliance, job, package, eas.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.AttentionItemDto.Title">
+            <summary>Title.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.AttentionItemDto.Detail">
+            <summary>Detail.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.AttentionItemDto.AppId">
+            <summary>App, when there is one.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.AttentionItemDto.Link">
+            <summary>Where to act, a web route.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.AttentionItemDto.Date">
+            <summary>When it happened or is due.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.AttentionItemDto.Severity">
+            <summary>danger or warning.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.RevenueDtos.DashboardDto">
+            <summary>
+            The organization dashboard.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDto.From">
+            <summary>First day.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDto.To">
+            <summary>Last day.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDto.PreviousFrom">
+            <summary>First day of the previous period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDto.PreviousTo">
+            <summary>Last day of the previous period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDto.Currency">
+            <summary>Reporting currency.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDto.Revenue">
+            <summary>Proceeds from the store reports.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDto.Units">
+            <summary>Units sold (store reports).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDto.Downloads">
+            <summary>Downloads (store page metrics).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDto.PageViews">
+            <summary>Product page views.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDto.Conversion">
+            <summary>Conversion (downloads per page view).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDto.AverageRating">
+            <summary>Average rating of the period's reviews.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDto.NewReviews">
+            <summary>Reviews of the period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDto.RevenueCat">
+            <summary>RevenueCat totals of the linked apps, shown apart from the store revenue.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDto.RevenueEstimated">
+            <summary>Whether some proceeds are estimated.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDto.Unconverted">
+            <summary>Currencies without a reference rate.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDto.HasRevenueSource">
+            <summary>Whether any store connection's sales reports are read.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDto.Daily">
+            <summary>Days.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDto.Apps">
+            <summary>Apps.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDto.Attention">
+            <summary>What needs attention, most urgent first.</summary>
+        </member>
         <member name="T:Storeasy.Application.Dtos.RoleDtos.RoleDetailDto">
             <summary>
             Data transfer object for role details.
@@ -20458,6 +20915,390 @@
             <summary></summary>
         </member>
         <member name="M:Storeasy.Application.Features.CiTokens.RevokeCiToken.RevokeCiTokenCommandHandler.Handle(Storeasy.Application.Features.CiTokens.RevokeCiToken.RevokeCiTokenCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Dashboard.GetDashboard.GetDashboardQuery">
+            <summary>
+            The organization dashboard of a period (7, 30, 90 days or custom, compared with the previous period of the same length):
+            revenue from the store sales reports, units, downloads, page views, conversion, rating and new reviews, RevenueCat
+            apart, daily revenue and downloads, one row per app (version states, open rejections, last release) and what needs
+            attention (rejections, plans waiting for approval, credentials, compliance deadlines, failed jobs, package alerts, EAS
+            builds).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetDashboard.GetDashboardQuery.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetDashboard.GetDashboardQuery.From">
+            <summary>
+            First day.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetDashboard.GetDashboardQuery.To">
+            <summary>
+            Last day.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetDashboard.GetDashboardQuery.Days">
+            <summary>
+            Last days ending yesterday, when no dates are given (default 30).
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.Dashboard.GetDashboard.GetDashboardQueryHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Dashboard.GetDashboard.GetDashboardQuery"/>: the dashboard service's figures plus the compliance deadlines of the next
+            <see cref="F:Storeasy.Application.Features.Dashboard.GetDashboard.GetDashboardQueryHandler.ComplianceDays"/> days (the compliance calendar's own list).
+            </summary>
+            <param name="DashboardService"></param>
+            <param name="ContentService"></param>
+            <param name="ReadinessService"></param>
+            <param name="RulesCatalog"></param>
+            <param name="TimeProvider"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Dashboard.GetDashboard.GetDashboardQueryHandler.#ctor(Storeasy.Application.Interfaces.IDashboardService,Storeasy.Application.Interfaces.IStoreContentService,Storeasy.Application.Interfaces.IReadinessService,Storeasy.Application.Interfaces.IRulesCatalog,System.TimeProvider)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Dashboard.GetDashboard.GetDashboardQuery"/>: the dashboard service's figures plus the compliance deadlines of the next
+            <see cref="F:Storeasy.Application.Features.Dashboard.GetDashboard.GetDashboardQueryHandler.ComplianceDays"/> days (the compliance calendar's own list).
+            </summary>
+            <param name="DashboardService"></param>
+            <param name="ContentService"></param>
+            <param name="ReadinessService"></param>
+            <param name="RulesCatalog"></param>
+            <param name="TimeProvider"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetDashboard.GetDashboardQueryHandler.DashboardService">
+            <summary></summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetDashboard.GetDashboardQueryHandler.ContentService">
+            <summary></summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetDashboard.GetDashboardQueryHandler.ReadinessService">
+            <summary></summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetDashboard.GetDashboardQueryHandler.RulesCatalog">
+            <summary></summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetDashboard.GetDashboardQueryHandler.TimeProvider">
+            <summary></summary>
+        </member>
+        <member name="F:Storeasy.Application.Features.Dashboard.GetDashboard.GetDashboardQueryHandler.ComplianceDays">
+            <summary>
+            Days of compliance deadlines shown.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Dashboard.GetDashboard.GetDashboardQueryHandler.Handle(Storeasy.Application.Features.Dashboard.GetDashboard.GetDashboardQuery,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Dashboard.GetRevenueCatProjects.GetRevenueCatProjectsQuery">
+            <summary>
+            The RevenueCat projects the key reaches, with the app each is linked to.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetRevenueCatProjects.GetRevenueCatProjectsQuery.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Dashboard.GetRevenueCatProjects.GetRevenueCatProjectsQueryHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Dashboard.GetRevenueCatProjects.GetRevenueCatProjectsQuery"/>.
+            </summary>
+            <param name="RevenueService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Dashboard.GetRevenueCatProjects.GetRevenueCatProjectsQueryHandler.#ctor(Storeasy.Application.Interfaces.IRevenueService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Dashboard.GetRevenueCatProjects.GetRevenueCatProjectsQuery"/>.
+            </summary>
+            <param name="RevenueService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetRevenueCatProjects.GetRevenueCatProjectsQueryHandler.RevenueService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Dashboard.GetRevenueCatProjects.GetRevenueCatProjectsQueryHandler.Handle(Storeasy.Application.Features.Dashboard.GetRevenueCatProjects.GetRevenueCatProjectsQuery,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Dashboard.GetRevenueSources.GetRevenueSourcesQuery">
+            <summary>
+            The organization's revenue sources: each store connection's sales report reading (vendor number, reports bucket, state), the RevenueCat key and project links, the reporting currency.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetRevenueSources.GetRevenueSourcesQuery.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Dashboard.GetRevenueSources.GetRevenueSourcesQueryHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Dashboard.GetRevenueSources.GetRevenueSourcesQuery"/>.
+            </summary>
+            <param name="RevenueService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Dashboard.GetRevenueSources.GetRevenueSourcesQueryHandler.#ctor(Storeasy.Application.Interfaces.IRevenueService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Dashboard.GetRevenueSources.GetRevenueSourcesQuery"/>.
+            </summary>
+            <param name="RevenueService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetRevenueSources.GetRevenueSourcesQueryHandler.RevenueService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Dashboard.GetRevenueSources.GetRevenueSourcesQueryHandler.Handle(Storeasy.Application.Features.Dashboard.GetRevenueSources.GetRevenueSourcesQuery,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Dashboard.GetRevenue.GetRevenueQuery">
+            <summary>
+            The revenue of a period from the stores' sales reports (proceeds and sales in the organization's reporting currency, units, daily, by country, product type, app and store, with the change against the previous period) and RevenueCat's figures apart. Filters: app, store, country, product type.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetRevenue.GetRevenueQuery.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetRevenue.GetRevenueQuery.AppId">
+            <summary>
+            One app.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetRevenue.GetRevenueQuery.Store">
+            <summary>
+            One store.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetRevenue.GetRevenueQuery.Country">
+            <summary>
+            One country (ISO 3166 alpha-2).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetRevenue.GetRevenueQuery.ProductType">
+            <summary>
+            One product type.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetRevenue.GetRevenueQuery.From">
+            <summary>
+            First day.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetRevenue.GetRevenueQuery.To">
+            <summary>
+            Last day.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetRevenue.GetRevenueQuery.Days">
+            <summary>
+            Last days ending yesterday, when no dates are given (default 30).
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.Dashboard.GetRevenue.GetRevenueQueryHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Dashboard.GetRevenue.GetRevenueQuery"/>.
+            </summary>
+            <param name="RevenueService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Dashboard.GetRevenue.GetRevenueQueryHandler.#ctor(Storeasy.Application.Interfaces.IRevenueService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Dashboard.GetRevenue.GetRevenueQuery"/>.
+            </summary>
+            <param name="RevenueService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetRevenue.GetRevenueQueryHandler.RevenueService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Dashboard.GetRevenue.GetRevenueQueryHandler.Handle(Storeasy.Application.Features.Dashboard.GetRevenue.GetRevenueQuery,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Dashboard.LinkRevenueCatProject.LinkRevenueCatProjectCommand">
+            <summary>
+            Links an app to a RevenueCat project (or unlinks it with an empty project) and queues a read of its metrics.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.LinkRevenueCatProject.LinkRevenueCatProjectCommand.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.LinkRevenueCatProject.LinkRevenueCatProjectCommand.AppId">
+            <summary>
+            App.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.LinkRevenueCatProject.LinkRevenueCatProjectCommand.ProjectId">
+            <summary>
+            RevenueCat project id; empty unlinks.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.Dashboard.LinkRevenueCatProject.LinkRevenueCatProjectCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Dashboard.LinkRevenueCatProject.LinkRevenueCatProjectCommand"/>.
+            </summary>
+            <param name="RevenueService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Dashboard.LinkRevenueCatProject.LinkRevenueCatProjectCommandHandler.#ctor(Storeasy.Application.Interfaces.IRevenueService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Dashboard.LinkRevenueCatProject.LinkRevenueCatProjectCommand"/>.
+            </summary>
+            <param name="RevenueService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.LinkRevenueCatProject.LinkRevenueCatProjectCommandHandler.RevenueService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Dashboard.LinkRevenueCatProject.LinkRevenueCatProjectCommandHandler.Handle(Storeasy.Application.Features.Dashboard.LinkRevenueCatProject.LinkRevenueCatProjectCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Dashboard.RemoveRevenueCatConnection.RemoveRevenueCatConnectionCommand">
+            <summary>
+            Removes the organization's RevenueCat key and the apps' project links.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.RemoveRevenueCatConnection.RemoveRevenueCatConnectionCommand.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Dashboard.RemoveRevenueCatConnection.RemoveRevenueCatConnectionCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Dashboard.RemoveRevenueCatConnection.RemoveRevenueCatConnectionCommand"/>.
+            </summary>
+            <param name="RevenueService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Dashboard.RemoveRevenueCatConnection.RemoveRevenueCatConnectionCommandHandler.#ctor(Storeasy.Application.Interfaces.IRevenueService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Dashboard.RemoveRevenueCatConnection.RemoveRevenueCatConnectionCommand"/>.
+            </summary>
+            <param name="RevenueService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.RemoveRevenueCatConnection.RemoveRevenueCatConnectionCommandHandler.RevenueService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Dashboard.RemoveRevenueCatConnection.RemoveRevenueCatConnectionCommandHandler.Handle(Storeasy.Application.Features.Dashboard.RemoveRevenueCatConnection.RemoveRevenueCatConnectionCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommand">
+            <summary>
+            Saves or replaces the organization's RevenueCat secret API key (v2). RevenueCat lists the key's projects first; the key is sealed and never returned.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommand.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommand.Key">
+            <summary>
+            The secret API key (v2).
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommand"/>.
+            </summary>
+            <param name="RevenueService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommandHandler.#ctor(Storeasy.Application.Interfaces.IRevenueService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommand"/>.
+            </summary>
+            <param name="RevenueService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommandHandler.RevenueService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommandHandler.Handle(Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommandValidator">
+            <summary>
+            Validations of <see cref="T:Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommand"/>.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommandValidator.KeyMaxLength">
+            <summary>
+            Longest key accepted.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommandValidator.#ctor(Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer)">
+            <inheritdoc cref="T:Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommandValidator"/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Dashboard.SetReportingCurrency.SetReportingCurrencyCommand">
+            <summary>
+            Sets the currency the dashboard reports revenue in (USD by default).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.SetReportingCurrency.SetReportingCurrencyCommand.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.SetReportingCurrency.SetReportingCurrencyCommand.Currency">
+            <summary>
+            ISO 4217 code.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.Dashboard.SetReportingCurrency.SetReportingCurrencyCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Dashboard.SetReportingCurrency.SetReportingCurrencyCommand"/>.
+            </summary>
+            <param name="RevenueService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Dashboard.SetReportingCurrency.SetReportingCurrencyCommandHandler.#ctor(Storeasy.Application.Interfaces.IRevenueService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Dashboard.SetReportingCurrency.SetReportingCurrencyCommand"/>.
+            </summary>
+            <param name="RevenueService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.SetReportingCurrency.SetReportingCurrencyCommandHandler.RevenueService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Dashboard.SetReportingCurrency.SetReportingCurrencyCommandHandler.Handle(Storeasy.Application.Features.Dashboard.SetReportingCurrency.SetReportingCurrencyCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Dashboard.SetVendorNumber.SetVendorNumberCommand">
+            <summary>
+            Sets or clears the vendor number of an App Store Connect connection (App Store Connect, Payments and Financial Reports). Not a secret. Audited; when set, the sales reports are read right away.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.SetVendorNumber.SetVendorNumberCommand.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.SetVendorNumber.SetVendorNumberCommand.ConnectionId">
+            <summary>
+            App Store Connect connection.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.SetVendorNumber.SetVendorNumberCommand.VendorNumber">
+            <summary>
+            Vendor number; empty clears it.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.Dashboard.SetVendorNumber.SetVendorNumberCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Dashboard.SetVendorNumber.SetVendorNumberCommand"/>.
+            </summary>
+            <param name="RevenueService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Dashboard.SetVendorNumber.SetVendorNumberCommandHandler.#ctor(Storeasy.Application.Interfaces.IRevenueService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Dashboard.SetVendorNumber.SetVendorNumberCommand"/>.
+            </summary>
+            <param name="RevenueService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.SetVendorNumber.SetVendorNumberCommandHandler.RevenueService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Dashboard.SetVendorNumber.SetVendorNumberCommandHandler.Handle(Storeasy.Application.Features.Dashboard.SetVendorNumber.SetVendorNumberCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Dashboard.SyncRevenue.SyncRevenueCommand">
+            <summary>
+            Queues a read of the sales reports (and of RevenueCat when a key is set) now. Returns the job ids.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.SyncRevenue.SyncRevenueCommand.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Dashboard.SyncRevenue.SyncRevenueCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Dashboard.SyncRevenue.SyncRevenueCommand"/>.
+            </summary>
+            <param name="RevenueService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Dashboard.SyncRevenue.SyncRevenueCommandHandler.#ctor(Storeasy.Application.Interfaces.IRevenueService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Dashboard.SyncRevenue.SyncRevenueCommand"/>.
+            </summary>
+            <param name="RevenueService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.SyncRevenue.SyncRevenueCommandHandler.RevenueService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Dashboard.SyncRevenue.SyncRevenueCommandHandler.Handle(Storeasy.Application.Features.Dashboard.SyncRevenue.SyncRevenueCommand,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
         <member name="T:Storeasy.Application.Features.DeliveryRules.GetDeliveryRules.GetDeliveryRulesQuery">
@@ -36525,6 +37366,15 @@
             The current user's id, throwing an unauthorized (401) response when it is not present.
             </summary>
         </member>
+        <member name="T:Storeasy.Application.Interfaces.IDashboardService">
+            <summary>
+            The organization dashboard: revenue, store page metrics, reviews and RevenueCat per period and app, and what needs
+            attention.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IDashboardService.GetAsync(System.Int32,System.Nullable{System.DateOnly},System.Nullable{System.DateOnly},System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>The dashboard of a period (compliance deadlines are added by the caller).</summary>
+        </member>
         <member name="T:Storeasy.Application.Interfaces.IDeadlineNotifier">
             <summary>
             Sends the deadline reminders once per threshold: TestFlight build expiry (14, 7 and 1 days before) and the compliance
@@ -39692,6 +40542,86 @@
             <summary>
             The key could not be checked (network, outage, rate limit).
             </summary>
+        </member>
+        <member name="T:Storeasy.Application.Interfaces.IRevenueCatApi">
+            <summary>
+            RevenueCat API v2 (<c>https://api.revenuecat.com/v2</c>, <c>Authorization: Bearer</c> with a secret v2 key), read only.
+            Failures throw <c>StoreCallException</c>.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueCatApi.ListProjectsAsync(System.String,System.Threading.CancellationToken)">
+            <summary><c>GET /projects</c>: the projects the key reaches.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueCatApi.GetOverviewAsync(System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary><c>GET /projects/{project_id}/metrics/overview</c> in <paramref name="currency"/>.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueCatApi.GetDailyRevenueAsync(System.String,System.String,System.String,System.DateOnly,System.DateOnly,System.Threading.CancellationToken)">
+            <summary><c>GET /projects/{project_id}/charts/revenue</c> by day in <paramref name="currency"/>.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Interfaces.IRevenueGateway">
+            <summary>
+            Reads the raw sales reports with the store connections' existing credentials, and the ECB reference rates. Failures
+            throw <c>StoreCallException</c> (401 and 403: the key lacks the role or the bucket access).
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueGateway.ReadAppleSalesAsync(System.String,System.String,System.DateOnly,System.Threading.CancellationToken)">
+            <summary>
+            App Store Connect <c>GET /v1/salesReports</c> (<c>SALES</c>, <c>SUMMARY</c>, <c>DAILY</c>, version <c>1_0</c>) of one
+            day as text; null when Apple has no sales for the day (404).
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueGateway.ReadPlayFileAsync(System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            A file of the Play reports bucket (<c>sales/salesreport_YYYYMM.zip</c>, <c>earnings/earnings_YYYYMM.zip</c>); null when
+            it does not exist.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueGateway.ReadEuroRatesAsync(System.Threading.CancellationToken)">
+            <summary>
+            The ECB reference rates of the last 90 days (XML).
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Interfaces.IRevenueService">
+            <summary>
+            Revenue (docs/dashboard.md): the stores' sales reports read with the existing connections, ECB rates, RevenueCat
+            metrics, and the revenue report the dashboard and the app pages show. Read only towards every service.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueService.SyncStoresAsync(Storeasy.Application.Interfaces.IStoreJobContext,System.Threading.CancellationToken)">
+            <summary>Reads the sales reports of every store connection of the job's organization (the sync job).</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueService.SyncRevenueCatAsync(Storeasy.Application.Interfaces.IStoreJobContext,System.Threading.CancellationToken)">
+            <summary>Reads RevenueCat for every linked app of the organization (the sync job).</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueService.QueueAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>Queues both reads for the organization ("sync now").</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueService.QueueScheduledAsync(System.Threading.CancellationToken)">
+            <summary>Queues the daily reads of every organization with a revenue source (the schedule).</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueService.GetSourcesAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>The revenue sources of the organization and their state.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueService.SetVendorNumberAsync(System.Int32,System.Int32,System.String,System.Threading.CancellationToken)">
+            <summary>Sets or clears an App Store Connect connection's vendor number.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueService.SetReportingCurrencyAsync(System.Int32,System.String,System.Threading.CancellationToken)">
+            <summary>Sets the organization's reporting currency.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueService.SaveRevenueCatAsync(System.Int32,System.String,System.Threading.CancellationToken)">
+            <summary>Seals and saves the RevenueCat key after RevenueCat listed its projects.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueService.RemoveRevenueCatAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>Removes the RevenueCat key and the project links.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueService.ListRevenueCatProjectsAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>The RevenueCat projects the key reaches, with the app each is linked to.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueService.LinkRevenueCatProjectAsync(System.Int32,System.Int32,System.String,System.Threading.CancellationToken)">
+            <summary>Links an app to a RevenueCat project, or unlinks it with an empty project.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueService.GetRevenueAsync(Storeasy.Application.Dtos.RevenueDtos.RevenueFilter,System.Threading.CancellationToken)">
+            <summary>The revenue report of a period, filtered.</summary>
         </member>
         <member name="T:Storeasy.Application.Interfaces.IRuleImpactFinder">
             <summary>
@@ -46432,6 +47362,18 @@
             Whether a catalog format (jpeg, jpg, png, png-24, png-32) accepts an image of <paramref name="format"/>.
             </summary>
         </member>
+        <member name="T:Storeasy.Application.Utils.Content.OrganizationCompliance">
+            <summary>
+            The rules catalog deadlines of every store record of an organization (the compliance calendar), shared by the
+            compliance list and the dashboard.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Content.OrganizationCompliance.ListAsync(Storeasy.Application.Interfaces.IStoreContentService,Storeasy.Application.Interfaces.IReadinessService,Storeasy.Application.Interfaces.IRulesCatalog,System.Int32,System.DateOnly,System.Nullable{System.DateOnly},System.Nullable{System.DateOnly},System.Boolean,System.Threading.CancellationToken)">
+            <summary>
+            The deadlines between <paramref name="from"/> and <paramref name="to"/>, earliest first; with
+            <paramref name="openOnly"/> without the done ones.
+            </summary>
+        </member>
         <member name="T:Storeasy.Application.Utils.Content.PlanDraft">
             <summary>
             A change plan before it is saved: what the planner computed from the store's current content and the desired values.
@@ -51599,6 +52541,47 @@
             Hours a registry plan waits for approval before it expires.
             </summary>
         </member>
+        <member name="T:Storeasy.Application.Utils.Models.RevenueOptions">
+            <summary>
+            Settings of revenue (<c>Storeasy:Revenue</c>). Tests point the addresses at fakes.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Models.RevenueOptions.SectionName">
+            <summary>
+            Configuration section.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Models.RevenueOptions.EuroRatesUrl">
+            <summary>
+            ECB reference rates of the last 90 days.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Models.RevenueOptions.RevenueCatBaseUrl">
+            <summary>
+            RevenueCat API v2.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Models.RevenueOptions.PlayEstimatedServiceFee">
+            <summary>
+            Google Play service fee rate used to estimate proceeds from the estimated sales report until the month's earnings
+            report arrives.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Models.RevenueOptions.RevenueCatCurrency">
+            <summary>
+            Currency RevenueCat amounts are asked in (then converted with the ECB rates).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Models.RevenueOptions.RevenueCatBackfillDays">
+            <summary>
+            Days of RevenueCat daily revenue read the first time; later reads repeat the last week.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Models.RevenueOptions.RequestTimeoutSeconds">
+            <summary>
+            Seconds one request may take.
+            </summary>
+        </member>
         <member name="T:Storeasy.Application.Utils.Models.RuleWatcherOptions">
             <summary>
             Rule watcher settings (configuration section <see cref="F:Storeasy.Application.Utils.Models.RuleWatcherOptions.SectionName"/>).
@@ -55730,6 +56713,412 @@
             A tiny YAML writer: two spaces per level, LF line ends.
             </summary>
         </member>
+        <member name="T:Storeasy.Application.Utils.Revenue.DashboardFigures">
+            <summary>
+            Builds the dashboard from rows already read (pure, unit tested).
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.DashboardFigures.Build(System.DateOnly,System.DateOnly,System.DateOnly,System.DateOnly,Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto,System.Collections.Generic.IReadOnlyList{Storeasy.Domain.Apps.App},System.Collections.Generic.IReadOnlyList{Storeasy.Domain.Analytics.StoreMetric},System.Collections.Generic.IReadOnlyList{Storeasy.Domain.Feedback.StoreReview},System.Collections.Generic.IReadOnlyList{Storeasy.Domain.Events.AppVersionState})">
+            <summary>
+            The figures of a period: KPIs with changes, daily revenue and downloads, and one row per app.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.DashboardFigures.Attention(System.Collections.Generic.IReadOnlyDictionary{System.Int32,System.String},System.Collections.Generic.IEnumerable{Storeasy.Domain.Feedback.RejectionCase},System.Collections.Generic.IEnumerable{Storeasy.Domain.Content.ChangePlan},System.Collections.Generic.IEnumerable{Storeasy.Domain.Stores.StoreConnection},System.Collections.Generic.IEnumerable{Storeasy.Domain.Stores.StoreJob},System.Collections.Generic.IReadOnlyCollection{Storeasy.Domain.Registries.PackageAlert},System.Collections.Generic.IEnumerable{Storeasy.Domain.Eas.EasBuild},System.DateTime)">
+            <summary>
+            What needs attention, most urgent first: refused credentials and open rejections, then failures, then what waits.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Revenue.EuroRate">
+            <summary>
+            One ECB reference rate.
+            </summary>
+            <param name="Date">Rate day.</param>
+            <param name="Currency">Currency.</param>
+            <param name="PerEuro">Units of the currency per euro.</param>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.EuroRate.#ctor(System.DateOnly,System.String,System.Decimal)">
+            <summary>
+            One ECB reference rate.
+            </summary>
+            <param name="Date">Rate day.</param>
+            <param name="Currency">Currency.</param>
+            <param name="PerEuro">Units of the currency per euro.</param>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.EuroRate.Date">
+            <summary>Rate day.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.EuroRate.Currency">
+            <summary>Currency.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.EuroRate.PerEuro">
+            <summary>Units of the currency per euro.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Revenue.ExchangeRates">
+            <summary>
+            The euro foreign exchange reference rates of the European Central Bank
+            (<c>https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml</c>: <c>Cube time="YYYY-MM-DD"</c> with one
+            <c>Cube currency="USD" rate="1.0894"</c> per currency, units per euro), and conversions between any two of their
+            currencies on a day, using the latest rate day at or before it (no rates on weekends and TARGET holidays).
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Revenue.ExchangeRates.LookBackDays">
+            <summary>
+            Days a rate is looked back for.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Revenue.ExchangeRates.ReportingCurrencies">
+            <summary>
+            Currencies an organization can report in (euro and ECB reference currencies people ask for most).
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.ExchangeRates.#ctor(System.Collections.Generic.IEnumerable{Storeasy.Application.Utils.Revenue.EuroRate})">
+            <summary>
+            Rates from a list.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.ExchangeRates.Parse(System.String)">
+            <summary>
+            Parses the ECB XML.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.ExchangeRates.Convert(System.Decimal,System.String,System.String,System.DateOnly)">
+            <summary>
+            <paramref name="amount"/> of <paramref name="from"/> in <paramref name="to"/> on <paramref name="day"/>; null when a
+            rate is missing.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.ExchangeRates.Knows(System.String)">
+            <summary>
+            Whether a currency can be converted at all.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Revenue.RevenueCatProject">
+            <summary>
+            A RevenueCat project.
+            </summary>
+            <param name="Id">Project id.</param>
+            <param name="Name">Name.</param>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.RevenueCatProject.#ctor(System.String,System.String)">
+            <summary>
+            A RevenueCat project.
+            </summary>
+            <param name="Id">Project id.</param>
+            <param name="Name">Name.</param>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.RevenueCatProject.Id">
+            <summary>Project id.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.RevenueCatProject.Name">
+            <summary>Name.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Revenue.RevenueCatOverview">
+            <summary>
+            The overview metrics of a project.
+            </summary>
+            <param name="Currency">Currency of the amounts.</param>
+            <param name="Metrics">Metrics.</param>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.RevenueCatOverview.#ctor(System.String,System.Collections.Generic.List{Storeasy.Domain.JsonModels.RevenueCatMetric})">
+            <summary>
+            The overview metrics of a project.
+            </summary>
+            <param name="Currency">Currency of the amounts.</param>
+            <param name="Metrics">Metrics.</param>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.RevenueCatOverview.Currency">
+            <summary>Currency of the amounts.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.RevenueCatOverview.Metrics">
+            <summary>Metrics.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Revenue.RevenueCatResponses">
+            <summary>
+            Reads RevenueCat API v2 answers (https://www.revenuecat.com/docs/api-v2): the project list (<c>GET /v2/projects</c>:
+            <c>items[]</c> with <c>id</c> and <c>name</c>), the overview metrics (<c>GET /v2/projects/{id}/metrics/overview</c>:
+            <c>currency</c> and <c>metrics[]</c> with <c>id</c>, <c>name</c>, <c>unit</c>, <c>period</c>, <c>value</c>) and a chart
+            (<c>GET /v2/projects/{id}/charts/revenue</c>: <c>measures[]</c> and <c>values[]</c> with <c>cohort</c> in Unix seconds,
+            <c>measure</c> as the index of a measure and <c>value</c>).
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Revenue.RevenueCatResponses.Mrr">
+            <summary>
+            Metric id of monthly recurring revenue.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Revenue.RevenueCatResponses.Revenue">
+            <summary>
+            Metric id of the revenue of the last 28 days.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Revenue.RevenueCatResponses.ActiveSubscriptions">
+            <summary>
+            Metric id of active paid subscriptions.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Revenue.RevenueCatResponses.ActiveTrials">
+            <summary>
+            Metric id of active trials.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Revenue.RevenueCatResponses.NewCustomers">
+            <summary>
+            Metric id of new customers.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.RevenueCatResponses.Projects(System.String)">
+            <summary>
+            The projects of a list answer.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.RevenueCatResponses.NextPage(System.String)">
+            <summary>
+            The next page address of a list answer, or null.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.RevenueCatResponses.Overview(System.String)">
+            <summary>
+            The overview metrics.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.RevenueCatResponses.Value(System.Collections.Generic.IEnumerable{Storeasy.Domain.JsonModels.RevenueCatMetric},System.String)">
+            <summary>
+            The value of a metric, or null.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.RevenueCatResponses.DailyRevenue(System.String)">
+            <summary>
+            The daily values of the revenue measure of a chart answer, by UTC day.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.RevenueCatResponses.Day(System.DateOnly)">
+            <summary>
+            A date as RevenueCat's chart queries take it.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Revenue.RevenueReports">
+            <summary>
+            Builds the revenue report and RevenueCat figures from stored rows (pure, unit tested): every amount is converted to the
+            reporting currency on its own day; a currency without a rate is left out and named.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.RevenueReports.Build(System.Collections.Generic.IEnumerable{Storeasy.Domain.Analytics.RevenueDay},Storeasy.Application.Utils.Revenue.ExchangeRates,System.String,System.DateOnly,System.DateOnly,System.DateOnly,System.DateOnly,System.Collections.Generic.IReadOnlyDictionary{System.Int32,System.String})">
+            <summary>
+            The report of a period and its previous period.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.RevenueReports.RevenueCat(System.Collections.Generic.IEnumerable{Storeasy.Domain.Analytics.RevenueCatSnapshot},Storeasy.Application.Utils.Revenue.ExchangeRates,System.String,System.DateOnly,System.DateOnly)">
+            <summary>
+            RevenueCat figures per app: the latest overview read by the day after the period (the overview is read "now", the
+            period ends yesterday) and the chart revenue of the period,
+            converted to <paramref name="currency"/>.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.RevenueReports.Sum(System.Collections.Generic.IEnumerable{Storeasy.Application.Dtos.RevenueDtos.RevenueCatFiguresDto})">
+            <summary>
+            The sum of several apps' RevenueCat figures.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Revenue.RevenueRules">
+            <summary>
+            Rules of the revenue data: vendor numbers, reporting currencies, periods and changes.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Revenue.RevenueRules.AppleBackfillDays">
+            <summary>
+            Days of App Store daily reports read the first time.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Revenue.RevenueRules.AppleRefreshDays">
+            <summary>
+            Days of App Store daily reports read again on later runs (Apple completes reports late).
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Revenue.RevenueRules.PlayBackfillMonths">
+            <summary>
+            Monthly Play files read the first time.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Revenue.RevenueRules.MaxPeriodDays">
+            <summary>
+            Longest dashboard period.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.RevenueRules.VendorNumberPattern">
+            <remarks>
+            Pattern:<br/>
+            <code>^\d{5,12}$</code><br/>
+            Explanation:<br/>
+            <code>
+            ○ Match if at the beginning of the string.<br/>
+            ○ Match a Unicode digit atomically at least 5 and at most 12 times.<br/>
+            ○ Match if at the end of the string or if before an ending newline.<br/>
+            </code>
+            </remarks>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.RevenueRules.NormalizeVendorNumber(System.String)">
+            <summary>
+            The vendor number as stored (digits only), an empty string to clear it, or null when it is not one.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.RevenueRules.IsReportingCurrency(System.String)">
+            <summary>
+            Whether <paramref name="currency"/> is a reporting currency.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.RevenueRules.Change(System.Nullable{System.Decimal},System.Nullable{System.Decimal})">
+            <summary>
+            The change of <paramref name="current"/> against <paramref name="previous"/> as a fraction; null without a base.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.RevenueRules.Change(System.Nullable{System.Int64},System.Nullable{System.Int64})">
+            <summary>
+            The change of a count.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.RevenueRules.Period(System.DateOnly,System.Nullable{System.DateOnly},System.Nullable{System.DateOnly},System.Nullable{System.Int32})">
+            <summary>
+            The period asked for: <paramref name="from"/> to <paramref name="to"/>, or the last <paramref name="days"/> days
+            ending yesterday; and the previous period of the same length.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Revenue.SalesLine">
+            <summary>
+            One parsed sales line, before it is matched to a store record.
+            </summary>
+            <param name="Date">Sales day.</param>
+            <param name="Country">Buyer country (ISO 3166 alpha-2).</param>
+            <param name="ProductType">What was sold.</param>
+            <param name="AppExternalId">The app's store id when the line names it (Apple Identifier of an app, Play package name).</param>
+            <param name="ParentSku">The SKU of the app an in-app purchase belongs to (App Store).</param>
+            <param name="Sku">The product's SKU.</param>
+            <param name="Units">Units (refunds negative).</param>
+            <param name="CustomerCurrency">Currency the customer paid in.</param>
+            <param name="CustomerAmount">What the customers paid.</param>
+            <param name="ProceedsCurrency">Currency of the proceeds.</param>
+            <param name="ProceedsAmount">Proceeds.</param>
+            <param name="Estimated">Whether the proceeds are estimated.</param>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.SalesLine.#ctor(System.DateOnly,System.String,Storeasy.Domain.Enums.RevenueProductType,System.String,System.String,System.String,System.Int64,System.String,System.Decimal,System.String,System.Decimal,System.Boolean)">
+            <summary>
+            One parsed sales line, before it is matched to a store record.
+            </summary>
+            <param name="Date">Sales day.</param>
+            <param name="Country">Buyer country (ISO 3166 alpha-2).</param>
+            <param name="ProductType">What was sold.</param>
+            <param name="AppExternalId">The app's store id when the line names it (Apple Identifier of an app, Play package name).</param>
+            <param name="ParentSku">The SKU of the app an in-app purchase belongs to (App Store).</param>
+            <param name="Sku">The product's SKU.</param>
+            <param name="Units">Units (refunds negative).</param>
+            <param name="CustomerCurrency">Currency the customer paid in.</param>
+            <param name="CustomerAmount">What the customers paid.</param>
+            <param name="ProceedsCurrency">Currency of the proceeds.</param>
+            <param name="ProceedsAmount">Proceeds.</param>
+            <param name="Estimated">Whether the proceeds are estimated.</param>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SalesLine.Date">
+            <summary>Sales day.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SalesLine.Country">
+            <summary>Buyer country (ISO 3166 alpha-2).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SalesLine.ProductType">
+            <summary>What was sold.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SalesLine.AppExternalId">
+            <summary>The app's store id when the line names it (Apple Identifier of an app, Play package name).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SalesLine.ParentSku">
+            <summary>The SKU of the app an in-app purchase belongs to (App Store).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SalesLine.Sku">
+            <summary>The product's SKU.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SalesLine.Units">
+            <summary>Units (refunds negative).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SalesLine.CustomerCurrency">
+            <summary>Currency the customer paid in.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SalesLine.CustomerAmount">
+            <summary>What the customers paid.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SalesLine.ProceedsCurrency">
+            <summary>Currency of the proceeds.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SalesLine.ProceedsAmount">
+            <summary>Proceeds.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SalesLine.Estimated">
+            <summary>Whether the proceeds are estimated.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Revenue.SalesReports">
+            <summary>
+            Parses the stores' sales reports into <see cref="T:Storeasy.Application.Utils.Revenue.SalesLine"/>s. Columns are found by header name, so a moved column
+            still reads and a missing one fails loudly.
+            <list type="bullet">
+            <item>App Store Connect Sales and Trends, <c>SALES</c> <c>SUMMARY</c> <c>DAILY</c> (gzip, tab separated): Begin Date
+            (MM/DD/YYYY), Product Type Identifier, Units, Developer Proceeds (per unit), Customer Price, Customer Currency, Currency
+            of Proceeds, Country Code, Apple Identifier, SKU, Parent Identifier
+            (developer.apple.com/help/app-store-connect/reference/summary-sales-report). Updates (7, 7F, 7T, F7), redownloads (3,
+            3F) and restored purchases (IA3) are not sales and are skipped. Units carry the sign of a refund, so amounts are the
+            units times the absolute per unit price.</item>
+            <item>Google Play estimated sales report <c>sales/salesreport_YYYYMM.zip</c> (comma separated): Order Charged Date,
+            Financial Status, Product Type, Package ID, SKU ID, Currency of Sale, Item Price, Country of Buyer
+            (support.google.com/googleplay/android-developer/answer/6135870). Proceeds are estimated with the service fee rate.</item>
+            <item>Google Play earnings report <c>earnings/earnings_YYYYMM.zip</c>: Transaction Date (MMM D, YYYY, Pacific time),
+            Transaction Type, Product Type, Package ID, SKU ID, Buyer Country, Buyer Currency, Amount (Buyer Currency), Merchant
+            Currency, Amount (Merchant Currency). The proceeds are the sum of every line (charges, Google fees, taxes, refunds).</item>
+            </list>
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.SalesReports.AppleProductType(System.String)">
+            <summary>
+            The App Store product type of a Product Type Identifier; null for lines that are not sales (updates, redownloads,
+            restored purchases).
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.SalesReports.PlayProductType(System.String)">
+            <summary>
+            The Play product type of a report's Product Type cell (subscription, one-time product, paid app).
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.SalesReports.ParseAppleSummary(System.String)">
+            <summary>
+            Parses an App Store Connect daily summary sales report.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.SalesReports.ParsePlaySales(System.String,System.Decimal)">
+            <summary>
+            Parses a Google Play estimated sales report (the CSV inside <c>salesreport_YYYYMM.zip</c>); proceeds are estimated as
+            the item price less <paramref name="serviceFeeRate"/>.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.SalesReports.ParsePlayEarnings(System.String)">
+            <summary>
+            Parses a Google Play earnings report (the CSV inside <c>earnings_YYYYMM.zip</c>).
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.SalesReports.Combine(System.Collections.Generic.IEnumerable{Storeasy.Application.Utils.Revenue.SalesLine})">
+            <summary>
+            Adds up lines of the same day, country, product, app and currencies.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.SalesReports.ReadZip(System.Byte[])">
+            <summary>
+            The text of the first CSV file in a zip archive (the Play reports); null when there is none.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.SalesReports.PlaySalesFile(System.DateOnly)">
+            <summary>
+            The Play monthly file of a month: <c>sales/salesreport_YYYYMM.zip</c>.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.SalesReports.PlayEarningsFile(System.DateOnly)">
+            <summary>
+            The Play monthly earnings file of a month: <c>earnings/earnings_YYYYMM.zip</c>.
+            </summary>
+        </member>
         <member name="T:Storeasy.Application.Utils.Winget.WingetContent">
             <summary>
             The winget package as a store content snapshot (what the shared content reads, readiness and change plan conflict
@@ -58958,290 +60347,322 @@
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.TokenRegex_69">
+        <member name="T:System.Text.RegularExpressions.Generated.VendorNumberPattern_69">
+            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the VendorNumberPattern method.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.VendorNumberPattern_69.Instance">
+            <summary>Cached, thread-safe singleton instance.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.VendorNumberPattern_69.#ctor">
+            <summary>Initializes the instance.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.VendorNumberPattern_69.RunnerFactory">
+            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.VendorNumberPattern_69.RunnerFactory.CreateInstance">
+            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.VendorNumberPattern_69.RunnerFactory.Runner">
+            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.VendorNumberPattern_69.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.VendorNumberPattern_69.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if a possible match was found; false if no more matches are possible.</returns>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.VendorNumberPattern_69.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.TokenRegex_70">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the TokenRegex method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.TokenRegex_69.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.TokenRegex_70.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.TokenRegex_69.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.TokenRegex_70.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.TokenRegex_69.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.TokenRegex_70.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.TokenRegex_69.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.TokenRegex_70.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.TokenRegex_69.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.TokenRegex_70.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.TokenRegex_69.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.TokenRegex_70.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.TokenRegex_69.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.TokenRegex_70.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.TokenRegex_69.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.TokenRegex_70.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.ForkRegex_70">
+        <member name="T:System.Text.RegularExpressions.Generated.ForkRegex_71">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the ForkRegex method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.ForkRegex_70.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.ForkRegex_71.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.ForkRegex_70.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.ForkRegex_71.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.ForkRegex_70.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.ForkRegex_71.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.ForkRegex_70.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.ForkRegex_71.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.ForkRegex_70.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.ForkRegex_71.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.ForkRegex_70.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.ForkRegex_71.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.ForkRegex_70.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.ForkRegex_71.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.ForkRegex_70.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.ForkRegex_71.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.PackageIdentifier_71">
+        <member name="T:System.Text.RegularExpressions.Generated.PackageIdentifier_72">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the PackageIdentifier method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.PackageIdentifier_71.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.PackageIdentifier_72.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.PackageIdentifier_71.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.PackageIdentifier_72.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.PackageIdentifier_71.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.PackageIdentifier_72.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.PackageIdentifier_71.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.PackageIdentifier_72.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.PackageIdentifier_71.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.PackageIdentifier_72.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.PackageIdentifier_71.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.PackageIdentifier_72.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.PackageIdentifier_71.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.PackageIdentifier_72.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.PackageIdentifier_71.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.PackageIdentifier_72.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.PackageVersion_72">
+        <member name="T:System.Text.RegularExpressions.Generated.PackageVersion_73">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the PackageVersion method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.PackageVersion_72.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.PackageVersion_73.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.PackageVersion_72.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.PackageVersion_73.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.PackageVersion_72.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.PackageVersion_73.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.PackageVersion_72.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.PackageVersion_73.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.PackageVersion_72.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.PackageVersion_73.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.PackageVersion_72.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.PackageVersion_73.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.PackageVersion_72.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.PackageVersion_73.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.PackageVersion_72.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.PackageVersion_73.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.Locale_73">
+        <member name="T:System.Text.RegularExpressions.Generated.Locale_74">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the Locale method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.Locale_73.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.Locale_74.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.Locale_73.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.Locale_74.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.Locale_73.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.Locale_74.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.Locale_73.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.Locale_74.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.Locale_73.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.Locale_74.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.Locale_73.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.Locale_74.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.Locale_73.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.Locale_74.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.Locale_73.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.Locale_74.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.Sha256_74">
+        <member name="T:System.Text.RegularExpressions.Generated.Sha256_75">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the Sha256 method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.Sha256_74.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.Sha256_75.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.Sha256_74.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.Sha256_75.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.Sha256_74.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.Sha256_75.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.Sha256_74.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.Sha256_75.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.Sha256_74.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.Sha256_75.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.Sha256_74.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.Sha256_75.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.Sha256_74.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.Sha256_75.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.Sha256_74.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.Sha256_75.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.Url_75">
+        <member name="T:System.Text.RegularExpressions.Generated.Url_76">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the Url method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.Url_75.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.Url_76.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.Url_75.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.Url_76.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.Url_75.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.Url_76.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.Url_75.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.Url_76.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.Url_75.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.Url_76.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.Url_75.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.Url_76.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.Url_75.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.Url_76.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.Url_75.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.Url_76.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.ManifestVersion_76">
+        <member name="T:System.Text.RegularExpressions.Generated.ManifestVersion_77">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the ManifestVersion method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.ManifestVersion_76.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.ManifestVersion_77.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.ManifestVersion_76.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.ManifestVersion_77.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.ManifestVersion_76.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.ManifestVersion_77.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.ManifestVersion_76.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.ManifestVersion_77.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.ManifestVersion_76.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.ManifestVersion_77.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.ManifestVersion_76.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.ManifestVersion_77.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.ManifestVersion_76.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.ManifestVersion_77.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.ManifestVersion_76.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.ManifestVersion_77.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.OsVersion_77">
+        <member name="T:System.Text.RegularExpressions.Generated.OsVersion_78">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the OsVersion method.</summary>
         </member>
-        <member name="F:System.Text.RegularExpressions.Generated.OsVersion_77.Instance">
+        <member name="F:System.Text.RegularExpressions.Generated.OsVersion_78.Instance">
             <summary>Cached, thread-safe singleton instance.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.OsVersion_77.#ctor">
+        <member name="M:System.Text.RegularExpressions.Generated.OsVersion_78.#ctor">
             <summary>Initializes the instance.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.OsVersion_77.RunnerFactory">
+        <member name="T:System.Text.RegularExpressions.Generated.OsVersion_78.RunnerFactory">
             <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.OsVersion_77.RunnerFactory.CreateInstance">
+        <member name="M:System.Text.RegularExpressions.Generated.OsVersion_78.RunnerFactory.CreateInstance">
             <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
         </member>
-        <member name="T:System.Text.RegularExpressions.Generated.OsVersion_77.RunnerFactory.Runner">
+        <member name="T:System.Text.RegularExpressions.Generated.OsVersion_78.RunnerFactory.Runner">
             <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.OsVersion_77.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.OsVersion_78.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
             <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.OsVersion_77.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.OsVersion_78.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
             <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if a possible match was found; false if no more matches are possible.</returns>
         </member>
-        <member name="M:System.Text.RegularExpressions.Generated.OsVersion_77.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+        <member name="M:System.Text.RegularExpressions.Generated.OsVersion_78.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
             <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
             <param name="inputSpan">The text being scanned by the regular expression.</param>
             <returns>true if the regular expression matches at the current position; otherwise, false.</returns>

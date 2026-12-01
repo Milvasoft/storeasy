@@ -7,6 +7,7 @@ import {
   History,
   Images,
   Languages,
+  LayoutDashboard,
   LayoutGrid,
   List,
   MessageSquare,
@@ -31,6 +32,7 @@ import type { Dictionary } from '@/lib/i18n/en'
 // permission is hidden from roles without it (Editor and Viewer do not see connections and webhooks); an item whose
 // section is not built yet still shows, marked "coming", and opens its designed empty state.
 export type NavKey =
+  | 'dashboard'
   | 'apps'
   | 'activity'
   | 'reviews'
@@ -80,6 +82,7 @@ export const NAV: NavGroup[] = [
   {
     key: 'main',
     items: [
+      { key: 'dashboard', path: '/dashboard', icon: LayoutDashboard },
       { key: 'apps', path: '/apps', icon: LayoutGrid },
       { key: 'activity', path: '/activity', icon: Activity },
       { key: 'reviews', path: '/reviews', icon: MessageSquare, feature: 'Reviews' },
@@ -195,12 +198,12 @@ export function navItemFor(pathname: string, singleTeam = false): NavItem | null
   return (
     navGroups(singleTeam)
       .flatMap((group) => group.items)
-      .filter((item) => pathname === item.path || pathname.startsWith(`${item.path}/`)).sort(
-      (a, b) => b.path.length - a.path.length,
-    )[0] ?? null
+      .filter((item) => pathname === item.path || pathname.startsWith(`${item.path}/`))
+      .sort((a, b) => b.path.length - a.path.length)[0] ?? null
   )
 }
 
-// The first screen after sign-in: the apps list (design 5.1). A new organization sees its first-use state there, which
-// leads to the store connections.
-export const HOME_PATH = '/apps'
+// The first screen after sign-in: the organization dashboard (revenue, growth and what needs attention across every
+// app). A new organization without apps sees a link to the apps list there, whose first-use state leads to the store
+// connections.
+export const HOME_PATH = '/dashboard'

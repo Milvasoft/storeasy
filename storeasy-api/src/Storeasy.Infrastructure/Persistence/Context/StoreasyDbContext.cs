@@ -152,6 +152,36 @@ public class StoreasyDbContext(DbContextOptions options) : MilvaBulkDbContext(op
     /// EAS Submit submissions storeasy started.
     /// </summary>
     public DbSet<EasSubmission> EasSubmissions { get; set; }
+
+    /// <summary>
+    /// Daily sales of the store connections.
+    /// </summary>
+    public DbSet<RevenueDay> RevenueDays { get; set; }
+
+    /// <summary>
+    /// Sales report reading per store connection.
+    /// </summary>
+    public DbSet<RevenueFeed> RevenueFeeds { get; set; }
+
+    /// <summary>
+    /// ECB euro reference rates.
+    /// </summary>
+    public DbSet<ExchangeRate> ExchangeRates { get; set; }
+
+    /// <summary>
+    /// RevenueCat keys of the organizations.
+    /// </summary>
+    public DbSet<RevenueCatConnection> RevenueCatConnections { get; set; }
+
+    /// <summary>
+    /// RevenueCat projects linked to apps.
+    /// </summary>
+    public DbSet<RevenueCatProjectLink> RevenueCatProjectLinks { get; set; }
+
+    /// <summary>
+    /// RevenueCat metrics per app and day.
+    /// </summary>
+    public DbSet<RevenueCatSnapshot> RevenueCatSnapshots { get; set; }
 #pragma warning restore CS1591 // Missing XML comment for publicly visible type or member
 
     /// <summary>

@@ -19,7 +19,7 @@ partial class StoreasyDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261124200804_AddEasBuilds";
+    public override string LastMigrationId => "20261201114314_AddDashboardRevenue";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -105,6 +105,316 @@ partial class StoreasyDbContextModelSnapshot : ModelSnapshot
                     .IsDescending(false, true);
 
                 b.ToTable("ActivityLogs");
+            });
+
+        modelBuilder.Entity("Storeasy.Domain.Analytics.ExchangeRate", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Currency")
+                    .HasMaxLength(3)
+                    .HasColumnType("character varying(3)");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
+
+                b.Property<decimal>("PerEuro")
+                    .HasColumnType("numeric(18,6)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Date", "Currency")
+                    .IsUnique();
+
+                b.ToTable("ExchangeRates");
+            });
+
+        modelBuilder.Entity("Storeasy.Domain.Analytics.RevenueCatConnection", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTime?>("CreationDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatorUserName")
+                    .HasColumnType("text");
+
+                b.Property<byte[]>("EncryptedDataKey")
+                    .HasColumnType("bytea");
+
+                b.Property<byte[]>("EncryptedSecret")
+                    .HasColumnType("bytea");
+
+                b.Property<string>("Fingerprint")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<int>("KeyVersion")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("LastModificationDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("LastModifierUserName")
+                    .HasColumnType("text");
+
+                b.Property<DateTime?>("LastVerifiedDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("LastVerifyError")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<int>("OrganizationId")
+                    .HasColumnType("integer");
+
+                b.Property<byte>("Status")
+                    .HasColumnType("smallint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OrganizationId")
+                    .IsUnique();
+
+                b.ToTable("RevenueCatConnections");
+            });
+
+        modelBuilder.Entity("Storeasy.Domain.Analytics.RevenueCatProjectLink", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("AppId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("CreationDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatorUserName")
+                    .HasColumnType("text");
+
+                b.Property<DateTime?>("LastModificationDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("LastModifierUserName")
+                    .HasColumnType("text");
+
+                b.Property<int>("OrganizationId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("ProjectId")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("ProjectName")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("SyncError")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<DateTime?>("SyncedDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AppId")
+                    .IsUnique();
+
+                b.HasIndex("OrganizationId");
+
+                b.ToTable("RevenueCatProjectLinks");
+            });
+
+        modelBuilder.Entity("Storeasy.Domain.Analytics.RevenueCatSnapshot", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<long?>("ActiveSubscriptions")
+                    .HasColumnType("bigint");
+
+                b.Property<long?>("ActiveTrials")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("AppId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Currency")
+                    .HasMaxLength(3)
+                    .HasColumnType("character varying(3)");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
+
+                b.Property<bool>("HasOverview")
+                    .HasColumnType("boolean");
+
+                b.Property<List<RevenueCatMetric>>("Metrics")
+                    .HasColumnType("jsonb");
+
+                b.Property<decimal?>("Mrr")
+                    .HasColumnType("numeric(18,4)");
+
+                b.Property<long?>("NewCustomers")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("OrganizationId")
+                    .HasColumnType("integer");
+
+                b.Property<decimal?>("Revenue")
+                    .HasColumnType("numeric(18,4)");
+
+                b.Property<decimal?>("Revenue28Days")
+                    .HasColumnType("numeric(18,4)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AppId", "Date")
+                    .IsUnique();
+
+                b.HasIndex("OrganizationId", "Date");
+
+                b.ToTable("RevenueCatSnapshots");
+            });
+
+        modelBuilder.Entity("Storeasy.Domain.Analytics.RevenueDay", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("AppExternalId")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<int?>("AppId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Country")
+                    .HasMaxLength(2)
+                    .HasColumnType("character varying(2)");
+
+                b.Property<decimal>("CustomerAmount")
+                    .HasColumnType("numeric(18,4)");
+
+                b.Property<string>("CustomerCurrency")
+                    .HasMaxLength(3)
+                    .HasColumnType("character varying(3)");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
+
+                b.Property<bool>("Estimated")
+                    .HasColumnType("boolean");
+
+                b.Property<int>("OrganizationId")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("ProceedsAmount")
+                    .HasColumnType("numeric(18,4)");
+
+                b.Property<string>("ProceedsCurrency")
+                    .HasMaxLength(3)
+                    .HasColumnType("character varying(3)");
+
+                b.Property<byte>("ProductType")
+                    .HasColumnType("smallint");
+
+                b.Property<string>("Sku")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<byte>("Store")
+                    .HasColumnType("smallint");
+
+                b.Property<int?>("StoreAppId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("StoreConnectionId")
+                    .HasColumnType("integer");
+
+                b.Property<long>("Units")
+                    .HasColumnType("bigint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AppId", "Date");
+
+                b.HasIndex("OrganizationId", "Date");
+
+                b.HasIndex("StoreConnectionId", "Date");
+
+                b.HasIndex("StoreConnectionId", "Date", "Country", "ProductType", "AppExternalId", "Sku", "CustomerCurrency", "ProceedsCurrency", "Estimated")
+                    .IsUnique();
+
+                b.ToTable("RevenueDays");
+            });
+
+        modelBuilder.Entity("Storeasy.Domain.Analytics.RevenueFeed", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateOnly?>("EarliestDataDate")
+                    .HasColumnType("date");
+
+                b.Property<string>("LastError")
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<DateTime?>("LastFetchedDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<long?>("LastJobId")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTime?>("LastSucceededDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateOnly?>("LatestDataDate")
+                    .HasColumnType("date");
+
+                b.Property<int>("OrganizationId")
+                    .HasColumnType("integer");
+
+                b.Property<byte>("Status")
+                    .HasColumnType("smallint");
+
+                b.Property<byte>("Store")
+                    .HasColumnType("smallint");
+
+                b.Property<int>("StoreConnectionId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OrganizationId");
+
+                b.HasIndex("StoreConnectionId")
+                    .IsUnique();
+
+                b.ToTable("RevenueFeeds");
             });
 
         modelBuilder.Entity("Storeasy.Domain.Analytics.StoreMetric", b =>
@@ -3811,6 +4121,10 @@ partial class StoreasyDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(100)
                     .HasColumnType("character varying(100)");
 
+                b.Property<string>("ReportingCurrency")
+                    .HasMaxLength(3)
+                    .HasColumnType("character varying(3)");
+
                 b.Property<string>("Slug")
                     .HasMaxLength(60)
                     .HasColumnType("character varying(60)");
@@ -4981,6 +5295,10 @@ partial class StoreasyDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<byte>("Store")
                     .HasColumnType("smallint");
+
+                b.Property<string>("VendorNumber")
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
 
                 b.HasKey("Id");
 

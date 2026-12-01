@@ -591,6 +591,16 @@ public static class MessageKey
     public const string GlobalPackageGroup = "Global.PackageGroup";
     public const string PackageGroupNotFound = nameof(PackageGroupNotFound);
     public const string PackageGroupNameTaken = nameof(PackageGroupNameTaken);
+    public const string RevenueCatKeyInvalid = nameof(RevenueCatKeyInvalid);
+    public const string RevenueCatKeyRejected = nameof(RevenueCatKeyRejected);
+    public const string RevenueCatUnreachable = nameof(RevenueCatUnreachable);
+    public const string RevenueCatConnectionMissing = nameof(RevenueCatConnectionMissing);
+    public const string RevenueCatProjectNotFound = nameof(RevenueCatProjectNotFound);
+    public const string VendorNumberAppleOnly = nameof(VendorNumberAppleOnly);
+    public const string VendorNumberInvalid = nameof(VendorNumberInvalid);
+    public const string ReportingCurrencyInvalid = nameof(ReportingCurrencyInvalid);
+    public const string GlobalRevenueCatConnection = "Global.RevenueCatConnection";
+    public const string GlobalDashboard = "Global.Dashboard";
     public const string ExpoTokenInvalid = nameof(ExpoTokenInvalid);
     public const string ExpoTokenRejected = nameof(ExpoTokenRejected);
     public const string ExpoUnreachable = nameof(ExpoUnreachable);
