@@ -20,12 +20,17 @@ public sealed class RevenueGateway(StoreApiClient client, RevenueOptions options
     private readonly StoreApiClient _client = client;
     private readonly RevenueOptions _options = options;
 
+    /// <summary>
+    /// Accept header App Store Connect requires for sales and finance report downloads.
+    /// </summary>
+    public const string AppleReportAccept = "application/a-gzip";
+
     /// <inheritdoc/>
     public async Task<string> ReadAppleSalesAsync(string secretJson, string vendorNumber, DateOnly day, CancellationToken cancellationToken)
     {
         var url = $"{StoreEventsGateway.AppleBase}/v1/salesReports?filter[frequency]=DAILY&filter[reportType]=SALES&filter[reportSubType]=SUMMARY"
                   + $"&filter[vendorNumber]={Uri.EscapeDataString(vendorNumber)}&filter[reportDate]={day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}&filter[version]=1_0";
-        var bytes = await _client.BytesOrNotFoundAsync(url, _client.AppleToken(secretJson), StoreMetricsGateway.MaxFileBytes, cancellationToken);
+        var bytes = await _client.BytesOrNotFoundAsync(url, _client.AppleToken(secretJson), StoreMetricsGateway.MaxFileBytes, cancellationToken, AppleReportAccept);
 
         return bytes == null ? null : StoreMetricsGateway.Inflate(bytes);
     }

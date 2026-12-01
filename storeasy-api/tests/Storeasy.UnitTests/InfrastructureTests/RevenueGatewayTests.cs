@@ -1,0 +1,62 @@
+﻿using FluentAssertions;
+using Moq;
+using Storeasy.Application.Utils.Models;
+using Storeasy.Infrastructure.Revenue;
+using Storeasy.Infrastructure.StoreClients;
+using Storeasy.Infrastructure.Stores;
+using Storeasy.UnitTests.TestSupport;
+using System.IO.Compression;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+
+namespace Storeasy.UnitTests.InfrastructureTests;
+
+[Trait("Infrastructure Unit Tests", "Revenue reads against fake HTTP: the App Store Connect sales report request.")]
+public class RevenueGatewayTests
+{
+    private static string AppleSecret()
+    {
+        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+
+        return JsonSerializer.Serialize(new { issuerId = "57246542-96fe-1a63-e053-0824d011072a", keyId = "ABC123DEFG", privateKey = key.ExportPkcs8PrivateKeyPem() });
+    }
+
+    private static byte[] Gzip(string text)
+    {
+        using var output = new MemoryStream();
+
+        using (var zip = new GZipStream(output, CompressionLevel.Fastest))
+            zip.Write(Encoding.UTF8.GetBytes(text));
+
+        return output.ToArray();
+    }
+
+    [Fact]
+    public async Task ReadAppleSales_ShouldAskForTheGzipReportLikeAppStoreConnectRequires()
+    {
+        // Arrange: like App Store Connect, the fake answers 406 unless Accept is application/a-gzip.
+        HttpRequestMessage seen = null;
+        var handler = new FakeHandler(request =>
+        {
+            seen = request;
+
+            return request.Headers.Accept.Any(a => a.MediaType == "application/a-gzip")
+                ? new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(Gzip("Provider\tSKU\nAPPLE\tsku-1\n")) }
+                : new HttpResponseMessage(HttpStatusCode.NotAcceptable) { Content = new StringContent("""{"errors":[{"detail":"The provided Accept header is not supported for this request"}]}""") };
+        });
+        var factory = new Mock<IHttpClientFactory>();
+        factory.Setup(f => f.CreateClient(StoreGateway.HttpClientName)).Returns(() => new HttpClient(handler, disposeHandler: false));
+        var gateway = new RevenueGateway(new StoreApiClient(factory.Object, TimeProvider.System), new RevenueOptions());
+
+        // Act
+        var report = await gateway.ReadAppleSalesAsync(AppleSecret(), "91222928", new DateOnly(2026, 11, 30), TestContext.Current.CancellationToken);
+
+        // Assert
+        report.Should().Contain("sku-1");
+        seen.RequestUri.AbsolutePath.Should().Be("/v1/salesReports");
+        seen.RequestUri.Query.Should().Contain("filter[vendorNumber]=91222928").And.Contain("filter[reportDate]=2026-11-30");
+        seen.Headers.Authorization.Scheme.Should().Be("Bearer");
+    }
+}

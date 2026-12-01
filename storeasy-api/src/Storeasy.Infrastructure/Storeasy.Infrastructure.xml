@@ -4463,6 +4463,11 @@
             <param name="client"></param>
             <param name="options"></param>
         </member>
+        <member name="F:Storeasy.Infrastructure.Revenue.RevenueGateway.AppleReportAccept">
+            <summary>
+            Accept header App Store Connect requires for sales and finance report downloads.
+            </summary>
+        </member>
         <member name="M:Storeasy.Infrastructure.Revenue.RevenueGateway.ReadAppleSalesAsync(System.String,System.String,System.DateOnly,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
@@ -6401,10 +6406,11 @@
             Returns the <c>data</c> items and the <c>included</c> items of every page.
             </summary>
         </member>
-        <member name="M:Storeasy.Infrastructure.StoreClients.StoreApiClient.BytesOrNotFoundAsync(System.String,System.String,System.Int64,System.Threading.CancellationToken)">
+        <member name="M:Storeasy.Infrastructure.StoreClients.StoreApiClient.BytesOrNotFoundAsync(System.String,System.String,System.Int64,System.Threading.CancellationToken,System.String)">
             <summary>
             Downloads a file (a report) as bytes; null when the answer is 404. <paramref name="token"/> is sent as a bearer
-            token when given (presigned addresses need none). At most <paramref name="maxBytes"/> are read.
+            token when given (presigned addresses need none). At most <paramref name="maxBytes"/> are read. <paramref name="accept"/>
+            is sent as the Accept header when given (App Store Connect sales reports answer 406 without <c>application/a-gzip</c>).
             </summary>
         </member>
         <member name="M:Storeasy.Infrastructure.StoreClients.StoreApiClient.Items(System.Text.Json.JsonElement,System.String)">
