@@ -38,13 +38,13 @@ test('takes the root user to the one-step create-team screen, then into the app'
   await page.getByRole('button', { name: 'Oluştur ve devam et' }).click()
   // The next step is the store connection; it can wait.
   await page.getByRole('button', { name: 'Sonra yap' }).click()
-  await expect(page).toHaveURL(/\/apps$/)
+  await expect(page).toHaveURL(/\/dashboard$/)
   await expect(sidebar(page).getByRole('group', { name: `Takım: ${TEAM}` })).toBeVisible()
 })
 
 test('opens the page of every sidebar link for the upgraded install', async ({ page }) => {
   await signIn(page, root() as never)
-  await expect(page).toHaveURL(/\/apps$/)
+  await expect(page).toHaveURL(/\/dashboard$/)
 
   await expectEverySidebarLinkToOpenItsPage(page)
 })

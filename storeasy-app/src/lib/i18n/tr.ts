@@ -338,6 +338,7 @@ export const tr: Dictionary = {
       system: 'Sistem',
     },
     team: 'Takım',
+    dashboard: 'Pano',
     apps: 'Uygulamalar',
     activity: 'Canlı akış',
     reviews: 'Yorumlar',
@@ -1095,6 +1096,8 @@ export const tr: Dictionary = {
       registrySync: 'Paket depoları senkronu',
       registryPlanApply: 'Kayıt defteri planını uygula',
       easSync: 'EAS derlemelerini eşitle',
+      syncRevenue: 'Satış raporlarını oku',
+      syncRevenueCat: 'RevenueCat ölçümlerini oku',
     },
     state: {
       queued: 'Kuyrukta',
@@ -1372,6 +1375,11 @@ export const tr: Dictionary = {
       easSubmissionFailed: 'EAS gönderimi başarısız',
       easReviewPlanPrepared: 'İnceleme planı hazırlandı',
       easChainSaved: 'EAS varsayılanları kaydedildi',
+      vendorNumberUpdated: 'Satıcı numarası güncellendi',
+      reportingCurrencyUpdated: 'Raporlama para birimi güncellendi',
+      revenueCatConnectionSaved: 'RevenueCat anahtarı kaydedildi',
+      revenueCatConnectionRemoved: 'RevenueCat anahtarı kaldırıldı',
+      revenueCatProjectLinked: 'RevenueCat projesi bağlandı',
     },
   },
 }

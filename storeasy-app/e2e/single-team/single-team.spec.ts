@@ -40,8 +40,8 @@ test('runs the first setup with the code from the API log and lands in the app a
   await form.getByLabel('Kurulum kodu').fill(code.replace(/-/g, '').toLowerCase())
   await form.getByRole('button', { name: 'Kurulumu bitir' }).click()
 
-  await expect(page).toHaveURL(/\/apps$/)
-  await expect(page.getByRole('heading', { level: 1, name: 'Uygulamalar' })).toBeVisible()
+  await expect(page).toHaveURL(/\/dashboard$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Pano' })).toBeVisible()
   await expect(sidebar(page).getByRole('group', { name: `Takım: ${TEAM}` })).toBeVisible()
   await expect(sidebar(page).getByText('Sahip', { exact: true })).toBeVisible()
 
@@ -149,7 +149,7 @@ test('invites a member by e-mail who creates an account from the invitation and 
     await memberPage.getByRole('button', { name: 'Hesap oluştur' }).click()
 
     // The member lands in the team (verified by the invitation, nothing else to do).
-    await expect(memberPage).toHaveURL(/\/apps/, { timeout: 30_000 })
+    await expect(memberPage).toHaveURL(/\/dashboard/, { timeout: 30_000 })
     await expect(sidebar(memberPage).getByRole('group', { name: `Takım: ${TEAM}` })).toBeVisible()
     await expect(sidebar(memberPage).getByText('Sistem', { exact: true })).toHaveCount(0)
   } finally {

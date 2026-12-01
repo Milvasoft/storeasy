@@ -44,7 +44,7 @@ describe('first run setup (single team)', () => {
     await user.type(screen.getByLabelText('Takım adı'), 'Kuzey Lab')
     await user.click(screen.getByRole('button', { name: 'Kurulumu bitir' }))
 
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/apps'))
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/dashboard'))
     expect(lastRequestTo('/System/setup')?.body).toEqual({
       SetupCode: 'abcd-efgh-jkmn',
       Name: 'Deniz',

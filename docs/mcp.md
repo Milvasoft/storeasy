@@ -115,6 +115,7 @@ store. The full list with input schemas comes from the server (`tools/list`); th
 | Package intake | 5 | `artifacts_summary`, `artifacts_sessions`, `artifacts_session_get`, `artifacts_deliver_held`, `delivery_rules_get` |
 | Reviews | 9 | `reviews_list`, `reviews_sync`, `reviews_reply_draft`, `reviews_reply`, `reviews_saved_replies` |
 | Store page performance | 5 | `aso_metrics_get`, `aso_metrics_summary`, `aso_metrics_feeds`, `aso_metrics_sync`, `aso_analytics_enable` |
+| Dashboard and revenue | 6 | `dashboard_get`, `revenue_get`, `revenue_sources_get`, `revenuecat_projects_list`, `revenuecat_project_link`, `revenue_sync` (the same permissions as the web; revenue comes from the store sales reports, RevenueCat figures are returned apart and never added to it; the RevenueCat key is never handled by MCP, [dashboard.md](dashboard.md)) |
 | Impact of changes (before and after) | 3 | `aso_impact_events`, `aso_impact_get`, `aso_impact_recent` |
 | Rejections | 9 | `rejections_list`, `rejections_get`, `rejections_paste_text`, `rejections_checklist_update`, `rejections_reply_draft`, `rejections_close` |
 | TestFlight | 12 | `testflight_groups`, `testflight_testers_update`, `testflight_add_build`, `testflight_what_to_test`, `testflight_beta_review` |

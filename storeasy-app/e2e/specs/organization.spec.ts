@@ -37,7 +37,7 @@ test('invites a member who accepts from the e-mail, then manages roles, settings
   await expect(inviteePage.getByRole('heading', { name: `Join ${organization.name}` })).toBeVisible()
   await inviteePage.getByRole('button', { name: 'Join' }).click()
   await expect(inviteePage.getByText('You joined the organization')).toBeVisible()
-  await expect(inviteePage).toHaveURL(/\/apps/)
+  await expect(inviteePage).toHaveURL(/\/dashboard/)
 
   // The owner sees the new member and makes them an admin.
   await page.reload()
