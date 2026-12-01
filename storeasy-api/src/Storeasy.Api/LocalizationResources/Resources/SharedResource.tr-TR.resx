@@ -6247,4 +6247,85 @@ Maksimum dosya boyutu:
   <data name="AuditAction.EasChainSaved" xml:space="preserve">
     <value>EAS varsayılanları kaydedildi</value>
   </data>
+  <data name="RevenueCatKeyInvalid" xml:space="preserve">
+    <value>RevenueCat gizli API anahtarının (v2) kendisini yapıştırın (boşluksuz, en çok 500 karakter).</value>
+  </data>
+  <data name="RevenueCatKeyRejected" xml:space="preserve">
+    <value>RevenueCat anahtarı reddetti. Projelere, grafiklere ve metriklere okuma izni olan gizli bir API anahtarı (v2) kullanın.</value>
+  </data>
+  <data name="RevenueCatUnreachable" xml:space="preserve">
+    <value>RevenueCat'e ulaşılamadı. Daha sonra tekrar deneyin.</value>
+  </data>
+  <data name="RevenueCatConnectionMissing" xml:space="preserve">
+    <value>Önce bir RevenueCat anahtarı ekleyin.</value>
+  </data>
+  <data name="RevenueCatProjectNotFound" xml:space="preserve">
+    <value>RevenueCat projesi bu anahtarla bulunamadı.</value>
+  </data>
+  <data name="VendorNumberAppleOnly" xml:space="preserve">
+    <value>Satıcı numarası bir App Store Connect bağlantısına aittir.</value>
+  </data>
+  <data name="VendorNumberInvalid" xml:space="preserve">
+    <value>Satıcı numarasını yalnız rakamlarla girin (App Store Connect, Payments and Financial Reports).</value>
+  </data>
+  <data name="ReportingCurrencyInvalid" xml:space="preserve">
+    <value>Sunulan raporlama para birimlerinden birini seçin.</value>
+  </data>
+  <data name="Global.RevenueCatConnection" xml:space="preserve">
+    <value>RevenueCat anahtarı</value>
+  </data>
+  <data name="Global.Dashboard" xml:space="preserve">
+    <value>Pano</value>
+  </data>
+  <data name="RevenueProductType" xml:space="preserve">
+    <value>Ürün türü</value>
+  </data>
+  <data name="RevenueProductType.App" xml:space="preserve">
+    <value>Uygulama</value>
+  </data>
+  <data name="RevenueProductType.InApp" xml:space="preserve">
+    <value>Uygulama içi satın alma</value>
+  </data>
+  <data name="RevenueProductType.Subscription" xml:space="preserve">
+    <value>Abonelik</value>
+  </data>
+  <data name="RevenueProductType.Other" xml:space="preserve">
+    <value>Diğer</value>
+  </data>
+  <data name="AuditAction.VendorNumberUpdated" xml:space="preserve">
+    <value>Satıcı numarası güncellendi</value>
+  </data>
+  <data name="AuditAction.ReportingCurrencyUpdated" xml:space="preserve">
+    <value>Raporlama para birimi güncellendi</value>
+  </data>
+  <data name="AuditAction.RevenueCatConnectionSaved" xml:space="preserve">
+    <value>RevenueCat anahtarı kaydedildi</value>
+  </data>
+  <data name="AuditAction.RevenueCatConnectionRemoved" xml:space="preserve">
+    <value>RevenueCat anahtarı kaldırıldı</value>
+  </data>
+  <data name="AuditAction.RevenueCatProjectLinked" xml:space="preserve">
+    <value>RevenueCat projesi bağlandı</value>
+  </data>
+  <data name="StoreJobKind.SyncRevenue" xml:space="preserve">
+    <value>Geliri eşitle</value>
+  </data>
+  <data name="StoreJobKind.SyncRevenueCat" xml:space="preserve">
+    <value>RevenueCat'i eşitle</value>
+  </data>
+  <data name="Global.RevenueDay" xml:space="preserve">
+    <value>Gelir günü</value>
+  </data>
+  <data name="Global.ExchangeRate" xml:space="preserve">
+    <value>Döviz kuru</value>
+  </data>
+  <data name="Global.RevenueCatProjectLink" xml:space="preserve">
+    <value>RevenueCat proje bağlantısı</value>
+  </data>
+  <data name="Global.RevenueCatSnapshot" xml:space="preserve">
+    <value>RevenueCat metrikleri</value>
+  </data>
+  <data name="Global.RevenueFeed" xml:space="preserve">
+    <value>Satış raporu okuma</value>
+  </data>
 </root>

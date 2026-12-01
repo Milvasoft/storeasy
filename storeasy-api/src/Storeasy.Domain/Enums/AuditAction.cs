@@ -724,4 +724,24 @@ public enum AuditAction : short
     /// <summary>The app's after build defaults were saved.</summary>
     [Description("EAS defaults saved")]
     EasChainSaved = 542,
+
+    /// <summary>An App Store Connect connection's vendor number (for sales reports) was set or cleared.</summary>
+    [Description("Vendor number updated")]
+    VendorNumberUpdated = 550,
+
+    /// <summary>The organization's reporting currency was changed.</summary>
+    [Description("Reporting currency updated")]
+    ReportingCurrencyUpdated = 551,
+
+    /// <summary>The organization's RevenueCat key was saved or replaced (fingerprint only).</summary>
+    [Description("RevenueCat key saved")]
+    RevenueCatConnectionSaved = 552,
+
+    /// <summary>The organization's RevenueCat key was removed.</summary>
+    [Description("RevenueCat key removed")]
+    RevenueCatConnectionRemoved = 553,
+
+    /// <summary>An app was linked to a RevenueCat project, or unlinked.</summary>
+    [Description("RevenueCat project linked")]
+    RevenueCatProjectLinked = 554,
 }

@@ -57,6 +57,12 @@ using Storeasy.Application.Features.AsoKeywords.ResearchAsoKeywords;
 using Storeasy.Application.Features.AsoKeywords.SuggestAsoKeywordSeeds;
 using Storeasy.Application.Features.AsoKeywords.TrackAsoKeywords;
 using Storeasy.Application.Features.AsoKeywords.UntrackAsoKeywords;
+using Storeasy.Application.Features.Dashboard.GetDashboard;
+using Storeasy.Application.Features.Dashboard.GetRevenue;
+using Storeasy.Application.Features.Dashboard.GetRevenueSources;
+using Storeasy.Application.Features.Dashboard.GetRevenueCatProjects;
+using Storeasy.Application.Features.Dashboard.LinkRevenueCatProject;
+using Storeasy.Application.Features.Dashboard.SyncRevenue;
 using Storeasy.Application.Features.Eas.CancelEasBuild;
 using Storeasy.Application.Features.Eas.GetEasApp;
 using Storeasy.Application.Features.Eas.GetEasBuild;
@@ -248,6 +254,13 @@ public static class McpToolCatalog
     private static List<McpToolDefinition> PlainTools() =>
     [
         // Apps and overview
+        Read<GetDashboardQuery>("dashboard_get", "The organization dashboard of a period (days 7, 30, 90, or from and to), compared with the previous period of the same length: revenue (proceeds from the App Store and Google Play sales reports, in the organization's reporting currency; Play proceeds are estimated until the month's earnings report), units, downloads, page views, conversion, average rating and new reviews, RevenueCat figures shown apart (MRR, active subscriptions and trials, never added to the store revenue), daily revenue and downloads per app, one row per app (revenue, downloads, rating, version state per store, open rejections, last release) and what needs attention (refused or expiring credentials, open rejections, failed jobs and EAS builds, plans waiting for approval, compliance deadlines of the next 30 days, package alerts)."),
+        Read<GetRevenueQuery>("revenue_get", "The revenue of a period from the stores' sales reports: proceeds and sales in the reporting currency, units, the change against the previous period, daily, by country, product type (App, InApp, Subscription, Other), app and store, and RevenueCat's figures apart. Filters: appId, store, country (ISO 3166 alpha-2), productType, from and to or days. Currencies without an ECB rate are named and left out."),
+        Read<GetRevenueSourcesQuery>("revenue_sources_get", "The revenue sources: each store connection's sales report reading (App Store vendor number, Play reports bucket, state, latest day read, error; the Microsoft Store has no sales API), the RevenueCat key's fingerprint and project links, the reporting currency."),
+        Read<GetRevenueCatProjectsQuery>("revenuecat_projects_list", "The RevenueCat projects the organization's key reaches, with the app each is linked to and when its metrics were last read."),
+        Write<LinkRevenueCatProjectCommand>("revenuecat_project_link", "Links an app (appId) to a RevenueCat project (projectId from revenuecat_projects_list), or unlinks it with an empty projectId, and queues a read of its metrics. EditContent permission."),
+        Write<SyncRevenueCommand>("revenue_sync", "Queues a read of the sales reports (and RevenueCat when a key is set) now; the schedule reads them daily. Returns the job ids."),
+
         Read<GetAppsOverviewQuery>("apps_summary", "One call summary of every app in both stores: state, version, readiness and what is missing."),
         Read<GetAppListQuery>("apps_list", "Lists the organization's apps with their store records (App Store Connect app id, Play package)."),
         Read<GetAppDetailQuery>("apps_get", "Reads one app with its store records, profile and builds summary."),

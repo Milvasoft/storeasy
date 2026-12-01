@@ -1,0 +1,25 @@
+﻿namespace Storeasy.Application.Interfaces;
+
+/// <summary>
+/// Reads the raw sales reports with the store connections' existing credentials, and the ECB reference rates. Failures
+/// throw <c>StoreCallException</c> (401 and 403: the key lacks the role or the bucket access).
+/// </summary>
+public interface IRevenueGateway
+{
+    /// <summary>
+    /// App Store Connect <c>GET /v1/salesReports</c> (<c>SALES</c>, <c>SUMMARY</c>, <c>DAILY</c>, version <c>1_0</c>) of one
+    /// day as text; null when Apple has no sales for the day (404).
+    /// </summary>
+    Task<string> ReadAppleSalesAsync(string secretJson, string vendorNumber, DateOnly day, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// A file of the Play reports bucket (<c>sales/salesreport_YYYYMM.zip</c>, <c>earnings/earnings_YYYYMM.zip</c>); null when
+    /// it does not exist.
+    /// </summary>
+    Task<byte[]> ReadPlayFileAsync(string secretJson, string bucket, string objectName, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The ECB reference rates of the last 90 days (XML).
+    /// </summary>
+    Task<string> ReadEuroRatesAsync(CancellationToken cancellationToken);
+}

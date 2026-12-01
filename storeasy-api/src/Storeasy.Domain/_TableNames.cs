@@ -98,5 +98,11 @@ public static class TableNames
     public const string EasProjectLinks = nameof(EasProjectLinks);
     public const string EasBuilds = nameof(EasBuilds);
     public const string EasSubmissions = nameof(EasSubmissions);
+    public const string RevenueDays = nameof(RevenueDays);
+    public const string RevenueFeeds = nameof(RevenueFeeds);
+    public const string ExchangeRates = nameof(ExchangeRates);
+    public const string RevenueCatConnections = nameof(RevenueCatConnections);
+    public const string RevenueCatProjectLinks = nameof(RevenueCatProjectLinks);
+    public const string RevenueCatSnapshots = nameof(RevenueCatSnapshots);
 }
 #pragma warning restore CS1591 // Missing XML comment for publicly visible type or member

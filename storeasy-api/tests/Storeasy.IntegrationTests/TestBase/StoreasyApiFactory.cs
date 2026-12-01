@@ -123,6 +123,16 @@ public class StoreasyApiFactory : WebApplicationFactory<IApiMarker>, IAsyncLifet
     public FakeStoreMetricsGateway StoreMetrics { get; } = new();
 
     /// <summary>
+    /// The sales reports and ECB rates revenue reads.
+    /// </summary>
+    public FakeRevenueGateway Revenue { get; } = new();
+
+    /// <summary>
+    /// RevenueCat as revenue reads it.
+    /// </summary>
+    public FakeRevenueCat RevenueCat { get; } = new();
+
+    /// <summary>
     /// The official pages the rule watcher reads.
     /// </summary>
     public FakeRuleSourceFetcher RulePages { get; } = new();
@@ -317,6 +327,10 @@ public class StoreasyApiFactory : WebApplicationFactory<IApiMarker>, IAsyncLifet
             services.AddSingleton<ITestFlightGateway>(StoreEvents);
             services.RemoveAll<IStoreMetricsGateway>();
             services.AddSingleton<IStoreMetricsGateway>(StoreMetrics);
+            services.RemoveAll<IRevenueGateway>();
+            services.AddSingleton<IRevenueGateway>(Revenue);
+            services.RemoveAll<IRevenueCatApi>();
+            services.AddSingleton<IRevenueCatApi>(RevenueCat);
             services.RemoveAll<IRuleSourceFetcher>();
             services.AddSingleton<IRuleSourceFetcher>(RulePages);
             services.RemoveAll<IHostResolver>();

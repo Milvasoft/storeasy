@@ -26,17 +26,8 @@ public class GetOrganizationComplianceQueryHandler(IStoreContentService contentS
     /// <inheritdoc/>
     public async Task<Response<List<ComplianceItemDto>>> Handle(GetOrganizationComplianceQuery request, CancellationToken cancellationToken)
     {
-        var records = await _contentService.GetStoreAppsAsync(request.OrganizationId, null, cancellationToken);
-        var steps = await _readinessService.GetStepsAsync(request.OrganizationId, null, cancellationToken);
         var today = DateOnly.FromDateTime(_timeProvider.GetUtcNow().UtcDateTime);
-        var language = System.Globalization.CultureInfo.CurrentUICulture.Name;
 
-        return Response<List<ComplianceItemDto>>.Success([.. records.SelectMany(r => ComplianceTimeline.Evaluate(r, _contentService.Subject(r, null), _rulesCatalog.Current, steps.GetValueOrDefault((r.AppId, r.Store)) ?? [], today, language))
-                                                                    .Where(i => i.DueDate != null)
-                                                                    .Where(i => request.From == null || i.DueDate >= request.From)
-                                                                    .Where(i => request.To == null || i.DueDate <= request.To)
-                                                                    .Where(i => !request.OpenOnly || i.Status != ComplianceStatus.Done)
-                                                                    .OrderBy(i => i.DueDate)
-                                                                    .ThenBy(i => i.AppName)]);
+        return Response<List<ComplianceItemDto>>.Success(await OrganizationCompliance.ListAsync(_contentService, _readinessService, _rulesCatalog, request.OrganizationId, today, request.From, request.To, request.OpenOnly, cancellationToken));
     }
 }

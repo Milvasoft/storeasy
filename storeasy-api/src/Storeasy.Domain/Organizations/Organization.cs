@@ -57,6 +57,12 @@ public class Organization : FullAuditableEntity<int>
     public string DefaultLocale { get; set; }
 
     /// <summary>
+    /// ISO 4217 currency the dashboard reports revenue in (USD by default).
+    /// </summary>
+    [MaxLength(3)]
+    public string ReportingCurrency { get; set; } = "USD";
+
+    /// <summary>
     /// Object key of the organization's logo in the file storage (a square PNG written by the API, see
     /// <see cref="OrganizationLogoRules"/>); null when the organization has no logo and shows its initial. Every upload
     /// gets a fresh key, so a new logo never hides behind a cached old one.

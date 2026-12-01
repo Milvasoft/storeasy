@@ -1520,6 +1520,102 @@
             <param name="cancellation"></param>
             <returns></returns>
         </member>
+        <member name="T:Storeasy.Api.Controllers.DashboardController">
+            <summary>
+            The organization dashboard (docs/dashboard.md) and revenue: the stores' sales reports read with the existing
+            connections, RevenueCat metrics, the reporting currency and the vendor numbers. Read only towards the stores and
+            RevenueCat.
+            </summary>
+            <param name="mediator"></param>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.DashboardController.#ctor(MediatR.IMediator)">
+            <summary>
+            The organization dashboard (docs/dashboard.md) and revenue: the stores' sales reports read with the existing
+            connections, RevenueCat metrics, the reporting currency and the vendor numbers. Read only towards the stores and
+            RevenueCat.
+            </summary>
+            <param name="mediator"></param>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.DashboardController.GetDashboardAsync(Storeasy.Application.Features.Dashboard.GetDashboard.GetDashboardQuery,System.Threading.CancellationToken)">
+            <summary>
+            The organization dashboard of a period.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.DashboardController.GetRevenueAsync(Storeasy.Application.Features.Dashboard.GetRevenue.GetRevenueQuery,System.Threading.CancellationToken)">
+            <summary>
+            The revenue report of a period, filtered by app, store, country and product type.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.DashboardController.GetSourcesAsync(Storeasy.Application.Features.Dashboard.GetRevenueSources.GetRevenueSourcesQuery,System.Threading.CancellationToken)">
+            <summary>
+            The organization's revenue sources and their state.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.DashboardController.SyncAsync(Storeasy.Application.Features.Dashboard.SyncRevenue.SyncRevenueCommand,System.Threading.CancellationToken)">
+            <summary>
+            Queues a read of the sales reports and RevenueCat now.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.DashboardController.SetVendorNumberAsync(Storeasy.Application.Features.Dashboard.SetVendorNumber.SetVendorNumberCommand,System.Threading.CancellationToken)">
+            <summary>
+            Sets or clears an App Store Connect connection's vendor number.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.DashboardController.SetCurrencyAsync(Storeasy.Application.Features.Dashboard.SetReportingCurrency.SetReportingCurrencyCommand,System.Threading.CancellationToken)">
+            <summary>
+            Sets the organization's reporting currency.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.DashboardController.SaveRevenueCatAsync(Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommand,System.Threading.CancellationToken)">
+            <summary>
+            Saves or replaces the RevenueCat key after RevenueCat listed its projects.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.DashboardController.RemoveRevenueCatAsync(Storeasy.Application.Features.Dashboard.RemoveRevenueCatConnection.RemoveRevenueCatConnectionCommand,System.Threading.CancellationToken)">
+            <summary>
+            Removes the RevenueCat key and the project links.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.DashboardController.GetRevenueCatProjectsAsync(Storeasy.Application.Features.Dashboard.GetRevenueCatProjects.GetRevenueCatProjectsQuery,System.Threading.CancellationToken)">
+            <summary>
+            The RevenueCat projects the key reaches.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.DashboardController.LinkRevenueCatProjectAsync(Storeasy.Application.Features.Dashboard.LinkRevenueCatProject.LinkRevenueCatProjectCommand,System.Threading.CancellationToken)">
+            <summary>
+            Links an app to a RevenueCat project, or unlinks it.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
         <member name="T:Storeasy.Api.Controllers.DeveloperController">
             <summary>
             Developer endpoints. They run only when <c>MILVA_ENV</c> is exactly <c>dev</c> (404 in <c>test</c>, <c>prod</c> and any
@@ -5099,6 +5195,18 @@
             <inheritdoc />
         </member>
         <member name="M:Storeasy.Api.Migrations._20261124200804_AddEasBuilds.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Storeasy.Api.Migrations._20261201114314_AddDashboardRevenue">
+            <inheritdoc />
+        </member>
+        <member name="M:Storeasy.Api.Migrations._20261201114314_AddDashboardRevenue.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Storeasy.Api.Migrations._20261201114314_AddDashboardRevenue.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Storeasy.Api.Migrations._20261201114314_AddDashboardRevenue.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
             <inheritdoc />
         </member>
         <member name="T:Storeasy.Api.Migrations.MigrationHostedService">
