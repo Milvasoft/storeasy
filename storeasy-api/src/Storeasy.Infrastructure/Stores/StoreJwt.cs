@@ -16,12 +16,19 @@ public static class StoreJwt
     public static readonly TimeSpan AppleTokenLifetime = TimeSpan.FromSeconds(1140);
 
     /// <summary>
+    /// How far an App Store Connect token's issue time is set back to absorb clock differences with Apple.
+    /// </summary>
+    public static readonly TimeSpan AppleClockSkew = TimeSpan.FromSeconds(60);
+
+    /// <summary>
     /// Creates an App Store Connect API token.
     /// </summary>
     public static string CreateAppleToken(AppleCredentials credentials, DateTimeOffset now)
     {
         var header = new Dictionary<string, object> { ["alg"] = "ES256", ["kid"] = credentials.KeyId, ["typ"] = "JWT" };
-        var issuedAt = now.ToUnixTimeSeconds();
+        // Backdated so a server clock slightly ahead of Apple's does not make the token "issued in the future" (an
+        // intermittent 401); exp - iat stays under Apple's 20 minute limit.
+        var issuedAt = now.ToUnixTimeSeconds() - (long)AppleClockSkew.TotalSeconds;
         var claims = new Dictionary<string, object>
         {
             ["iss"] = credentials.IssuerId,

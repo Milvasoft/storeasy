@@ -141,6 +141,8 @@ public class StoreGatewayTests
         payload.GetProperty("iss").GetString().Should().Be(_issuerId);
         payload.GetProperty("aud").GetString().Should().Be("appstoreconnect-v1");
         (payload.GetProperty("exp").GetInt64() - payload.GetProperty("iat").GetInt64()).Should().Be(1140);
+        payload.GetProperty("iat").GetInt64().Should().Be(_now.ToUnixTimeSeconds() - 60, "the issue time is set back for clock differences with Apple");
+        payload.GetProperty("exp").GetInt64().Should().BeLessThan(_now.ToUnixTimeSeconds() + 1200, "Apple refuses tokens living past 20 minutes");
         Convert.FromBase64String(PadBase64(token.Split('.')[2])).Should().HaveCount(64);
     }
 
