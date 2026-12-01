@@ -104,14 +104,18 @@ public sealed class StoreApiClient(IHttpClientFactory httpClientFactory, TimePro
 
     /// <summary>
     /// Downloads a file (a report) as bytes; null when the answer is 404. <paramref name="token"/> is sent as a bearer
-    /// token when given (presigned addresses need none). At most <paramref name="maxBytes"/> are read.
+    /// token when given (presigned addresses need none). At most <paramref name="maxBytes"/> are read. <paramref name="accept"/>
+    /// is sent as the Accept header when given (App Store Connect sales reports answer 406 without <c>application/a-gzip</c>).
     /// </summary>
-    public async Task<byte[]> BytesOrNotFoundAsync(string url, string token, long maxBytes, CancellationToken cancellationToken)
+    public async Task<byte[]> BytesOrNotFoundAsync(string url, string token, long maxBytes, CancellationToken cancellationToken, string accept = null)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
 
         if (token != null)
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        if (accept != null)
+            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(accept));
 
         HttpResponseMessage response;
 
