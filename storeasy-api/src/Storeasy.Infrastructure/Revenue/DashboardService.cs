@@ -106,9 +106,13 @@ public sealed class DashboardService(IRevenueService revenueService,
         var connections = await _connectionRepository.GetAllAsync(c => c.OrganizationId == organizationId && ((c.SecretExpiryDate != null && c.SecretExpiryDate < soon) || c.Status == ConnectionStatus.Rejected),
                                                                   projection: c => new StoreConnection { Id = c.Id, Name = c.Name, Status = c.Status, SecretExpiryDate = c.SecretExpiryDate },
                                                                   cancellationToken: cancellationToken);
-        var jobs = await _jobRepository.GetAllAsync(j => j.OrganizationId == organizationId && j.Status == StoreJobStatus.Failed && j.EndDate >= recent,
-                                                    projection: j => new StoreJob { Id = j.Id, AppId = j.AppId, Kind = j.Kind, Error = j.Error, EndDate = j.EndDate },
-                                                    cancellationToken: cancellationToken);
+        var failedJobs = await _jobRepository.GetAllAsync(j => j.OrganizationId == organizationId && j.Status == StoreJobStatus.Failed && j.EndDate >= recent,
+                                                          projection: j => new StoreJob { Id = j.Id, AppId = j.AppId, Store = j.Store, Kind = j.Kind, Error = j.Error, EndDate = j.EndDate },
+                                                          cancellationToken: cancellationToken);
+        var succeededJobs = await _jobRepository.GetAllAsync(j => j.OrganizationId == organizationId && j.Status == StoreJobStatus.Succeeded && j.EndDate >= recent,
+                                                             projection: j => new StoreJob { AppId = j.AppId, Store = j.Store, Kind = j.Kind, EndDate = j.EndDate },
+                                                             cancellationToken: cancellationToken);
+        var jobs = DashboardFigures.StillFailing(failedJobs, succeededJobs, names);
         var packageAlerts = await _alertRepository.GetAllAsync(a => a.OrganizationId == organizationId && a.ResolvedDate == null,
                                                                projection: a => new PackageAlert { Id = a.Id, OpenedDate = a.OpenedDate },
                                                                cancellationToken: cancellationToken);

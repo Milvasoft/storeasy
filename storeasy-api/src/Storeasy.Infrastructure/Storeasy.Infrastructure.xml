@@ -10330,6 +10330,11 @@
             App Store Connect token lifetime. Apple accepts at most 20 minutes.
             </summary>
         </member>
+        <member name="F:Storeasy.Infrastructure.Stores.StoreJwt.AppleClockSkew">
+            <summary>
+            How far an App Store Connect token's issue time is set back to absorb clock differences with Apple.
+            </summary>
+        </member>
         <member name="M:Storeasy.Infrastructure.Stores.StoreJwt.CreateAppleToken(Storeasy.Infrastructure.Stores.AppleCredentials,System.DateTimeOffset)">
             <summary>
             Creates an App Store Connect API token.

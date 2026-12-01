@@ -37,7 +37,10 @@ public sealed partial class StoreEventsGateway : IStoreReviewGateway
                 for (var page = 0; page < _googlePages; page++)
                 {
                     var url = $"{StoreGateway.GoogleBaseUrl}/applications/{Uri.EscapeDataString(appExternalId)}/reviews?maxResults=100" + (pageToken == null ? string.Empty : $"&token={Uri.EscapeDataString(pageToken)}");
-                    var root = await _client.JsonAsync(HttpMethod.Get, url, token, null, cancellationToken);
+                    // Play answers 404 "Could not list reviews" for an app with no reviews to list (no recent ones, or not
+                    // yet in production): that is an empty list, not a failed sync.
+                    if (await _client.JsonOrNotFoundAsync(HttpMethod.Get, url, token, null, cancellationToken) is not JsonElement root)
+                        break;
 
                     reviews.AddRange(StoreApiClient.Items(root, "reviews").Select(ParseGoogleReview).Where(r => r != null));
 

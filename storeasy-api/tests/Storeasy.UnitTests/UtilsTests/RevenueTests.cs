@@ -239,4 +239,30 @@ public class RevenueTests
         attention.Select(a => a.Kind).Should().Equal("eas", "rejection", "credential", "plan", "package");
         attention.Single(a => a.Kind == "rejection").Link.Should().Be("/apps/1/rejections/9");
     }
+
+    [Fact]
+    public void StillFailing_ShouldDropFailuresALaterRunFixedAndOnesOfDeletedApps()
+    {
+        var day = new DateTime(2026, 11, 30, 12, 0, 0, DateTimeKind.Utc);
+        var names = new Dictionary<int, string> { [1] = "Sousial", [3] = "Dump" };
+        StoreJob Job(long id, StoreJobKind kind, StoreKind store, int? appId, int hours) => new() { Id = id, Kind = kind, Store = store, AppId = appId, EndDate = day.AddHours(hours) };
+        var failed = new[]
+        {
+            Job(1, StoreJobKind.SyncApps, StoreKind.Google, null, 0),
+            Job(2, StoreJobKind.SyncReviews, StoreKind.Apple, 1, 0),
+            Job(3, StoreJobKind.SyncReviews, StoreKind.Apple, 3, 5),
+            Job(4, StoreJobKind.SyncReviews, StoreKind.Chrome, 17, 0),
+        };
+        var succeeded = new[]
+        {
+            Job(0, StoreJobKind.SyncApps, StoreKind.Google, null, 2),
+            Job(0, StoreJobKind.SyncReviews, StoreKind.Apple, 1, 1),
+            Job(0, StoreJobKind.SyncReviews, StoreKind.Apple, 3, 1),
+            Job(0, StoreJobKind.SyncReviews, StoreKind.Google, 3, 9),
+        };
+
+        var still = DashboardFigures.StillFailing(failed, succeeded, names);
+
+        still.Select(j => j.Id).Should().Equal([3L], "1 and 2 were fixed by a later run of the same kind, store and app; 4 belongs to a deleted app; 3 failed after its last success");
+    }
 }

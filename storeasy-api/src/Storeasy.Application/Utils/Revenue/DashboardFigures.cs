@@ -108,6 +108,23 @@ public static class DashboardFigures
     }
 
     /// <summary>
+    /// The failed jobs that still need attention: a failure is dropped when a later job of the same kind, store and app
+    /// succeeded (the next run fixed it, e.g. a store's passing 503), and when its app no longer exists.
+    /// </summary>
+    /// <param name="failed">Failed jobs of the window.</param>
+    /// <param name="succeeded">Succeeded jobs of the window (kind, store, app, end date).</param>
+    /// <param name="names">Names of the organization's apps, by id.</param>
+    /// <returns></returns>
+    public static List<StoreJob> StillFailing(IEnumerable<StoreJob> failed, IEnumerable<StoreJob> succeeded, IReadOnlyDictionary<int, string> names)
+    {
+        var lastSuccess = succeeded.GroupBy(j => (j.Kind, j.Store, j.AppId))
+                                   .ToDictionary(g => g.Key, g => g.Max(j => j.EndDate));
+
+        return [.. failed.Where(j => (j.AppId is not int appId || names.ContainsKey(appId))
+                                    && !(lastSuccess.TryGetValue((j.Kind, j.Store, j.AppId), out var success) && success > j.EndDate))];
+    }
+
+    /// <summary>
     /// What needs attention, most urgent first: refused credentials and open rejections, then failures, then what waits.
     /// </summary>
     public static List<AttentionItemDto> Attention(IReadOnlyDictionary<int, string> names,
