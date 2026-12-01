@@ -329,7 +329,7 @@ function AttentionList({ items }: { items: AttentionItemDto[] }) {
       {items.length === 0 ? (
         <div className="card-b text-[13px] text-fg2">{t.attention.empty}</div>
       ) : (
-        <ul className="card-b m-0 grid list-none gap-0 p-0 px-4">
+        <ul className="card-b m-0 grid max-h-[480px] list-none gap-0 overflow-y-auto p-0 px-4">
           {items.map((item, index) => {
             const text = attentionText(item, t, base, (value) => format.date(value))
             return (
@@ -437,7 +437,7 @@ export function DashboardPage() {
               </div>
             </section>
           ) : null}
-          <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <DailyChart data={data} />
             <AttentionList items={data.Attention} />
           </div>
