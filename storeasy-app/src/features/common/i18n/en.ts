@@ -87,7 +87,7 @@ export const p2en = {
   },
   plans: {
     title: 'Approval queue',
-    subtitle: 'Every store write waits here as a plan until someone with the right permission approves it.',
+    subtitle: 'Changes to store pages, prices and releases wait here as plans until someone with the right permission approves them.',
     pending: 'Pending',
     all: 'All',
     plan: 'Plan',

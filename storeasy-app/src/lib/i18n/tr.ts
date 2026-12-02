@@ -131,7 +131,7 @@ export const tr: Dictionary = {
   auth: {
     artLine1: 'Üç mağaza,',
     artLine2: 'tek hat.',
-    artCaption: 'Metin, görsel, build ve yorum. Her yazma önce diff.',
+    artCaption: 'Metin, görsel, build ve yorum. Mağaza sayfası değişiklikleri önce diff.',
     artStoreApple: 'APP STORE CONNECT',
     artStoreGoogle: 'GOOGLE PLAY',
     artStoreMicrosoft: 'MICROSOFT STORE',
@@ -215,7 +215,7 @@ export const tr: Dictionary = {
     title: 'Organizasyon daveti',
     body: "storeasy'de bir organizasyona davet edildin. Daveti, davetin gönderildiği hesapla kabul et.",
     points: [
-      'Mağazaya giden her değişiklik gitmeden önce diff olarak görünür.',
+      'Mağaza sayfası, fiyat ve sürüm değişiklikleri gitmeden önce diff olarak görünür.',
       'Neler yapabileceğin davet edildiğin role göre belirlenir.',
       'Davet 7 gün geçerli ve tek kullanımlık.',
     ],

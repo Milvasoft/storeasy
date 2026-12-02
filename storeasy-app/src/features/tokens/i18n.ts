@@ -49,7 +49,7 @@ export const tokensEn = {
     days: '{count} days',
     endsOn: 'Ends on {date}. You get a notification 7 days before.',
     limit:
-      'The token never exceeds your role in this organization. If your role drops, the token drops at once; if your membership ends, the token stops working. Every write through MCP still asks for a dry run and a confirmation.',
+      'The token never exceeds your role in this organization. If your role drops, the token drops at once; if your membership ends, the token stops working. Changes to store pages, prices and releases through MCP are plans that need approval; other actions, such as review replies and TestFlight, run directly.',
     submit: 'Create token',
     submitReadOnly: 'Create read only token',
     failed: 'The token could not be created',
@@ -125,7 +125,7 @@ export const tokensTr: TokensDictionary = {
     days: '{count} gün',
     endsOn: '{date} tarihinde biter. Bitişten 7 gün önce bildirim gelir.',
     limit:
-      "Token'ın yetkisi bu organizasyondaki rolünü hiçbir zaman aşamaz. Rolün düşerse token da hemen düşer; üyeliğin biterse token çalışmaz. MCP'de her yazma yine dry run ve onay ister.",
+      "Token'ın yetkisi bu organizasyondaki rolünü hiçbir zaman aşamaz. Rolün düşerse token da hemen düşer; üyeliğin biterse token çalışmaz. MCP'de mağaza sayfası, fiyat ve sürüm değişiklikleri plan olur ve onay ister; yorum cevabı ve TestFlight gibi işlemler doğrudan çalışır.",
     submit: 'Token oluştur',
     submitReadOnly: 'Salt okunur token oluştur',
     failed: 'Token oluşturulamadı',

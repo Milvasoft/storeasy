@@ -245,5 +245,5 @@ per applied plan item, `AsoExperimentWritten`, `AsoExperimentSubmitted`, `AsoExp
 
 ## MCP
 
-`/mcp` is not REST: it is the remote MCP server, with 152 tools that send the same requests as the endpoints above. See
+`/mcp` is not REST: it is the remote MCP server, with 234 tools that send the same requests as the endpoints above. See
 [mcp.md](mcp.md).
