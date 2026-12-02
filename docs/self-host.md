@@ -661,9 +661,8 @@ storeasy is licensed under AGPL-3.0-only (see [`LICENSE`](../LICENSE) and [`NOTI
 
 ## 13. Known limits
 
-- Real store calls have not been exercised end to end yet: the store engines are tested against fake App Store
-  Connect, Google Play and Microsoft Store servers. Only the Apple and Google connection roles in
-  [connecting-stores.md](connecting-stores.md) were checked live.
+- Not every store call has run against the real store yet. [What works today](../README.md#what-works-today) lists which
+  have; the others are tested against fake store servers.
 - The App Store Connect build upload path (`STOREASY_APPLE_UPLOAD_MODE=Api`) still needs one real build to confirm it;
   `External` is the fallback.
 - The API trusts exactly two forwarding hops. A CDN in front of your proxy adds a third hop; then client addresses in

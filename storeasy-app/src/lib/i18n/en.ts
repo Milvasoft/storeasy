@@ -131,7 +131,7 @@ export const en = {
   auth: {
     artLine1: 'Three stores,',
     artLine2: 'one line.',
-    artCaption: 'Texts, images, builds and reviews. Every write is a diff first.',
+    artCaption: 'Texts, images, builds and reviews. Store page changes are a diff first.',
     artStoreApple: 'APP STORE CONNECT',
     artStoreGoogle: 'GOOGLE PLAY',
     artStoreMicrosoft: 'MICROSOFT STORE',
@@ -214,7 +214,7 @@ export const en = {
     title: 'Organization invitation',
     body: 'You were invited to an organization on storeasy. Accept with the account the invitation was sent to.',
     points: [
-      'Every change to a store is shown as a diff before it goes.',
+      'Changes to store pages, prices and releases are shown as a diff before they go.',
       'What you can do depends on the role you were invited with.',
       'The invitation is valid for 7 days and works once.',
     ],

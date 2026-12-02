@@ -87,7 +87,7 @@ export const p2tr: P2Dictionary = {
   },
   plans: {
     title: 'Onay kuyruğu',
-    subtitle: 'Mağazaya giden her yazma, doğru izne sahip biri onaylayana kadar burada plan olarak bekler.',
+    subtitle: 'Mağaza sayfası, fiyat ve sürüm değişiklikleri, doğru izne sahip biri onaylayana kadar burada plan olarak bekler.',
     pending: 'Bekleyen',
     all: 'Tümü',
     plan: 'Plan',

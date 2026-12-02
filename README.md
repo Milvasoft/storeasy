@@ -1,23 +1,31 @@
-# storeasy
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+    <img src="docs/images/logo-light.svg" alt="storeasy" width="300">
+  </picture>
+</h1>
 
 Manage App Store Connect, Google Play, Microsoft Store, winget, the Chrome Web Store and Firefox Add-ons from one place,
-through the official APIs: listings, screenshots, builds, releases, reviews. Every write is diffed and dry-run first, checked against your role, audited, and
-you can watch it reach the store live. An MCP endpoint lets Claude (or any MCP client) do what the web app does, with
+through the official APIs: listings, screenshots, builds, releases, reviews. Changes to store pages, prices and releases
+are shown as a diff and wait for approval; every write is checked against your role, and you can watch it reach the
+store live. An MCP endpoint lets Claude (or any MCP client) do what the web app does, with
 the same checks.
 
 ![A change plan prepared over MCP: the field level diff, the store calls it will make, and the approval](docs/images/storeasy-diff.gif)
 
-> **Status:** feature complete, not released. Everything below is built and tested against fake stores; real store
-> calls have not been exercised end to end yet. See [What works today](#what-works-today).
+> **Status:** pre-release (v0.1.x). Everything below is built and tested against fake stores; a growing part also runs
+> against the real stores every day. See [What works today](#what-works-today) for which.
 
 ## What it does
 
 - **Three stores, one list.** A storeasy app pairs its App Store Connect, Google Play and Microsoft Store records.
   Store credentials are added per organization and sealed at rest. Work a store has no API for becomes an assisted
   step with a checklist and prepared answers.
-- **Diff and dry run.** Every change becomes a change plan: storeasy reads the store live, shows the field level diff,
-  and writes nothing until someone with the right role approves. Submitting for review and production releases also
-  need a typed confirmation (app name and version).
+- **Diff and dry run.** Changes to store pages, media, prices, products and releases become change plans: storeasy reads
+  the store live, shows the field level diff, and writes nothing until someone with the right role approves. Submitting
+  for review and production releases also need a typed confirmation (app name and version). Direct actions, such as
+  review replies, TestFlight groups and testers, and EAS builds, are not plans: they run when someone with the right
+  role starts them.
 - **Live activity.** Store work runs as jobs; every step (upload, commit, processing, reorder) is streamed over SignalR
   and kept as a replayable timeline.
 - **Readiness check.** "What is missing before I can submit?" answered from one live read, the app's profile and the
@@ -25,7 +33,7 @@ the same checks.
 - **Events.** App Store Connect webhooks, review inbox and replies, rejection cases, TestFlight, deadline reminders and
   outgoing webhooks; notifications in the app, by e-mail and as browser push.
 - **Money.** Subscriptions, offers, prices per territory and in-app purchases in both stores, as change plans.
-- **MCP.** Remote MCP at `/mcp` (152 tools) with a personal access token, plus a local bridge (`storeasy-mcp`) for
+- **MCP.** Remote MCP at `/mcp` (234 tools) with a personal access token, plus a local bridge (`storeasy-mcp`) for
   tools that take local files. See [docs/mcp.md](docs/mcp.md).
 - **CI intake.** Builds go from CI straight to storeasy (GitHub Action with OIDC, Azure DevOps task, CLI, EAS and
   generic webhooks), which checks them and delivers them to a test channel. Production is never automatic. See
@@ -39,24 +47,24 @@ the same checks.
 ## What works today
 
 Every area of the product plan (phases 1 to 8) is built. "Fakes only" means the store calls are covered by
-integration tests against fake store servers but have not run against the real store yet.
+integration tests against fake store servers but have not run against the real store yet. "Live" means they have.
 
 | Area | State |
 |---|---|
 | Accounts (password and Google sign in, sessions, web push), organizations, seeded and custom roles, invitations, audit log | Built |
 | Instance administration: users, platform roles, feature flags, registration mode, system status | Built |
-| Store connections: App Store Connect, Google Play, Microsoft Store (Entra, secret expiry reminders) | Built; Apple and Google key roles checked live, store calls fakes only |
-| App and build sync, readiness check, rules catalog, compliance deadlines, rule watcher | Built; store calls fakes only |
-| Change plans: listings, screenshots, previews, categories, age rating, pricing, review info, builds, releases, rollouts, submission | Built; store calls fakes only |
-| Microsoft Store: MSIX and MSI/EXE products, submissions, packages and flights, add-ons, installer checks | Built; fakes only |
+| Store connections: App Store Connect, Google Play, Microsoft Store (Entra, secret expiry reminders) | Built; live |
+| App and build sync, readiness check, rules catalog, compliance deadlines, rule watcher | Built; app and build sync live |
+| Change plans: listings, screenshots, previews, categories, age rating, pricing, review info, builds, releases, rollouts, submission | Built; live on the App Store: listings, screenshots, age rating, pricing, review info, builds, release settings, submission; live on Google Play: listings, track releases; the rest fakes only |
+| Microsoft Store: MSIX and MSI/EXE products, submissions, packages and flights, add-ons, installer checks | Built; live: MSIX listings, packages and submissions; the rest fakes only |
 | winget: packages and manifests from microsoft/winget-pkgs, new version and locale text pull requests from the fork, review state of the pull requests | Built; fakes only |
-| Chrome Web Store: items by extension id, status, extension ZIP intake with Manifest V3 checks, submit, staged publish, rollout, cancel and rollback plans, reviews and metrics | Built; fakes only |
+| Chrome Web Store: items by extension id, status, extension ZIP intake with Manifest V3 checks, submit, staged publish, rollout, cancel and rollback plans, reviews and metrics | Built; item, review and metric reads live, writes fakes only |
 | Firefox Add-ons: the account's add-ons, listing per locale, previews, icon, listed and unlisted versions from .xpi intake packages, review state, ratings and replies (AMO API v5) | Built; fakes only |
-| Subscriptions, offers and in-app purchases (both stores), purchase settings | Built; fakes only |
-| Reviews, rejections, TestFlight, App Store Connect webhooks, outgoing webhooks, notifications | Built; store calls fakes only |
+| Subscriptions, offers and in-app purchases (both stores), purchase settings | Built; product plans live in both stores, the rest fakes only |
+| Reviews, rejections, TestFlight, App Store Connect webhooks, outgoing webhooks, notifications | Built; review and TestFlight sync live, other store calls fakes only |
 | Mockup studio: templates, device frames, captions per language, exports to screenshot plans | Built (caption translation suggestions need a provider; none ships) |
-| Remote MCP (152 tools), personal access tokens, local bridge | Built |
-| CI intake: OIDC trusted publishers, CI tokens, CLI, GitHub Action, Azure DevOps task, EAS and generic webhooks | Built; delivery fakes only, the App Store Connect build upload API needs one real build ([`External` mode](docs/ci-intake.md#apple-upload-modes) is the fallback) |
+| Remote MCP (234 tools), personal access tokens, local bridge | Built |
+| CI intake: OIDC trusted publishers, CI tokens, CLI, GitHub Action, Azure DevOps task, EAS and generic webhooks | Built; MSIX delivery live, other delivery fakes only, the App Store Connect build upload API needs one real build ([`External` mode](docs/ci-intake.md#apple-upload-modes) is the fallback) |
 | Store jobs, live activity (SignalR), assisted steps | Built |
 | Web app | Every area above has its screens; polishing continues |
 | Self-host (Docker compose, SeaweedFS, health and status) | Built; see [docs/self-host.md](docs/self-host.md) |

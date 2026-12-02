@@ -64,7 +64,7 @@ export const tourEn = {
     },
     plans: {
       title: 'Change plans and approval',
-      body: 'Every change bound for a store becomes a plan first, shown as a diff. Nothing is written to a store without approval.',
+      body: 'Changes to store pages, prices and releases become a plan first, shown as a diff. A plan writes nothing until it is approved.',
     },
     live: {
       title: 'Live activity',
@@ -167,7 +167,7 @@ export const tourTr: TourDictionary = {
     },
     plans: {
       title: 'Değişiklik planları ve onay',
-      body: 'Mağazaya gidecek her değişiklik önce plan olur ve farkıyla gösterilir. Onay verilmeden mağazaya hiçbir şey yazılmaz.',
+      body: 'Mağaza sayfası, fiyat ve sürüm değişiklikleri önce plan olur ve farkıyla gösterilir. Plan onaylanmadan mağazaya bir şey yazmaz.',
     },
     live: {
       title: 'Canlı akış',
