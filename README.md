@@ -1,10 +1,11 @@
 # storeasy
 
-Manage App Store Connect, Google Play, Microsoft Store, winget and the Chrome Web Store from one place, through the official APIs: listings,
-Manage App Store Connect, Google Play, Microsoft Store, winget and Firefox Add-ons from one place, through the official APIs: listings,
-screenshots, builds, releases, reviews. Every write is diffed and dry-run first, checked against your role, audited, and
+Manage App Store Connect, Google Play, Microsoft Store, winget, the Chrome Web Store and Firefox Add-ons from one place,
+through the official APIs: listings, screenshots, builds, releases, reviews. Every write is diffed and dry-run first, checked against your role, audited, and
 you can watch it reach the store live. An MCP endpoint lets Claude (or any MCP client) do what the web app does, with
 the same checks.
+
+![A change plan prepared over MCP: the field level diff, the store calls it will make, and the approval](docs/images/storeasy-diff.gif)
 
 > **Status:** feature complete, not released. Everything below is built and tested against fake stores; real store
 > calls have not been exercised end to end yet. See [What works today](#what-works-today).
