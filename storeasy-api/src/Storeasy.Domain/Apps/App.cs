@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Milvasoft.Attributes.Annotations;
 using Milvasoft.Core.EntityBases.Concrete.Auditing;
 using Storeasy.Domain.JsonModels;
 using Storeasy.Domain.Organizations;
@@ -33,6 +34,7 @@ public class App : FullAuditableEntity<int>
     /// <summary>
     /// Display name (the store name of the first record by default).
     /// </summary>
+    [Filterable]
     [MaxLength(NameMaxLength)]
     public string Name { get; set; }
 

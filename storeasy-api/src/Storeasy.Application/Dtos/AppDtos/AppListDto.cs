@@ -1,4 +1,5 @@
 ﻿using Milvasoft.Attributes.Annotations;
+using Milvasoft.Attributes.Annotations;
 using Storeasy.Domain.Apps;
 using System.Linq.Expressions;
 using System.Text.Json.Serialization;
@@ -18,6 +19,7 @@ public class AppListDto
     /// <summary>
     /// Display name.
     /// </summary>
+    [Filterable]
     public string Name { get; set; }
 
     /// <summary>

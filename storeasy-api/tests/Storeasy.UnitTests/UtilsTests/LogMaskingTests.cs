@@ -64,7 +64,7 @@ public partial class LogMaskingTests
     }
 
     [Fact]
-    public async Task LogInterceptor_WithDefaultParameters_ShouldMaskOnlyTheMarkedStringProperties()
+    public async Task LogInterceptor_WithDefaultParameters_ShouldMaskSensitiveProperties()
     {
         // Arrange
         var entries = new List<string>();
@@ -74,10 +74,10 @@ public partial class LogMaskingTests
         await probe.RunAsync(new LoginCommand { UserName = "probe-user", Password = "login-secret", DeviceId = "device" });
         await probe.RunAsync(new UpdateUserCommand { Id = 1, NewPassword = new UpdateProperty<string>("update-secret") });
 
-        // Assert: the marked string is masked; an UpdateProperty<string> is not, which is why UpdateUser carries no [Log].
+        // Assert: the marked string is masked, and so is the sensitive-named UpdateProperty<string> (Milvasoft masks sensitive names by default).
         entries.Should().HaveCount(2);
         entries[0].Should().Contain("probe-user").And.NotContain("login-secret");
-        entries[1].Should().Contain("update-secret");
+        entries[1].Should().NotContain("update-secret");
     }
 
     [Fact]
