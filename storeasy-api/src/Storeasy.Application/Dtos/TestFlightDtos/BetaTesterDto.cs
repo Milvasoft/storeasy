@@ -1,3 +1,4 @@
+using Milvasoft.Attributes.Annotations;
 ﻿using Storeasy.Domain.TestFlight;
 using System.Linq.Expressions;
 using System.Text.Json.Serialization;
@@ -19,6 +20,7 @@ public class BetaTesterDto
     public string LastName { get; set; }
 
     /// <summary>E-mail.</summary>
+    [Filterable]
     public string Email { get; set; }
 
     /// <summary>How the tester joined.</summary>

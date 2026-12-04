@@ -13,6 +13,7 @@ public class UserListDto : StoreasyBaseDto<int>
     /// <summary>
     /// Unique username of user.
     /// </summary>
+    [Filterable]
     public string UserName { get; set; }
 
     /// <summary>

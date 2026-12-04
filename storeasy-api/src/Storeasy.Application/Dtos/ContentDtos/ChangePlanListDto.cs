@@ -83,6 +83,7 @@ public class ChangePlanListDto
     /// <summary>
     /// UTC creation instant.
     /// </summary>
+    [Filterable]
     public DateTime? CreationDate { get; set; }
 
     /// <summary>

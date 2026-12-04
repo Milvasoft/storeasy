@@ -40,6 +40,7 @@ public class InternalNotificationListDto : StoreasyBaseDto<long>
     /// Determines whether the notification is seen or not.
     /// </summary>
     [DisplayFormat("{isSeenDescription}")]
+    [Filterable]
     public bool IsSeen => SeenDate.HasValue;
 
     /// <summary>

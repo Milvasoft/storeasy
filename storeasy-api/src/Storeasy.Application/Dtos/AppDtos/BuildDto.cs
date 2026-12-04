@@ -58,6 +58,7 @@ public class BuildDto
     /// <summary>
     /// UTC upload instant.
     /// </summary>
+    [Filterable]
     public DateTime? UploadedDate { get; set; }
 
     /// <summary>

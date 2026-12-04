@@ -18,6 +18,7 @@ public class StoreAuditLogDto
     /// <summary>
     /// UTC instant.
     /// </summary>
+    [Filterable]
     public DateTime Date { get; set; }
 
     /// <summary>

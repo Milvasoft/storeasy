@@ -1,3 +1,4 @@
+using Milvasoft.Attributes.Annotations;
 ﻿using Storeasy.Domain.Feedback;
 using System.Linq.Expressions;
 using System.Text.Json.Serialization;
@@ -52,6 +53,7 @@ public class ReviewListDto
     public string Device { get; set; }
 
     /// <summary>UTC instant written.</summary>
+    [Filterable]
     public DateTime ReviewDate { get; set; }
 
     /// <summary>Whether the caller read it.</summary>
