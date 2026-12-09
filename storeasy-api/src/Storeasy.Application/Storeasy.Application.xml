@@ -47754,7 +47754,7 @@
         </member>
         <member name="F:Storeasy.Application.Utils.Content.VersionCreatePlanner.OpenStates">
             <summary>
-            States of a version that is still open (editable or waiting for review): App Store Connect allows one per platform.
+            States of a version that is not live yet (editable, in review or waiting for release): App Store Connect allows one per platform.
             </summary>
         </member>
         <member name="M:Storeasy.Application.Utils.Content.VersionCreatePlanner.IsValidVersionString(System.String)">

@@ -21,7 +21,7 @@ public static partial class VersionCreatePlanner
     public static readonly IReadOnlyList<string> ReleaseTypes = ["MANUAL", "AFTER_APPROVAL", "SCHEDULED"];
 
     /// <summary>
-    /// States of a version that is still open (editable or waiting for review): App Store Connect allows one per platform.
+    /// States of a version that is not live yet (editable, in review or waiting for release): App Store Connect allows one per platform.
     /// </summary>
     public static readonly IReadOnlySet<string> OpenStates = new HashSet<string>(StringComparer.Ordinal)
     {
@@ -31,6 +31,13 @@ public static partial class VersionCreatePlanner
         "METADATA_REJECTED",
         "WAITING_FOR_REVIEW",
         "INVALID_BINARY",
+        "WAITING_FOR_EXPORT_COMPLIANCE",
+        "READY_FOR_REVIEW",
+        "IN_REVIEW",
+        "ACCEPTED",
+        "PENDING_APPLE_RELEASE",
+        "PENDING_DEVELOPER_RELEASE",
+        "PROCESSING_FOR_DISTRIBUTION",
     };
 
     /// <summary>
