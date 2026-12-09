@@ -9,7 +9,7 @@ log are identical; audit entries record the channel as MCP.
 | | Remote MCP | Local bridge `storeasy-mcp` |
 |---|---|---|
 | Transport | Streamable HTTP at `https://<your storeasy>/mcp` (stateless) | stdio, runs on your machine, forwards to the remote `/mcp` |
-| Tools | 234 | The same 234, plus `artifact_upload` |
+| Tools | 235 | The same 235, plus `artifact_upload` |
 | Local files | No: file arguments take asset ids | Yes: file and folder arguments take local paths; the bridge uploads them first |
 | Needs | A personal access token | Node 22+ and a personal access token (or `storeasy login`) |
 
@@ -108,7 +108,7 @@ store. The full list with input schemas comes from the server (`tools/list`); th
 | Readiness, compliance and AI pre-review | 5 | `readiness_check`, `compliance_app`, `compliance_list`, `pre_reviews_list`, `pre_reviews_get` |
 | Listings, media, categories, age rating, pricing, review info | 20 | `listings_get`, `listings_suggest`, `listings_plan`, `categories_suggest`, `screenshots_sets`, `screenshots_plan`, `screenshots_upload_dir`, `previews_plan`, `categories_plan`, `age_rating_plan`, `pricing_plan`, `review_info_plan` |
 | ASO keywords | 9 | `aso_keywords_research`, `aso_keywords_research_result`, `aso_keywords_seeds`, `aso_keywords_ideas`, `aso_keywords_track`, `aso_keywords_untrack`, `aso_keywords_tracked`, `aso_keywords_ranks`, `aso_keywords_coverage` |
-| Builds and releases | 11 | `builds_list`, `builds_download_url`, `builds_link`, `builds_export_compliance`, `bundle_upload_plan`, `releases_plan`, `rollout_plan`, `testers_plan`, `submit_for_review` |
+| Builds and releases | 12 | `builds_list`, `builds_download_url`, `builds_link`, `builds_export_compliance`, `bundle_upload_plan`, `versions_create_plan`, `releases_plan`, `rollout_plan`, `testers_plan`, `submit_for_review` |
 | Saved answers and assisted steps | 8 | `answers_get`, `answers_update`, `data_safety_plan`, `assisted_steps_list`, `assisted_step_handoff`, `assisted_step_complete` |
 | Change plans and jobs | 8 | `plans_list`, `plans_get`, `plans_approve`, `plans_reject`, `plans_discard`, `jobs_list`, `jobs_get`, `jobs_cancel` |
 | Rules, connections, audit, members (read only) | 6 | `rules_catalog`, `rules_list`, `rules_get`, `connections_list`, `audit_list`, `members_list` |
@@ -155,6 +155,8 @@ The same rules as the web app, enforced on the server:
   `ReleaseProduction`; Admin and Owner by default), `confirm: true` and `confirmText` typed exactly as the plan's
   `confirmText` (app name and version). `submit_for_review` takes the same pair directly, `ms_submit` needs the
   product's Store id, and `testflight_beta_review` needs `confirm: true` and the build's "version (build)" text.
+  A new App Store version (`versions_create_plan`, EditContent) also needs `confirmText` (app name and the new version)
+  on approval.
 - **storeasy data writes** (saved answers, saved replies, rejection checklists, mockup templates, review reply drafts)
   are immediate, like in the web app; they never touch a store.
 - **Read only tokens** can call read tools only (a write answers `OrganizationForbidden`).

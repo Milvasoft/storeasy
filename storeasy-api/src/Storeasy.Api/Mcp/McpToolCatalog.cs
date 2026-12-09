@@ -176,6 +176,7 @@ using Storeasy.Application.Features.Releases.GetReleaseOverview;
 using Storeasy.Application.Features.Releases.PlanPlayTesters;
 using Storeasy.Application.Features.Releases.PlanRelease;
 using Storeasy.Application.Features.Releases.PlanRollout;
+using Storeasy.Application.Features.Releases.PlanVersionCreate;
 using Storeasy.Application.Features.Reviews.CreateSavedReply;
 using Storeasy.Application.Features.StoreMetrics.EnableAppleAnalytics;
 using Storeasy.Application.Features.StoreMetrics.GetStoreMetricFeeds;
@@ -314,6 +315,7 @@ public static class McpToolCatalog
         Plan<PlanBundleUploadCommand>("bundle_upload_plan", "Plans uploading an Android App Bundle (an uploaded asset) to Google Play, optionally onto a track. Production needs ReleaseProduction and the typed confirmation on approval.",
                                       [], [], [("AssetId", new McpUploadSpec("file", 4, ".aab"))]),
         Read<GetReleaseOverviewQuery>("releases_get", "Reads versions, release type, phased release and Play tracks."),
+        Plan<PlanVersionCreateCommand>("versions_create_plan", "Plans creating a new App Store version (e.g. 1.3.1 after 1.3.0 went live) so builds_link, listings_plan (whatsNew) and submit_for_review have an editable version. Fails when the platform still has an open version or the version is not higher than the latest; approval needs the typed confirmation."),
         Plan<PlanReleaseCommand>("releases_plan", "Plans a release change (release type, phased release, Play track release, countries, notes)."),
         Plan<PlanRolloutCommand>("rollout_plan", "Plans a staged or phased rollout change (fraction, pause, resume, complete)."),
         Read<GetPlayTestersQuery>("testers_get", "Reads the Google Groups of the Play testing tracks."),

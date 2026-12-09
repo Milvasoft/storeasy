@@ -612,6 +612,7 @@ export const p2tr: P2Dictionary = {
       bundleUpload: 'Paket yükleme',
       dataSafety: 'Data safety',
       submitForReview: 'İncelemeye gönderme',
+      appStoreVersionCreate: 'Yeni App Store sürümü',
       msChange: 'Microsoft Store değişikliği',
       wingetChange: "winget pull request'i",
       chromeChange: 'Chrome Web Store değişikliği',

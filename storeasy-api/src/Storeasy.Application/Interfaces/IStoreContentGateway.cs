@@ -470,6 +470,11 @@ public sealed class ContentChangeSet
     public string VersionId { get; set; }
 
     /// <summary>
+    /// A new App Store version to create.
+    /// </summary>
+    public VersionCreateChange NewVersion { get; set; }
+
+    /// <summary>
     /// Field changes (value null clears the field).
     /// </summary>
     public List<FieldChange> Fields { get; set; } = [];
@@ -531,7 +536,7 @@ public sealed class ContentChangeSet
     /// </summary>
     [JsonIgnore]
     public bool IsEmpty => Fields.Count == 0 && Media.Count == 0 && Release == null && Rollout == null && Testers == null && Bundle == null
-                           && DataSafetyCsv == null && !SubmitForReview && Microsoft == null;
+                           && DataSafetyCsv == null && !SubmitForReview && Microsoft == null && NewVersion == null;
 }
 
 /// <summary>
@@ -664,6 +669,42 @@ public sealed class TrackReleaseChange
     /// Whether the countries list includes the rest of the world.
     /// </summary>
     public bool? IncludeRestOfWorld { get; set; }
+}
+
+/// <summary>
+/// A new App Store version (the attributes and relationships of POST /v1/appStoreVersions).
+/// </summary>
+public sealed class VersionCreateChange
+{
+    /// <summary>
+    /// Platform: IOS, MAC_OS, TV_OS or VISION_OS.
+    /// </summary>
+    public string Platform { get; set; }
+
+    /// <summary>
+    /// Version string, for example 1.3.1.
+    /// </summary>
+    public string VersionString { get; set; }
+
+    /// <summary>
+    /// Copyright line; null keeps what App Store Connect copies.
+    /// </summary>
+    public string Copyright { get; set; }
+
+    /// <summary>
+    /// MANUAL, AFTER_APPROVAL or SCHEDULED; null keeps the App Store Connect default.
+    /// </summary>
+    public string ReleaseType { get; set; }
+
+    /// <summary>
+    /// Earliest release date of a SCHEDULED release.
+    /// </summary>
+    public DateTime? EarliestReleaseDate { get; set; }
+
+    /// <summary>
+    /// App Store Connect id of a build to attach; null for none.
+    /// </summary>
+    public string BuildId { get; set; }
 }
 
 /// <summary>

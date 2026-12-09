@@ -1294,6 +1294,9 @@ Maximum file size:
   <data name="ChangePlanKind.SubmitForReview" xml:space="preserve">
     <value>Submit for review</value>
   </data>
+  <data name="ChangePlanKind.AppStoreVersionCreate" xml:space="preserve">
+    <value>New App Store version</value>
+  </data>
   <data name="ChangePlanStatus" xml:space="preserve">
     <value>Plan status</value>
   </data>
@@ -1641,6 +1644,15 @@ Maximum file size:
   </data>
   <data name="VersionNotEditable" xml:space="preserve">
     <value>The version cannot be edited in its current state.</value>
+  </data>
+  <data name="VersionStillOpen" xml:space="preserve">
+    <value>Version {0} is still open on this platform. Use it (or remove it in App Store Connect) instead of creating a new one.</value>
+  </data>
+  <data name="VersionNotHigher" xml:space="preserve">
+    <value>The new version must be higher than the latest version {0}.</value>
+  </data>
+  <data name="VersionStringInvalid" xml:space="preserve">
+    <value>Version "{0}" is not valid: use one to three numbers separated by dots, for example 1.3.1.</value>
   </data>
   <data name="VersionNotFound" xml:space="preserve">
     <value>No version to work on: create a version in the store first.</value>
@@ -3792,6 +3804,12 @@ Maximum file size:
   </data>
   <data name="Global.Platform" xml:space="preserve">
     <value>Platform</value>
+  </data>
+  <data name="Global.ReleaseType" xml:space="preserve">
+    <value>Release type</value>
+  </data>
+  <data name="Global.Copyright" xml:space="preserve">
+    <value>Copyright</value>
   </data>
   <data name="TokenKind" xml:space="preserve">
     <value>Token Kind</value>

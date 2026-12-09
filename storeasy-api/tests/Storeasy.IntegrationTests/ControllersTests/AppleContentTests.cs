@@ -331,6 +331,53 @@ public class AppleContentTests(StoreasyApiFactory factory) : ContentTestBase(fac
     }
 
     [Fact]
+    public async Task VersionCreate_ShouldRefuseAnOpenOrLowerVersionAndCreateTheNextOne()
+    {
+        var org = await NewOrgAsync();
+        var appleId = $"a{org.Suffix}";
+        var versionId = Apple.AddApp(appleId);
+        var (record, _) = await NewAppAsync(org, appleId);
+
+        var (openHttp, open) = await org.Owner.Client.PostAsync<ChangePlanDto>("releases/versions", new { organizationId = org.OrganizationId, storeAppId = record.StoreAppId, versionString = "1.1" });
+
+        Apple.Versions[versionId]["appVersionState"] = "READY_FOR_DISTRIBUTION";
+
+        var (lowerHttp, lower) = await org.Owner.Client.PostAsync<ChangePlanDto>("releases/versions", new { organizationId = org.OrganizationId, storeAppId = record.StoreAppId, versionString = "1.0" });
+        var (invalidHttp, _) = await org.Owner.Client.PostAsync<ChangePlanDto>("releases/versions", new { organizationId = org.OrganizationId, storeAppId = record.StoreAppId, versionString = "1.1-beta" });
+        var (http, plan) = await org.Owner.Client.PostAsync<ChangePlanDto>("releases/versions", new { organizationId = org.OrganizationId, storeAppId = record.StoreAppId, versionString = "1.1", copyright = "2026 Pusula", releaseType = ReleaseType.Manual });
+
+        openHttp.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        open.Messages.Should().Contain(m => m.Key == "VersionStillOpen" && m.Message.Contains("1.0 (IOS, PREPARE_FOR_SUBMISSION)"));
+        lowerHttp.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        lower.Messages.Should().Contain(m => m.Key == "VersionNotHigher" && m.Message.Contains("1.0 (IOS)"));
+        invalidHttp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        http.StatusCode.Should().Be(HttpStatusCode.OK);
+        plan.Data.Kind.Should().Be(ChangePlanKind.AppStoreVersionCreate);
+        plan.Data.Status.Should().Be(ChangePlanStatus.Pending, "it is a dry run");
+        plan.Data.ConfirmText.Should().Be("Pusula 1.1");
+        Apple.Versions.Values.Should().NotContain(v => (string)v["versionString"] == "1.1", "nothing is written before the approval");
+
+        var (wrongHttp, _) = await org.Owner.Client.PostAsync<ChangePlanDto>("plans/approve", new { organizationId = org.OrganizationId, planId = plan.Data.PlanId, confirm = "Pusula 1.0" });
+        var applied = await ApproveAndWaitAsync(org.Owner, org.OrganizationId, plan.Data.PlanId, "Pusula 1.1");
+
+        wrongHttp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        applied.Status.Should().Be(ChangePlanStatus.Applied);
+
+        var created = Apple.Versions.Values.Single(v => (string)v["versionString"] == "1.1");
+
+        created["app"].GetValue<string>().Should().Be(appleId);
+        created["platform"].GetValue<string>().Should().Be("IOS", "the platform comes from the store record's version");
+        created["copyright"].GetValue<string>().Should().Be("2026 Pusula");
+        created["releaseType"].GetValue<string>().Should().Be("MANUAL");
+
+        var (_, editable) = await org.Owner.Client.PostAsync<ChangePlanDto>("releases/versions", new { organizationId = org.OrganizationId, storeAppId = record.StoreAppId, versionString = "1.2" });
+        var syncQueued = await _factory.DbAsync(db => db.StoreJobs.AsNoTracking().AnyAsync(j => j.OrganizationId == org.OrganizationId && j.Kind == StoreJobKind.SyncVersionStates));
+
+        editable.Messages.Should().Contain(m => m.Key == "VersionStillOpen", "the new version is the open one now");
+        syncQueued.Should().BeTrue("the version states are read again after the version is created");
+    }
+
+    [Fact]
     public async Task BuildLinkAndAgeRating_ShouldBePlannedAndApplied()
     {
         var org = await NewOrgAsync();

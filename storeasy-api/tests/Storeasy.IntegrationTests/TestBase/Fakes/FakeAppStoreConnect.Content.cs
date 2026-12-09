@@ -55,6 +55,26 @@ public sealed partial class FakeAppStoreConnect
             return Ok(new JsonObject { ["data"] = Resource("appStoreVersionLocalizations", id, attributes) }, HttpStatusCode.Created);
         }
 
+        if (method == "POST" && path == "/v1/appStoreVersions")
+        {
+            var appId = body["data"]["relationships"]["app"]["data"]["id"].GetValue<string>();
+            var attributes = (JsonObject)body["data"]["attributes"].DeepClone();
+            var platform = (string)attributes["platform"];
+
+            if (Versions.Values.Any(v => (string)v["app"] == appId && (string)v["platform"] == platform && (string)v["appVersionState"] is "PREPARE_FOR_SUBMISSION" or "REJECTED" or "WAITING_FOR_REVIEW"))
+                return Conflict("You cannot create a new version of the App in the current state.");
+
+            attributes["app"] = appId;
+            attributes["appVersionState"] = "PREPARE_FOR_SUBMISSION";
+            attributes["createdDate"] = DateTime.UtcNow.ToString("O");
+            attributes["build"] = body["data"]["relationships"]["build"]?["data"]?["id"]?.GetValue<string>();
+
+            var id = NewId("ver");
+            Versions[id] = attributes;
+
+            return Ok(new JsonObject { ["data"] = Resource("appStoreVersions", id, attributes) }, HttpStatusCode.Created);
+        }
+
         if (method == "PATCH" && (m = Path("^/v1/appStoreVersions/([^/]+)/relationships/build$", path)).Success)
         {
             Versions[m.Groups[1].Value]["build"] = body["data"]["id"].GetValue<string>();

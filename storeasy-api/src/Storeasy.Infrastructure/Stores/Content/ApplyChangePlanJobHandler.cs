@@ -30,6 +30,7 @@ namespace Storeasy.Infrastructure.Stores.Content;
 /// <param name="timeProvider"></param>
 /// <param name="extensions"></param>
 /// <param name="versionStateTracker"></param>
+/// <param name="storeJobQueue"></param>
 public sealed class ApplyChangePlanJobHandler(IStoreasyRepositoryBase<ChangePlan> planRepository,
                                              IStoreasyRepositoryBase<StoreApp> storeAppRepository,
                                              IStoreasyRepositoryBase<SavedAnswer> answerRepository,
@@ -39,7 +40,8 @@ public sealed class ApplyChangePlanJobHandler(IStoreasyRepositoryBase<ChangePlan
                                              IActivityPublisher activityPublisher,
                                              TimeProvider timeProvider,
                                              IEnumerable<IChangePlanExtension> extensions,
-                                             IVersionStateTracker versionStateTracker) : IStoreJobHandler
+                                             IVersionStateTracker versionStateTracker,
+                                             IStoreJobQueue storeJobQueue) : IStoreJobHandler
 {
     private static readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web);
 
@@ -53,6 +55,7 @@ public sealed class ApplyChangePlanJobHandler(IStoreasyRepositoryBase<ChangePlan
     private readonly TimeProvider _timeProvider = timeProvider;
     private readonly IEnumerable<IChangePlanExtension> _extensions = extensions;
     private readonly IVersionStateTracker _versionStateTracker = versionStateTracker;
+    private readonly IStoreJobQueue _storeJobQueue = storeJobQueue;
 
     /// <inheritdoc/>
     public StoreJobKind Kind => StoreJobKind.ApplyChangePlan;
@@ -119,6 +122,10 @@ public sealed class ApplyChangePlanJobHandler(IStoreasyRepositoryBase<ChangePlan
         // The version went to review again through storeasy: its open rejection cases are answered.
         if (plan.Kind == ChangePlanKind.SubmitForReview)
             await _versionStateTracker.CloseForSubmissionAsync(context.OrganizationId, plan.StoreAppId, cancellationToken);
+
+        // A new version: the tracked version states of the connection are read again so it shows up everywhere.
+        if (plan.Kind == ChangePlanKind.AppStoreVersionCreate)
+            await _storeJobQueue.EnqueueAsync([new StoreJobRequest(context.OrganizationId, StoreJobKind.SyncVersionStates, new Application.Dtos.EventDtos.SyncVersionStatesPayload(record.StoreConnectionId.Value), StoreKind.Apple, plan.AppId)], cancellationToken);
 
         var items = plan.Items?.Count > 0 ? plan.Items : [new Domain.JsonModels.PlanItem { Field = plan.Kind.ToString(), Action = ChangeAction.Update }];
 

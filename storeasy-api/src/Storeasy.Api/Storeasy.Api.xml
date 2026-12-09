@@ -3133,6 +3133,14 @@
             <param name="cancellation"></param>
             <returns></returns>
         </member>
+        <member name="M:Storeasy.Api.Controllers.ReleasesController.PlanVersionCreateAsync(Storeasy.Application.Features.Releases.PlanVersionCreate.PlanVersionCreateCommand,System.Threading.CancellationToken)">
+            <summary>
+            Plans creating a new App Store version when the platform has no open one (typed confirmation on approval).
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
         <member name="M:Storeasy.Api.Controllers.ReleasesController.SubmitForReviewAsync(Storeasy.Application.Features.Releases.SubmitForReview.SubmitForReviewCommand,System.Threading.CancellationToken)">
             <summary>
             Submits the version for App Review behind the typed confirmation (Owner, Admin).

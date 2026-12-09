@@ -7514,6 +7514,14 @@
         <member name="M:Storeasy.Infrastructure.Stores.Content.AppleContentGateway.ApplyAsync(Storeasy.Application.Interfaces.StoreContentTarget,Storeasy.Application.Interfaces.ContentChangeSet,Storeasy.Application.Interfaces.IStoreJobContext,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
+        <member name="M:Storeasy.Infrastructure.Stores.Content.AppleContentGateway.VersionCreateBody(System.String,Storeasy.Application.Interfaces.VersionCreateChange)">
+            <summary>
+            Body of POST /v1/appStoreVersions creating <paramref name="change"/> for the app <paramref name="appId"/>.
+            </summary>
+            <param name="appId"></param>
+            <param name="change"></param>
+            <returns></returns>
+        </member>
         <member name="M:Storeasy.Infrastructure.Stores.Content.AppleContentGateway.WriteVersionLocalizationAsync(Storeasy.Infrastructure.Stores.Content.AppStoreConnectApi,System.String,System.String,System.Collections.Generic.List{Storeasy.Application.Interfaces.FieldChange},System.Threading.CancellationToken)">
             <summary>
             PATCHes the version localization of <paramref name="locale"/> when it exists (Apple may have created it when the app
@@ -7671,8 +7679,9 @@
             <param name="timeProvider"></param>
             <param name="extensions"></param>
             <param name="versionStateTracker"></param>
+            <param name="storeJobQueue"></param>
         </member>
-        <member name="M:Storeasy.Infrastructure.Stores.Content.ApplyChangePlanJobHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Content.ChangePlan},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.SavedAnswer},System.Collections.Generic.IEnumerable{Storeasy.Application.Interfaces.IStoreContentGateway},Storeasy.Application.Interfaces.ISecretProtector,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.IActivityPublisher,System.TimeProvider,System.Collections.Generic.IEnumerable{Storeasy.Application.Interfaces.IChangePlanExtension},Storeasy.Application.Interfaces.IVersionStateTracker)">
+        <member name="M:Storeasy.Infrastructure.Stores.Content.ApplyChangePlanJobHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Content.ChangePlan},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.SavedAnswer},System.Collections.Generic.IEnumerable{Storeasy.Application.Interfaces.IStoreContentGateway},Storeasy.Application.Interfaces.ISecretProtector,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.IActivityPublisher,System.TimeProvider,System.Collections.Generic.IEnumerable{Storeasy.Application.Interfaces.IChangePlanExtension},Storeasy.Application.Interfaces.IVersionStateTracker,Storeasy.Application.Interfaces.IStoreJobQueue)">
             <summary>
             The <see cref="F:Storeasy.Domain.Enums.StoreJobKind.ApplyChangePlan"/> job: writes an approved plan to its store through the store's
             <see cref="T:Storeasy.Application.Interfaces.IStoreContentGateway"/>, every call a step on the live activity view. The demo account password is opened
@@ -7691,6 +7700,7 @@
             <param name="timeProvider"></param>
             <param name="extensions"></param>
             <param name="versionStateTracker"></param>
+            <param name="storeJobQueue"></param>
         </member>
         <member name="P:Storeasy.Infrastructure.Stores.Content.ApplyChangePlanJobHandler.Kind">
             <inheritdoc/>
