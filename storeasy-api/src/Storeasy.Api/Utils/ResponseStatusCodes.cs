@@ -110,6 +110,8 @@ public static class ResponseStatusCodes
         [MessageKey.PlanNotPending] = StatusCodes.Status409Conflict,
         [MessageKey.StoreAppNotConnected] = StatusCodes.Status409Conflict,
         [MessageKey.VersionNotEditable] = StatusCodes.Status409Conflict,
+        [MessageKey.VersionStillOpen] = StatusCodes.Status409Conflict,
+        [MessageKey.VersionNotHigher] = StatusCodes.Status409Conflict,
         [MessageKey.BuildNotValid] = StatusCodes.Status409Conflict,
         [MessageKey.UserExists] = StatusCodes.Status409Conflict,
         [MessageKey.EmailExists] = StatusCodes.Status409Conflict,

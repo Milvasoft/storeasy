@@ -4172,6 +4172,11 @@
             Submitting a version for App Review.
             </summary>
         </member>
+        <member name="F:Storeasy.Domain.Enums.ChangePlanKind.AppStoreVersionCreate">
+            <summary>
+            Creating a new App Store version (POST /v1/appStoreVersions) when no editable one is left on the platform.
+            </summary>
+        </member>
         <member name="F:Storeasy.Domain.Enums.ChangePlanKind.MsChange">
             <summary>
             A Microsoft Store change (listings, images, packages, pricing, installers, rollout, flights, add-ons, discarding a

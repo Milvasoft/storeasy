@@ -20,6 +20,9 @@ public sealed partial class AppleContentGateway
         var outcome = new List<string>();
         var fields = changes.Fields;
 
+        if (changes.NewVersion is { } newVersion)
+            outcome.Add(await ContentSteps.RunAsync(context, "version.create", $"{newVersion.VersionString} ({newVersion.Platform})", () => CreateVersionAsync(api, target.ExternalId, newVersion, cancellationToken), cancellationToken));
+
         // 1. App info localizations first: creating one can create the version localization of the same locale.
         foreach (var group in fields.Where(f => f.Group == ContentGroups.AppInfo && f.Locale != null).GroupBy(f => f.Locale))
             outcome.Add(await ContentSteps.RunAsync(context, "appInfoLocalization.write", group.Key, () => WriteAppInfoLocalizationAsync(api, appId, group.Key, [.. group], cancellationToken), cancellationToken));
@@ -108,6 +111,49 @@ public sealed partial class AppleContentGateway
             outcome.Add(await ContentSteps.RunAsync(context, "reviewSubmission.submit", versionId, () => SubmitAsync(api, target.ExternalId, RequireVersion(versionId), cancellationToken), cancellationToken));
 
         return outcome;
+    }
+
+    /// <summary>
+    /// Body of POST /v1/appStoreVersions creating <paramref name="change"/> for the app <paramref name="appId"/>.
+    /// </summary>
+    /// <param name="appId"></param>
+    /// <param name="change"></param>
+    /// <returns></returns>
+    public static JsonObject VersionCreateBody(string appId, VersionCreateChange change)
+    {
+        var attributes = new JsonObject
+        {
+            ["platform"] = change.Platform,
+            ["versionString"] = change.VersionString,
+        };
+
+        if (change.Copyright != null)
+            attributes["copyright"] = change.Copyright;
+
+        if (change.ReleaseType != null)
+            attributes["releaseType"] = change.ReleaseType;
+
+        if (change.ReleaseType == "SCHEDULED" && change.EarliestReleaseDate != null)
+            attributes["earliestReleaseDate"] = change.EarliestReleaseDate.Value.ToUniversalTime().ToString("yyyy-MM-ddTHH:00:00+00:00", System.Globalization.CultureInfo.InvariantCulture);
+
+        var relationships = new JsonObject { ["app"] = RelationNode("apps", appId) };
+
+        if (change.BuildId != null)
+            relationships["build"] = RelationNode("builds", change.BuildId);
+
+        return new JsonObject
+        {
+            ["data"] = new JsonObject { ["type"] = "appStoreVersions", ["attributes"] = attributes, ["relationships"] = relationships },
+        };
+    }
+
+    private static async Task<string> CreateVersionAsync(AppStoreConnectApi api, string appId, VersionCreateChange change, CancellationToken cancellationToken)
+    {
+        using var created = await api.PostAsync("/v1/appStoreVersions", VersionCreateBody(appId, change), cancellationToken);
+
+        var id = JsonRead.Str(JsonRead.Get(created.RootElement, "data"), "id");
+
+        return $"Version {change.VersionString} ({change.Platform}) created{(id == null ? string.Empty : $" as {id}")}.";
     }
 
     private static string RequireVersion(string versionId) => versionId ?? throw new StoreCallException("The change needs an App Store version and none was given.", null, false);

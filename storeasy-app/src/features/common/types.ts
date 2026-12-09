@@ -42,6 +42,7 @@ export const ChangePlanKind = {
   BundleUpload: 15,
   DataSafety: 16,
   SubmitForReview: 17,
+  AppStoreVersionCreate: 18,
   MsChange: 50,
   Monetization: 70,
   ServerNotifications: 71,

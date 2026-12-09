@@ -10,6 +10,7 @@ using Storeasy.Application.Features.Releases.GetReleaseOverview;
 using Storeasy.Application.Features.Releases.PlanPlayTesters;
 using Storeasy.Application.Features.Releases.PlanRelease;
 using Storeasy.Application.Features.Releases.PlanRollout;
+using Storeasy.Application.Features.Releases.PlanVersionCreate;
 using Storeasy.Application.Features.Releases.SubmitForReview;
 using Storeasy.Application.Utils.Constants;
 
@@ -64,6 +65,17 @@ public class ReleasesController(IMediator mediator) : ControllerBase
     [HttpPut("rollout")]
     [RateLimit(240, 3600, "content-plan")]
     public Task<Response<ChangePlanDto>> PlanRolloutAsync(PlanRolloutCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
+
+    /// <summary>
+    /// Plans creating a new App Store version when the platform has no open one (typed confirmation on approval).
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="cancellation"></param>
+    /// <returns></returns>
+    [HttpPost("versions")]
+    [Idempotent]
+    [RateLimit(240, 3600, "content-plan")]
+    public Task<Response<ChangePlanDto>> PlanVersionCreateAsync(PlanVersionCreateCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>
     /// Submits the version for App Review behind the typed confirmation (Owner, Admin).

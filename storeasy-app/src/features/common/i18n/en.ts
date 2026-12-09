@@ -612,6 +612,7 @@ export const p2en = {
       bundleUpload: 'Bundle upload',
       dataSafety: 'Data safety',
       submitForReview: 'Submit for review',
+      appStoreVersionCreate: 'New App Store version',
       msChange: 'Microsoft Store change',
       wingetChange: 'winget pull request',
       chromeChange: 'Chrome Web Store change',

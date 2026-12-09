@@ -110,6 +110,12 @@ public enum ChangePlanKind : byte
     SubmitForReview = 17,
 
     /// <summary>
+    /// Creating a new App Store version (POST /v1/appStoreVersions) when no editable one is left on the platform.
+    /// </summary>
+    [Description("New App Store version")]
+    AppStoreVersionCreate = 18,
+
+    /// <summary>
     /// A Microsoft Store change (listings, images, packages, pricing, installers, rollout, flights, add-ons, discarding a
     /// draft); what it writes is in the plan's Microsoft change set.
     /// </summary>

@@ -62,7 +62,7 @@ public static class ContentSnapshots
         ChangePlanKind.Screenshots => ContentParts.Screenshots,
         ChangePlanKind.Previews => ContentParts.Previews,
         ChangePlanKind.ReviewInfo => ContentParts.Review,
-        ChangePlanKind.BuildLink or ChangePlanKind.ExportCompliance or ChangePlanKind.ReleaseSettings or ChangePlanKind.SubmitForReview => ContentParts.Release,
+        ChangePlanKind.BuildLink or ChangePlanKind.ExportCompliance or ChangePlanKind.ReleaseSettings or ChangePlanKind.SubmitForReview or ChangePlanKind.AppStoreVersionCreate => ContentParts.Release,
         ChangePlanKind.TrackRelease or ChangePlanKind.Rollout or ChangePlanKind.BundleUpload => ContentParts.Release,
         ChangePlanKind.Testers => ContentParts.Testers,
         _ => ContentParts.None,

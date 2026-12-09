@@ -1294,6 +1294,9 @@ Maksimum dosya boyutu:
   <data name="ChangePlanKind.SubmitForReview" xml:space="preserve">
     <value>İncelemeye gönderme</value>
   </data>
+  <data name="ChangePlanKind.AppStoreVersionCreate" xml:space="preserve">
+    <value>Yeni App Store sürümü</value>
+  </data>
   <data name="ChangePlanStatus" xml:space="preserve">
     <value>Plan durumu</value>
   </data>
@@ -1641,6 +1644,15 @@ Maksimum dosya boyutu:
   </data>
   <data name="VersionNotEditable" xml:space="preserve">
     <value>Sürüm şu anki durumunda düzenlenemez.</value>
+  </data>
+  <data name="VersionStillOpen" xml:space="preserve">
+    <value>{0} sürümü bu platformda hâlâ açık. Yeni sürüm açmak yerine onu kullanın (ya da App Store Connect üzerinden kaldırın).</value>
+  </data>
+  <data name="VersionNotHigher" xml:space="preserve">
+    <value>Yeni sürüm, en son sürüm olan {0} sürümünden yüksek olmalı.</value>
+  </data>
+  <data name="VersionStringInvalid" xml:space="preserve">
+    <value>"{0}" geçerli bir sürüm değil: noktayla ayrılmış bir ile üç sayı kullanın, örneğin 1.3.1.</value>
   </data>
   <data name="VersionNotFound" xml:space="preserve">
     <value>Üzerinde çalışılacak sürüm yok: önce mağazada bir sürüm oluştur.</value>
@@ -3792,6 +3804,12 @@ Maksimum dosya boyutu:
   </data>
   <data name="Global.Platform" xml:space="preserve">
     <value>Platform</value>
+  </data>
+  <data name="Global.ReleaseType" xml:space="preserve">
+    <value>Yayın türü</value>
+  </data>
+  <data name="Global.Copyright" xml:space="preserve">
+    <value>Telif hakkı</value>
   </data>
   <data name="TokenKind" xml:space="preserve">
     <value>Token türü</value>

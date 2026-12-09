@@ -113,6 +113,7 @@ const PLAN_KIND_KEYS: Record<ChangePlanKind, keyof P2Dictionary['enums']['planKi
   [ChangePlanKind.BundleUpload]: 'bundleUpload',
   [ChangePlanKind.DataSafety]: 'dataSafety',
   [ChangePlanKind.SubmitForReview]: 'submitForReview',
+  [ChangePlanKind.AppStoreVersionCreate]: 'appStoreVersionCreate',
   [ChangePlanKind.MsChange]: 'msChange',
   [ChangePlanKind.Monetization]: 'monetization',
   [ChangePlanKind.ServerNotifications]: 'serverNotifications',

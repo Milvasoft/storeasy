@@ -92,7 +92,7 @@ public static class ChangePlanRules
     {
         ChangePlanKind.Listing or ChangePlanKind.Details => AuditAction.ListingApplied,
         ChangePlanKind.Screenshots or ChangePlanKind.Previews => AuditAction.MediaApplied,
-        ChangePlanKind.TrackRelease or ChangePlanKind.BundleUpload or ChangePlanKind.ReleaseSettings => AuditAction.ReleaseApplied,
+        ChangePlanKind.TrackRelease or ChangePlanKind.BundleUpload or ChangePlanKind.ReleaseSettings or ChangePlanKind.AppStoreVersionCreate => AuditAction.ReleaseApplied,
         ChangePlanKind.Rollout => AuditAction.RolloutChanged,
         ChangePlanKind.BuildLink or ChangePlanKind.ExportCompliance => AuditAction.BuildLinked,
         ChangePlanKind.SubmitForReview => AuditAction.SubmittedForReview,

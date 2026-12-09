@@ -177,6 +177,9 @@ public static class MessageKey
     public const string StoreAppNotConnected = nameof(StoreAppNotConnected);
     public const string StoreOperationUnsupported = nameof(StoreOperationUnsupported);
     public const string VersionNotEditable = nameof(VersionNotEditable);
+    public const string VersionStillOpen = nameof(VersionStillOpen);
+    public const string VersionNotHigher = nameof(VersionNotHigher);
+    public const string VersionStringInvalid = nameof(VersionStringInvalid);
     public const string VersionNotFound = nameof(VersionNotFound);
     public const string FieldUnknown = nameof(FieldUnknown);
     public const string FieldTooLong = nameof(FieldTooLong);
@@ -726,6 +729,8 @@ public static class MessageKey
     public const string GlobalRetention = "Global.Retention";
     public const string GlobalDeliveryTarget = "Global.DeliveryTarget";
     public const string GlobalPlatform = "Global.Platform";
+    public const string GlobalReleaseType = "Global.ReleaseType";
+    public const string GlobalCopyright = "Global.Copyright";
     public const string AsoStoreNotSupported = nameof(AsoStoreNotSupported);
     public const string AsoGooglePlayRanksDisabled = nameof(AsoGooglePlayRanksDisabled);
     public const string AsoKeywordLimitReached = nameof(AsoKeywordLimitReached);
