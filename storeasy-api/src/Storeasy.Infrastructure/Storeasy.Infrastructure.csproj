@@ -23,14 +23,15 @@
 		  <PrivateAssets>all</PrivateAssets>
 		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
-		<PackageReference Include="Anthropic" Version="13.18.0" />
-		<PackageReference Include="AWSSDK.S3" Version="4.1.4.1" />
+		<PackageReference Include="Anthropic" Version="13.21.0" />
+		<PackageReference Include="AWSSDK.S3" Version="4.1.4.4" />
 		<PackageReference Include="Bogus" Version="35.6.5" />
 		<PackageReference Include="ClosedXML" Version="0.105.1" />
-		<PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="14.4.0.201" />
+		<PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="14.4.0.202" />
 		<PackageReference Include="Milvasoft.Caching.Redis" Version="12.0.0" />
 		<PackageReference Include="Milvasoft.JobScheduling" Version="12.0.0" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.1" />
 		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
 		<PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
 		<PackageReference Include="Serilog.Expressions" Version="5.1.1" />
