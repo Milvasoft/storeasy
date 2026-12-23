@@ -367,6 +367,251 @@ public class MsStoreControllerTests(StoreasyApiFactory factory) : IntegrationTes
         Microsoft.Apps[setup.AppId].PendingId.Should().BeNull("the changed draft can only be deleted");
     }
 
+    /// <summary>
+    /// A storeasy draft with a new package and text that somebody then changed in Partner Center.
+    /// </summary>
+    private async Task<(Setup Setup, int StoreAppId, Asset Package, string DraftId)> ChangedDraftAsync()
+    {
+        var setup = await NewSetupAsync();
+
+        await SyncAsync(setup);
+
+        var storeAppId = await StoreAppIdAsync(setup, setup.AppId);
+        var asset = new Asset { OrganizationId = setup.OrganizationId, Purpose = AssetPurpose.BuildArtifact, ObjectKey = $"org/{setup.OrganizationId}/pusula_1.1.0.0_x64.msix", FileName = "pusula_1.1.0.0_x64.msix", ContentType = "application/msix", Size = 10, Status = AssetStatus.Uploaded };
+
+        await _factory.DbAsync(async db =>
+        {
+            db.Assets.Add(asset);
+            await db.SaveChangesAsync();
+        });
+
+        _factory.FileStorage.Put(asset.ObjectKey, 10);
+
+        (await ApplyAsync(setup, storeAppId, new { kind = MsChangeKind.Packages, packages = new { addAssetIds = new[] { asset.Id }, releaseNotes = "Faster start" } })).Status.Should().Be(StoreJobStatus.Succeeded);
+
+        var draftId = Microsoft.Apps[setup.AppId].PendingId;
+
+        // Partner Center read the uploaded package, and somebody saved the draft there.
+        foreach (var package in Microsoft.Submissions[draftId]["applicationPackages"]!.AsArray().Where(p => p!["fileStatus"]!.GetValue<string>() == "PendingUpload"))
+        {
+            package!["fileStatus"] = "Uploaded";
+            package["id"] = FakeMicrosoftStore.NewId();
+            package["version"] = "1.1.0.0";
+            package["architecture"] = "x64";
+        }
+
+        Microsoft.EditInPartnerCenter(draftId);
+
+        return (setup, storeAppId, asset, draftId);
+    }
+
+    private static object Recreation(params string[] removePackages) => new { kind = MsChangeKind.RecreateDraft, recreate = new { removePackageFileNames = removePackages } };
+
+    private int CommitsOf(string appId) => Microsoft.Calls.Count(c => c.Contains($"applications/{appId}/") && c.EndsWith("/commit"));
+
+    [Fact]
+    public async Task RecreateDraft_ShouldReplaceAChangedDraftInOneStep_AndLeaveADraftThatCanBeEditedAndSubmitted()
+    {
+        // Arrange
+        var (setup, storeAppId, asset, oldId) = await ChangedDraftAsync();
+        var entry = $"packages/{asset.Id}_pusula_1.1.0.0_x64.msix";
+
+        await SyncAsync(setup);
+
+        // Act
+        var plan = await PlanAsync(setup, storeAppId, Recreation("app_1.0.0.0_x64.msix"));
+        var job = await ApplyAsync(setup, storeAppId, Recreation("app_1.0.0.0_x64.msix"));
+        var commits = CommitsOf(setup.AppId);
+        var newId = Microsoft.Apps[setup.AppId].PendingId;
+        var draft = Microsoft.Submissions[newId].DeepClone();
+        var row = await _factory.DbAsync(db => db.MsSubmissions.AsNoTracking().SingleAsync(s => s.StoreAppId == storeAppId && s.ExternalId == newId));
+        var (_, saved) = await setup.Owner.Client.GetAsync<List<MsSavedDraftDto>>($"ms/saved-drafts?organizationId={setup.OrganizationId}&storeAppId={storeAppId}");
+
+        await SyncAsync(setup);
+
+        var edit = await ApplyAsync(setup, storeAppId, ListingChange("Edited afterwards"));
+        var (submit, _) = await setup.Owner.Client.PostAsync<long>("ms/submission/submit", new { organizationId = setup.OrganizationId, storeAppId, confirm = setup.AppId });
+
+        // Assert
+        plan.Blocked.Should().BeFalse();
+        plan.Items.Should().Contain(i => i.Group == "reuploaded" && i.Field == "package");
+        plan.Items.Should().Contain(i => i.Group == "removed" && i.Field == "package");
+        job.Status.Should().Be(StoreJobStatus.Succeeded, job.Error);
+        commits.Should().Be(0, "a re-creation never sends anything to certification");
+        newId.Should().NotBeNull().And.NotBe(oldId);
+        Microsoft.Submissions.Should().NotContainKey(oldId);
+        Microsoft.UploadedEntries(newId).Should().Equal(entry);
+        draft["listings"]!["en-us"]!["baseListing"]!["releaseNotes"]!.GetValue<string>().Should().Be("Faster start");
+        draft["notesForCertification"]!.GetValue<string>().Should().StartWith("edited ", "what was typed in Partner Center is taken over");
+        draft["applicationPackages"]!.AsArray().Select(p => (p!["fileName"]!.GetValue<string>(), p["fileStatus"]!.GetValue<string>()))
+                                     .Should().BeEquivalentTo([("app_1.0.0.0_x64.msix", "PendingDelete"), (entry, "PendingUpload")]);
+        row.Should().Match<MsSubmission>(s => s.CreatedByStoreasy && !s.ModifiedOutsideApi && s.IsPending);
+        saved.Data.Should().ContainSingle().Which.Should().Match<MsSavedDraftDto>(d => d.State == MsSavedDraftState.Completed && d.OldSubmissionId == oldId && d.NewSubmissionId == newId);
+        edit.Status.Should().Be(StoreJobStatus.Succeeded, edit.Error);
+        submit.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task RecreateDraft_ShouldWarnBeforeApproval_AndGoOnWithoutThePackage_WhenStoreasyDoesNotHaveIt()
+    {
+        // Arrange
+        var (setup, storeAppId, asset, _) = await ChangedDraftAsync();
+
+        await _factory.DbAsync(db => db.Assets.Where(a => a.Id == asset.Id).ExecuteDeleteAsync());
+
+        // Act
+        var plan = await PlanAsync(setup, storeAppId, Recreation());
+        var nothingLeft = await PlanAsync(setup, storeAppId, Recreation("app_1.0.0.0_x64.msix"));
+        var job = await ApplyAsync(setup, storeAppId, Recreation());
+
+        // Assert
+        plan.Warnings.Should().Contain(w => w.Key == MessageKey.MsWarnPackageMissing);
+        nothingLeft.BlockKey.Should().Be(MessageKey.MsNoPackageLeft);
+        job.Status.Should().Be(StoreJobStatus.Succeeded, job.Error);
+        Microsoft.Submissions[Microsoft.Apps[setup.AppId].PendingId]["applicationPackages"]!.AsArray().Select(p => p!["fileName"]!.GetValue<string>()).Should().Equal("app_1.0.0.0_x64.msix");
+    }
+
+    [Fact]
+    public async Task RecreateDraft_ShouldKeepTheContentAndGoOn_WhenTheUploadFails()
+    {
+        // Arrange
+        var (setup, storeAppId, asset, oldId) = await ChangedDraftAsync();
+        StoreJob failed;
+
+        Microsoft.FailUploads = HttpStatusCode.Forbidden;
+
+        try
+        {
+            failed = await ApplyAsync(setup, storeAppId, Recreation());
+        }
+        finally
+        {
+            Microsoft.FailUploads = null;
+        }
+
+        var newId = Microsoft.Apps[setup.AppId].PendingId;
+        var saved = await _factory.DbAsync(db => db.MsSavedDrafts.AsNoTracking().SingleAsync(d => d.StoreAppId == storeAppId));
+
+        // Act
+        var (_, detail) = await setup.Owner.Client.GetAsync<MsSavedDraftDetailDto>($"ms/saved-draft?organizationId={setup.OrganizationId}&savedDraftId={saved.Id}");
+        var viewer = await AddMemberAsync(setup, OrgRole.Viewer);
+        var (viewerDetail, _) = await viewer.Client.GetAsync<MsSavedDraftDetailDto>($"ms/saved-draft?organizationId={setup.OrganizationId}&savedDraftId={saved.Id}");
+        var stranger = await NewSetupAsync(withApp: false);
+        var (strangerDetail, _) = await stranger.Owner.Client.GetAsync<MsSavedDraftDetailDto>($"ms/saved-draft?organizationId={stranger.OrganizationId}&savedDraftId={saved.Id}");
+        var plan = await PlanAsync(setup, storeAppId, Recreation());
+        var second = await ApplyAsync(setup, storeAppId, Recreation());
+
+        // Assert
+        failed.Status.Should().Be(StoreJobStatus.Failed);
+        failed.Error.Should().Contain($"saved draft {saved.Id}");
+        saved.State.Should().Be(MsSavedDraftState.Updated);
+        saved.OldSubmissionId.Should().Be(oldId);
+        detail.Data.Json.Should().Contain("Faster start").And.NotContain("FAKESIG", "the upload address is not kept");
+        detail.Data.Content.Packages.Should().Contain(p => p.Version == "1.1.0.0");
+        viewerDetail.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        strangerDetail.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        plan.Warnings.Should().Contain(w => w.Key == MessageKey.MsWarnFromSavedDraft && w.Field == saved.Id.ToString());
+        second.Status.Should().Be(StoreJobStatus.Succeeded, second.Error);
+
+        var finalId = Microsoft.Apps[setup.AppId].PendingId;
+
+        finalId.Should().NotBe(newId);
+        Microsoft.UploadedEntries(finalId).Should().Equal($"packages/{asset.Id}_pusula_1.1.0.0_x64.msix");
+        (await _factory.DbAsync(db => db.MsSavedDrafts.AsNoTracking().Where(d => d.StoreAppId == storeAppId).Select(d => d.State).ToListAsync())).Should().OnlyContain(s => s == MsSavedDraftState.Completed);
+    }
+
+    [Theory]
+    [InlineData(MsSavedDraftState.Saved, false)]
+    [InlineData(MsSavedDraftState.Deleted, false)]
+    [InlineData(MsSavedDraftState.Deleted, true)]
+    [InlineData(MsSavedDraftState.Created, true)]
+    [InlineData(MsSavedDraftState.Updated, true)]
+    public async Task RecreateDraft_ShouldGoOnWhereItStopped_WhenTheSameJobRunsAgain(MsSavedDraftState state, bool newDraftExists)
+    {
+        // Arrange: a finished job is put back to the point a crash would have left it at; the old draft is gone by then.
+        var (setup, storeAppId, asset, _) = await ChangedDraftAsync();
+        var first = await ApplyAsync(setup, storeAppId, Recreation());
+
+        first.Status.Should().Be(StoreJobStatus.Succeeded, first.Error);
+
+        var owner = Microsoft.Apps[setup.AppId];
+        var createdId = owner.PendingId;
+
+        if (!newDraftExists)
+        {
+            Microsoft.Submissions.TryRemove(createdId, out _);
+            owner.PendingId = null;
+        }
+        else if (state != MsSavedDraftState.Updated)
+        {
+            var copy = Microsoft.Submissions[owner.PublishedId].DeepClone().AsObject();
+
+            copy["id"] = createdId;
+            copy["status"] = "PendingCommit";
+            copy["fileUploadUrl"] = Microsoft.Submissions[createdId]["fileUploadUrl"]!.DeepClone();
+            Microsoft.Submissions[createdId] = copy;
+        }
+
+        Microsoft.Uploads.TryRemove(createdId, out _);
+
+        var noted = state is MsSavedDraftState.Created or MsSavedDraftState.Updated ? createdId : null;
+
+        // Act
+        await _factory.DbAsync(async db =>
+        {
+            await db.MsSavedDrafts.Where(d => d.StoreJobId == first.Id).ExecuteUpdateAsync(s => s.SetProperty(d => d.State, state).SetProperty(d => d.NewSubmissionId, noted));
+            await db.StoreJobs.Where(j => j.Id == first.Id).ExecuteUpdateAsync(s => s.SetProperty(j => j.Status, StoreJobStatus.Queued).SetProperty(j => j.EndDate, (DateTime?)null).SetProperty(j => j.LockedUntil, (DateTime?)null).SetProperty(j => j.Attempt, 1).SetProperty(j => j.NextAttemptDate, DateTime.UtcNow));
+        });
+
+        var again = await WaitForJobAsync(first.Id);
+
+        // Assert
+        again.Status.Should().Be(StoreJobStatus.Succeeded, again.Error);
+
+        var finalId = owner.PendingId;
+
+        if (newDraftExists)
+            finalId.Should().Be(createdId, "the draft of the former attempt is used");
+
+        Microsoft.UploadedEntries(finalId).Should().Equal($"packages/{asset.Id}_pusula_1.1.0.0_x64.msix");
+        Microsoft.Submissions[finalId]["listings"]!["en-us"]!["baseListing"]!["releaseNotes"]!.GetValue<string>().Should().Be("Faster start");
+        (await _factory.DbAsync(db => db.MsSavedDrafts.AsNoTracking().SingleAsync(d => d.StoreJobId == first.Id))).Should().Match<MsSavedDraft>(d => d.State == MsSavedDraftState.Completed && d.NewSubmissionId == finalId);
+    }
+
+    [Fact]
+    public async Task RecreateDraft_ShouldBeBlocked_WhileInCertification_AndCoverFlightDrafts()
+    {
+        // Arrange
+        var setup = await NewSetupAsync();
+        var flightId = FakeMicrosoftStore.NewId();
+        var flight = Microsoft.AddFlight(setup.AppId, flightId, "Beta", FakeMicrosoftStore.AppSubmission("Flight", version: "2.0.0.0"));
+
+        flight.PublishedId = FakeMicrosoftStore.NewId();
+        Microsoft.Submissions[flight.PublishedId] = Microsoft.Submissions[flight.PendingId].DeepClone().AsObject();
+        Microsoft.Submissions[flight.PublishedId]["id"] = flight.PublishedId;
+        Microsoft.Submissions[flight.PublishedId]["status"] = "Published";
+
+        await SyncAsync(setup);
+
+        var storeAppId = await StoreAppIdAsync(setup, setup.AppId);
+        var pendingId = Microsoft.AddPartnerCenterDraft(setup.AppId);
+
+        Microsoft.Submissions[pendingId]["status"] = "Certification";
+
+        var oldFlightDraft = flight.PendingId;
+
+        // Act
+        var blocked = await PlanAsync(setup, storeAppId, Recreation());
+        var job = await ApplyAsync(setup, storeAppId, new { kind = MsChangeKind.RecreateDraft, flightId });
+
+        // Assert
+        blocked.BlockKey.Should().Be(MessageKey.MsSubmissionInProgress);
+        Microsoft.Submissions.Should().ContainKey(pendingId);
+        job.Status.Should().Be(StoreJobStatus.Succeeded, job.Error);
+        flight.PendingId.Should().NotBeNull().And.NotBe(oldFlightDraft);
+        Microsoft.Submissions[flight.PendingId]["flightPackages"]!.AsArray().Should().ContainSingle(p => p!["version"]!.GetValue<string>() == "2.0.0.0" && p["fileStatus"]!.GetValue<string>() == "Uploaded");
+    }
+
     [Fact]
     public async Task ManualSubmissionInRelease_ShouldBeShownAsAwaitingPublishNow()
     {
@@ -694,6 +939,7 @@ public class MsStoreControllerTests(StoreasyApiFactory factory) : IntegrationTes
         {
             ("product", (await stranger.Owner.Client.GetAsync<MsProductDto>($"ms/product?organizationId={own}&storeAppId={storeAppId}")).Http.StatusCode),
             ("submissions", (await stranger.Owner.Client.GetAsync<List<MsSubmissionDto>>($"ms/submissions?organizationId={own}&storeAppId={storeAppId}")).Http.StatusCode),
+            ("saved-drafts", (await stranger.Owner.Client.GetAsync<List<MsSavedDraftDto>>($"ms/saved-drafts?organizationId={own}&storeAppId={storeAppId}")).Http.StatusCode),
             ("flights", (await stranger.Owner.Client.GetAsync<List<MsFlightDto>>($"ms/flights?organizationId={own}&storeAppId={storeAppId}")).Http.StatusCode),
             ("addons", (await stranger.Owner.Client.GetAsync<List<MsAddonDto>>($"ms/addons?organizationId={own}&storeAppId={storeAppId}")).Http.StatusCode),
             ("packages", (await stranger.Owner.Client.GetAsync<List<MsInstallerPackageDto>>($"ms/packages?organizationId={own}&storeAppId={storeAppId}")).Http.StatusCode),
