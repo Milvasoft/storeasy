@@ -59,4 +59,33 @@ public class RevenueGatewayTests
         seen.RequestUri.Query.Should().Contain("filter[vendorNumber]=91222928").And.Contain("filter[reportDate]=2026-11-30");
         seen.Headers.Authorization.Scheme.Should().Be("Bearer");
     }
+
+    [Theory]
+    [InlineData("SUBSCRIPTION")]
+    [InlineData("SUBSCRIPTION_EVENT")]
+    public async Task ReadAppleSubscriptionReports_ShouldAskForTheCurrentVersion_AndAnswerNullWithoutAReport(string reportType)
+    {
+        // Arrange: Apple answers 404 for a day without a report.
+        var seen = new List<string>();
+        var handler = new FakeHandler(request =>
+        {
+            seen.Add(request.RequestUri.Query);
+
+            return new HttpResponseMessage(HttpStatusCode.NotFound) { Content = new StringContent("""{"errors":[{"status":"404","detail":"There were no sales for the date specified."}]}""") };
+        });
+        var factory = new Mock<IHttpClientFactory>();
+        factory.Setup(f => f.CreateClient(StoreGateway.HttpClientName)).Returns(() => new HttpClient(handler, disposeHandler: false));
+        var gateway = new RevenueGateway(new StoreApiClient(factory.Object, TimeProvider.System), new RevenueOptions());
+        var day = new DateOnly(2026, 11, 30);
+        var ct = TestContext.Current.CancellationToken;
+
+        // Act
+        var report = reportType == "SUBSCRIPTION"
+            ? await gateway.ReadAppleSubscriptionsAsync(AppleSecret(), "85012345", day, ct)
+            : await gateway.ReadAppleSubscriptionEventsAsync(AppleSecret(), "85012345", day, ct);
+
+        // Assert
+        report.Should().BeNull();
+        seen.Should().ContainSingle().Which.Should().Contain($"filter[reportType]={reportType}&").And.Contain("filter[reportSubType]=SUMMARY").And.Contain("filter[frequency]=DAILY").And.Contain("filter[version]=1_3");
+    }
 }
