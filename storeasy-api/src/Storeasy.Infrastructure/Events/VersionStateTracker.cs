@@ -82,7 +82,7 @@ public sealed class VersionStateTracker(IStoreasyRepositoryBase<StoreApp> storeA
 
             var previous = row?.State;
             var changed = !string.Equals(previous, change.State, StringComparison.OrdinalIgnoreCase);
-            var reachedReview = AppStoreVersionStates.IsSubmitted(change.State) || AppStoreVersionStates.RejectionOf(change.State).HasValue;
+            var reachedReview = StoreVersionStates.ReachedReview(storeApp.Store, change.State);
 
             if (row == null)
             {
@@ -110,7 +110,7 @@ public sealed class VersionStateTracker(IStoreasyRepositoryBase<StoreApp> storeA
 
             int? openedId = null;
             var closedIds = new List<int>();
-            var rejection = AppStoreVersionStates.RejectionOf(change.State);
+            var rejection = StoreVersionStates.RejectionOf(storeApp.Store, change.State);
 
             if (changed && rejection.HasValue && !cases.Any(c => c.StoreAppId == storeApp.Id && c.ExternalVersionId == change.ExternalVersionId && c.State == RejectionState.Open))
             {
@@ -121,9 +121,14 @@ public sealed class VersionStateTracker(IStoreasyRepositoryBase<StoreApp> storeA
                 cases.Add(rejectionCase);
             }
 
-            if (changed && AppStoreVersionStates.IsSubmitted(change.State))
+            // A Play release settles only the cases of its own track. It is looked at on every read, not only when it changed: the
+            // newer release may have been seen before the rejection of the older one.
+            if ((changed || storeApp.Store == StoreKind.Google) && StoreVersionStates.IsSubmitted(storeApp.Store, change.State))
             {
-                foreach (var open in cases.Where(c => c.StoreAppId == storeApp.Id && c.State == RejectionState.Open && c.Id != 0).ToList())
+                foreach (var open in cases.Where(c => c.StoreAppId == storeApp.Id
+                                                      && c.State == RejectionState.Open
+                                                      && c.Id != 0
+                                                      && StoreVersionStates.Closes(storeApp.Store, change.ExternalVersionId, c.ExternalVersionId)).ToList())
                 {
                     CloseCase(open, now, $"{change.VersionString}: {change.State}");
                     closed.Add(open);
@@ -159,7 +164,7 @@ public sealed class VersionStateTracker(IStoreasyRepositoryBase<StoreApp> storeA
 
             if (openedCase != null)
                 await NotifyRejectionAsync(organizationId, storeApp, openedCase, cancellationToken);
-            else if (outcome.Changed && (source == RejectionSource.Webhook || outcome.PreviousState != null))
+            else if (outcome.Changed && change.State != PlayReleaseStates.Superseded && (source == RejectionSource.Webhook || outcome.PreviousState != null))
                 await NotifyStateAsync(organizationId, storeApp, change, outcome.PreviousState, cancellationToken);
         }
 
@@ -202,17 +207,20 @@ public sealed class VersionStateTracker(IStoreasyRepositoryBase<StoreApp> storeA
 
     private async Task NotifyRejectionAsync(int organizationId, StoreApp storeApp, RejectionCase rejectionCase, CancellationToken cancellationToken)
     {
-        await _auditTrail.WriteAsync(organizationId, AuditAction.RejectionOpened, rejectionCase.Id.ToString(CultureInfo.InvariantCulture), $"{storeApp.Name} {rejectionCase.VersionString}: {rejectionCase.Kind}, rejection case opened.", storeApp.Store, cancellationToken: cancellationToken);
+        var label = StoreVersionStates.Label(storeApp.Store, rejectionCase.ExternalVersionId, rejectionCase.VersionString, rejectionCase.BuildNumber);
+        var track = StoreVersionStates.TrackOf(storeApp.Store, rejectionCase.ExternalVersionId);
 
-        var data = new { caseId = rejectionCase.Id, appId = storeApp.AppId, storeAppId = storeApp.Id, store = storeApp.Store.ToString(), versionString = rejectionCase.VersionString, buildNumber = rejectionCase.BuildNumber, kind = rejectionCase.Kind.ToString(), openedVia = rejectionCase.OpenedVia.ToString() };
+        await _auditTrail.WriteAsync(organizationId, AuditAction.RejectionOpened, rejectionCase.Id.ToString(CultureInfo.InvariantCulture), $"{storeApp.Name} {label}: {rejectionCase.Kind}, rejection case opened.", storeApp.Store, cancellationToken: cancellationToken);
+
+        var data = new { caseId = rejectionCase.Id, appId = storeApp.AppId, storeAppId = storeApp.Id, store = storeApp.Store.ToString(), versionString = rejectionCase.VersionString, buildNumber = rejectionCase.BuildNumber, track, kind = rejectionCase.Kind.ToString(), openedVia = rejectionCase.OpenedVia.ToString() };
 
         await _notificationDispatcher.DispatchAsync(new OrgNotification
         {
             OrganizationId = organizationId,
             Kind = NotificationType.Rejection,
             Roles = NotificationAudiences.OwnersAndAdmins,
-            TextKey = MessageKey.NotificationRejection,
-            TextArgs = [storeApp.Name, rejectionCase.VersionString, rejectionCase.Kind == RejectionKind.MetadataRejected ? "METADATA_REJECTED" : "REJECTED"],
+            TextKey = storeApp.Store == StoreKind.Google ? MessageKey.NotificationPlayRejection : MessageKey.NotificationRejection,
+            TextArgs = [storeApp.Name, label, rejectionCase.Kind == RejectionKind.MetadataRejected ? "METADATA_REJECTED" : "REJECTED"],
             Data = data,
             AppId = storeApp.AppId,
             RelatedEntity = NotificationEntity.RejectionCase,
@@ -230,7 +238,7 @@ public sealed class VersionStateTracker(IStoreasyRepositoryBase<StoreApp> storeA
             Kind = NotificationType.VersionState,
             Roles = NotificationAudiences.Editors,
             TextKey = MessageKey.NotificationVersionState,
-            TextArgs = [storeApp.Name, change.VersionString, previous ?? "-", change.State],
+            TextArgs = [storeApp.Name, StoreVersionStates.Label(storeApp.Store, change.ExternalVersionId, change.VersionString, change.BuildNumber), previous ?? "-", change.State],
             Data = new { appId = storeApp.AppId, storeAppId = storeApp.Id, versionId = change.ExternalVersionId, versionString = change.VersionString, oldValue = previous, newValue = change.State },
             AppId = storeApp.AppId,
             RelatedEntity = NotificationEntity.AppVersionState,

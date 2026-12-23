@@ -112,6 +112,27 @@ describe('intake sessions', () => {
     expect(lastRequestTo('/Artifacts/session/deliver')?.body).toEqual({ OrganizationId: 7, SessionId: 4127 })
   })
 
+  it('delivers a delivered session again after a confirmation', async () => {
+    phase3State.session = sessionDetail({ Status: ArtifactSessionStatus.Delivered })
+    const { user } = renderIntake('/intake/sessions/4127')
+
+    await user.click(await screen.findByRole('button', { name: 'Yeniden teslim et' }))
+    const confirm = await screen.findByRole('alertdialog')
+    expect(within(confirm).getByText(/internal hedefine bir kez daha gider/)).toBeInTheDocument()
+    await user.click(within(confirm).getByRole('button', { name: 'Yeniden teslim et' }))
+
+    expect(await screen.findByText('Teslim başladı.')).toBeInTheDocument()
+    expect(lastRequestTo('/Artifacts/session/redeliver')?.body).toEqual({ OrganizationId: 7, SessionId: 4127 })
+  })
+
+  it('offers no second delivery without a stored package', async () => {
+    phase3State.session = sessionDetail({ Status: ArtifactSessionStatus.Failed, PackageDeleted: true })
+    renderIntake('/intake/sessions/4127')
+
+    expect(await screen.findByText('Saklanan paket silindi.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Yeniden teslim et' })).not.toBeInTheDocument()
+  })
+
   it('deletes the package of a rejected session and shows the CI result', async () => {
     phase3State.session = sessionDetail({
       Status: ArtifactSessionStatus.Rejected,

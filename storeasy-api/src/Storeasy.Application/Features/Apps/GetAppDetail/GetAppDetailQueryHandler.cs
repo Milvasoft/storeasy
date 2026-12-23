@@ -42,7 +42,8 @@ public class GetAppDetailQueryHandler(IStoreasyRepositoryBase<App> appRepository
     }
 
     /// <summary>
-    /// The latest changed version state of each store record.
+    /// The latest changed version state of each store record. A Play record has one per track and release: a rejection or a
+    /// review comes first, then the production track.
     /// </summary>
     private async Task FillVersionStatesAsync(int organizationId, AppDetailDto app, CancellationToken cancellationToken)
     {
@@ -52,10 +53,10 @@ public class GetAppDetailQueryHandler(IStoreasyRepositoryBase<App> appRepository
             return;
 
         var states = await _versionStateRepository.GetAllAsync(s => s.OrganizationId == organizationId && s.AppId == app.Id,
-                                                               projection: s => new AppVersionState { StoreAppId = s.StoreAppId, State = s.State, VersionString = s.VersionString, BuildNumber = s.BuildNumber, ChangedDate = s.ChangedDate },
+                                                               projection: s => new AppVersionState { StoreAppId = s.StoreAppId, Store = s.Store, ExternalVersionId = s.ExternalVersionId, State = s.State, VersionString = s.VersionString, BuildNumber = s.BuildNumber, ChangedDate = s.ChangedDate },
                                                                cancellationToken: cancellationToken);
 
-        var latest = states.GroupBy(s => s.StoreAppId).ToDictionary(g => g.Key, g => g.OrderByDescending(s => s.ChangedDate).First());
+        var latest = states.GroupBy(s => s.StoreAppId).ToDictionary(g => g.Key, g => g.OrderBy(s => s.Store == StoreKind.Google ? PlayReleaseStates.DisplayOrder(s.State, s.ExternalVersionId) : 0).ThenByDescending(s => s.ChangedDate).First());
 
         foreach (var record in records)
         {

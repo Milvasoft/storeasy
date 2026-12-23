@@ -1,6 +1,7 @@
 ﻿using Storeasy.Application.Interfaces;
 using Storeasy.Domain.Content;
 using Storeasy.Domain.Enums;
+using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -23,6 +24,16 @@ public sealed class GoogleContentGateway(StoreHttp http, IFileStorage fileStorag
     private static readonly string[] _listingFields = ["title", "shortDescription", "fullDescription", "video"];
     private static readonly string[] _detailFields = ["contactEmail", "contactPhone", "contactWebsite", "defaultLanguage"];
     private static readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web) { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull };
+
+    /// <summary>
+    /// Most waits for Play to finish processing an uploaded bundle before a commit is given back to the job's own retry.
+    /// </summary>
+    public const int CommitRetries = 5;
+
+    /// <summary>
+    /// How much longer than the HTTP retry delay the first wait for the bundle is: Play needs seconds, not milliseconds.
+    /// </summary>
+    private const int CommitDelayFactor = 5;
 
     private readonly StoreHttp _http = http;
     private readonly IFileStorage _fileStorage = fileStorage;
@@ -119,8 +130,17 @@ public sealed class GoogleContentGateway(StoreHttp http, IFileStorage fileStorag
 
             if (changes.Bundle != null)
             {
-                uploadedVersionCode = await UploadBundleAsync(api, edit, changes.Bundle, context, cancellationToken);
-                outcome.Add($"Bundle {changes.Bundle.FileName} uploaded as version code {uploadedVersionCode}.");
+                uploadedVersionCode = await FindBundleAsync(api, edit, changes.Bundle, context, cancellationToken);
+
+                if (uploadedVersionCode != null)
+                {
+                    outcome.Add($"Bundle {changes.Bundle.FileName} is already on Google Play as version code {uploadedVersionCode}; it was not uploaded again.");
+                }
+                else
+                {
+                    uploadedVersionCode = await UploadBundleAsync(api, edit, changes.Bundle, context, cancellationToken);
+                    outcome.Add($"Bundle {changes.Bundle.FileName} uploaded as version code {uploadedVersionCode}.");
+                }
             }
 
             if (changes.Release != null)
@@ -138,11 +158,7 @@ public sealed class GoogleContentGateway(StoreHttp http, IFileStorage fileStorag
                 }, cancellationToken));
             }
 
-            await ContentSteps.RunAsync(context, "edit.commit", editId, async () =>
-            {
-                await api.CommitEditAsync(editId, cancellationToken);
-                return "Edit committed.";
-            }, cancellationToken);
+            await ContentSteps.RunAsync(context, "edit.commit", editId, () => CommitAsync(api, editId, cancellationToken), cancellationToken);
 
             committed = true;
         }
@@ -199,7 +215,7 @@ public sealed class GoogleContentGateway(StoreHttp http, IFileStorage fileStorag
             })];
         }
 
-        var production = snapshot.Tracks.FirstOrDefault(t => ChangePlanRules.IsProduction(t.Track))?.Releases.FirstOrDefault();
+        var production = snapshot.Tracks.FirstOrDefault(t => string.Equals(t.Track, ChangePlanRules.ProductionTrack, StringComparison.OrdinalIgnoreCase))?.Releases.FirstOrDefault();
         var newest = snapshot.Tracks.SelectMany(t => t.Releases).SelectMany(r => r.VersionCodes).Select(c => long.TryParse(c, out var n) ? n : 0).DefaultIfEmpty(0).Max();
 
         snapshot.VersionString = production?.Name ?? (newest > 0 ? newest.ToString(System.Globalization.CultureInfo.InvariantCulture) : null);
@@ -318,6 +334,70 @@ public sealed class GoogleContentGateway(StoreHttp http, IFileStorage fileStorag
         }
 
         return $"{set.Locale} {set.ClassKey}: {set.Items.Count} images uploaded.";
+    }
+
+    /// <summary>
+    /// Commits the edit. Play answers 400 while it still processes a bundle uploaded in the same edit; only that answer is
+    /// waited for on the same edit, so nothing is uploaded again. When Play is still not done after the last wait the error
+    /// is transient and the job's own retry goes on. Every other refusal stays permanent.
+    /// </summary>
+    private async Task<string> CommitAsync(GooglePlayApi api, string editId, CancellationToken cancellationToken)
+    {
+        var baseDelay = TimeSpan.FromMilliseconds((double)_http.Options.RetryBaseDelayMilliseconds * CommitDelayFactor);
+        var maxDelay = TimeSpan.FromSeconds(_http.Options.RetryMaxDelaySeconds);
+
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await api.CommitEditAsync(editId, cancellationToken);
+
+                return attempt == 1 ? "Edit committed." : $"Edit committed (attempt {attempt}: Play was still processing the bundle).";
+            }
+            catch (StoreCallException ex) when (IsBundleProcessing(ex))
+            {
+                if (attempt > CommitRetries)
+                    throw new StoreCallException(ex.Message, ex.StatusCode, true);
+
+                await Task.Delay(StoreHttp.RetryDelay(attempt, null, baseDelay, maxDelay, _http.Clock.GetUtcNow()), _http.Clock, cancellationToken);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Whether Play refused a commit only because it has not finished processing a bundle of the edit.
+    /// </summary>
+    public static bool IsBundleProcessing(StoreCallException exception)
+        => exception.StatusCode == (int)HttpStatusCode.BadRequest && exception.Message.Contains("App Bundle uploads are not completed yet", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Version code of a bundle Play already holds with the same SHA-256; null when the file must be uploaded. Another file
+    /// with the same version code is refused here with a clear reason, since Play never takes a version code twice.
+    /// </summary>
+    private static async Task<string> FindBundleAsync(GooglePlayApi api, string edit, BundleChange bundle, IStoreJobContext context, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(bundle.Sha256))
+            return null;
+
+        string versionCode = null;
+
+        await ContentSteps.RunAsync(context, "bundles.list", bundle.FileName, async () =>
+        {
+            using var result = await api.SendAsync(HttpMethod.Get, $"{edit}/bundles", null, cancellationToken);
+            var bundles = JsonRead.Items(result.RootElement, "bundles").Select(b => (Code: JsonRead.Str(b, "versionCode"), Sha256: JsonRead.Str(b, "sha256"))).Where(b => b.Code != null).ToList();
+
+            versionCode = bundles.Find(b => string.Equals(b.Sha256, bundle.Sha256, StringComparison.OrdinalIgnoreCase)).Code;
+
+            if (versionCode != null)
+                return $"Already on Google Play as version code {versionCode}.";
+
+            if (bundle.VersionCode != null && bundles.Exists(b => b.Code == bundle.VersionCode && b.Sha256 != null))
+                throw new StoreCallException($"Google Play already has another bundle with version code {bundle.VersionCode}. Build the app with a higher version code.", null, false);
+
+            return "Not on Google Play yet.";
+        }, cancellationToken);
+
+        return versionCode;
     }
 
     private async Task<string> UploadBundleAsync(GooglePlayApi api, string edit, BundleChange bundle, IStoreJobContext context, CancellationToken cancellationToken)

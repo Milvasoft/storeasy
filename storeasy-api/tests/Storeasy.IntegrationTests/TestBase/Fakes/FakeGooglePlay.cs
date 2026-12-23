@@ -27,6 +27,11 @@ public sealed partial class FakeGooglePlay
 
     public Dictionary<string, List<byte[]>> UploadSessions { get; } = [];
 
+    /// <summary>
+    /// Commits to refuse per package, and the message they are refused with (400).
+    /// </summary>
+    public Dictionary<string, (int Times, string Message)> CommitFailures { get; } = [];
+
     public int OpenEdits
     {
         get
@@ -116,6 +121,13 @@ public sealed partial class FakeGooglePlay
 
             if (m.Groups[3].Success)
             {
+                if (CommitFailures.TryGetValue(edit.Package, out var failure) && failure.Times > 0)
+                {
+                    CommitFailures[edit.Package] = (failure.Times - 1, failure.Message);
+
+                    return new HttpResponseMessage(HttpStatusCode.BadRequest) { Content = new StringContent(new JsonObject { ["error"] = new JsonObject { ["message"] = failure.Message } }.ToJsonString()) };
+                }
+
                 Apps[edit.Package] = edit.State;
                 Edits.Remove(editId);
                 return Json(new JsonObject { ["id"] = editId });
@@ -212,6 +224,9 @@ public sealed partial class FakeGooglePlay
                 ? Json(testers.DeepClone())
                 : new HttpResponseMessage(HttpStatusCode.BadRequest) { Content = new StringContent("""{"error":{"message":"Track has no testers."}}""") };
         }
+
+        if (sub == "/bundles" && method == "GET")
+            return Json(new JsonObject { ["bundles"] = state["bundles"].DeepClone() });
 
         if (sub == "/bundles" && method == "POST" && request.RequestUri.Query.Contains("uploadType=resumable"))
         {

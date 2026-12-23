@@ -1,7 +1,7 @@
 ﻿namespace Storeasy.Application.Dtos.FeedbackDtos;
 
 /// <summary>
-/// The App Store submission history of an app: every version storeasy saw with App Review, rejected or not.
+/// The submission history of an app: every version storeasy saw in review (App Store, Google Play), rejected or not.
 /// </summary>
 public class RejectionHistoryDto
 {
@@ -29,6 +29,9 @@ public class SubmissionHistoryItemDto
     /// <summary>Store record.</summary>
     public int StoreAppId { get; set; }
 
+    /// <summary>Google Play track of the release; null for other stores.</summary>
+    public string Track { get; set; }
+
     /// <summary>Version.</summary>
     public string VersionString { get; set; }
 
@@ -38,7 +41,7 @@ public class SubmissionHistoryItemDto
     /// <summary>Last known state.</summary>
     public string State { get; set; }
 
-    /// <summary>UTC instant first seen with App Review.</summary>
+    /// <summary>UTC instant first seen in review.</summary>
     public DateTime? SubmittedDate { get; set; }
 
     /// <summary>Rejection cases of the version, oldest first.</summary>

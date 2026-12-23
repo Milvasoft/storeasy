@@ -3,6 +3,7 @@ using Storeasy.Application.Dtos.EventDtos;
 using Storeasy.Application.Dtos.FeedbackDtos;
 using Storeasy.Application.Dtos.FirefoxDtos;
 using Storeasy.Application.Dtos.MsStoreDtos;
+using Storeasy.Application.Dtos.StoreJobDtos;
 using Storeasy.Application.Dtos.StoreMetricDtos;
 using Storeasy.Application.Dtos.TestFlightDtos;
 using Storeasy.Application.Dtos.WingetDtos;
@@ -15,12 +16,13 @@ using Storeasy.Domain.MsStore;
 using Storeasy.Domain.Stores;
 using Storeasy.Domain.Winget;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Storeasy.Infrastructure.Events;
 
 /// <summary>
-/// Queues the periodic store reads of the events phase as system jobs: version states per App Store connection, reviews
-/// and TestFlight per store record, and Microsoft Store syncs while a submission is pending. A target that already has a queued or running job of the same kind is skipped.
+/// Queues the periodic store reads of the events phase as system jobs: version states per App Store and Google Play
+/// connection, apps and builds per connection of those two stores, reviews and TestFlight per store record, and Microsoft Store syncs while a submission is pending. A target that already has a queued or running job of the same kind is skipped.
 /// </summary>
 /// <param name="connectionRepository"></param>
 /// <param name="storeAppRepository"></param>
@@ -54,13 +56,38 @@ public sealed class ScheduledStoreSyncs(IStoreasyRepositoryBase<StoreConnection>
     /// <summary>
     /// Queues a version state sync for every verified App Store Connect connection.
     /// </summary>
-    public async Task<int> QueueVersionStateSyncsAsync(CancellationToken cancellationToken)
+    /// <param name="cancellationToken"></param>
+    /// <returns>Number of jobs queued.</returns>
+    public Task<int> QueueVersionStateSyncsAsync(CancellationToken cancellationToken) => QueueVersionStatesAsync(StoreKind.Apple, cancellationToken);
+
+    /// <summary>
+    /// Queues a release state sync for every verified Google Play connection. Play has no notification for a rejection; each
+    /// app costs a few calls plus one per track, so it runs less often than the App Store one.
+    /// </summary>
+    /// <param name="cancellationToken"></param>
+    /// <returns>Number of jobs queued.</returns>
+    public Task<int> QueuePlayReleaseSyncsAsync(CancellationToken cancellationToken) => QueueVersionStatesAsync(StoreKind.Google, cancellationToken);
+
+    /// <summary>
+    /// Queues an app sync (apps, builds, icons) for every verified App Store Connect and Google Play connection. The other
+    /// stores have a sync job and schedule of their own. A Google Play connection waits for the next run while a package or a
+    /// change plan of its organization is being written: the sync opens Play edits, and a new edit of the same account
+    /// invalidates the open one.
+    /// </summary>
+    /// <param name="cancellationToken"></param>
+    /// <returns>Number of jobs queued.</returns>
+    public async Task<int> QueueAppSyncsAsync(CancellationToken cancellationToken)
     {
-        var connections = await _connectionRepository.GetAllAsync(c => c.Store == StoreKind.Apple && c.Status == ConnectionStatus.Verified,
-                                                                  projection: c => new StoreConnection { Id = c.Id, OrganizationId = c.OrganizationId },
+        var connections = await _connectionRepository.GetAllAsync(c => (c.Store == StoreKind.Apple || c.Store == StoreKind.Google) && c.Status == ConnectionStatus.Verified,
+                                                                  projection: c => new StoreConnection { Id = c.Id, OrganizationId = c.OrganizationId, Store = c.Store },
                                                                   cancellationToken: cancellationToken);
 
-        return await QueueAsync(StoreJobKind.SyncVersionStates, [.. connections.Select(c => new StoreJobRequest(c.OrganizationId, StoreJobKind.SyncVersionStates, new SyncVersionStatesPayload(c.Id), StoreKind.Apple))], cancellationToken);
+        var writing = (await _jobRepository.GetAllAsync(j => (j.Kind == StoreJobKind.ProcessArtifact || j.Kind == StoreJobKind.ApplyChangePlan)
+                                                             && (j.Status == StoreJobStatus.Queued || j.Status == StoreJobStatus.Running),
+                                                        projection: j => new StoreJob { OrganizationId = j.OrganizationId },
+                                                        cancellationToken: cancellationToken)).Select(j => j.OrganizationId).ToHashSet();
+
+        return await QueueAsync(StoreJobKind.SyncApps, [.. connections.Where(c => c.Store != StoreKind.Google || !writing.Contains(c.OrganizationId)).Select(c => new StoreJobRequest(c.OrganizationId, StoreJobKind.SyncApps, new SyncAppsPayload(c.Id), c.Store))], cancellationToken);
     }
 
     /// <summary>
@@ -175,6 +202,15 @@ public sealed class ScheduledStoreSyncs(IStoreasyRepositoryBase<StoreConnection>
         return await QueueAsync(StoreJobKind.SyncStoreMetrics, [.. records.Where(r => StoreChannels.HasMetrics(r.Store)).Select(r => new StoreJobRequest(r.OrganizationId, StoreJobKind.SyncStoreMetrics, new SyncStoreMetricsPayload(r.Id), r.Store, r.AppId))], cancellationToken);
     }
 
+    private async Task<int> QueueVersionStatesAsync(StoreKind store, CancellationToken cancellationToken)
+    {
+        var connections = await _connectionRepository.GetAllAsync(c => c.Store == store && c.Status == ConnectionStatus.Verified,
+                                                                  projection: c => new StoreConnection { Id = c.Id, OrganizationId = c.OrganizationId },
+                                                                  cancellationToken: cancellationToken);
+
+        return await QueueAsync(StoreJobKind.SyncVersionStates, [.. connections.Select(c => new StoreJobRequest(c.OrganizationId, StoreJobKind.SyncVersionStates, new SyncVersionStatesPayload(c.Id), store))], cancellationToken);
+    }
+
     private Task<List<StoreApp>> RecordsAsync(bool appleOnly, CancellationToken cancellationToken)
         => _storeAppRepository.GetAllAsync(s => (s.Store == StoreKind.Apple || !appleOnly)
                                                 && s.StoreConnectionId != null
@@ -190,9 +226,10 @@ public sealed class ScheduledStoreSyncs(IStoreasyRepositoryBase<StoreConnection>
 
         var pending = (await _jobRepository.GetAllAsync(j => j.Kind == kind && (j.Status == StoreJobStatus.Queued || j.Status == StoreJobStatus.Running),
                                                         projection: j => new StoreJob { OrganizationId = j.OrganizationId, Payload = j.Payload },
-                                                        cancellationToken: cancellationToken)).Select(j => (j.OrganizationId, j.Payload)).ToHashSet();
+                                                        cancellationToken: cancellationToken)).ToLookup(j => j.OrganizationId, j => JsonNode.Parse(j.Payload ?? "null"));
 
-        var missing = requests.Where(r => !pending.Contains((r.OrganizationId, JsonSerializer.Serialize(r.Payload)))).ToList();
+        // PostgreSQL rewrites jsonb text (spaces, key order), so the payloads are compared as JSON and not as text.
+        var missing = requests.Where(r => !pending[r.OrganizationId].Any(p => JsonNode.DeepEquals(p, JsonSerializer.SerializeToNode(r.Payload)))).ToList();
 
         if (missing.Count == 0)
             return 0;

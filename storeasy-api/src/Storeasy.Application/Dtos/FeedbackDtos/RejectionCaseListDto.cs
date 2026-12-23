@@ -1,4 +1,5 @@
-﻿using Storeasy.Domain.Feedback;
+﻿using Storeasy.Application.Utils.Helpers;
+using Storeasy.Domain.Feedback;
 using System.Linq.Expressions;
 using System.Text.Json.Serialization;
 
@@ -20,6 +21,12 @@ public class RejectionCaseListDto
 
     /// <summary>Store record.</summary>
     public int StoreAppId { get; set; }
+
+    /// <summary>The store's id of the version (Google Play: track and version code).</summary>
+    public string ExternalVersionId { get; set; }
+
+    /// <summary>Google Play track of the rejected release; null for other stores and for a case opened by hand.</summary>
+    public string Track => StoreVersionStates.TrackOf(Store, ExternalVersionId);
 
     /// <summary>Version.</summary>
     public string VersionString { get; set; }
@@ -61,6 +68,7 @@ public class RejectionCaseListDto
         AppId = c.AppId,
         Store = c.Store,
         StoreAppId = c.StoreAppId,
+        ExternalVersionId = c.ExternalVersionId,
         VersionString = c.VersionString,
         BuildNumber = c.BuildNumber,
         Kind = c.Kind,

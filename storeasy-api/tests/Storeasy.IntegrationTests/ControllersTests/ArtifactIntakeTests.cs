@@ -1,5 +1,6 @@
 ﻿using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using Milvasoft.Components.Rest.MilvaResponse;
 using Storeasy.Application.Dtos.AppDtos;
 using Storeasy.Application.Dtos.IntakeDtos;
 using Storeasy.Application.Dtos.TokenDtos;
@@ -241,6 +242,108 @@ public class ArtifactIntakeTests(StoreasyApiFactory factory) : IntakeTestBase(fa
         viewerHttp.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         deliverHttp.StatusCode.Should().Be(HttpStatusCode.OK);
         delivered.Status.Should().Be(ArtifactSessionStatus.Delivered);
+    }
+
+    private static Task<(HttpResponseMessage Http, Response<ArtifactSessionDetailDto> Body)> RedeliverAsync(TestUser user, int organizationId, long sessionId)
+        => user.Client.PostAsync<ArtifactSessionDetailDto>("artifacts/session/redeliver", new { organizationId, sessionId });
+
+    [Fact]
+    public async Task Redeliver_ShouldReuseTheBundlePlayAlreadyHas_WhileAPlainReRunStaysADuplicate()
+    {
+        var (org, google, package) = await AndroidAppAsync();
+        var client = TokenClient(await PatAsync(org.Owner, org.OrganizationId));
+        var aab = PackageFactory.Aab(package, 42);
+        var (sessionId, _, _) = await UploadAsync(client, google.AppId, "again.aab", aab);
+        await WaitForSessionAsync(sessionId);
+        Play.Apps[package]["tracks"]["internal"]["releases"] = new JsonArray();
+
+        var (_, rerun, _) = await UploadAsync(client, google.AppId, "again.aab", aab);
+        var (http, body) = await RedeliverAsync(org.Owner, org.OrganizationId, sessionId);
+        var session = await WaitForSessionAsync(sessionId);
+        var audited = await _factory.DbAsync(db => db.StoreAuditLogs.CountAsync(a => a.OrganizationId == org.OrganizationId && a.Action == AuditAction.ArtifactRedelivered));
+
+        rerun.Duplicate.Should().BeTrue();
+        http.StatusCode.Should().Be(HttpStatusCode.OK, body?.MessagesToString());
+        session.Status.Should().Be(ArtifactSessionStatus.Delivered, session.StatusDescription);
+        session.Steps.Should().OnlyContain(s => s.Status == ArtifactStepStatus.Done);
+        Play.Apps[package]["bundles"].AsArray().Should().ContainSingle("the bundle is on Play already, so it is not uploaded again");
+        Play.Apps[package]["tracks"]["internal"]["releases"].ToJsonString().Should().Contain("100");
+        Play.OpenEdits.Should().Be(0);
+        audited.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task Redeliver_CalledTwiceAtOnce_ShouldQueueOneDelivery()
+    {
+        var (org, google, package) = await AndroidAppAsync();
+        var client = TokenClient(await PatAsync(org.Owner, org.OrganizationId));
+        var (sessionId, _, _) = await UploadAsync(client, google.AppId, "twice.aab", PackageFactory.Aab(package, 43));
+        await WaitForSessionAsync(sessionId);
+
+        var calls = await Task.WhenAll(RedeliverAsync(org.Owner, org.OrganizationId, sessionId), RedeliverAsync(org.Owner, org.OrganizationId, sessionId));
+        await WaitForSessionAsync(sessionId);
+        var jobs = await _factory.DbAsync(db => db.StoreJobs.CountAsync(j => j.OrganizationId == org.OrganizationId && j.Kind == StoreJobKind.ProcessArtifact));
+
+        jobs.Should().Be(1 + calls.Count(c => c.Http.StatusCode == HttpStatusCode.OK), "a refused call queues nothing");
+        calls.Should().Contain(c => c.Http.StatusCode == HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Redeliver_ShouldNeedThePermissionTheStoredPackageAndAFinishedDelivery()
+    {
+        var (org, google, package) = await AndroidAppAsync();
+        var viewer = await MemberAsync(org, OrgRole.Viewer);
+        var client = TokenClient(await PatAsync(org.Owner, org.OrganizationId));
+        var (sessionId, _, _) = await UploadAsync(client, google.AppId, "gone.aab", PackageFactory.Aab(package, 44));
+        await WaitForSessionAsync(sessionId);
+        var (rejectedId, _, _) = await UploadAsync(client, google.AppId, "other.aab", PackageFactory.Aab(package + ".other", 1));
+        await WaitForSessionAsync(rejectedId);
+
+        var (viewerHttp, _) = await RedeliverAsync(viewer, org.OrganizationId, sessionId);
+        var (rejectedHttp, rejected) = await RedeliverAsync(org.Owner, org.OrganizationId, rejectedId);
+        await _factory.DbAsync(db => db.ArtifactSessions.Where(s => s.Id == sessionId).ExecuteUpdateAsync(u => u.SetProperty(s => s.PackageDeleted, true)));
+        var (goneHttp, gone) = await RedeliverAsync(org.Owner, org.OrganizationId, sessionId);
+
+        viewerHttp.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        rejectedHttp.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        Keys(rejected).Should().Contain(MessageKey.ArtifactNotRedeliverable);
+        goneHttp.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        Keys(gone).Should().Contain(MessageKey.ArtifactPackageGone);
+    }
+
+    [Fact]
+    public async Task Commit_ShouldWaitForPlayToProcessTheBundle_WithoutUploadingAgain()
+    {
+        var (org, google, package) = await AndroidAppAsync();
+        var client = TokenClient(await PatAsync(org.Owner, org.OrganizationId));
+        Play.CommitFailures[package] = (2, "Some of the Android App Bundle uploads are not completed yet. Please wait and try again.");
+
+        var (sessionId, _, _) = await UploadAsync(client, google.AppId, "slow.aab", PackageFactory.Aab(package, 45));
+        var session = await WaitForSessionAsync(sessionId);
+
+        session.Status.Should().Be(ArtifactSessionStatus.Delivered, session.StatusDescription);
+        Play.Apps[package]["bundles"].AsArray().Should().ContainSingle();
+        Play.Requests.Count(r => r.StartsWith("POST /upload/") && r.Contains(package)).Should().Be(1);
+        Play.OpenEdits.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Commit_RefusedForAnotherReason_ShouldFailAtOnce_AndRedeliverFinishesIt()
+    {
+        var (org, google, package) = await AndroidAppAsync();
+        var client = TokenClient(await PatAsync(org.Owner, org.OrganizationId));
+        Play.CommitFailures[package] = (1, "Only releases with status draft may be created on draft app.");
+
+        var (sessionId, _, _) = await UploadAsync(client, google.AppId, "draft.aab", PackageFactory.Aab(package, 46));
+        var failed = await WaitForSessionAsync(sessionId);
+        var commits = Play.Requests.Count(r => r.EndsWith(":commit") && r.Contains(package));
+        await RedeliverAsync(org.Owner, org.OrganizationId, sessionId);
+        var delivered = await WaitForSessionAsync(sessionId);
+
+        failed.Status.Should().Be(ArtifactSessionStatus.Failed);
+        commits.Should().Be(1, "only the unfinished bundle answer is retried");
+        delivered.Status.Should().Be(ArtifactSessionStatus.Delivered, delivered.StatusDescription);
+        delivered.CiExitCode.Should().Be(0);
     }
 
     [Fact]

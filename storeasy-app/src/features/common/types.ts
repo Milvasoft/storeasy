@@ -574,6 +574,8 @@ export interface TrackReleaseDto {
   Name?: string
   VersionCodes?: string[]
   Status?: string
+  // Google's review state as of the last release state sync (IN_REVIEW, NOT_APPROVED, PUBLISHED...).
+  LifecycleState?: string
   UserFraction?: number
   ReleaseNotes?: ReleaseNote[]
   Countries?: string[]

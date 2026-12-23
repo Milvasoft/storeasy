@@ -1,9 +1,10 @@
 ﻿namespace Storeasy.Application.Interfaces;
 
 /// <summary>
-/// Applies App Store version state changes, whether a webhook or the periodic sync saw them: keeps the last state of each
+/// Applies store version state changes, whether a webhook or the periodic sync saw them: keeps the last state of each
 /// version, opens a rejection case (and notifies the owners and admins) when a version goes to REJECTED or
-/// METADATA_REJECTED, closes the open cases of a store record when it is submitted again, and publishes the change.
+/// METADATA_REJECTED (App Store) or NOT_APPROVED (Google Play), closes the open cases of a store record when it is submitted
+/// again (Google Play: only the cases of the same track), and publishes the change.
 /// A state seen twice is applied once.
 /// </summary>
 public interface IVersionStateTracker

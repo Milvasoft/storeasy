@@ -121,6 +121,18 @@ push service account). No secret is shared.
 storeasy stores the decoded notification with purchase and refund tokens masked, keyed by the Pub/Sub message id so a
 redelivered message is stored once.
 
+### Rejections
+
+Google Play sends no notification to an API when a release is not approved, so storeasy reads the review state of every
+release once an hour, per track (production, testing, closed and form factor tracks such as `tv:production`). A release
+that was not approved opens a rejection case with its track and version codes and notifies like an App Store rejection.
+The API gives no reason: open the Play Console or Google's e-mail and paste the text into the case. The case closes when
+the same or a newer release of the same track is in review, approved or published; another track never closes it.
+
+Play lists an app's tracks only inside an edit, so storeasy opens one for that read and deletes it. An app storeasy is
+writing to at that moment is read on the tracks it already knows. An app the service account cannot read is skipped, and
+the job says so.
+
 ## Microsoft Store
 
 You need a Microsoft Entra application associated with your Partner Center account. One connection covers both

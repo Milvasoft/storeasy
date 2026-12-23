@@ -153,6 +153,9 @@ public static class ResponseStatusCodes
         [MessageKey.DeliveryStoreMismatch] = StatusCodes.Status409Conflict,
         [MessageKey.TokenNameExists] = StatusCodes.Status409Conflict,
         [MessageKey.ArtifactNotHeld] = StatusCodes.Status409Conflict,
+        [MessageKey.ArtifactNotRedeliverable] = StatusCodes.Status409Conflict,
+        [MessageKey.ArtifactPackageGone] = StatusCodes.Status409Conflict,
+        [MessageKey.ArtifactDeliveryInProgress] = StatusCodes.Status409Conflict,
 
         // 410 - the plan expired.
         [MessageKey.PlanExpired] = StatusCodes.Status410Gone,

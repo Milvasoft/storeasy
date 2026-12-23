@@ -515,6 +515,10 @@ public enum AuditAction : short
     [Description("Build package downloaded")]
     BuildPackageDownloaded = 314,
 
+    /// <summary>A member asked to deliver a finished package again.</summary>
+    [Description("Package redelivered")]
+    ArtifactRedelivered = 315,
+
     /// <summary>A member asked App Store Connect to start the analytics reports of an app.</summary>
     [Description("App Store analytics enabled")]
     AppleAnalyticsEnabled = 480,

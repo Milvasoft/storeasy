@@ -98,6 +98,55 @@ public class StoreEventsGatewayTests
     }
 
     [Fact]
+    public async Task PlayReleases_ShouldReadEveryTrackAndDeleteTheEditThatListedThem()
+    {
+        // Arrange
+        var (gateway, requests) = Create(request => request.RequestUri switch
+        {
+            { Host: "oauth2.googleapis.com" } => Json("""{"access_token":"ya29.x"}"""),
+            { AbsolutePath: var p } when p.EndsWith("/edits") => Json("""{"id":"e1"}"""),
+            { AbsolutePath: var p } when p.EndsWith("/edits/e1/tracks") => Json("""{"tracks":[{"track":"production"},{"track":"tv:production"},{"track":"gone"}]}"""),
+            { AbsolutePath: var p } when p.EndsWith("/edits/e1") => new HttpResponseMessage(HttpStatusCode.NoContent),
+            { AbsolutePath: var p } when p.Contains("/tracks/gone/") => Json("""{"error":{"message":"No such track"}}""", HttpStatusCode.NotFound),
+            { AbsolutePath: var p } when p.Contains("tv") => Json("""{"releases":[{"releaseName":"2.4.0","track":"tv:production","activeArtifacts":[{"versionCode":60}],"releaseLifecycleState":"RELEASE_LIFECYCLE_STATE_NOT_APPROVED"}]}"""),
+            _ => Json("""{"releases":[{"releaseName":"2.4.0","track":"production","activeArtifacts":[{"versionCode":61}],"releaseLifecycleState":"RELEASE_LIFECYCLE_STATE_PUBLISHED"}]}"""),
+        });
+
+        // Act
+        var tracks = await gateway.ListPlayReleasesAsync(GoogleSecret(), "com.example.app", null, TestContext.Current.CancellationToken);
+
+        // Assert
+        tracks.Select(t => t.Track).Should().Equal("production", "tv:production");
+        tracks[1].Releases.Single().Should().BeEquivalentTo(new PlayReleaseRecord("2.4.0", ["60"], "NOT_APPROVED"));
+        requests.Should().Contain(r => r.Method == HttpMethod.Delete && r.Url.EndsWith("/edits/e1"));
+        requests.Should().NotContain(r => r.Url.Contains(":commit"));
+    }
+
+    [Fact]
+    public async Task PlayReleases_ShouldDeleteTheEditWhenTheTracksCannotBeRead_AndOpenNoneForKnownTracks()
+    {
+        // Arrange
+        var (gateway, requests) = Create(request => request.RequestUri switch
+        {
+            { Host: "oauth2.googleapis.com" } => Json("""{"access_token":"ya29.x"}"""),
+            { AbsolutePath: var p } when p.EndsWith("/edits") => Json("""{"id":"e1"}"""),
+            { AbsolutePath: var p } when p.EndsWith("/edits/e1/tracks") => Json("""{"error":{"message":"No access"}}""", HttpStatusCode.Forbidden),
+            _ => Json("{}"),
+        });
+
+        // Act
+        var act = () => gateway.ListPlayReleasesAsync(GoogleSecret(), "com.example.app", null, TestContext.Current.CancellationToken);
+        (await act.Should().ThrowAsync<StoreCallException>()).Which.StatusCode.Should().Be(403);
+        var deleted = requests.Any(r => r.Method == HttpMethod.Delete);
+        requests.Clear();
+        await gateway.ListPlayReleasesAsync(GoogleSecret(), "com.example.app", ["internal"], TestContext.Current.CancellationToken);
+
+        // Assert
+        deleted.Should().BeTrue();
+        requests.Should().NotContain(r => r.Url.Contains("/edits"));
+    }
+
+    [Fact]
     public async Task GoogleReviews_ShouldPageAndReplyThroughTheReplyEndpoint()
     {
         // Arrange

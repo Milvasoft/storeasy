@@ -9,7 +9,7 @@ log are identical; audit entries record the channel as MCP.
 | | Remote MCP | Local bridge `storeasy-mcp` |
 |---|---|---|
 | Transport | Streamable HTTP at `https://<your storeasy>/mcp` (stateless) | stdio, runs on your machine, forwards to the remote `/mcp` |
-| Tools | 235 | The same 235, plus `artifact_upload` |
+| Tools | 236 | The same 236, plus `artifact_upload` |
 | Local files | No: file arguments take asset ids | Yes: file and folder arguments take local paths; the bridge uploads them first |
 | Needs | A personal access token | Node 22+ and a personal access token (or `storeasy login`) |
 
@@ -112,7 +112,7 @@ store. The full list with input schemas comes from the server (`tools/list`); th
 | Saved answers and assisted steps | 8 | `answers_get`, `answers_update`, `data_safety_plan`, `assisted_steps_list`, `assisted_step_handoff`, `assisted_step_complete` |
 | Change plans and jobs | 8 | `plans_list`, `plans_get`, `plans_approve`, `plans_reject`, `plans_discard`, `jobs_list`, `jobs_get`, `jobs_cancel` |
 | Rules, connections, audit, members (read only) | 6 | `rules_catalog`, `rules_list`, `rules_get`, `connections_list`, `audit_list`, `members_list` |
-| Package intake | 5 | `artifacts_summary`, `artifacts_sessions`, `artifacts_session_get`, `artifacts_deliver_held`, `delivery_rules_get` |
+| Package intake | 6 | `artifacts_summary`, `artifacts_sessions`, `artifacts_session_get`, `artifacts_deliver_held`, `artifacts_redeliver`, `delivery_rules_get` |
 | Reviews | 9 | `reviews_list`, `reviews_sync`, `reviews_reply_draft`, `reviews_reply`, `reviews_saved_replies` |
 | Store page performance | 5 | `aso_metrics_get`, `aso_metrics_summary`, `aso_metrics_feeds`, `aso_metrics_sync`, `aso_analytics_enable` |
 | Dashboard and revenue | 6 | `dashboard_get`, `revenue_get`, `revenue_sources_get`, `revenuecat_projects_list`, `revenuecat_project_link`, `revenue_sync` (the same permissions as the web; revenue comes from the store sales reports, RevenueCat figures are returned apart and never added to it; the RevenueCat key is never handled by MCP, [dashboard.md](dashboard.md)) |

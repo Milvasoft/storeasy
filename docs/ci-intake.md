@@ -146,13 +146,15 @@ Each app has one delivery rule per platform: on or off, a target (test channels 
 | Platform | Target | What storeasy does |
 |---|---|---|
 | iOS | An internal TestFlight group | Uploads the IPA to App Store Connect (or waits for it, see [Apple upload modes](#apple-upload-modes)), waits for Apple's processing by retrying, then adds the build to the group. |
-| Android | A Play testing track (`internal`, `alpha`, `beta` or a closed track) | Opens a Play edit, uploads the App Bundle, releases it on the track (staged when a fraction is set) and commits the edit. |
+| Android | A Play testing track (`internal`, `alpha`, `beta` or a closed track) | Opens a Play edit, uploads the App Bundle, releases it on the track (staged when a fraction is set) and commits the edit. A bundle Play already has (same SHA-256) is used without uploading it again; while Play still processes a new bundle the commit is tried again on the same edit. |
 | Windows | The app's draft submission or a package flight | Adds the MSIX package to a draft submission of the app or of the flight. The draft is not sent to certification: a member submits it (Submit for review permission, Store id typed as confirmation). |
 
-- An upload can override the target for itself (`track`, `group`), but only with test channels: production tracks,
+- An upload can override the target for itself (`track`, `group`), but only with test channels: production tracks
+  (also those of a form factor, such as `tv:production`),
   external TestFlight groups and review submission are refused (`DeliveryTargetNotAllowed`).
 - The same file again (same SHA-256, for example a re-run) is recorded as a duplicate: nothing is uploaded or delivered
-  twice, and the result of the first upload is reported.
+  twice, and the result of the first upload is reported. To send it to the store again on purpose, see
+  [Deliver again](#deliver-again).
 
 ## Held packages
 
@@ -167,6 +169,20 @@ A package that passed its checks stops in `Held` (CLI exit code 0) instead of be
 A member with **Release to test tracks** delivers a held package by hand in the web app, with
 `POST /api/v1.0/artifacts/session/deliver` or the MCP tool `artifacts_deliver_held`. The target stays a test channel;
 a held package can also be deleted.
+
+## Deliver again
+
+A delivered, failed or held package can be sent to its test channel once more, for example when its draft was deleted
+in the store. A member with **Release to test tracks** uses **Deliver again** on the session page,
+`POST /api/v1.0/artifacts/session/redeliver` or the MCP tool `artifacts_redeliver`; it is written to the audit log.
+
+- The stored package is used, so it works until the retention removes the file (`ArtifactPackageGone` after that).
+- The checks run again, except the one for a version code or build number that was used before, and the target comes
+  from the delivery rule as it is now. Production and review submission stay out.
+- Google Play and App Store Connect take a version code or build number only once: the bundle or build they already have
+  is assigned to the target. Another file with the same version code is refused with that reason. The other stores
+  receive the file again and answer by their own rules.
+- Only one delivery of a package runs at a time. A CI re-run with the same file is still a duplicate.
 
 ## Counts and history
 

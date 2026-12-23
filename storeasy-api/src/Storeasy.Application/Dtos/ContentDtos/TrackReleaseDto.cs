@@ -21,6 +21,12 @@ public class TrackReleaseDto
     public string Status { get; set; }
 
     /// <summary>
+    /// Google's review state of the release as of the last release state sync: IN_REVIEW, NOT_APPROVED,
+    /// APPROVED_NOT_PUBLISHED, PUBLISHED, QUEUED, NOT_SENT_FOR_REVIEW or DRAFT; null when storeasy has not read it yet.
+    /// </summary>
+    public string LifecycleState { get; set; }
+
+    /// <summary>
     /// Staged rollout fraction.
     /// </summary>
     public double? UserFraction { get; set; }
