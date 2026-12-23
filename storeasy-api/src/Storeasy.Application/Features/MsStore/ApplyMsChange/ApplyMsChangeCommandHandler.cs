@@ -131,7 +131,7 @@ public record ApplyMsChangeCommandHandler(IStoreasyRepositoryBase<MsProduct> Pro
         var plan = evaluation.Plan;
 
         foreach (var warning in plan.Warnings)
-            warning.Message = _localizer[warning.Key];
+            warning.Message = warning.Field == null ? _localizer[warning.Key] : _localizer[warning.Key, warning.Field];
 
         plan.DryRun = request.DryRun;
 

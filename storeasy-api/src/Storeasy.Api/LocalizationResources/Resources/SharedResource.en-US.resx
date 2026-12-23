@@ -2933,19 +2933,19 @@ Maximum file size:
     <value>The installer's Authenticode signature is checked by the apply job before anything is written.</value>
   </data>
   <data name="Ms.Warn.PackageMissing" xml:space="preserve">
-    <value>storeasy does not have this package's file, so the new draft will not contain it. Partner Center's copy is deleted with the draft.</value>
+    <value>storeasy does not have the file of package {0}, so the new draft will not contain it. Partner Center's copy is deleted with the draft.</value>
   </data>
   <data name="Ms.Warn.ImageMissing" xml:space="preserve">
-    <value>storeasy does not have this image's file, so the new draft will not contain it.</value>
+    <value>storeasy does not have the file of image {0}, so the new draft will not contain it.</value>
   </data>
   <data name="Ms.Warn.PriceNotCarried" xml:space="preserve">
     <value>The price cannot be taken over (Pricing Version 2); the published price stays. Set it in Partner Center.</value>
   </data>
   <data name="Ms.Warn.FromSavedDraft" xml:space="preserve">
-    <value>The content comes from the saved draft with this number, not from the pending draft.</value>
+    <value>The content comes from saved draft {0}, not from the pending draft.</value>
   </data>
   <data name="Ms.Warn.SavedDraftWaiting" xml:space="preserve">
-    <value>The content of an unfinished re-creation is saved under this number and is not used by this plan.</value>
+    <value>The content of an unfinished re-creation is kept as saved draft {0} and is not used by this plan.</value>
   </data>
   <data name="Ms.Step.ReserveName" xml:space="preserve">
     <value>Reserve the app name in Partner Center (the API cannot create apps)</value>

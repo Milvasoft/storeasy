@@ -2933,19 +2933,19 @@ Maksimum dosya boyutu:
     <value>Yükleyicinin Authenticode imzası, uygulama işi hiçbir şey yazmadan önce kontrol edilir.</value>
   </data>
   <data name="Ms.Warn.PackageMissing" xml:space="preserve">
-    <value>storeasy bu paketin dosyasını bulamadı; yeni taslakta olmayacak. Taslak silinince Partner Center'daki kopyası da silinir.</value>
+    <value>storeasy {0} paketinin dosyasını bulamadı; yeni taslakta olmayacak. Taslak silinince Partner Center'daki kopyası da silinir.</value>
   </data>
   <data name="Ms.Warn.ImageMissing" xml:space="preserve">
-    <value>storeasy bu görselin dosyasını bulamadı; yeni taslakta olmayacak.</value>
+    <value>storeasy {0} görselinin dosyasını bulamadı; yeni taslakta olmayacak.</value>
   </data>
   <data name="Ms.Warn.PriceNotCarried" xml:space="preserve">
     <value>Fiyat yeni taslağa taşınamıyor (Pricing Version 2); yayımdaki fiyat kalır. Partner Center'da ayarla.</value>
   </data>
   <data name="Ms.Warn.FromSavedDraft" xml:space="preserve">
-    <value>İçerik, bekleyen taslaktan değil bu numaralı kaydedilmiş taslaktan alınır.</value>
+    <value>İçerik, bekleyen taslaktan değil {0} numaralı kaydedilmiş taslaktan alınır.</value>
   </data>
   <data name="Ms.Warn.SavedDraftWaiting" xml:space="preserve">
-    <value>Yarım kalmış bir yeniden oluşturmanın içeriği bu numarayla kayıtlı ve bu planda kullanılmıyor.</value>
+    <value>Yarım kalmış bir yeniden oluşturmanın içeriği {0} numarasıyla kayıtlı ve bu planda kullanılmıyor.</value>
   </data>
   <data name="Ms.Step.ReserveName" xml:space="preserve">
     <value>Uygulama adını Partner Center'da ayır (API uygulama oluşturamaz)</value>
