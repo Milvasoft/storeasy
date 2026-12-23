@@ -103,6 +103,85 @@ export interface EasStartInput {
   GitRef: string
   Chain?: EasChainDto | null
   Confirm: string
+  AcknowledgeUnknownUsage: boolean
+  IgnorePreflightErrors: boolean
+}
+
+// Storeasy.Domain.Enums.EasUsageState.
+export const EasUsageState = { Unknown: 0, Available: 1, AlmostUsedUp: 2, UsedUp: 3 } as const
+export type EasUsageState = (typeof EasUsageState)[keyof typeof EasUsageState]
+
+// Storeasy.Domain.Enums.EasUsageUnit.
+export const EasUsageUnit = { Builds: 1, CreditCents: 2 } as const
+export type EasUsageUnit = (typeof EasUsageUnit)[keyof typeof EasUsageUnit]
+
+export interface EasPlatformUsageDto {
+  Platform: EasPlatform
+  Used: number
+  Limit: number
+}
+
+export interface EasUsageDto {
+  State: EasUsageState
+  AccountName?: string | null
+  PlanName?: string | null
+  FreePlan: boolean
+  Unit: EasUsageUnit
+  Used?: number | null
+  Limit?: number | null
+  Percent?: number | null
+  Platforms: EasPlatformUsageDto[]
+  PendingBuilds: number
+  OverageCostCents: number
+  PeriodStart?: IsoDateTime | null
+  ResetDate?: IsoDateTime | null
+  BillingUrl?: string | null
+  ReadDate?: IsoDateTime | null
+  Note?: string | null
+  BlockPaidBuilds: boolean
+  OverLimit: EasPlatform[]
+  Uncertain: EasPlatform[]
+}
+
+export interface EasSettingsDto {
+  BlockPaidBuilds: boolean
+}
+
+export interface EasPreflightFindingDto {
+  Code: string
+  Blocking: boolean
+  BundleId?: string | null
+  Message: string
+  Fix: string
+  Url?: string | null
+}
+
+export interface EasPreflightEntitlementDto {
+  Key: string
+  Capability: string
+  Source: string
+  OnAppId?: boolean | null
+  InProfile?: boolean | null
+}
+
+export interface EasPreflightTargetDto {
+  BundleId: string
+  AppIdCapabilities?: string[] | null
+  Entitlements: EasPreflightEntitlementDto[]
+  ProfileState?: string | null
+  ProfileExpirationDate?: IsoDateTime | null
+  CertificateExpirationDate?: IsoDateTime | null
+}
+
+export interface EasPreflightDto {
+  Checked: boolean
+  Blocking: boolean
+  Profile: string
+  Distribution?: string | null
+  EntitlementsSource?: string | null
+  Targets: EasPreflightTargetDto[]
+  Findings: EasPreflightFindingDto[]
+  CheckedDate: IsoDateTime
 }
 
 // Storeasy.Domain.Enums.EasAfterBuild.
