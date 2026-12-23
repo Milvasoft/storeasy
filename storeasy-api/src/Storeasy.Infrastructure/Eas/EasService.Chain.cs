@@ -135,7 +135,7 @@ public sealed partial class EasService
             var keyId = store == StoreKind.Apple ? credentials.AscApiKeyId : credentials.GoogleServiceAccountKeyId;
 
             if (keyId == null)
-                return (null, _localizer[MessageKey.EasSubmitCredentialsMissing, $"{_options.WebsiteUrl.TrimEnd('/')}/accounts/{Uri.EscapeDataString(link?.AccountName ?? string.Empty)}/projects/{Uri.EscapeDataString(link?.Slug ?? string.Empty)}/credentials"]);
+                return (null, _localizer[MessageKey.EasSubmitCredentialsMissing, EasRules.CredentialsUrl(_options.WebsiteUrl, link?.AccountName ?? string.Empty, link?.Slug ?? string.Empty)]);
 
             var remote = await _expo.StartSubmissionAsync(token, new ExpoSubmitRequest(build.ProjectId,
                                                                                        build.BuildId,

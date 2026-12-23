@@ -725,6 +725,10 @@ public enum AuditAction : short
     [Description("EAS defaults saved")]
     EasChainSaved = 542,
 
+    /// <summary>The organization's EAS build settings (block builds that would be charged) were saved.</summary>
+    [Description("EAS build settings saved")]
+    EasSettingsSaved = 543,
+
     /// <summary>An App Store Connect connection's vendor number (for sales reports) was set or cleared.</summary>
     [Description("Vendor number updated")]
     VendorNumberUpdated = 550,

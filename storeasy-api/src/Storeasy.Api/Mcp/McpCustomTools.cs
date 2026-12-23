@@ -8,6 +8,7 @@ using Storeasy.Application.Features.Iap.ApplyIapPlan;
 using Storeasy.Application.Features.MsStore.SubmitMsSubmission;
 using Storeasy.Application.Features.Subscriptions.ApplySubscriptionPlan;
 using Storeasy.Application.Dtos.EasDtos;
+using Storeasy.Application.Features.Eas.GetEasUsage;
 using Storeasy.Application.Features.Eas.StartEasBuild;
 using Storeasy.Application.Features.Eas.StartEasSubmission;
 using Storeasy.Application.Features.Registries.ApproveRegistryPlan;
@@ -121,8 +122,10 @@ public static class McpCustomTools
             Kind = McpToolKind.Write,
             Description = "Starts EAS builds of a linked app from the GitHub repository connected to its EAS project on expo.dev, at a git ref, one "
                           + "build per platform (uses the account's EAS build quota). Same checks as the web: ReleaseTest permission, confirm: true and "
-                          + "confirmText typed exactly as the app name and the platform word (iOS, Android or all), for example \"Pusula iOS\". Returns the "
-                          + "builds with their storeasy ids; follow them with eas_build_get. afterBuild and prepareReviewPlan choose what happens once a build "
+                          + "confirmText typed exactly as the app name and the platform word (iOS, Android or all), for example \"Pusula iOS\". Refused "
+                          + "when the included builds are used up, so the build would be charged (eas_usage_get; the organization can allow that "
+                          + "in the web app), and when the iOS check finds a certain problem (eas_preflight_get). Returns builds, with their "
+                          + "storeasy ids to follow with eas_build_get, and usage, the account's build usage. afterBuild and prepareReviewPlan choose what happens once a build "
                           + "finished (the app's defaults when left out). Never automatic.",
             Schema = Schema(("appId", Integer("storeasy app linked to an EAS project.")),
                             ("platform", Text("ios, android or all.")),
@@ -132,6 +135,8 @@ public static class McpCustomTools
                             ("submitTrack", Text("With afterBuild submit, Android: internal, alpha, beta or production (production needs ReleaseProduction).")),
                             ("submitReleaseStatus", Text("With afterBuild submit, Android: COMPLETED, DRAFT, IN_PROGRESS or HALTED.")),
                             ("prepareReviewPlan", Boolean("Optional: once the build reached its test channel, prepare (never approve) the review or production plan.")),
+                            ("acknowledgeUnknownUsage", Boolean("Only after the user agreed: start although the usage cannot be read, so the build may be charged. Does not start a build that is known to be charged.")),
+                            ("ignorePreflightErrors", Boolean("Only after the user agreed: start although eas_preflight_get reports a blocking problem.")),
                             ("confirm", Boolean("Must be true.")),
                             ("confirmText", Text("App name and platform word, typed exactly."))).Required("appId", "platform", "profile", "gitRef", "confirm", "confirmText"),
             Handler = StartEasBuildAsync,
@@ -200,15 +205,26 @@ public static class McpCustomTools
             _ => (EasPlatform)0,
         };
 
-        return await McpToolInvoker.SendAsync(services, new StartEasBuildCommand
+        var appId = arguments["appId"]?.GetValue<int>() ?? 0;
+        var started = (Response<List<EasBuildDto>>)await McpToolInvoker.SendAsync(services, new StartEasBuildCommand
         {
-            AppId = arguments["appId"]?.GetValue<int>() ?? 0,
+            AppId = appId,
             Platform = platform,
             Profile = arguments["profile"]?.GetValue<string>(),
             GitRef = arguments["gitRef"]?.GetValue<string>(),
             Chain = Chain(arguments),
             Confirm = arguments["confirmText"]?.GetValue<string>(),
+            AcknowledgeUnknownUsage = arguments["acknowledgeUnknownUsage"]?.GetValue<bool>() ?? false,
+            IgnorePreflightErrors = arguments["ignorePreflightErrors"]?.GetValue<bool>() ?? false,
         }, cancellationToken);
+
+        if (!started.IsSuccess)
+            return started;
+
+        // Read a moment ago by the start itself; the new builds are in it as not counted yet.
+        var usage = (Response<EasUsageDto>)await McpToolInvoker.SendAsync(services, new GetEasUsageQuery { AppId = appId }, cancellationToken);
+
+        return Response<object>.Success(new { Builds = started.Data, Usage = usage.Data });
     }
 
     // The after build choice of eas_build_start; null keeps the app's defaults.

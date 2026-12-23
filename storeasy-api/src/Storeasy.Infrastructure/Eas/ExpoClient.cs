@@ -13,7 +13,7 @@ namespace Storeasy.Infrastructure.Eas;
 /// <summary>
 /// <see cref="IExpoApi"/> over Expo's GraphQL API (named HTTP client <see cref="HttpClientName"/>) with an access token as
 /// <c>Authorization: Bearer</c>, as eas-cli sends <c>EXPO_TOKEN</c>. The operations follow the schema eas-cli is generated
-/// from (packages/eas-cli/src/graphql/generated.ts): <c>meActor</c>, <c>app.byId</c>, <c>builds.byId</c>,
+/// from (packages/eas-cli/src/graphql/generated.ts): <c>meActor</c>, <c>app.byId</c>, <c>account.usageMetrics</c>, <c>builds.byId</c>,
 /// <c>backgroundJobReceipt.byId</c>, <c>githubApp.createGitHubBuild</c> and <c>build.cancelBuild</c>. Tests replace the
 /// handler with a fake Expo.
 /// </summary>
@@ -178,6 +178,152 @@ public sealed class ExpoClient(IHttpClientFactory httpClientFactory, EasOptions 
     }
 
     /// <inheritdoc/>
+    public async Task<ExpoBuildUsage> GetBuildUsageAsync(string token, string projectId, DateTime date, CancellationToken cancellationToken)
+    {
+        var variables = new JsonObject { ["appId"] = projectId, ["date"] = date.ToString("O", CultureInfo.InvariantCulture) };
+        var data = await SendAsync(token,
+                                   """
+                                   query StoreasyBuildUsage($appId: String!, $date: DateTime!) {
+                                     app {
+                                       byId(appId: $appId) {
+                                         id
+                                         ownerAccount {
+                                           id
+                                           name
+                                           subscription { id name }
+                                           usageMetrics {
+                                             byBillingPeriod(date: $date, service: BUILDS) {
+                                               id
+                                               totalCost
+                                               planMetrics {
+                                                 serviceMetric
+                                                 metricType
+                                                 value
+                                                 limit
+                                                 platformBreakdown { ios { value limit } android { value limit } }
+                                               }
+                                               billingPeriod { id start end }
+                                               unavailableServiceUsageMetrics { service message }
+                                             }
+                                           }
+                                         }
+                                       }
+                                     }
+                                   }
+                                   """,
+                                   variables,
+                                   cancellationToken);
+        var account = data?["app"]?["byId"]?["ownerAccount"];
+
+        if (account == null)
+            return null;
+
+        var total = account["usageMetrics"]?["byBillingPeriod"];
+        var builds = Array(total?["planMetrics"]).FirstOrDefault(m => Text(m?["serviceMetric"]) == "BUILDS" && Text(m["metricType"]) == "BUILD");
+        var breakdown = builds?["platformBreakdown"];
+        var unavailable = Array(total?["unavailableServiceUsageMetrics"]).FirstOrDefault(m => Text(m?["service"]) == "BUILDS");
+
+        return new ExpoBuildUsage(Text(account["name"]),
+                                  Text(account["subscription"]?["name"]),
+                                  Date(total?["billingPeriod"]?["start"]),
+                                  Date(total?["billingPeriod"]?["end"]),
+                                  Number(builds?["value"]),
+                                  Number(builds?["limit"]),
+                                  breakdown == null
+                                      ? []
+                                      : [new ExpoPlatformUsage(EasPlatform.Ios, Number(breakdown["ios"]?["value"]), Number(breakdown["ios"]?["limit"])), new ExpoPlatformUsage(EasPlatform.Android, Number(breakdown["android"]?["value"]), Number(breakdown["android"]?["limit"]))],
+                                  Number(total?["totalCost"]),
+                                  unavailable == null ? null : Text(unavailable["message"]) ?? "Expo could not compute the build usage.",
+                                  await GetBuildCreditAsync(token, (JsonObject)variables.DeepClone(), cancellationToken));
+    }
+
+    /// <summary>
+    /// The plan's build credit. Expo answers null for accounts its billing pipeline does not cover, and a token may see the
+    /// build counter but not the bill: both leave the counter as the only measure. An outage is passed on, so a plan with a
+    /// credit is not judged by the wrong number.
+    /// </summary>
+    private async Task<ExpoBuildCredit> GetBuildCreditAsync(string token, JsonObject variables, CancellationToken cancellationToken)
+    {
+        JsonNode data;
+
+        try
+        {
+            data = await SendAsync(token,
+                                   "query StoreasyBuildCredit($appId: String!, $date: DateTime!) { app { byId(appId: $appId) { id ownerAccount { id billingPeriodUsage(date: $date) { updatedAt metrics { metricKey quantity costCents } limits { buildCreditCents } } } } } }",
+                                   variables,
+                                   cancellationToken);
+        }
+        catch (StoreCallException ex) when (!ex.Transient)
+        {
+            return null;
+        }
+
+        var usage = data?["app"]?["byId"]?["ownerAccount"]?["billingPeriodUsage"];
+
+        if (usage == null)
+            return null;
+
+        var builds = Array(usage["metrics"]).Where(m => Text(m?["metricKey"])?.StartsWith("BUILD_", StringComparison.Ordinal) == true).ToList();
+        var costs = new Dictionary<EasPlatform, double>();
+
+        foreach (var (platform, prefix) in new[] { (EasPlatform.Ios, "BUILD_IOS"), (EasPlatform.Android, "BUILD_ANDROID") })
+        {
+            var single = builds.Where(m => Text(m["metricKey"]).StartsWith(prefix, StringComparison.Ordinal) && Number(m["quantity"]) > 0 && Number(m["costCents"]) > 0)
+                               .Select(m => Number(m["costCents"]) / Number(m["quantity"])).DefaultIfEmpty().Max();
+
+            if (single > 0)
+                costs[platform] = single;
+        }
+
+        return new ExpoBuildCredit((int)builds.Sum(m => Number(m["costCents"])), usage["limits"]?["buildCreditCents"] is JsonValue credit ? (int)Number(credit) : null, Date(usage["updatedAt"]), costs);
+    }
+
+    /// <inheritdoc/>
+    public async Task<List<ExpoIosCredentials>> ListIosCredentialsAsync(string token, string projectId, CancellationToken cancellationToken)
+    {
+        // The certificate, its password, its key and the profile content are fields of these types too: never ask for them.
+        var data = await SendAsync(token,
+                                   """
+                                   query StoreasyIosSigning($appId: String!) {
+                                     app {
+                                       byId(appId: $appId) {
+                                         id
+                                         iosAppCredentials {
+                                           id
+                                           appleAppIdentifier { id bundleIdentifier }
+                                           appStoreConnectApiKeyForSubmissions { id }
+                                           iosAppBuildCredentialsList {
+                                             id
+                                             iosDistributionType
+                                             distributionCertificate { id validityNotAfter }
+                                             provisioningProfile { id developerPortalIdentifier appleUUID status expiration }
+                                           }
+                                         }
+                                       }
+                                     }
+                                   }
+                                   """,
+                                   new JsonObject { ["appId"] = projectId },
+                                   cancellationToken);
+
+        return [.. Array(data?["app"]?["byId"]?["iosAppCredentials"]).Select(c => new ExpoIosCredentials(Text(c?["appleAppIdentifier"]?["bundleIdentifier"]),
+                                                                                                         Text(c?["appStoreConnectApiKeyForSubmissions"]?["id"]) != null,
+                                                                                                         [.. Array(c?["iosAppBuildCredentialsList"]).Select(Signing)]))];
+    }
+
+    private static ExpoIosSigning Signing(JsonNode node)
+    {
+        var profile = node?["provisioningProfile"];
+
+        return new ExpoIosSigning(Text(node?["iosDistributionType"]),
+                                  Date(node?["distributionCertificate"]?["validityNotAfter"]),
+                                  Text(profile?["developerPortalIdentifier"]),
+                                  Text(profile?["appleUUID"]),
+                                  Text(profile?["status"]),
+                                  Date(profile?["expiration"]));
+    }
+
+    /// <inheritdoc/>
     public async Task<ExpoSubmission> StartSubmissionAsync(string token, ExpoSubmitRequest request, CancellationToken cancellationToken)
     {
         var ios = request.Platform == EasPlatform.Ios;
@@ -311,6 +457,8 @@ public sealed class ExpoClient(IHttpClientFactory httpClientFactory, EasOptions 
 
     private static DateTime? Date(JsonNode node)
         => Text(node) is string text && DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var date) ? date : null;
+
+    private static double Number(JsonNode node) => node is JsonValue value && value.GetValueKind() == JsonValueKind.Number ? value.GetValue<double>() : 0;
 
     private static string Text(JsonNode node) => node is JsonValue value && value.GetValueKind() == JsonValueKind.String ? value.GetValue<string>() : null;
 
