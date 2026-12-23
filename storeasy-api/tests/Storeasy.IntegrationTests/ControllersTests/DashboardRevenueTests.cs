@@ -267,8 +267,9 @@ public class DashboardRevenueTests(StoreasyApiFactory factory) : IntakeTestBase(
             Event(appleId, "Cancel", "Free Trial", 0, 6),
             Event(appleId, "Refund", "", 1, 1));
 
-        // Act
+        // Act: saving the vendor number queues the first read.
         await org.Owner.Client.PutAsync<string>("dashboard/revenue/vendor-number", new { organizationId = org.OrganizationId, connectionId = org.AppleConnectionId, vendorNumber = vendor });
+        await WaitForQueuedJobsAsync(org.OrganizationId, StoreJobKind.SyncRevenue);
         await SyncAsync(org);
         await SyncAsync(org);
         var (_, dashboard) = await org.Owner.Client.GetAsync<DashboardDto>($"dashboard/summary?organizationId={org.OrganizationId}&days=7");

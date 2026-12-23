@@ -398,7 +398,8 @@ public sealed partial class ArtifactIntakeService(IStoreasyRepositoryBase<Artifa
         var seen = session.Checks?.Count > 0;
         var store = IntakeRules.StoreOf(session.Platform, session.FileName);
 
-        session.Steps = [.. session.Steps.Select(s => s.Kind == ArtifactStepKind.Upload ? s : new ArtifactStep { Kind = s.Kind })];
+        // A package that is not read again keeps its reading step as it was.
+        session.Steps = [.. session.Steps.Select(s => s.Kind == ArtifactStepKind.Upload || (s.Kind == ArtifactStepKind.Parse && restart == ArtifactSessionStatus.Checking) ? s : new ArtifactStep { Kind = s.Kind })];
         session.Checks = [];
         session.AppliedRule = null;
 

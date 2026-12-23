@@ -39,11 +39,12 @@ public class EasBuildsTests(StoreasyApiFactory factory) : IntakeTestBase(factory
         return (org, google, package, token, projectId, repository);
     }
 
-    private static async Task LinkAsync(Org org, Record app, string projectId)
+    private async Task LinkAsync(Org org, Record app, string projectId)
     {
         var (http, linked) = await org.Owner.Client.PutAsync<EasAppDto>("eas/project", new { organizationId = org.OrganizationId, appId = app.AppId, projectId });
 
         http.StatusCode.Should().Be(HttpStatusCode.OK, linked.MessagesToString());
+        await WaitForQueuedJobsAsync(org.OrganizationId, StoreJobKind.EasSync);
     }
 
     private async Task<int> FollowAsync()

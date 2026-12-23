@@ -30,7 +30,7 @@ public class ScheduledStoreSyncsTests(StoreasyApiFactory factory) : IntegrationT
     }
 
     /// <summary>
-    /// An organization whose own first syncs are over.
+    /// An organization with verified connections whose own first syncs are over.
     /// </summary>
     private async Task<EventOrg> QuietOrgAsync()
     {
@@ -40,6 +40,8 @@ public class ScheduledStoreSyncsTests(StoreasyApiFactory factory) : IntegrationT
         {
             await _factory.WaitForJobAsync(id);
         }
+
+        await _factory.DbAsync(db => db.StoreConnections.Where(c => c.OrganizationId == org.OrganizationId).ExecuteUpdateAsync(u => u.SetProperty(c => c.Status, ConnectionStatus.Verified)));
 
         return org;
     }

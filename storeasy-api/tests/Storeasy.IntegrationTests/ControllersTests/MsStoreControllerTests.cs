@@ -560,6 +560,7 @@ public class MsStoreControllerTests(StoreasyApiFactory factory) : IntegrationTes
         await _factory.DbAsync(async db =>
         {
             await db.MsSavedDrafts.Where(d => d.StoreJobId == first.Id).ExecuteUpdateAsync(s => s.SetProperty(d => d.State, state).SetProperty(d => d.NewSubmissionId, noted));
+            await db.ChangePlans.Where(p => p.StoreAppId == storeAppId && p.Status == ChangePlanStatus.Applied).ExecuteUpdateAsync(s => s.SetProperty(p => p.Status, ChangePlanStatus.Approved).SetProperty(p => p.AppliedDate, (DateTime?)null));
             await db.StoreJobs.Where(j => j.Id == first.Id).ExecuteUpdateAsync(s => s.SetProperty(j => j.Status, StoreJobStatus.Queued).SetProperty(j => j.EndDate, (DateTime?)null).SetProperty(j => j.LockedUntil, (DateTime?)null).SetProperty(j => j.Attempt, 1).SetProperty(j => j.NextAttemptDate, DateTime.UtcNow));
         });
 
