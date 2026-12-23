@@ -14,6 +14,8 @@ using Storeasy.Application.Features.MsStore.GetMsContent;
 using Storeasy.Application.Features.MsStore.GetMsFlightList;
 using Storeasy.Application.Features.MsStore.GetMsInstallerPackageList;
 using Storeasy.Application.Features.MsStore.GetMsProductDetail;
+using Storeasy.Application.Features.MsStore.GetMsSavedDraftDetail;
+using Storeasy.Application.Features.MsStore.GetMsSavedDraftList;
 using Storeasy.Application.Features.MsStore.GetMsSubmissionList;
 using Storeasy.Application.Features.MsStore.RotateMsConnectionSecret;
 using Storeasy.Application.Features.MsStore.SaveMsFlightGroup;
@@ -64,6 +66,24 @@ public class MsController(IMediator mediator) : ControllerBase
     /// <returns></returns>
     [HttpGet("submissions")]
     public Task<Response<List<MsSubmissionDto>>> GetSubmissionsAsync([FromQuery] GetMsSubmissionListQuery request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
+
+    /// <summary>
+    /// Lists the drafts storeasy saved before deleting them to create them again, without their content (any member).
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="cancellation"></param>
+    /// <returns></returns>
+    [HttpGet("saved-drafts")]
+    public Task<Response<List<MsSavedDraftDto>>> GetSavedDraftsAsync([FromQuery] GetMsSavedDraftListQuery request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
+
+    /// <summary>
+    /// Reads the content of one saved draft (EditContent).
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="cancellation"></param>
+    /// <returns></returns>
+    [HttpGet("saved-draft")]
+    public Task<Response<MsSavedDraftDetailDto>> GetSavedDraftAsync([FromQuery] GetMsSavedDraftDetailQuery request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>
     /// Lists the package flights of an MSIX app with their group names (any member).

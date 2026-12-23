@@ -135,6 +135,8 @@ using Storeasy.Application.Features.MsStore.GetMsContent;
 using Storeasy.Application.Features.MsStore.GetMsFlightList;
 using Storeasy.Application.Features.MsStore.GetMsInstallerPackageList;
 using Storeasy.Application.Features.MsStore.GetMsProductDetail;
+using Storeasy.Application.Features.MsStore.GetMsSavedDraftDetail;
+using Storeasy.Application.Features.MsStore.GetMsSavedDraftList;
 using Storeasy.Application.Features.MsStore.GetMsSubmissionList;
 using Storeasy.Application.Features.MsStore.SaveMsFlightGroup;
 using Storeasy.Application.Features.Chrome.AddChromeItem;
@@ -418,8 +420,10 @@ public static class McpToolCatalog
         Write<AddMsProductCommand>("ms_product_add", "Adds an MSI/EXE product by its Store id (MSIX apps come with the sync)."),
         Read<GetMsProductDetailQuery>("ms_product_get", "Reads a Microsoft Store product: flags, active submission, Partner Center rules and assisted steps."),
         Read<GetMsContentQuery>("ms_content_get", "Reads the current Microsoft Store content of a product, flight or add-on (listings, images, packages, pricing, rollout)."),
-        Plan<ApplyMsChangeCommand>("ms_change_plan", "Plans one Microsoft Store change (listings, images, MSIX packages of the app or a flight, pricing, installers, rollout, new flight or add-on, add-on content, discard a draft).", [], ["BaseHash"], []),
+        Plan<ApplyMsChangeCommand>("ms_change_plan", "Plans one Microsoft Store change (listings, images, MSIX packages of the app or a flight, pricing, installers, rollout, new flight or add-on, add-on content, discard a draft, re-create a draft). A draft that was changed or made in Partner Center blocks the other changes and ms_submit: plan Kind RecreateDraft, which deletes it and creates it again with its content (Recreate chooses the parts and the packages to remove); the diff shows what is kept, uploaded again, removed and lost.", [], ["BaseHash"], []),
         Read<GetMsSubmissionListQuery>("ms_submissions_list", "Lists the Microsoft Store submissions storeasy knows for a product, with status history."),
+        Read<GetMsSavedDraftListQuery>("ms_saved_drafts_list", "Lists the Microsoft Store drafts storeasy saved before a RecreateDraft change deleted them, with how far the re-creation got."),
+        Read<GetMsSavedDraftDetailQuery>("ms_saved_draft_get", "Reads the content of one saved Microsoft Store draft (EditContent permission): listings, images, packages, price and the whole submission as JSON."),
         Read<GetMsFlightListQuery>("ms_flights_list", "Lists the package flights of an MSIX app."),
         Write<SaveMsFlightGroupCommand>("ms_flight_group_save", "Records the name of a Partner Center flight group (groups are made in Partner Center)."),
         Read<GetMsAddonListQuery>("ms_addons_list", "Lists the add-ons of an MSIX app."),
