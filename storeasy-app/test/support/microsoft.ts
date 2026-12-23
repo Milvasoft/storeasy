@@ -8,6 +8,7 @@ import {
   MsInstallerType,
   MsProductKind,
   MsRolloutStatus,
+  MsSavedDraftState,
   MsSignatureStatus,
   MsSubmissionStatus,
   MsSubmissionTarget,
@@ -18,6 +19,7 @@ import {
   type MsFlightDto,
   type MsInstallerPackageDto,
   type MsProductDto,
+  type MsSavedDraftDto,
   type MsSubmissionDto,
 } from '@/features/microsoft/types'
 import { changePlan, contentHandlers, contentState } from './content'
@@ -231,6 +233,24 @@ export function msChangePlan(overrides: Partial<MsChangePlanDto> = {}): MsChange
   )
 }
 
+export function msSavedDraft(overrides: Partial<MsSavedDraftDto> = {}): MsSavedDraftDto {
+  return make<MsSavedDraftDto>(
+    {
+      Id: 31,
+      StoreAppId: MS_STORE_APP_ID,
+      Target: MsSubmissionTarget.App,
+      FlightId: null,
+      AddonStoreId: null,
+      OldSubmissionId: '1152921505698',
+      NewSubmissionId: null,
+      State: MsSavedDraftState.Deleted,
+      StoreJobId: 48650,
+      SavedDate: '2026-11-18T09:00:00Z',
+    },
+    overrides,
+  )
+}
+
 export function msConnection(overrides: Partial<StoreConnectionDto> = {}): StoreConnectionDto {
   return connection({
     Id: 13,
@@ -253,6 +273,7 @@ export interface MsState {
   product: MsProductDto
   content: MsContentDto
   submissions: MsSubmissionDto[]
+  savedDrafts: MsSavedDraftDto[]
   flights: MsFlightDto[]
   addons: MsAddonDto[]
   packages: MsInstallerPackageDto[]
@@ -265,6 +286,7 @@ function initialMs(): MsState {
     product: msProduct(),
     content: msContent(),
     submissions: [msSubmission()],
+    savedDrafts: [],
     flights: [msFlight()],
     addons: [msAddon()],
     packages: [msInstaller()],
@@ -282,6 +304,8 @@ export const msHandlers: HttpHandler[] = [
   endpoint('post', '/ms/product', () => json(envelope({ AppId: 104, StoreAppId: 240, JobId: 48600 }))),
   endpoint('get', '/ms/product', () => json(envelope(msState.product))),
   endpoint('get', '/ms/submissions', () => json(envelope(msState.submissions))),
+  endpoint('get', '/ms/saved-drafts', () => json(envelope(msState.savedDrafts))),
+  endpoint('get', '/ms/saved-draft', () => json(envelope({ Id: 31, Content: msState.content, Json: '{}' }))),
   endpoint('get', '/ms/flights', () => json(envelope(msState.flights))),
   endpoint('get', '/ms/addons', () => json(envelope(msState.addons))),
   endpoint('get', '/ms/packages', () => json(envelope(msState.packages))),

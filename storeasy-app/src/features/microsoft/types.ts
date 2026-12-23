@@ -46,8 +46,13 @@ export const MsChangeKind = {
   CreateAddon: 8,
   AddonContent: 9,
   DiscardSubmission: 10,
+  RecreateDraft: 11,
 } as const
 export type MsChangeKind = (typeof MsChangeKind)[keyof typeof MsChangeKind]
+
+/** How far the re-creation of a saved draft got. */
+export const MsSavedDraftState = { Saved: 1, Deleted: 2, Created: 3, Updated: 4, Completed: 5 } as const
+export type MsSavedDraftState = (typeof MsSavedDraftState)[keyof typeof MsSavedDraftState]
 
 export const MsAddonType = { Durable: 1, Consumable: 2, Subscription: 3, Unknown: 4 } as const
 export type MsAddonType = (typeof MsAddonType)[keyof typeof MsAddonType]
@@ -229,6 +234,28 @@ export interface MsContentDto {
   ContentHash?: string | null
 }
 
+// ---- Saved drafts ------------------------------------------------------------------------------------------------------
+/** A draft storeasy saved before deleting it, without its content. */
+export interface MsSavedDraftDto {
+  Id: number
+  StoreAppId: number
+  Target: MsSubmissionTarget
+  FlightId?: string | null
+  AddonStoreId?: string | null
+  OldSubmissionId?: string | null
+  NewSubmissionId?: string | null
+  State: MsSavedDraftState
+  StoreJobId: number
+  SavedDate?: IsoDateTime | null
+}
+
+export interface MsSavedDraftDetailDto {
+  Id: number
+  Content?: MsContentDto | null
+  // The whole submission as Partner Center answered it.
+  Json?: string | null
+}
+
 // ---- Flights, add-ons, installers --------------------------------------------------------------------------------------
 export interface MsFlightGroupDto {
   Id: string
@@ -329,6 +356,18 @@ export interface MsAddonContentDto {
   Lifetime?: string | null
 }
 
+/** What a re-created draft takes over from the old one; a part left out goes back to its published value. */
+export interface MsRecreateDraftDto {
+  Listings: boolean
+  Images: boolean
+  Pricing: boolean
+  Metadata: boolean
+  Packages: boolean
+  RemovePackageFileNames: string[]
+  // Takes the content of an earlier saved draft instead of the pending one.
+  SavedDraftId?: number | null
+}
+
 /** One change; Kind says which section the API reads, the others are left out. */
 export interface MsChangeInputDto {
   Kind: MsChangeKind
@@ -343,6 +382,7 @@ export interface MsChangeInputDto {
   Flight?: MsFlightInputDto | null
   Addon?: MsAddonInputDto | null
   AddonContent?: MsAddonContentDto | null
+  Recreate?: MsRecreateDraftDto | null
 }
 
 export interface MsPlanItemDto {

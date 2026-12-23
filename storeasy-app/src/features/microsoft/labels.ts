@@ -7,6 +7,7 @@ import {
   MsAssistedReason,
   MsInstallerType,
   MsRolloutStatus,
+  MsSavedDraftState,
   MsSignatureStatus,
   MsSubmissionStatus,
   MsSubmissionTarget,
@@ -107,6 +108,21 @@ export function rolloutLabel(status: MsRolloutStatus | null | undefined, t: MsDi
       return t.enums.rollout.stopped
     default:
       return t.enums.rollout.notStarted
+  }
+}
+
+export function savedDraftStateLabel(state: MsSavedDraftState, t: MsDictionary): string {
+  switch (state) {
+    case MsSavedDraftState.Saved:
+      return t.savedDrafts.state.saved
+    case MsSavedDraftState.Deleted:
+      return t.savedDrafts.state.deleted
+    case MsSavedDraftState.Created:
+      return t.savedDrafts.state.created
+    case MsSavedDraftState.Updated:
+      return t.savedDrafts.state.updated
+    default:
+      return t.savedDrafts.state.completed
   }
 }
 

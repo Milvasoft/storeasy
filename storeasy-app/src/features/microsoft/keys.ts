@@ -6,6 +6,8 @@ export const msKeys = {
   content: (organizationId: number, storeAppId: number, flightId: string | null, addonStoreId: string | null) =>
     ['content', 'ms', 'store-content', organizationId, storeAppId, flightId, addonStoreId] as const,
   submissions: (organizationId: number, storeAppId: number) => ['content', 'ms', 'submissions', organizationId, storeAppId] as const,
+  savedDrafts: (organizationId: number, storeAppId: number) => ['content', 'ms', 'saved-drafts', organizationId, storeAppId] as const,
+  savedDraft: (organizationId: number, savedDraftId: number) => ['content', 'ms', 'saved-draft', organizationId, savedDraftId] as const,
   flights: (organizationId: number, storeAppId: number) => ['content', 'ms', 'flights', organizationId, storeAppId] as const,
   addons: (organizationId: number, storeAppId: number) => ['content', 'ms', 'addons', organizationId, storeAppId] as const,
   packages: (organizationId: number, storeAppId: number) => ['content', 'ms', 'packages', organizationId, storeAppId] as const,

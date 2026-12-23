@@ -18,6 +18,7 @@ import {
   MsProductKind,
   MsPublishMode,
   MsRolloutAction,
+  MsSavedDraftState,
   MsSignatureStatus,
   MsSubmissionStatus,
   MsSubmissionTarget,
@@ -30,6 +31,7 @@ import {
   msContent,
   msInstaller,
   msProduct,
+  msSavedDraft,
   msState,
   msSubmission,
   setupMsApi,
@@ -78,7 +80,7 @@ describe('Microsoft Store product', () => {
     expect(screen.getByRole('article', { name: '2.3.0.0' })).toBeInTheDocument()
   })
 
-  it('locks a draft changed in Partner Center and offers only discarding it, through a plan', async () => {
+  it('locks a draft changed in Partner Center and discards it through a plan', async () => {
     msState.product = msProduct({
       ActiveSubmission: msSubmission({ Status: MsSubmissionStatus.PendingCommit, ModifiedOutsideApi: true }),
     })
@@ -94,6 +96,48 @@ describe('Microsoft Store product', () => {
       DryRun: true,
       Change: { Kind: MsChangeKind.DiscardSubmission },
     })
+  })
+
+  it('recreates a draft changed in Partner Center with the chosen parts, through one plan', async () => {
+    msState.product = msProduct({
+      ActiveSubmission: msSubmission({ Status: MsSubmissionStatus.PendingCommit, ModifiedOutsideApi: true }),
+    })
+    const { user } = render(<MsListingsPage />, 'listings')
+
+    await user.click(await screen.findByRole('button', { name: 'Taslağı yeniden oluştur' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Taslağı yeniden oluştur' })
+    await user.click(within(dialog).getByRole('switch', { name: 'Fiyat ve görünürlük' }))
+    await user.click(await within(dialog).findByRole('checkbox', { name: /Pusula_2\.2\.0\.0_x64\.msix/ }))
+    await user.click(within(dialog).getByRole('button', { name: 'Planı hazırla' }))
+
+    await screen.findByRole('dialog', { name: 'Microsoft Store Listings of 9P4K7Q2MZL1D' })
+    expect(lastRequestTo('/ms/change')?.body).toMatchObject({
+      DryRun: true,
+      Change: {
+        Kind: MsChangeKind.RecreateDraft,
+        Recreate: { Listings: true, Pricing: false, Packages: true, RemovePackageFileNames: ['Pusula_2.2.0.0_x64.msix'], SavedDraftId: null },
+      },
+    })
+  })
+
+  it('offers recreating a draft made in Partner Center, and going on from a saved draft', async () => {
+    msState.submissions = [
+      msSubmission({ Status: MsSubmissionStatus.PendingCommit, CreatedByStoreasy: false, FriendlyName: 'Elle' }),
+      msSubmission({ Id: 901, SubmissionId: '1', Status: MsSubmissionStatus.Published, IsPending: false, FriendlyName: 'Eski' }),
+    ]
+    msState.savedDrafts = [msSavedDraft(), msSavedDraft({ Id: 30, OldSubmissionId: '7', State: MsSavedDraftState.Completed })]
+    const { user } = render(<MsSubmissionsPage />, 'submissions')
+
+    expect(await screen.findByRole('button', { name: 'Taslağı yeniden oluştur: Elle' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Taslağı yeniden oluştur: Eski' })).not.toBeInTheDocument()
+    expect(await screen.findByText('Eski taslak silindi, yenisi oluşturulmadı')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Buradan devam et: Taslak 7' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Buradan devam et: Taslak 1152921505698' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Taslağı yeniden oluştur' })
+    await user.click(within(dialog).getByRole('button', { name: 'Planı hazırla' }))
+
+    await screen.findByRole('dialog', { name: 'Microsoft Store Listings of 9P4K7Q2MZL1D' })
+    expect(lastRequestTo('/ms/change')?.body).toMatchObject({ Change: { Kind: MsChangeKind.RecreateDraft, Recreate: { SavedDraftId: 31 } } })
   })
 
   it('sends a ready MSI/EXE draft with the Store id typed', async () => {

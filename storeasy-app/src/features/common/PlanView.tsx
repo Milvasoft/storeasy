@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Badge, StoreTag, Tag } from '@/components/ui/Badge'
-import { DiffView } from '@/components/ui/Code'
+import { DiffView, type DiffLine } from '@/components/ui/Code'
 import { useConfirm } from '@/components/ui/ConfirmProvider'
 import { Callout } from '@/components/ui/Feedback'
 import { Modal } from '@/components/ui/Modal'
@@ -16,13 +16,47 @@ import { plansApi } from './api'
 import { useP2 } from './i18n/useP2'
 import { contentKeys } from './keys'
 import { changeActionLabel, channelLabel, fieldLabel, permissionLabel, planKindLabel, planStatusView } from './labels'
-import { ChangeAction, ChangePlanStatus, type ChangePlanDto } from './types'
+import { ChangeAction, ChangePlanStatus, type ChangePlanDto, type PlanItem } from './types'
 
 // One change plan (design 7.6, 11.9): the diff, the warnings, the store calls and files, and the decision. The server
 // decides again on every call; the buttons only follow the caller's permission (design 11.11: a plan the caller cannot
 // approve keeps its button, disabled, with the reason under it).
 
 export const MIN_REJECT_REASON = 10
+
+// Re-creating a Microsoft Store draft says per item what happens to the old draft's value (the item's Group).
+const OUTCOME_TONE = { kept: 'success', reuploaded: 'info', removed: 'warning', lost: 'danger' } as const
+
+function outcomeOf(group: string | null | undefined): keyof typeof OUTCOME_TONE | null {
+  return group && group in OUTCOME_TONE ? (group as keyof typeof OUTCOME_TONE) : null
+}
+
+function linesOf(item: PlanItem, empty: string): DiffLine[] {
+  if (outcomeOf(item.Group) === 'kept' && item.Before === item.After) {
+    return [{ kind: 'same', text: item.After || empty }]
+  }
+  return [
+    ...(item.Action !== ChangeAction.Create ? [{ kind: 'del' as const, text: item.Before || empty }] : []),
+    ...(item.Action !== ChangeAction.Delete ? [{ kind: 'add' as const, text: item.After || empty }] : []),
+  ]
+}
+
+function PlanItemBadge({ item }: { item: PlanItem }) {
+  const t = useP2()
+  const outcome = outcomeOf(item.Group)
+  if (outcome) {
+    return (
+      <Badge small tone={OUTCOME_TONE[outcome]}>
+        {t.plan.outcome[outcome]}
+      </Badge>
+    )
+  }
+  return (
+    <Badge small tone={item.Action === ChangeAction.Delete ? 'danger' : item.Action === ChangeAction.Create ? 'success' : 'neutral'}>
+      {changeActionLabel(item.Action, t)}
+    </Badge>
+  )
+}
 
 export function PlanBody({ plan }: { plan: ChangePlanDto }) {
   const t = useP2()
@@ -54,18 +88,10 @@ export function PlanBody({ plan }: { plan: ChangePlanDto }) {
             <span className="flex flex-wrap items-center gap-2">
               <b>{fieldLabel(item.Field ?? '-', t)}</b>
               {item.Locale ? <span className="mono">{item.Locale}</span> : null}
-              <Badge
-                small
-                tone={item.Action === ChangeAction.Delete ? 'danger' : item.Action === ChangeAction.Create ? 'success' : 'neutral'}
-              >
-                {changeActionLabel(item.Action, t)}
-              </Badge>
+              <PlanItemBadge item={item} />
             </span>
           }
-          lines={[
-            ...(item.Action !== ChangeAction.Create ? [{ kind: 'del' as const, text: item.Before || t.plan.empty }] : []),
-            ...(item.Action !== ChangeAction.Delete ? [{ kind: 'add' as const, text: item.After || t.plan.empty }] : []),
-          ]}
+          lines={linesOf(item, t.plan.empty)}
         />
       ))}
       {files.length > 0 ? (
