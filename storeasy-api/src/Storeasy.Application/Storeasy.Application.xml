@@ -4082,6 +4082,12 @@
             draft, inProgress, halted or completed.
             </summary>
         </member>
+        <member name="P:Storeasy.Application.Dtos.ContentDtos.TrackReleaseDto.LifecycleState">
+            <summary>
+            Google's review state of the release as of the last release state sync: IN_REVIEW, NOT_APPROVED,
+            APPROVED_NOT_PUBLISHED, PUBLISHED, QUEUED, NOT_SENT_FOR_REVIEW or DRAFT; null when storeasy has not read it yet.
+            </summary>
+        </member>
         <member name="P:Storeasy.Application.Dtos.ContentDtos.TrackReleaseDto.UserFraction">
             <summary>
             Staged rollout fraction.
@@ -4427,6 +4433,185 @@
         </member>
         <member name="M:Storeasy.Application.Dtos.EasDtos.EasSubmissionDto.From(Storeasy.Domain.Eas.EasSubmission)">
             <summary>The DTO of a loaded submission.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.EasDtos.EasPreflightDto">
+            <summary>
+            The check of an iOS build before it starts: what the app asks of Apple against its App ID and the signing files EAS holds.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightDto.Checked">
+            <summary>Whether signing was checked; false for a simulator build, which needs none.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightDto.Blocking">
+            <summary>Whether a finding is a certain problem, so the start is refused unless it is overridden.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightDto.Profile">
+            <summary>Build profile checked.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightDto.Distribution">
+            <summary>store or internal; null when eas.json could not be read (then store is assumed).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightDto.EntitlementsSource">
+            <summary>File the entitlements were read from; null when they could not be determined.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightDto.Targets">
+            <summary>The app and its extensions named in the app config.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightDto.Findings">
+            <summary>Problems, certain ones first.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightDto.CheckedDate">
+            <summary>When it was checked.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.EasDtos.EasPreflightTargetDto">
+            <summary>
+            One signed target of an iOS build.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightTargetDto.BundleId">
+            <summary>Bundle id.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightTargetDto.AppIdCapabilities">
+            <summary>Capabilities switched on for the App ID (App Store Connect names); null when they could not be read.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightTargetDto.Entitlements">
+            <summary>Entitlements the target needs, as far as they can be determined.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightTargetDto.ProfileState">
+            <summary>State of the provisioning profile EAS holds (Apple's word when it could be asked); null without one.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightTargetDto.ProfileExpirationDate">
+            <summary>When that profile expires.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightTargetDto.CertificateExpirationDate">
+            <summary>When the distribution certificate EAS holds expires.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.EasDtos.EasPreflightEntitlementDto">
+            <summary>
+            An entitlement a target needs.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightEntitlementDto.Key">
+            <summary>Entitlement key.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightEntitlementDto.Capability">
+            <summary>Apple's name of its capability.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightEntitlementDto.Source">
+            <summary>Where it comes from: the app config field or the config plugin.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightEntitlementDto.OnAppId">
+            <summary>Whether the App ID has the capability; null when it cannot be told.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightEntitlementDto.InProfile">
+            <summary>Whether the provisioning profile grants it; null when it cannot be told.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.EasDtos.EasPreflightFindingDto">
+            <summary>
+            A problem found before a build.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightFindingDto.Code">
+            <summary>Stable code.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightFindingDto.Blocking">
+            <summary>Whether it is a certain problem (blocks the start); else a warning.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightFindingDto.BundleId">
+            <summary>Bundle id it is about, when it is about one.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightFindingDto.Message">
+            <summary>What is wrong.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightFindingDto.Fix">
+            <summary>What to do.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPreflightFindingDto.Url">
+            <summary>Where to do it.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.EasDtos.EasSettingsDto">
+            <summary>
+            The EAS build settings of an organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasSettingsDto.BlockPaidBuilds">
+            <summary>Whether a build that would be charged is refused.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.EasDtos.EasUsageDto">
+            <summary>
+            The EAS builds used in the current billing period of the Expo account that owns the linked project.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasUsageDto.State">
+            <summary>Unknown, available, almost used up (from 80 percent) or used up.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasUsageDto.AccountName">
+            <summary>Expo account.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasUsageDto.PlanName">
+            <summary>Plan name as Expo reports it.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasUsageDto.FreePlan">
+            <summary>Whether it is the free plan, whose builds Expo refuses instead of charging.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasUsageDto.Unit">
+            <summary>What the values count: builds, or US cents of the plan's build credit.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasUsageDto.Used">
+            <summary>Used, in the unit; null when unknown.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasUsageDto.Limit">
+            <summary>Included in the plan, in the unit; null when unknown.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasUsageDto.Percent">
+            <summary>Used share, 0 to 100 (rounded down); null when unknown.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasUsageDto.Platforms">
+            <summary>Per platform values, when the plan has platform limits (always builds).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasUsageDto.PendingBuilds">
+            <summary>Builds storeasy knows of that may not be in the used value yet; the start check adds them.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasUsageDto.OverageCostCents">
+            <summary>Charged so far in this period beyond the plan, in US cents.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasUsageDto.PeriodStart">
+            <summary>Start of the billing period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasUsageDto.ResetDate">
+            <summary>When the included builds are renewed.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasUsageDto.BillingUrl">
+            <summary>The account's billing page on expo.dev.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasUsageDto.ReadDate">
+            <summary>When Expo was asked.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasUsageDto.Note">
+            <summary>Why the usage is unknown.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasUsageDto.BlockPaidBuilds">
+            <summary>Whether the organization refuses builds that would be charged.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasUsageDto.OverLimit">
+            <summary>The choices of a start (iOS, Android, both) that no longer fit into the included builds.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasUsageDto.Uncertain">
+            <summary>The choices of a start for which it cannot be told whether they are charged.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.EasDtos.EasPlatformUsageDto">
+            <summary>
+            The builds of one platform in the current billing period.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPlatformUsageDto.Platform">
+            <summary>Platform.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPlatformUsageDto.Used">
+            <summary>Builds used.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.EasDtos.EasPlatformUsageDto.Limit">
+            <summary>Builds included.</summary>
         </member>
         <member name="T:Storeasy.Application.Dtos.EventDtos.ProcessWebhookEventPayload">
             <summary>
@@ -4946,7 +5131,10 @@
             <summary>Store.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.FeedbackDtos.RejectionCaseDto.ExternalVersionId">
-            <summary>The store's id of the version.</summary>
+            <summary>The store's id of the version (Google Play: track and version code).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.FeedbackDtos.RejectionCaseDto.Track">
+            <summary>Google Play track of the rejected release; null for other stores and for a case opened by hand.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.FeedbackDtos.RejectionCaseDto.VersionString">
             <summary>Version.</summary>
@@ -4976,7 +5164,7 @@
             <summary>Note given when closed by hand.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.FeedbackDtos.RejectionCaseDto.ResolutionCenterUrl">
-            <summary>App Store Connect page where the review message is (no API reads it).</summary>
+            <summary>Store page where the review message is (App Store Connect, Play Console, Partner Center; no API reads it, so it is pasted).</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.FeedbackDtos.RejectionCaseDto.RawText">
             <summary>Pasted review text.</summary>
@@ -5057,6 +5245,12 @@
         <member name="P:Storeasy.Application.Dtos.FeedbackDtos.RejectionCaseListDto.StoreAppId">
             <summary>Store record.</summary>
         </member>
+        <member name="P:Storeasy.Application.Dtos.FeedbackDtos.RejectionCaseListDto.ExternalVersionId">
+            <summary>The store's id of the version (Google Play: track and version code).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.FeedbackDtos.RejectionCaseListDto.Track">
+            <summary>Google Play track of the rejected release; null for other stores and for a case opened by hand.</summary>
+        </member>
         <member name="P:Storeasy.Application.Dtos.FeedbackDtos.RejectionCaseListDto.VersionString">
             <summary>Version.</summary>
         </member>
@@ -5104,7 +5298,7 @@
         </member>
         <member name="T:Storeasy.Application.Dtos.FeedbackDtos.RejectionHistoryDto">
             <summary>
-            The App Store submission history of an app: every version storeasy saw with App Review, rejected or not.
+            The submission history of an app: every version storeasy saw in review (App Store, Google Play), rejected or not.
             </summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.FeedbackDtos.RejectionHistoryDto.AppId">
@@ -5130,6 +5324,9 @@
         <member name="P:Storeasy.Application.Dtos.FeedbackDtos.SubmissionHistoryItemDto.StoreAppId">
             <summary>Store record.</summary>
         </member>
+        <member name="P:Storeasy.Application.Dtos.FeedbackDtos.SubmissionHistoryItemDto.Track">
+            <summary>Google Play track of the release; null for other stores.</summary>
+        </member>
         <member name="P:Storeasy.Application.Dtos.FeedbackDtos.SubmissionHistoryItemDto.VersionString">
             <summary>Version.</summary>
         </member>
@@ -5140,7 +5337,7 @@
             <summary>Last known state.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.FeedbackDtos.SubmissionHistoryItemDto.SubmittedDate">
-            <summary>UTC instant first seen with App Review.</summary>
+            <summary>UTC instant first seen in review.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.FeedbackDtos.SubmissionHistoryItemDto.Rejections">
             <summary>Rejection cases of the version, oldest first.</summary>
@@ -13547,14 +13744,16 @@
             <param name="SessionId">Upload session.</param>
             <param name="MaxAttempts">Attempts of the job (the last one marks the session failed instead of retrying).</param>
             <param name="Force">Deliver even when the checks gave warnings (a member delivered a held session).</param>
+            <param name="Redeliver">A member delivers a finished session again: a version code or build number that was used before does not stop it.</param>
         </member>
-        <member name="M:Storeasy.Application.Dtos.StoreJobDtos.ProcessArtifactPayload.#ctor(System.Int64,System.Int32,System.Boolean)">
+        <member name="M:Storeasy.Application.Dtos.StoreJobDtos.ProcessArtifactPayload.#ctor(System.Int64,System.Int32,System.Boolean,System.Boolean)">
             <summary>
             Payload of a <see cref="F:Storeasy.Domain.Enums.StoreJobKind.ProcessArtifact"/> job: the session to read, check and deliver.
             </summary>
             <param name="SessionId">Upload session.</param>
             <param name="MaxAttempts">Attempts of the job (the last one marks the session failed instead of retrying).</param>
             <param name="Force">Deliver even when the checks gave warnings (a member delivered a held session).</param>
+            <param name="Redeliver">A member delivers a finished session again: a version code or build number that was used before does not stop it.</param>
         </member>
         <member name="P:Storeasy.Application.Dtos.StoreJobDtos.ProcessArtifactPayload.SessionId">
             <summary>Upload session.</summary>
@@ -13564,6 +13763,9 @@
         </member>
         <member name="P:Storeasy.Application.Dtos.StoreJobDtos.ProcessArtifactPayload.Force">
             <summary>Deliver even when the checks gave warnings (a member delivered a held session).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StoreJobDtos.ProcessArtifactPayload.Redeliver">
+            <summary>A member delivers a finished session again: a version code or build number that was used before does not stop it.</summary>
         </member>
         <member name="T:Storeasy.Application.Dtos.StoreJobDtos.StoreJobDetailDto">
             <summary>
@@ -16948,7 +17150,8 @@
         </member>
         <member name="M:Storeasy.Application.Features.Apps.GetAppDetail.GetAppDetailQueryHandler.FillVersionStatesAsync(System.Int32,Storeasy.Application.Dtos.AppDtos.AppDetailDto,System.Threading.CancellationToken)">
             <summary>
-            The latest changed version state of each store record.
+            The latest changed version state of each store record. A Play record has one per track and release: a rejection or a
+            review comes first, then the production track.
             </summary>
         </member>
         <member name="T:Storeasy.Application.Features.Apps.GetAppDetail.GetAppDetailQueryValidator">
@@ -18150,6 +18353,38 @@
         </member>
         <member name="M:Storeasy.Application.Features.Artifacts.OpenArtifactSession.OpenArtifactSessionCommandValidator.#ctor(Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer)">
             <inheritdoc cref="T:Storeasy.Application.Features.Artifacts.OpenArtifactSession.OpenArtifactSessionCommandValidator"/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Artifacts.RedeliverArtifactSession.RedeliverArtifactSessionCommand">
+            <summary>
+            Delivers a delivered, failed or held package again, for example after its draft was deleted in the store. The target
+            stays a test channel; production and review submission are never part of intake.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Artifacts.RedeliverArtifactSession.RedeliverArtifactSessionCommand.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.Artifacts.RedeliverArtifactSession.RedeliverArtifactSessionCommand.SessionId">
+            <summary>
+            Session.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.Artifacts.RedeliverArtifactSession.RedeliverArtifactSessionCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Artifacts.RedeliverArtifactSession.RedeliverArtifactSessionCommand"/>.
+            </summary>
+            <param name="IntakeService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Artifacts.RedeliverArtifactSession.RedeliverArtifactSessionCommandHandler.#ctor(Storeasy.Application.Interfaces.IArtifactIntakeService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Artifacts.RedeliverArtifactSession.RedeliverArtifactSessionCommand"/>.
+            </summary>
+            <param name="IntakeService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Artifacts.RedeliverArtifactSession.RedeliverArtifactSessionCommandHandler.IntakeService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Artifacts.RedeliverArtifactSession.RedeliverArtifactSessionCommandHandler.Handle(Storeasy.Application.Features.Artifacts.RedeliverArtifactSession.RedeliverArtifactSessionCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
         </member>
         <member name="T:Storeasy.Application.Features.AsoExperiments.DeleteAsoExperiment.DeleteAsoExperimentCommand">
             <summary>
@@ -21826,6 +22061,47 @@
         <member name="M:Storeasy.Application.Features.Eas.GetEasBuild.GetEasBuildQueryHandler.Handle(Storeasy.Application.Features.Eas.GetEasBuild.GetEasBuildQuery,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
+        <member name="T:Storeasy.Application.Features.Eas.GetEasPreflight.GetEasPreflightQuery">
+            <summary>
+            Checks an iOS build before it starts: the entitlements the app config asks for against the App ID and the signing files EAS holds. Read only.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Eas.GetEasPreflight.GetEasPreflightQuery.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.Eas.GetEasPreflight.GetEasPreflightQuery.AppId">
+            <summary>
+            App.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Eas.GetEasPreflight.GetEasPreflightQuery.Profile">
+            <summary>
+            Build profile of eas.json.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Eas.GetEasPreflight.GetEasPreflightQuery.GitRef">
+            <summary>
+            Branch, tag or commit to read the app config at; the default branch when empty.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.Eas.GetEasPreflight.GetEasPreflightQueryHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Eas.GetEasPreflight.GetEasPreflightQuery"/>.
+            </summary>
+            <param name="EasPreflightService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Eas.GetEasPreflight.GetEasPreflightQueryHandler.#ctor(Storeasy.Application.Interfaces.IEasPreflightService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Eas.GetEasPreflight.GetEasPreflightQuery"/>.
+            </summary>
+            <param name="EasPreflightService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Eas.GetEasPreflight.GetEasPreflightQueryHandler.EasPreflightService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Eas.GetEasPreflight.GetEasPreflightQueryHandler.Handle(Storeasy.Application.Features.Eas.GetEasPreflight.GetEasPreflightQuery,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
         <member name="T:Storeasy.Application.Features.Eas.GetEasProfiles.GetEasProfilesQuery">
             <summary>
             The build profiles to start a build with: from eas.json in the project's GitHub repository when the organization's GitHub token can read it, else the defaults.
@@ -21893,6 +22169,32 @@
         <member name="M:Storeasy.Application.Features.Eas.GetEasProjectList.GetEasProjectListQueryHandler.Handle(Storeasy.Application.Features.Eas.GetEasProjectList.GetEasProjectListQuery,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
+        <member name="T:Storeasy.Application.Features.Eas.GetEasSettings.GetEasSettingsQuery">
+            <summary>
+            The organization's EAS build settings.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Eas.GetEasSettings.GetEasSettingsQuery.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Eas.GetEasSettings.GetEasSettingsQueryHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Eas.GetEasSettings.GetEasSettingsQuery"/>.
+            </summary>
+            <param name="EasUsageService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Eas.GetEasSettings.GetEasSettingsQueryHandler.#ctor(Storeasy.Application.Interfaces.IEasUsageService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Eas.GetEasSettings.GetEasSettingsQuery"/>.
+            </summary>
+            <param name="EasUsageService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Eas.GetEasSettings.GetEasSettingsQueryHandler.EasUsageService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Eas.GetEasSettings.GetEasSettingsQueryHandler.Handle(Storeasy.Application.Features.Eas.GetEasSettings.GetEasSettingsQuery,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
         <member name="T:Storeasy.Application.Features.Eas.GetEasSubmissionList.GetEasSubmissionListQuery">
             <summary>
             The EAS Submit submissions of an app, newest first.
@@ -21953,6 +22255,42 @@
             <summary></summary>
         </member>
         <member name="M:Storeasy.Application.Features.Eas.GetEasSubmission.GetEasSubmissionQueryHandler.Handle(Storeasy.Application.Features.Eas.GetEasSubmission.GetEasSubmissionQuery,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Eas.GetEasUsage.GetEasUsageQuery">
+            <summary>
+            How much of the EAS builds included in the plan of the Expo account behind an app is used in this billing period, when it is renewed, and which starts would be charged.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Eas.GetEasUsage.GetEasUsageQuery.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.Eas.GetEasUsage.GetEasUsageQuery.AppId">
+            <summary>
+            App.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Eas.GetEasUsage.GetEasUsageQuery.Refresh">
+            <summary>
+            Ask Expo again instead of using a value read a short time ago.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.Eas.GetEasUsage.GetEasUsageQueryHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Eas.GetEasUsage.GetEasUsageQuery"/>.
+            </summary>
+            <param name="EasUsageService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Eas.GetEasUsage.GetEasUsageQueryHandler.#ctor(Storeasy.Application.Interfaces.IEasUsageService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Eas.GetEasUsage.GetEasUsageQuery"/>.
+            </summary>
+            <param name="EasUsageService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Eas.GetEasUsage.GetEasUsageQueryHandler.EasUsageService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Eas.GetEasUsage.GetEasUsageQueryHandler.Handle(Storeasy.Application.Features.Eas.GetEasUsage.GetEasUsageQuery,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
         <member name="T:Storeasy.Application.Features.Eas.GetExpoConnection.GetExpoConnectionQuery">
@@ -22079,6 +22417,37 @@
         <member name="M:Storeasy.Application.Features.Eas.SaveEasChain.SaveEasChainCommandHandler.Handle(Storeasy.Application.Features.Eas.SaveEasChain.SaveEasChainCommand,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
+        <member name="T:Storeasy.Application.Features.Eas.SaveEasSettings.SaveEasSettingsCommand">
+            <summary>
+            Chooses whether EAS builds that would be charged are refused (the default) or allowed.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Eas.SaveEasSettings.SaveEasSettingsCommand.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.Eas.SaveEasSettings.SaveEasSettingsCommand.BlockPaidBuilds">
+            <summary>
+            Refuse a build once the included builds are used up.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.Eas.SaveEasSettings.SaveEasSettingsCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Eas.SaveEasSettings.SaveEasSettingsCommand"/>.
+            </summary>
+            <param name="EasUsageService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Eas.SaveEasSettings.SaveEasSettingsCommandHandler.#ctor(Storeasy.Application.Interfaces.IEasUsageService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Eas.SaveEasSettings.SaveEasSettingsCommand"/>.
+            </summary>
+            <param name="EasUsageService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Eas.SaveEasSettings.SaveEasSettingsCommandHandler.EasUsageService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Eas.SaveEasSettings.SaveEasSettingsCommandHandler.Handle(Storeasy.Application.Features.Eas.SaveEasSettings.SaveEasSettingsCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
         <member name="T:Storeasy.Application.Features.Eas.SaveExpoConnection.SaveExpoConnectionCommand">
             <summary>
             Saves or replaces the organization's Expo access token (personal or robot). Expo is asked whose token it is first; the token is sealed and never returned.
@@ -22156,7 +22525,7 @@
         </member>
         <member name="T:Storeasy.Application.Features.Eas.StartEasBuild.StartEasBuildCommand">
             <summary>
-            Asks Expo to build the app from the GitHub repository linked to its EAS project at a git ref, one build per platform. Needs the typed confirmation (the app name and iOS, Android or all). Uses the account's EAS build quota; never automatic.
+            Asks Expo to build the app from the GitHub repository linked to its EAS project at a git ref, one build per platform. Needs the typed confirmation (the app name and iOS, Android or all). Uses the account's EAS build quota; refused when the build would be charged, unless the organization allows paid builds. Never automatic.
             </summary>
         </member>
         <member name="P:Storeasy.Application.Features.Eas.StartEasBuild.StartEasBuildCommand.OrganizationId">
@@ -22190,6 +22559,16 @@
         <member name="P:Storeasy.Application.Features.Eas.StartEasBuild.StartEasBuildCommand.Confirm">
             <summary>
             Typed confirmation.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Eas.StartEasBuild.StartEasBuildCommand.AcknowledgeUnknownUsage">
+            <summary>
+            Start although it cannot be told whether the build is charged (only asked while paid builds are blocked). Never lets a build start whose included credits are known to be used up.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Eas.StartEasBuild.StartEasBuildCommand.IgnorePreflightErrors">
+            <summary>
+            Start although the iOS check found certain problems (missing capability, expired signing files).
             </summary>
         </member>
         <member name="T:Storeasy.Application.Features.Eas.StartEasBuild.StartEasBuildCommandHandler">
@@ -29265,6 +29644,12 @@
         <member name="M:Storeasy.Application.Features.Rejections.GetRejectionHistory.GetRejectionHistoryQueryHandler.Handle(Storeasy.Application.Features.Rejections.GetRejectionHistory.GetRejectionHistoryQuery,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
+        <member name="M:Storeasy.Application.Features.Rejections.GetRejectionHistory.GetRejectionHistoryQueryHandler.BelongsTo(Storeasy.Application.Dtos.FeedbackDtos.RejectionCaseListDto,Storeasy.Domain.Events.AppVersionState)">
+            <summary>
+            Whether a case is about a version. A Play release has the same name on every track, so a case with a track is matched
+            by the release's own id.
+            </summary>
+        </member>
         <member name="T:Storeasy.Application.Features.Rejections.MarkRejectionReplySent.MarkRejectionReplySentCommand">
             <summary>
             Records that the reply draft was sent in the Resolution Center (by hand or by the assisted step); the App Store
@@ -29649,12 +30034,14 @@
             Handles <see cref="T:Storeasy.Application.Features.Releases.GetReleaseOverview.GetReleaseOverviewQuery"/>.
             </summary>
             <param name="contentService"></param>
+            <param name="versionStateRepository"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Releases.GetReleaseOverview.GetReleaseOverviewQueryHandler.#ctor(Storeasy.Application.Interfaces.IStoreContentService)">
+        <member name="M:Storeasy.Application.Features.Releases.GetReleaseOverview.GetReleaseOverviewQueryHandler.#ctor(Storeasy.Application.Interfaces.IStoreContentService,Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Events.AppVersionState})">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Releases.GetReleaseOverview.GetReleaseOverviewQuery"/>.
             </summary>
             <param name="contentService"></param>
+            <param name="versionStateRepository"></param>
         </member>
         <member name="M:Storeasy.Application.Features.Releases.GetReleaseOverview.GetReleaseOverviewQueryHandler.Handle(Storeasy.Application.Features.Releases.GetReleaseOverview.GetReleaseOverviewQuery,System.Threading.CancellationToken)">
             <inheritdoc/>
@@ -36316,6 +36703,75 @@
         <member name="P:Storeasy.Application.Interfaces.AppleBuildUploadState.Errors">
             <summary>Error descriptions of a failed upload.</summary>
         </member>
+        <member name="T:Storeasy.Application.Interfaces.AppleAppId">
+            <summary>
+            An App ID as App Store Connect reports it.
+            </summary>
+            <param name="Found">Whether the account has an App ID with exactly this bundle id.</param>
+            <param name="Capabilities">Capability types switched on (<c>HEALTHKIT</c>, <c>PUSH_NOTIFICATIONS</c>...).</param>
+            <param name="Profiles">Its provisioning profiles, without their content.</param>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.AppleAppId.#ctor(System.Boolean,System.Collections.Generic.List{System.String},System.Collections.Generic.List{Storeasy.Application.Interfaces.AppleProvisioningProfile})">
+            <summary>
+            An App ID as App Store Connect reports it.
+            </summary>
+            <param name="Found">Whether the account has an App ID with exactly this bundle id.</param>
+            <param name="Capabilities">Capability types switched on (<c>HEALTHKIT</c>, <c>PUSH_NOTIFICATIONS</c>...).</param>
+            <param name="Profiles">Its provisioning profiles, without their content.</param>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.AppleAppId.Found">
+            <summary>Whether the account has an App ID with exactly this bundle id.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.AppleAppId.Capabilities">
+            <summary>Capability types switched on (<c>HEALTHKIT</c>, <c>PUSH_NOTIFICATIONS</c>...).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.AppleAppId.Profiles">
+            <summary>Its provisioning profiles, without their content.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Interfaces.AppleProvisioningProfile">
+            <summary>
+            A provisioning profile, without its content.
+            </summary>
+            <param name="Id">Apple's id.</param>
+            <param name="Uuid">UUID inside the profile.</param>
+            <param name="State">ACTIVE or INVALID.</param>
+            <param name="ExpirationDate">Expires.</param>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.AppleProvisioningProfile.#ctor(System.String,System.String,System.String,System.Nullable{System.DateTime})">
+            <summary>
+            A provisioning profile, without its content.
+            </summary>
+            <param name="Id">Apple's id.</param>
+            <param name="Uuid">UUID inside the profile.</param>
+            <param name="State">ACTIVE or INVALID.</param>
+            <param name="ExpirationDate">Expires.</param>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.AppleProvisioningProfile.Id">
+            <summary>Apple's id.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.AppleProvisioningProfile.Uuid">
+            <summary>UUID inside the profile.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.AppleProvisioningProfile.State">
+            <summary>ACTIVE or INVALID.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.AppleProvisioningProfile.ExpirationDate">
+            <summary>Expires.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Interfaces.IAppleProvisioningGateway">
+            <summary>
+            Reads App IDs and provisioning profiles from App Store Connect. Read only. Failures throw <c>StoreCallException</c>.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IAppleProvisioningGateway.ReadAppIdAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>The App ID with exactly <paramref name="bundleId"/>, its capabilities and its profiles.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IAppleProvisioningGateway.ReadProfileEntitlementsAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            The entitlement keys a provisioning profile grants, or null when they cannot be read. The profile is parsed in memory;
+            its content is not returned, stored or logged.
+            </summary>
+        </member>
         <member name="T:Storeasy.Application.Interfaces.IAppStoreRequest">
             <summary>
             A request about one app in one store.
@@ -36392,6 +36848,16 @@
         <member name="M:Storeasy.Application.Interfaces.IArtifactIntakeService.DeliverHeldAsync(System.Int32,System.Int64,System.Threading.CancellationToken)">
             <summary>
             Delivers a held session by hand (the member's permission for the target is checked).
+            </summary>
+            <param name="organizationId"></param>
+            <param name="sessionId"></param>
+            <param name="cancellationToken"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IArtifactIntakeService.RedeliverAsync(System.Int32,System.Int64,System.Threading.CancellationToken)">
+            <summary>
+            Delivers a delivered, failed or held session again with its stored package, to the test channel the delivery rule (or
+            the session's own target) names now. A new upload of the same file stays a duplicate; this is the explicit way.
             </summary>
             <param name="organizationId"></param>
             <param name="sessionId"></param>
@@ -37967,6 +38433,37 @@
             </summary>
             <returns></returns>
         </member>
+        <member name="T:Storeasy.Application.Interfaces.IEasPreflightService">
+            <summary>
+            The read-only check of an iOS build before it starts (docs/eas-builds.md). Nothing is written to Apple or Expo.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IEasPreflightService.CheckAsync(System.Int32,System.Int32,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Compares what the app needs with its App ID and the signing files EAS holds. A source that cannot be read becomes a
+            warning, not an error.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Interfaces.EasStartOverrides">
+            <summary>
+            What a member accepts when starting a build, on top of the typed confirmation.
+            </summary>
+            <param name="AcknowledgeUnknownUsage">The build may be charged: its usage could not be read.</param>
+            <param name="IgnorePreflightErrors">Start although the iOS check found certain problems.</param>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.EasStartOverrides.#ctor(System.Boolean,System.Boolean)">
+            <summary>
+            What a member accepts when starting a build, on top of the typed confirmation.
+            </summary>
+            <param name="AcknowledgeUnknownUsage">The build may be charged: its usage could not be read.</param>
+            <param name="IgnorePreflightErrors">Start although the iOS check found certain problems.</param>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.EasStartOverrides.AcknowledgeUnknownUsage">
+            <summary>The build may be charged: its usage could not be read.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.EasStartOverrides.IgnorePreflightErrors">
+            <summary>Start although the iOS check found certain problems.</summary>
+        </member>
         <member name="T:Storeasy.Application.Interfaces.IEasService">
             <summary>
             EAS builds through the Expo API (docs/eas-builds.md): the organization's Expo token, project links, starting builds from
@@ -37995,8 +38492,11 @@
         <member name="M:Storeasy.Application.Interfaces.IEasService.GetProfilesAsync(System.Int32,System.Int32,System.String,System.Threading.CancellationToken)">
             <summary>The build profiles: from eas.json in the linked repository when it can be read, else the defaults.</summary>
         </member>
-        <member name="M:Storeasy.Application.Interfaces.IEasService.StartBuildAsync(System.Int32,System.Int32,Storeasy.Domain.Enums.EasPlatform,System.String,System.String,Storeasy.Application.Dtos.EasDtos.EasChainDto,System.String,System.Threading.CancellationToken)">
-            <summary>Asks Expo to build from GitHub, one build per platform, after the typed confirmation.</summary>
+        <member name="M:Storeasy.Application.Interfaces.IEasService.StartBuildAsync(System.Int32,System.Int32,Storeasy.Domain.Enums.EasPlatform,System.String,System.String,Storeasy.Application.Dtos.EasDtos.EasChainDto,System.String,Storeasy.Application.Interfaces.EasStartOverrides,System.Threading.CancellationToken)">
+            <summary>
+            Asks Expo to build from GitHub, one build per platform, after the typed confirmation. Refused when the build would be
+            charged (unless the organization allows that) or an iOS build surely cannot be signed.
+            </summary>
         </member>
         <member name="M:Storeasy.Application.Interfaces.IEasService.GetBuildAsync(System.Int32,System.Int64,System.Threading.CancellationToken)">
             <summary>One build.</summary>
@@ -38030,6 +38530,24 @@
         </member>
         <member name="M:Storeasy.Application.Interfaces.IEasService.GetSubmissionAsync(System.Int32,System.Int64,System.Threading.CancellationToken)">
             <summary>One submission.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Interfaces.IEasUsageService">
+            <summary>
+            The included EAS builds of the Expo account behind an app (docs/eas-builds.md) and the organization's rule about builds
+            that would be charged.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IEasUsageService.GetAsync(System.Int32,System.Int32,System.Boolean,System.Threading.CancellationToken)">
+            <summary>
+            The build usage of the account owning the app's EAS project. Kept for a short time; <paramref name="refresh"/> asks
+            Expo again. A usage that cannot be read is answered with the unknown state and the reason, not as an error.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IEasUsageService.GetSettingsAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>The settings, or the defaults (paid builds are blocked).</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IEasUsageService.SaveSettingsAsync(System.Int32,System.Boolean,System.Threading.CancellationToken)">
+            <summary>Saves the settings.</summary>
         </member>
         <member name="T:Storeasy.Application.Interfaces.IEmailOutbox">
             <summary>
@@ -38380,6 +38898,215 @@
         <member name="P:Storeasy.Application.Interfaces.ExpoSubmitCredentials.GoogleServiceAccountKeyId">
             <summary>Google service account key for submissions (Android).</summary>
         </member>
+        <member name="T:Storeasy.Application.Interfaces.ExpoBuildUsage">
+            <summary>
+            The EAS builds of an account in a billing period (<c>Account.usageMetrics.byBillingPeriod</c>, the numbers eas-cli
+            shows) and, when Expo has them, the same in the plan's build credit (<c>Account.billingPeriodUsage</c>).
+            </summary>
+            <param name="AccountName">Account.</param>
+            <param name="PlanName">Plan name, or null without a subscription.</param>
+            <param name="PeriodStart">Start of the period.</param>
+            <param name="PeriodEnd">End of the period.</param>
+            <param name="Used">Builds counted against the plan.</param>
+            <param name="Limit">Builds the plan includes; 0 when Expo names none.</param>
+            <param name="Platforms">The same per platform, when Expo breaks it down.</param>
+            <param name="OverageCostCents">Cost beyond the plan, in US cents.</param>
+            <param name="UnavailableReason">Expo's text when it could not compute the build usage.</param>
+            <param name="Credit">The build credit, or null when the plan has none or it cannot be read.</param>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.ExpoBuildUsage.#ctor(System.String,System.String,System.Nullable{System.DateTime},System.Nullable{System.DateTime},System.Double,System.Double,System.Collections.Generic.List{Storeasy.Application.Interfaces.ExpoPlatformUsage},System.Double,System.String,Storeasy.Application.Interfaces.ExpoBuildCredit)">
+            <summary>
+            The EAS builds of an account in a billing period (<c>Account.usageMetrics.byBillingPeriod</c>, the numbers eas-cli
+            shows) and, when Expo has them, the same in the plan's build credit (<c>Account.billingPeriodUsage</c>).
+            </summary>
+            <param name="AccountName">Account.</param>
+            <param name="PlanName">Plan name, or null without a subscription.</param>
+            <param name="PeriodStart">Start of the period.</param>
+            <param name="PeriodEnd">End of the period.</param>
+            <param name="Used">Builds counted against the plan.</param>
+            <param name="Limit">Builds the plan includes; 0 when Expo names none.</param>
+            <param name="Platforms">The same per platform, when Expo breaks it down.</param>
+            <param name="OverageCostCents">Cost beyond the plan, in US cents.</param>
+            <param name="UnavailableReason">Expo's text when it could not compute the build usage.</param>
+            <param name="Credit">The build credit, or null when the plan has none or it cannot be read.</param>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoBuildUsage.AccountName">
+            <summary>Account.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoBuildUsage.PlanName">
+            <summary>Plan name, or null without a subscription.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoBuildUsage.PeriodStart">
+            <summary>Start of the period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoBuildUsage.PeriodEnd">
+            <summary>End of the period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoBuildUsage.Used">
+            <summary>Builds counted against the plan.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoBuildUsage.Limit">
+            <summary>Builds the plan includes; 0 when Expo names none.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoBuildUsage.Platforms">
+            <summary>The same per platform, when Expo breaks it down.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoBuildUsage.OverageCostCents">
+            <summary>Cost beyond the plan, in US cents.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoBuildUsage.UnavailableReason">
+            <summary>Expo's text when it could not compute the build usage.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoBuildUsage.Credit">
+            <summary>The build credit, or null when the plan has none or it cannot be read.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Interfaces.ExpoPlatformUsage">
+            <summary>
+            The builds of one platform in a billing period.
+            </summary>
+            <param name="Platform">Platform.</param>
+            <param name="Used">Builds counted.</param>
+            <param name="Limit">Builds included; 0 when Expo names none.</param>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.ExpoPlatformUsage.#ctor(Storeasy.Domain.Enums.EasPlatform,System.Double,System.Double)">
+            <summary>
+            The builds of one platform in a billing period.
+            </summary>
+            <param name="Platform">Platform.</param>
+            <param name="Used">Builds counted.</param>
+            <param name="Limit">Builds included; 0 when Expo names none.</param>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoPlatformUsage.Platform">
+            <summary>Platform.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoPlatformUsage.Used">
+            <summary>Builds counted.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoPlatformUsage.Limit">
+            <summary>Builds included; 0 when Expo names none.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Interfaces.ExpoBuildCredit">
+            <summary>
+            The build credit of a plan in a billing period, in US cents.
+            </summary>
+            <param name="UsedCents">Cost of the builds of the period.</param>
+            <param name="LimitCents">Credit of the plan; null when the plan has none.</param>
+            <param name="UpdatedDate">When Expo last updated these numbers.</param>
+            <param name="CostCents">The highest cost of one build seen in the period, by platform.</param>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.ExpoBuildCredit.#ctor(System.Int32,System.Nullable{System.Int32},System.Nullable{System.DateTime},System.Collections.Generic.Dictionary{Storeasy.Domain.Enums.EasPlatform,System.Double})">
+            <summary>
+            The build credit of a plan in a billing period, in US cents.
+            </summary>
+            <param name="UsedCents">Cost of the builds of the period.</param>
+            <param name="LimitCents">Credit of the plan; null when the plan has none.</param>
+            <param name="UpdatedDate">When Expo last updated these numbers.</param>
+            <param name="CostCents">The highest cost of one build seen in the period, by platform.</param>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoBuildCredit.UsedCents">
+            <summary>Cost of the builds of the period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoBuildCredit.LimitCents">
+            <summary>Credit of the plan; null when the plan has none.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoBuildCredit.UpdatedDate">
+            <summary>When Expo last updated these numbers.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoBuildCredit.CostCents">
+            <summary>The highest cost of one build seen in the period, by platform.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Interfaces.EasUsageBuild">
+            <summary>
+            A build storeasy knows of, for the usage check.
+            </summary>
+            <param name="Platform">Platform.</param>
+            <param name="Status">State.</param>
+            <param name="StartedDate">Started.</param>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.EasUsageBuild.#ctor(Storeasy.Domain.Enums.EasPlatform,Storeasy.Domain.Enums.EasBuildStatus,System.Nullable{System.DateTime})">
+            <summary>
+            A build storeasy knows of, for the usage check.
+            </summary>
+            <param name="Platform">Platform.</param>
+            <param name="Status">State.</param>
+            <param name="StartedDate">Started.</param>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.EasUsageBuild.Platform">
+            <summary>Platform.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.EasUsageBuild.Status">
+            <summary>State.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.EasUsageBuild.StartedDate">
+            <summary>Started.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Interfaces.ExpoIosCredentials">
+            <summary>
+            The iOS credentials stored on expo.dev for a bundle id. The certificate, its password and the profile content are never
+            asked for.
+            </summary>
+            <param name="BundleId">Bundle id.</param>
+            <param name="HasApiKey">Whether an App Store Connect API key is stored, with which EAS can renew the signing files.</param>
+            <param name="Signing">Signing files by distribution.</param>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.ExpoIosCredentials.#ctor(System.String,System.Boolean,System.Collections.Generic.List{Storeasy.Application.Interfaces.ExpoIosSigning})">
+            <summary>
+            The iOS credentials stored on expo.dev for a bundle id. The certificate, its password and the profile content are never
+            asked for.
+            </summary>
+            <param name="BundleId">Bundle id.</param>
+            <param name="HasApiKey">Whether an App Store Connect API key is stored, with which EAS can renew the signing files.</param>
+            <param name="Signing">Signing files by distribution.</param>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoIosCredentials.BundleId">
+            <summary>Bundle id.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoIosCredentials.HasApiKey">
+            <summary>Whether an App Store Connect API key is stored, with which EAS can renew the signing files.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoIosCredentials.Signing">
+            <summary>Signing files by distribution.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Interfaces.ExpoIosSigning">
+            <summary>
+            The dates and state of stored iOS signing files.
+            </summary>
+            <param name="Distribution">Expo's <c>IosDistributionType</c>: APP_STORE, AD_HOC, ENTERPRISE or DEVELOPMENT.</param>
+            <param name="CertificateExpirationDate">Distribution certificate expires; null without one.</param>
+            <param name="ProfileId">Apple's id of the provisioning profile.</param>
+            <param name="ProfileUuid">UUID of the provisioning profile.</param>
+            <param name="ProfileStatus">State Expo keeps for the profile.</param>
+            <param name="ProfileExpirationDate">Provisioning profile expires; null without one.</param>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.ExpoIosSigning.#ctor(System.String,System.Nullable{System.DateTime},System.String,System.String,System.String,System.Nullable{System.DateTime})">
+            <summary>
+            The dates and state of stored iOS signing files.
+            </summary>
+            <param name="Distribution">Expo's <c>IosDistributionType</c>: APP_STORE, AD_HOC, ENTERPRISE or DEVELOPMENT.</param>
+            <param name="CertificateExpirationDate">Distribution certificate expires; null without one.</param>
+            <param name="ProfileId">Apple's id of the provisioning profile.</param>
+            <param name="ProfileUuid">UUID of the provisioning profile.</param>
+            <param name="ProfileStatus">State Expo keeps for the profile.</param>
+            <param name="ProfileExpirationDate">Provisioning profile expires; null without one.</param>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoIosSigning.Distribution">
+            <summary>Expo's <c>IosDistributionType</c>: APP_STORE, AD_HOC, ENTERPRISE or DEVELOPMENT.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoIosSigning.CertificateExpirationDate">
+            <summary>Distribution certificate expires; null without one.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoIosSigning.ProfileId">
+            <summary>Apple's id of the provisioning profile.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoIosSigning.ProfileUuid">
+            <summary>UUID of the provisioning profile.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoIosSigning.ProfileStatus">
+            <summary>State Expo keeps for the profile.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.ExpoIosSigning.ProfileExpirationDate">
+            <summary>Provisioning profile expires; null without one.</summary>
+        </member>
         <member name="T:Storeasy.Application.Interfaces.ExpoSubmitRequest">
             <summary>
             What an EAS Submit sends.
@@ -38467,6 +39194,12 @@
         </member>
         <member name="M:Storeasy.Application.Interfaces.IExpoApi.GetSubmitCredentialsAsync(System.String,System.String,Storeasy.Domain.Enums.EasPlatform,System.String,System.Threading.CancellationToken)">
             <summary>The submit credentials on expo.dev (<c>app.byId.iosAppCredentials</c> or <c>androidAppCredentials</c>) for an app identifier.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IExpoApi.GetBuildUsageAsync(System.String,System.String,System.DateTime,System.Threading.CancellationToken)">
+            <summary>The build usage of the account owning a project in the billing period of <paramref name="date"/>; null when Expo has no such project for the token.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IExpoApi.ListIosCredentialsAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>The state and dates of the iOS signing files stored for a project (<c>app.byId.iosAppCredentials</c>), never their content.</summary>
         </member>
         <member name="M:Storeasy.Application.Interfaces.IExpoApi.StartSubmissionAsync(System.String,Storeasy.Application.Interfaces.ExpoSubmitRequest,System.Threading.CancellationToken)">
             <summary><c>submission.createIosSubmission</c> or <c>createAndroidSubmission</c> of a finished build.</summary>
@@ -42495,6 +43228,17 @@
             File name.
             </summary>
         </member>
+        <member name="P:Storeasy.Application.Interfaces.BundleChange.Sha256">
+            <summary>
+            SHA-256 of the file in lower case hex. When Google Play already holds a bundle with it, that one is used instead of
+            uploading the file again (Play refuses a version code twice).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.BundleChange.VersionCode">
+            <summary>
+            Version code of the bundle when it is known, to tell a different file with the same version code before the upload.
+            </summary>
+        </member>
         <member name="T:Storeasy.Application.Interfaces.IStoreContentService">
             <summary>
             Live reads of a store app's content for the request pipeline (listing screens, planning, readiness). Resolves the store
@@ -42726,8 +43470,8 @@
         </member>
         <member name="T:Storeasy.Application.Interfaces.IStoreEventGateway">
             <summary>
-            App Store Connect calls of the events phase: webhook registrations (an App Store Connect webhook belongs to an app)
-            and App Store version reads. Failures throw <see cref="T:Storeasy.Application.Interfaces.StoreCallException"/>; tests use a fake.
+            Store calls of the events phase: App Store Connect webhook registrations (a webhook belongs to an app), App Store
+            version reads and Google Play release states. Failures throw <see cref="T:Storeasy.Application.Interfaces.StoreCallException"/>; tests use a fake.
             </summary>
         </member>
         <member name="M:Storeasy.Application.Interfaces.IStoreEventGateway.UpsertWebhookAsync(System.String,System.String,System.String,Storeasy.Application.Interfaces.StoreWebhookRegistration,System.Threading.CancellationToken)">
@@ -42776,6 +43520,63 @@
             <param name="appExternalId"></param>
             <param name="cancellationToken"></param>
             <returns></returns>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IStoreEventGateway.ListPlayReleasesAsync(System.String,System.String,System.Collections.Generic.IReadOnlyList{System.String},System.Threading.CancellationToken)">
+            <summary>
+            Reads the releases of a Google Play app with their review state, per track. The releases are read outside edits; Play
+            lists an app's tracks only inside one, so without <paramref name="tracks"/> an edit is opened for that single read and
+            deleted again. A track Play does not know is left out of the answer.
+            </summary>
+            <param name="secretJson"></param>
+            <param name="packageName"></param>
+            <param name="tracks">Tracks to read; null for every track of the app, closed and form factor tracks included.</param>
+            <param name="cancellationToken"></param>
+            <returns></returns>
+        </member>
+        <member name="T:Storeasy.Application.Interfaces.PlayTrackReleases">
+            <summary>
+            The releases of one Google Play track.
+            </summary>
+            <param name="Track">Track (production, internal, a closed track, tv:production...).</param>
+            <param name="Releases">Releases Play lists for it, at most 20; replaced releases are not among them.</param>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.PlayTrackReleases.#ctor(System.String,System.Collections.Generic.IReadOnlyList{Storeasy.Application.Interfaces.PlayReleaseRecord})">
+            <summary>
+            The releases of one Google Play track.
+            </summary>
+            <param name="Track">Track (production, internal, a closed track, tv:production...).</param>
+            <param name="Releases">Releases Play lists for it, at most 20; replaced releases are not among them.</param>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.PlayTrackReleases.Track">
+            <summary>Track (production, internal, a closed track, tv:production...).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.PlayTrackReleases.Releases">
+            <summary>Releases Play lists for it, at most 20; replaced releases are not among them.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Interfaces.PlayReleaseRecord">
+            <summary>
+            A Google Play release with its review state. Play gives neither a date nor the reason of a rejection.
+            </summary>
+            <param name="Name">Release name.</param>
+            <param name="VersionCodes">Active version codes.</param>
+            <param name="State">Lifecycle state without its prefix (IN_REVIEW, NOT_APPROVED, PUBLISHED...); null when Play names none.</param>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.PlayReleaseRecord.#ctor(System.String,System.Collections.Generic.IReadOnlyList{System.String},System.String)">
+            <summary>
+            A Google Play release with its review state. Play gives neither a date nor the reason of a rejection.
+            </summary>
+            <param name="Name">Release name.</param>
+            <param name="VersionCodes">Active version codes.</param>
+            <param name="State">Lifecycle state without its prefix (IN_REVIEW, NOT_APPROVED, PUBLISHED...); null when Play names none.</param>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.PlayReleaseRecord.Name">
+            <summary>Release name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.PlayReleaseRecord.VersionCodes">
+            <summary>Active version codes.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.PlayReleaseRecord.State">
+            <summary>Lifecycle state without its prefix (IN_REVIEW, NOT_APPROVED, PUBLISHED...); null when Play names none.</summary>
         </member>
         <member name="T:Storeasy.Application.Interfaces.StoreWebhookRegistration">
             <summary>
@@ -44264,9 +45065,10 @@
         </member>
         <member name="T:Storeasy.Application.Interfaces.IVersionStateTracker">
             <summary>
-            Applies App Store version state changes, whether a webhook or the periodic sync saw them: keeps the last state of each
+            Applies store version state changes, whether a webhook or the periodic sync saw them: keeps the last state of each
             version, opens a rejection case (and notifies the owners and admins) when a version goes to REJECTED or
-            METADATA_REJECTED, closes the open cases of a store record when it is submitted again, and publishes the change.
+            METADATA_REJECTED (App Store) or NOT_APPROVED (Google Play), closes the open cases of a store record when it is submitted
+            again (Google Play: only the cases of the same track), and publishes the change.
             A state seen twice is applied once.
             </summary>
         </member>
@@ -48285,6 +49087,301 @@
             </code>
             </remarks>
         </member>
+        <member name="T:Storeasy.Application.Utils.Eas.AppleCapabilities">
+            <summary>
+            Which App ID capability an entitlement needs. The entitlements and names follow eas-cli's list
+            (packages/eas-cli/src/credentials/ios/appstore/capabilityList.ts), the types App Store Connect's <c>CapabilityType</c>.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Eas.AppleCapabilities.Of(System.String)">
+            <summary>
+            The capability of an entitlement, or null when the entitlement needs none that storeasy knows.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Eas.AppleCapability">
+            <summary>
+            A capability of an App ID.
+            </summary>
+            <param name="Name">Name on developer.apple.com.</param>
+            <param name="Type">App Store Connect's <c>CapabilityType</c>; null when its API does not list the capability.</param>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Eas.AppleCapability.#ctor(System.String,System.String)">
+            <summary>
+            A capability of an App ID.
+            </summary>
+            <param name="Name">Name on developer.apple.com.</param>
+            <param name="Type">App Store Connect's <c>CapabilityType</c>; null when its API does not list the capability.</param>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.AppleCapability.Name">
+            <summary>Name on developer.apple.com.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.AppleCapability.Type">
+            <summary>App Store Connect's <c>CapabilityType</c>; null when its API does not list the capability.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Eas.EasIosConfig">
+            <summary>
+            What a static app config (<c>app.json</c>) says about the signed targets of an iOS build.
+            </summary>
+            <param name="Targets">The app first, then the extensions the config names.</param>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Eas.EasIosConfig.#ctor(System.Collections.Generic.List{Storeasy.Application.Utils.Eas.EasIosTarget})">
+            <summary>
+            What a static app config (<c>app.json</c>) says about the signed targets of an iOS build.
+            </summary>
+            <param name="Targets">The app first, then the extensions the config names.</param>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasIosConfig.Targets">
+            <summary>The app first, then the extensions the config names.</summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Eas.EasIosConfig._plugins">
+            <summary>
+            Config plugins known to add an entitlement to the app, with a check of their options where the entitlement depends on
+            them (docs/eas-builds.md lists them).
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Eas.EasIosConfig.Read(System.String)">
+            <summary>
+            Reads an <c>app.json</c> (with or without its <c>expo</c> root); null when the text is not one.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Eas.EasIosTarget">
+            <summary>
+            A signed target of an iOS build.
+            </summary>
+            <param name="BundleId">Bundle id; null when the config does not name it.</param>
+            <param name="Entitlements">Entitlements it needs.</param>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Eas.EasIosTarget.#ctor(System.String,System.Collections.Generic.List{Storeasy.Application.Utils.Eas.EasNeededEntitlement})">
+            <summary>
+            A signed target of an iOS build.
+            </summary>
+            <param name="BundleId">Bundle id; null when the config does not name it.</param>
+            <param name="Entitlements">Entitlements it needs.</param>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasIosTarget.BundleId">
+            <summary>Bundle id; null when the config does not name it.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasIosTarget.Entitlements">
+            <summary>Entitlements it needs.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Eas.EasNeededEntitlement">
+            <summary>
+            An entitlement a target needs.
+            </summary>
+            <param name="Key">Entitlement key.</param>
+            <param name="Source">Config field or plugin it comes from.</param>
+            <param name="Certain">Whether the build surely asks for it.</param>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Eas.EasNeededEntitlement.#ctor(System.String,System.String,System.Boolean)">
+            <summary>
+            An entitlement a target needs.
+            </summary>
+            <param name="Key">Entitlement key.</param>
+            <param name="Source">Config field or plugin it comes from.</param>
+            <param name="Certain">Whether the build surely asks for it.</param>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasNeededEntitlement.Key">
+            <summary>Entitlement key.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasNeededEntitlement.Source">
+            <summary>Config field or plugin it comes from.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasNeededEntitlement.Certain">
+            <summary>Whether the build surely asks for it.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Eas.EasIosProfile">
+            <summary>
+            The signing choices of an eas.json build profile for iOS.
+            </summary>
+            <param name="Simulator">A simulator build: it is not signed.</param>
+            <param name="Internal">Internal distribution (ad hoc or enterprise); else the App Store.</param>
+            <param name="Enterprise">Which internal kind, when the profile names it.</param>
+            <param name="LocalCredentials">The signing files come from the repository, not from EAS.</param>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Eas.EasIosProfile.#ctor(System.Boolean,System.Boolean,System.Nullable{System.Boolean},System.Boolean)">
+            <summary>
+            The signing choices of an eas.json build profile for iOS.
+            </summary>
+            <param name="Simulator">A simulator build: it is not signed.</param>
+            <param name="Internal">Internal distribution (ad hoc or enterprise); else the App Store.</param>
+            <param name="Enterprise">Which internal kind, when the profile names it.</param>
+            <param name="LocalCredentials">The signing files come from the repository, not from EAS.</param>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasIosProfile.Simulator">
+            <summary>A simulator build: it is not signed.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasIosProfile.Internal">
+            <summary>Internal distribution (ad hoc or enterprise); else the App Store.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasIosProfile.Enterprise">
+            <summary>Which internal kind, when the profile names it.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasIosProfile.LocalCredentials">
+            <summary>The signing files come from the repository, not from EAS.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Eas.EasIosProfile.Read(System.String,System.String)">
+            <summary>
+            Reads <paramref name="profile"/> with the profiles it extends; null when eas.json does not have it.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasIosProfile.Distributions">
+            <summary>
+            Expo's <c>IosDistributionType</c> names a build of this profile can be signed with.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Eas.EasPreflightRules">
+            <summary>
+            Judges an iOS build before it starts. A finding blocks only when the sources read leave no doubt: the build profile is
+            known, the entitlement is stated by a static app config, and Apple or Expo itself answered. Everything else is a warning.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Eas.EasPreflightRules.ExpiryWarningDays">
+            <summary>
+            Days before an expiry from which storeasy warns.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Eas.EasPreflightRules.Entitlements(Storeasy.Application.Utils.Eas.EasIosTarget,Storeasy.Application.Interfaces.AppleAppId,System.Collections.Generic.IReadOnlySet{System.String})">
+            <summary>
+            The entitlements of a target with what the App ID and the provisioning profile say about them. Entitlements that need
+            no capability storeasy knows are left out.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Eas.EasPreflightRules.SigningOf(Storeasy.Application.Interfaces.ExpoIosCredentials,Storeasy.Application.Utils.Eas.EasIosProfile)">
+            <summary>
+            The stored signing files of a target for the build profile; null when EAS has none. <paramref name="profile"/> null
+            means eas.json could not be read: a store build is assumed.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Eas.EasPreflightRules.AppleProfileOf(Storeasy.Application.Interfaces.AppleAppId,Storeasy.Application.Interfaces.ExpoIosSigning)">
+            <summary>
+            Apple's record of the provisioning profile EAS holds, or null.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Eas.EasPreflightRules.Judge(Storeasy.Application.Utils.Eas.EasTargetEvidence,System.DateTime)">
+            <summary>
+            The findings of one target.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Eas.EasEntitlementState">
+            <summary>
+            An entitlement a target needs and who grants it.
+            </summary>
+            <param name="Needed">Entitlement.</param>
+            <param name="Capability">Its capability.</param>
+            <param name="OnAppId">Whether the App ID has the capability; null when it cannot be told.</param>
+            <param name="InProfile">Whether the provisioning profile grants it; null when it cannot be told.</param>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Eas.EasEntitlementState.#ctor(Storeasy.Application.Utils.Eas.EasNeededEntitlement,Storeasy.Application.Utils.Eas.AppleCapability,System.Nullable{System.Boolean},System.Nullable{System.Boolean})">
+            <summary>
+            An entitlement a target needs and who grants it.
+            </summary>
+            <param name="Needed">Entitlement.</param>
+            <param name="Capability">Its capability.</param>
+            <param name="OnAppId">Whether the App ID has the capability; null when it cannot be told.</param>
+            <param name="InProfile">Whether the provisioning profile grants it; null when it cannot be told.</param>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasEntitlementState.Needed">
+            <summary>Entitlement.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasEntitlementState.Capability">
+            <summary>Its capability.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasEntitlementState.OnAppId">
+            <summary>Whether the App ID has the capability; null when it cannot be told.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasEntitlementState.InProfile">
+            <summary>Whether the provisioning profile grants it; null when it cannot be told.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Eas.EasTargetEvidence">
+            <summary>
+            Everything read about one target.
+            </summary>
+            <param name="BundleId">Bundle id.</param>
+            <param name="Profile">Build profile, or null when eas.json could not be read.</param>
+            <param name="CredentialsRead">Whether Expo answered with the stored credentials.</param>
+            <param name="CanRenew">Whether expo.dev has an App Store Connect API key for the target, so EAS can renew its files.</param>
+            <param name="Signing">Stored signing files, or null.</param>
+            <param name="AppId">App ID, or null when Apple could not be asked.</param>
+            <param name="AppleProfile">Apple's record of the stored profile, or null.</param>
+            <param name="Entitlements">Needed entitlements.</param>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Eas.EasTargetEvidence.#ctor(System.String,Storeasy.Application.Utils.Eas.EasIosProfile,System.Boolean,System.Boolean,Storeasy.Application.Interfaces.ExpoIosSigning,Storeasy.Application.Interfaces.AppleAppId,Storeasy.Application.Interfaces.AppleProvisioningProfile,System.Collections.Generic.List{Storeasy.Application.Utils.Eas.EasEntitlementState})">
+            <summary>
+            Everything read about one target.
+            </summary>
+            <param name="BundleId">Bundle id.</param>
+            <param name="Profile">Build profile, or null when eas.json could not be read.</param>
+            <param name="CredentialsRead">Whether Expo answered with the stored credentials.</param>
+            <param name="CanRenew">Whether expo.dev has an App Store Connect API key for the target, so EAS can renew its files.</param>
+            <param name="Signing">Stored signing files, or null.</param>
+            <param name="AppId">App ID, or null when Apple could not be asked.</param>
+            <param name="AppleProfile">Apple's record of the stored profile, or null.</param>
+            <param name="Entitlements">Needed entitlements.</param>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasTargetEvidence.BundleId">
+            <summary>Bundle id.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasTargetEvidence.Profile">
+            <summary>Build profile, or null when eas.json could not be read.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasTargetEvidence.CredentialsRead">
+            <summary>Whether Expo answered with the stored credentials.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasTargetEvidence.CanRenew">
+            <summary>Whether expo.dev has an App Store Connect API key for the target, so EAS can renew its files.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasTargetEvidence.Signing">
+            <summary>Stored signing files, or null.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasTargetEvidence.AppId">
+            <summary>App ID, or null when Apple could not be asked.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasTargetEvidence.AppleProfile">
+            <summary>Apple's record of the stored profile, or null.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasTargetEvidence.Entitlements">
+            <summary>Needed entitlements.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Eas.EasFinding">
+            <summary>
+            A finding before it is put into words.
+            </summary>
+            <param name="Code">Message key, also the stable code.</param>
+            <param name="FixKey">Message key of what to do.</param>
+            <param name="Blocking">Whether it is a certain problem.</param>
+            <param name="BundleId">Bundle id, or null.</param>
+            <param name="Place">Where it is fixed.</param>
+            <param name="Args">Arguments of the message.</param>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Eas.EasFinding.#ctor(System.String,System.String,System.Boolean,System.String,Storeasy.Domain.Enums.EasFixPlace,System.Collections.Generic.List{System.String})">
+            <summary>
+            A finding before it is put into words.
+            </summary>
+            <param name="Code">Message key, also the stable code.</param>
+            <param name="FixKey">Message key of what to do.</param>
+            <param name="Blocking">Whether it is a certain problem.</param>
+            <param name="BundleId">Bundle id, or null.</param>
+            <param name="Place">Where it is fixed.</param>
+            <param name="Args">Arguments of the message.</param>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasFinding.Code">
+            <summary>Message key, also the stable code.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasFinding.FixKey">
+            <summary>Message key of what to do.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasFinding.Blocking">
+            <summary>Whether it is a certain problem.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasFinding.BundleId">
+            <summary>Bundle id, or null.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasFinding.Place">
+            <summary>Where it is fixed.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Eas.EasFinding.Args">
+            <summary>Arguments of the message.</summary>
+        </member>
         <member name="T:Storeasy.Application.Utils.Eas.EasRules">
             <summary>
             Rules of EAS builds: the Expo state names, which states are still running, the typed confirmation of a start, git refs
@@ -48395,6 +49492,11 @@
             The project's GitHub settings on expo.dev, where the repository is connected.
             </summary>
         </member>
+        <member name="M:Storeasy.Application.Utils.Eas.EasRules.CredentialsUrl(System.String,System.String,System.String)">
+            <summary>
+            The project's credentials on expo.dev.
+            </summary>
+        </member>
         <member name="M:Storeasy.Application.Utils.Eas.EasRules.PackageExtension(System.String)">
             <summary>
             The extension of a build package address (<c>.ipa</c>, <c>.aab</c>, <c>.apk</c>), or null for anything else (for
@@ -48446,6 +49548,40 @@
         <member name="M:Storeasy.Application.Utils.Eas.EasRules.StartProblem(Storeasy.Domain.Enums.EasPlatform,System.String,System.String)">
             <summary>
             The message key of a start refused before Expo is called; null when the values can be sent.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Eas.EasUsageRules">
+            <summary>
+            Reads Expo's usage numbers. Expo measures builds in two ways: as a number of builds against a limit (with limits per
+            platform on some plans), and in US cents against the plan's build credit. The credit is used when the plan has one,
+            because builds of different platforms and machines cost different amounts. A missing or zero limit is never read as
+            "free": Expo sends the same for an unlimited plan and for a plan where every build is charged.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Eas.EasUsageRules.WarningPercent">
+            <summary>
+            From this share on storeasy warns (the same as eas-cli and Expo's own mails).
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Eas.EasUsageRules.Pending(Storeasy.Application.Interfaces.ExpoBuildUsage,System.Collections.Generic.IEnumerable{Storeasy.Application.Interfaces.EasUsageBuild})">
+            <summary>
+            Builds of <paramref name="builds"/> that Expo may not have counted yet: the running ones, and for the credit also
+            those started after Expo last updated it.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Eas.EasUsageRules.Evaluate(Storeasy.Application.Interfaces.ExpoBuildUsage,System.Collections.Generic.IReadOnlyList{Storeasy.Domain.Enums.EasPlatform})">
+            <summary>
+            The usage as shown and checked. <paramref name="pending"/> are the platforms of builds not counted yet.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Eas.EasUsageRules.Unknown(System.String,System.String)">
+            <summary>
+            The usage of an account that could not be read: nothing is assumed about it.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Eas.EasUsageRules.BillingUrl(System.String,System.String)">
+            <summary>
+            The account's billing page on expo.dev.
             </summary>
         </member>
         <member name="T:Storeasy.Application.Utils.Experiments.AsoExperimentContent">
@@ -51313,6 +52449,97 @@
         <member name="P:Storeasy.Application.Utils.Helpers.PlayNotification.RedactedJson">
             <summary>The decoded notification with the tokens masked.</summary>
         </member>
+        <member name="T:Storeasy.Application.Utils.Helpers.PlayReleaseStates">
+            <summary>
+            Google Play release states that matter to the rejection flow (<c>releaseLifecycleState</c> of
+            <c>applications.tracks.releases.list</c>, kept without its prefix), and the key a release is tracked by. Play reviews a
+            release per track, so the same version code can be rejected on <c>tv:production</c> and live on <c>production</c>: the
+            key is the track with the release's highest version code. Play gives no reason for a rejection.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Helpers.PlayReleaseStates.NotApproved">
+            <summary>
+            The review ended without an approval.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Helpers.PlayReleaseStates.InReview">
+            <summary>
+            With Google's reviewers.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Helpers.PlayReleaseStates.ApprovedNotPublished">
+            <summary>
+            Approved, waiting to be published by hand (managed publishing).
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Helpers.PlayReleaseStates.Published">
+            <summary>
+            Available on the track.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Helpers.PlayReleaseStates.Draft">
+            <summary>
+            Still a draft.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Helpers.PlayReleaseStates.Superseded">
+            <summary>
+            storeasy's own state for a release Play no longer lists on its track, or a rejected one a newer release replaced.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Helpers.PlayReleaseStates.MaxReleasesPerTrack">
+            <summary>
+            Most releases Play lists per track; a longer history is cut, so a missing release proves nothing then.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Helpers.PlayReleaseStates.DefaultTracks">
+            <summary>
+            Tracks every Play app has; read when the app's own tracks cannot be listed.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Helpers.PlayReleaseStates.Normalize(System.String)">
+            <summary>
+            The state without the API's prefix; null for a missing or unspecified one.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Helpers.PlayReleaseStates.RejectionOf(System.String)">
+            <summary>
+            The rejection kind a state means, or null when it is not a rejection.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Helpers.PlayReleaseStates.IsSubmitted(System.String)">
+            <summary>
+            Whether the release is with Google's reviewers or past them.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Helpers.PlayReleaseStates.ExternalId(System.String,System.Collections.Generic.IEnumerable{System.String},System.String)">
+            <summary>
+            Key of a release: <c>{track}/{highest version code}</c>, or the release name when it has no version code; null when
+            it has neither.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Helpers.PlayReleaseStates.TrackOf(System.String)">
+            <summary>
+            Track of a release key; null for an id without one (a case opened by hand).
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Helpers.PlayReleaseStates.CodeOf(System.String)">
+            <summary>
+            Highest version code of a release key, if it has one.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Helpers.PlayReleaseStates.Closes(System.String,System.String)">
+            <summary>
+            Whether a submitted release closes the rejection of another one: the same release (sent again) or a newer one, on the
+            same track. An older release that is still live never does, and neither does another track.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Helpers.PlayReleaseStates.DisplayOrder(System.String,System.String)">
+            <summary>
+            Order of an app's releases when only one can be shown: a rejection first, then a review, then the others; a
+            production track before a testing track in the same state.
+            </summary>
+        </member>
         <member name="T:Storeasy.Application.Utils.Helpers.PullWebhooks">
             <summary>
             Signature checks of the pull webhooks (design 13.19, 13.20): EAS signs the raw body with HMAC-SHA1 in
@@ -51385,7 +52612,8 @@
         </member>
         <member name="M:Storeasy.Application.Utils.Helpers.RejectionCases.ResolutionCenterUrl(Storeasy.Domain.Enums.StoreKind,System.String)">
             <summary>
-            App Store Connect page that lists the app's review submissions and their App Review messages (no API reads them).
+            Store page with the review message (no API reads it): the app's review submissions in App Store Connect, Partner Center,
+            or the Play Console.
             </summary>
         </member>
         <member name="M:Storeasy.Application.Utils.Helpers.RejectionCases.Open(System.Int32,System.Int32,System.Int32,Storeasy.Domain.Enums.StoreKind,System.String,System.String,System.String,Storeasy.Domain.Enums.RejectionKind,Storeasy.Domain.Enums.RejectionSource,System.DateTime,Storeasy.Domain.Enums.ActionChannel,System.String)">
@@ -51754,6 +52982,45 @@
         <member name="M:Storeasy.Application.Utils.Helpers.StoreSecretContext.MsSavedDraft(System.Int32)">
             <summary>
             Associated data of a saved Microsoft Store draft.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Helpers.StoreVersionStates">
+            <summary>
+            The version states of each store in the rejection flow's terms: which one is a rejection, which one means the version is
+            with the reviewers (again) or past them, and which open rejection that settles. App Store:
+            <see cref="T:Storeasy.Application.Utils.Helpers.AppStoreVersionStates"/>; Google Play: <see cref="T:Storeasy.Application.Utils.Helpers.PlayReleaseStates"/>.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Helpers.StoreVersionStates.RejectionOf(Storeasy.Domain.Enums.StoreKind,System.String)">
+            <summary>
+            The rejection kind a state means, or null when it is not a rejection.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Helpers.StoreVersionStates.IsSubmitted(Storeasy.Domain.Enums.StoreKind,System.String)">
+            <summary>
+            Whether the version is with the reviewers or past them.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Helpers.StoreVersionStates.ReachedReview(Storeasy.Domain.Enums.StoreKind,System.String)">
+            <summary>
+            Whether the state proves the version was sent to review. A published Play release does not: internal testing releases
+            are published without one.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Helpers.StoreVersionStates.Closes(Storeasy.Domain.Enums.StoreKind,System.String,System.String)">
+            <summary>
+            Whether a submitted version closes the open rejection case of <paramref name="rejectedExternalId"/> of the same store
+            record. App Store: always (an app has one version in review). Google Play: per track and release.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Helpers.StoreVersionStates.Label(Storeasy.Domain.Enums.StoreKind,System.String,System.String,System.String)">
+            <summary>
+            The version as a person recognizes it in a message: for Google Play with its version codes and track.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Helpers.StoreVersionStates.TrackOf(Storeasy.Domain.Enums.StoreKind,System.String)">
+            <summary>
+            Play track of a version or rejection case; null for other stores and for a case opened by hand.
             </summary>
         </member>
         <member name="T:Storeasy.Application.Utils.Helpers.TextDiff">
@@ -52569,6 +53836,11 @@
         <member name="P:Storeasy.Application.Utils.Models.EasOptions.BuildsPerSync">
             <summary>
             Recent builds read per project and sync.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Models.EasOptions.UsageCacheSeconds">
+            <summary>
+            Seconds the build usage of an Expo account is kept before Expo is asked again (a build start always asks).
             </summary>
         </member>
         <member name="P:Storeasy.Application.Utils.Models.EasOptions.RequestTimeoutHours">

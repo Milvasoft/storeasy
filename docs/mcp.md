@@ -9,7 +9,7 @@ log are identical; audit entries record the channel as MCP.
 | | Remote MCP | Local bridge `storeasy-mcp` |
 |---|---|---|
 | Transport | Streamable HTTP at `https://<your storeasy>/mcp` (stateless) | stdio, runs on your machine, forwards to the remote `/mcp` |
-| Tools | 236 | The same 236, plus `artifact_upload` |
+| Tools | 240 | The same 240, plus `artifact_upload` |
 | Local files | No: file arguments take asset ids | Yes: file and folder arguments take local paths; the bridge uploads them first |
 | Needs | A personal access token | Node 22+ and a personal access token (or `storeasy login`) |
 

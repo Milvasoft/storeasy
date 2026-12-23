@@ -2445,7 +2445,7 @@
         </member>
         <member name="M:Storeasy.Domain.Content.ChangePlanRules.IsProduction(System.String)">
             <summary>
-            Whether <paramref name="track"/> is the Play production track.
+            Whether <paramref name="track"/> releases to users on Play: production, or the production track of a form factor (<c>tv:production</c>).
             </summary>
             <param name="track"></param>
             <returns></returns>
@@ -2983,6 +2983,23 @@
         <member name="P:Storeasy.Domain.Eas.EasProjectLink.SubmitReleaseStatus">
             <summary>
             Default Play release status of EAS Submit (Android).
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Eas.EasSetting">
+            <summary>
+            EAS build settings of an organization. An organization without a row uses the defaults. Kept apart from
+            <see cref="T:Storeasy.Domain.Eas.ExpoConnection"/>, so removing or replacing the token never turns the protection off.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Eas.EasSetting.OrganizationId">
+            <summary>
+            Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Eas.EasSetting.BlockPaidBuilds">
+            <summary>
+            Whether a build start is refused once the included EAS build credits are used up, that is when the build would be
+            charged. On by default.
             </summary>
         </member>
         <member name="T:Storeasy.Domain.Eas.EasSubmission">
@@ -4035,6 +4052,9 @@
         <member name="F:Storeasy.Domain.Enums.AuditAction.BuildPackageDownloaded">
             <summary>A member asked for a download link of a stored build package.</summary>
         </member>
+        <member name="F:Storeasy.Domain.Enums.AuditAction.ArtifactRedelivered">
+            <summary>A member asked to deliver a finished package again.</summary>
+        </member>
         <member name="F:Storeasy.Domain.Enums.AuditAction.AppleAnalyticsEnabled">
             <summary>A member asked App Store Connect to start the analytics reports of an app.</summary>
         </member>
@@ -4196,6 +4216,9 @@
         </member>
         <member name="F:Storeasy.Domain.Enums.AuditAction.EasChainSaved">
             <summary>The app's after build defaults were saved.</summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.AuditAction.EasSettingsSaved">
+            <summary>The organization's EAS build settings (block builds that would be charged) were saved.</summary>
         </member>
         <member name="F:Storeasy.Domain.Enums.AuditAction.VendorNumberUpdated">
             <summary>An App Store Connect connection's vendor number (for sales reports) was set or cleared.</summary>
@@ -4884,6 +4907,26 @@
             Expo could not start the build from GitHub (for example no GitHub integration or an unknown profile).
             </summary>
         </member>
+        <member name="T:Storeasy.Domain.Enums.EasFixPlace">
+            <summary>
+            Where a problem found before an iOS build is fixed.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.EasFixPlace.Storeasy">
+            <summary>
+            In storeasy or the repository.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.EasFixPlace.Expo">
+            <summary>
+            The project's credentials on expo.dev.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.EasFixPlace.Apple">
+            <summary>
+            The App ID on developer.apple.com.
+            </summary>
+        </member>
         <member name="T:Storeasy.Domain.Enums.EasPlatform">
             <summary>
             Platform of an EAS build (Expo's <c>AppPlatform</c>); <see cref="F:Storeasy.Domain.Enums.EasPlatform.All"/> only when starting builds.
@@ -4937,6 +4980,46 @@
         <member name="F:Storeasy.Domain.Enums.EasSubmissionStatus.Canceled">
             <summary>
             Canceled.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Enums.EasUsageState">
+            <summary>
+            How much of the EAS builds included in an Expo account's plan is used.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.EasUsageState.Unknown">
+            <summary>
+            The usage could not be read, or the plan names no limit.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.EasUsageState.Available">
+            <summary>
+            Below 80 percent.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.EasUsageState.AlmostUsedUp">
+            <summary>
+            80 percent or more is used.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.EasUsageState.UsedUp">
+            <summary>
+            Nothing is left: the next build is charged, or refused by Expo on the free plan.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Enums.EasUsageUnit">
+            <summary>
+            What the used and limit values of an EAS build usage count.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.EasUsageUnit.Builds">
+            <summary>
+            Builds.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.EasUsageUnit.CreditCents">
+            <summary>
+            US cents of the plan's build credit.
             </summary>
         </member>
         <member name="T:Storeasy.Domain.Enums.EmailOutboxKind">
@@ -9729,6 +9812,12 @@
             Play tracks storeasy never releases to automatically.
             </summary>
         </member>
+        <member name="M:Storeasy.Domain.Intake.IntakeRules.IsProductionTrack(System.String)">
+            <summary>
+            Whether <paramref name="track"/> releases to users: production, or the production track of a form factor
+            (<c>tv:production</c>, <c>wear:production</c>).
+            </summary>
+        </member>
         <member name="M:Storeasy.Domain.Intake.IntakeRules.Classify(System.String)">
             <summary>
             Platform and format of <paramref name="fileName"/> by its extension; null for an unsupported file.
@@ -9765,6 +9854,12 @@
         <member name="M:Storeasy.Domain.Intake.IntakeRules.IsFinal(Storeasy.Domain.Enums.ArtifactSessionStatus)">
             <summary>
             Whether a session in <paramref name="status"/> is final for the CI.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Domain.Intake.IntakeRules.IsRedeliverable(Storeasy.Domain.Enums.ArtifactSessionStatus)">
+            <summary>
+            Whether a session in <paramref name="status"/> can be delivered again by hand. A rejected package was refused by the
+            checks and a duplicate has no file of its own.
             </summary>
         </member>
         <member name="M:Storeasy.Domain.Intake.IntakeRules.ExitCodeOf(Storeasy.Domain.Enums.ArtifactSessionStatus)">

@@ -862,6 +862,14 @@
             <param name="cancellation"></param>
             <returns></returns>
         </member>
+        <member name="M:Storeasy.Api.Controllers.ArtifactsController.RedeliverSessionAsync(Storeasy.Application.Features.Artifacts.RedeliverArtifactSession.RedeliverArtifactSessionCommand,System.Threading.CancellationToken)">
+            <summary>
+            Delivers a delivered, failed or held session again with its stored package (ReleaseTest).
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
         <member name="M:Storeasy.Api.Controllers.ArtifactsController.DeleteSessionAsync(Storeasy.Application.Features.Artifacts.DeleteArtifactSession.DeleteArtifactSessionCommand,System.Threading.CancellationToken)">
             <summary>
             Deletes the stored package of a finished session (ReleaseTest).
@@ -1737,6 +1745,38 @@
         <member name="M:Storeasy.Api.Controllers.EasController.GetProfilesAsync(Storeasy.Application.Features.Eas.GetEasProfiles.GetEasProfilesQuery,System.Threading.CancellationToken)">
             <summary>
             The build profiles of the linked repository, or the defaults.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.EasController.GetUsageAsync(Storeasy.Application.Features.Eas.GetEasUsage.GetEasUsageQuery,System.Threading.CancellationToken)">
+            <summary>
+            The EAS builds used and included in this billing period of the Expo account behind an app.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.EasController.GetPreflightAsync(Storeasy.Application.Features.Eas.GetEasPreflight.GetEasPreflightQuery,System.Threading.CancellationToken)">
+            <summary>
+            Checks the capabilities and signing files of an iOS build before it starts (read only).
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.EasController.GetSettingsAsync(Storeasy.Application.Features.Eas.GetEasSettings.GetEasSettingsQuery,System.Threading.CancellationToken)">
+            <summary>
+            The organization's EAS build settings.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.EasController.SaveSettingsAsync(Storeasy.Application.Features.Eas.SaveEasSettings.SaveEasSettingsCommand,System.Threading.CancellationToken)">
+            <summary>
+            Chooses whether EAS builds that would be charged are refused.
             </summary>
             <param name="request"></param>
             <param name="cancellation"></param>
@@ -5231,6 +5271,18 @@
             <inheritdoc />
         </member>
         <member name="M:Storeasy.Api.Migrations._20261201114314_AddDashboardRevenue.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Storeasy.Api.Migrations._20261223160943_StoreGaps">
+            <inheritdoc />
+        </member>
+        <member name="M:Storeasy.Api.Migrations._20261223160943_StoreGaps.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Storeasy.Api.Migrations._20261223160943_StoreGaps.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Storeasy.Api.Migrations._20261223160943_StoreGaps.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
             <inheritdoc />
         </member>
         <member name="T:Storeasy.Api.Migrations.MigrationHostedService">
