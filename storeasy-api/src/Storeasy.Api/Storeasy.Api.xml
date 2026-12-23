@@ -2273,6 +2273,22 @@
             <param name="cancellation"></param>
             <returns></returns>
         </member>
+        <member name="M:Storeasy.Api.Controllers.MsController.GetSavedDraftsAsync(Storeasy.Application.Features.MsStore.GetMsSavedDraftList.GetMsSavedDraftListQuery,System.Threading.CancellationToken)">
+            <summary>
+            Lists the drafts storeasy saved before deleting them to create them again, without their content (any member).
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.MsController.GetSavedDraftAsync(Storeasy.Application.Features.MsStore.GetMsSavedDraftDetail.GetMsSavedDraftDetailQuery,System.Threading.CancellationToken)">
+            <summary>
+            Reads the content of one saved draft (EditContent).
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
         <member name="M:Storeasy.Api.Controllers.MsController.GetFlightsAsync(Storeasy.Application.Features.MsStore.GetMsFlightList.GetMsFlightListQuery,System.Threading.CancellationToken)">
             <summary>
             Lists the package flights of an MSIX app with their group names (any member).
