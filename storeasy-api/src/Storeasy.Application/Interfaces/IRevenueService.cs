@@ -30,17 +30,20 @@ public interface IRevenueService
     /// <summary>Sets the organization's reporting currency.</summary>
     Task<Response<string>> SetReportingCurrencyAsync(int organizationId, string currency, CancellationToken cancellationToken);
 
-    /// <summary>Seals and saves the RevenueCat key after RevenueCat listed its projects.</summary>
-    Task<Response<RevenueCatConnectionDto>> SaveRevenueCatAsync(int organizationId, string key, CancellationToken cancellationToken);
+    /// <summary>
+    /// Seals and adds a RevenueCat key after RevenueCat listed its projects, or replaces the key (when given) and the name of
+    /// connection <paramref name="connectionId"/>.
+    /// </summary>
+    Task<Response<RevenueCatConnectionDto>> SaveRevenueCatAsync(int organizationId, int? connectionId, string name, string key, CancellationToken cancellationToken);
 
-    /// <summary>Removes the RevenueCat key and the project links.</summary>
-    Task<Response<int>> RemoveRevenueCatAsync(int organizationId, CancellationToken cancellationToken);
+    /// <summary>Removes a RevenueCat key and its project links; the id may be left out while there is only one.</summary>
+    Task<Response<int>> RemoveRevenueCatAsync(int organizationId, int? connectionId, CancellationToken cancellationToken);
 
-    /// <summary>The RevenueCat projects the key reaches, with the app each is linked to.</summary>
-    Task<Response<List<RevenueCatProjectDto>>> ListRevenueCatProjectsAsync(int organizationId, CancellationToken cancellationToken);
+    /// <summary>The RevenueCat projects every key (or one connection's) reaches, with the app each is linked to.</summary>
+    Task<Response<List<RevenueCatProjectDto>>> ListRevenueCatProjectsAsync(int organizationId, int? connectionId, CancellationToken cancellationToken);
 
-    /// <summary>Links an app to a RevenueCat project, or unlinks it with an empty project.</summary>
-    Task<Response<RevenueCatProjectDto>> LinkRevenueCatProjectAsync(int organizationId, int appId, string projectId, CancellationToken cancellationToken);
+    /// <summary>Links an app to a RevenueCat project through the connection that reaches it, or unlinks it with an empty project.</summary>
+    Task<Response<RevenueCatProjectDto>> LinkRevenueCatProjectAsync(int organizationId, int appId, string projectId, int? connectionId, CancellationToken cancellationToken);
 
     /// <summary>The revenue report of a period, filtered.</summary>
     Task<Response<RevenueReportDto>> GetRevenueAsync(RevenueFilter filter, CancellationToken cancellationToken);

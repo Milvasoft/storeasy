@@ -598,6 +598,11 @@ public static class MessageKey
     public const string RevenueCatKeyRejected = nameof(RevenueCatKeyRejected);
     public const string RevenueCatUnreachable = nameof(RevenueCatUnreachable);
     public const string RevenueCatConnectionMissing = nameof(RevenueCatConnectionMissing);
+    public const string RevenueCatConnectionNotFound = nameof(RevenueCatConnectionNotFound);
+    public const string RevenueCatConnectionRequired = nameof(RevenueCatConnectionRequired);
+    public const string RevenueCatNameInvalid = nameof(RevenueCatNameInvalid);
+    public const string RevenueCatNameTaken = nameof(RevenueCatNameTaken);
+    public const string RevenueCatKeyExists = nameof(RevenueCatKeyExists);
     public const string RevenueCatProjectNotFound = nameof(RevenueCatProjectNotFound);
     public const string VendorNumberAppleOnly = nameof(VendorNumberAppleOnly);
     public const string VendorNumberInvalid = nameof(VendorNumberInvalid);

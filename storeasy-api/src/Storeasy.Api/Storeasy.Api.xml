@@ -1586,7 +1586,7 @@
         </member>
         <member name="M:Storeasy.Api.Controllers.DashboardController.SaveRevenueCatAsync(Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommand,System.Threading.CancellationToken)">
             <summary>
-            Saves or replaces the RevenueCat key after RevenueCat listed its projects.
+            Adds a RevenueCat key after RevenueCat listed its projects, or changes the key or name of an existing connection.
             </summary>
             <param name="request"></param>
             <param name="cancellation"></param>
@@ -1594,7 +1594,7 @@
         </member>
         <member name="M:Storeasy.Api.Controllers.DashboardController.RemoveRevenueCatAsync(Storeasy.Application.Features.Dashboard.RemoveRevenueCatConnection.RemoveRevenueCatConnectionCommand,System.Threading.CancellationToken)">
             <summary>
-            Removes the RevenueCat key and the project links.
+            Removes a RevenueCat key and its project links.
             </summary>
             <param name="request"></param>
             <param name="cancellation"></param>
@@ -1602,7 +1602,7 @@
         </member>
         <member name="M:Storeasy.Api.Controllers.DashboardController.GetRevenueCatProjectsAsync(Storeasy.Application.Features.Dashboard.GetRevenueCatProjects.GetRevenueCatProjectsQuery,System.Threading.CancellationToken)">
             <summary>
-            The RevenueCat projects the key reaches.
+            The RevenueCat projects the keys reach.
             </summary>
             <param name="request"></param>
             <param name="cancellation"></param>

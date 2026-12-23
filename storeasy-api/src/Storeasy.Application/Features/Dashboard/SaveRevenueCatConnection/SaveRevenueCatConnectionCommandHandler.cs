@@ -15,5 +15,5 @@ public record SaveRevenueCatConnectionCommandHandler(IRevenueService RevenueServ
 
     /// <inheritdoc/>
     public Task<Response<RevenueCatConnectionDto>> Handle(SaveRevenueCatConnectionCommand request, CancellationToken cancellationToken)
-        => _revenueService.SaveRevenueCatAsync(request.OrganizationId, request.Key, cancellationToken);
+        => _revenueService.SaveRevenueCatAsync(request.OrganizationId, request.ConnectionId, request.Name, request.Key, cancellationToken);
 }

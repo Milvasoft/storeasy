@@ -15,5 +15,5 @@ public record GetRevenueCatProjectsQueryHandler(IRevenueService RevenueService) 
 
     /// <inheritdoc/>
     public Task<Response<List<RevenueCatProjectDto>>> Handle(GetRevenueCatProjectsQuery request, CancellationToken cancellationToken)
-        => _revenueService.ListRevenueCatProjectsAsync(request.OrganizationId, cancellationToken);
+        => _revenueService.ListRevenueCatProjectsAsync(request.OrganizationId, request.ConnectionId, cancellationToken);
 }

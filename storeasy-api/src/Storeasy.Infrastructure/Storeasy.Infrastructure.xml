@@ -3751,6 +3751,16 @@
             Sales report reading per store connection.
             </summary>
         </member>
+        <member name="P:Storeasy.Infrastructure.Persistence.Context.StoreasyDbContext.RevenueSubscriptionDays">
+            <summary>
+            Daily App Store subscription counts.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Infrastructure.Persistence.Context.StoreasyDbContext.RevenueSubscriptionEvents">
+            <summary>
+            Daily App Store subscription events.
+            </summary>
+        </member>
         <member name="P:Storeasy.Infrastructure.Persistence.Context.StoreasyDbContext.ExchangeRates">
             <summary>
             ECB euro reference rates.
@@ -4447,7 +4457,8 @@
             <summary>
             <see cref="T:Storeasy.Application.Interfaces.IRevenueGateway"/> over <see cref="T:Storeasy.Infrastructure.StoreClients.StoreApiClient"/>: App Store Connect <c>GET /v1/salesReports</c> with the
             connection's API key (developer.apple.com/documentation/appstoreconnectapi/get-v1-salesreports: frequency DAILY,
-            reportType SALES, reportSubType SUMMARY, version 1_0, a gzip answer), the Play reports bucket with the service account
+            reportType SALES with version 1_0, SUBSCRIPTION and SUBSCRIPTION_EVENT with version 1_3, reportSubType SUMMARY, a gzip
+            answer), the Play reports bucket with the service account
             (read only storage scope) and the ECB reference rates (no credential).
             </summary>
             <param name="client"></param>
@@ -4457,7 +4468,8 @@
             <summary>
             <see cref="T:Storeasy.Application.Interfaces.IRevenueGateway"/> over <see cref="T:Storeasy.Infrastructure.StoreClients.StoreApiClient"/>: App Store Connect <c>GET /v1/salesReports</c> with the
             connection's API key (developer.apple.com/documentation/appstoreconnectapi/get-v1-salesreports: frequency DAILY,
-            reportType SALES, reportSubType SUMMARY, version 1_0, a gzip answer), the Play reports bucket with the service account
+            reportType SALES with version 1_0, SUBSCRIPTION and SUBSCRIPTION_EVENT with version 1_3, reportSubType SUMMARY, a gzip
+            answer), the Play reports bucket with the service account
             (read only storage scope) and the ECB reference rates (no credential).
             </summary>
             <param name="client"></param>
@@ -4469,6 +4481,12 @@
             </summary>
         </member>
         <member name="M:Storeasy.Infrastructure.Revenue.RevenueGateway.ReadAppleSalesAsync(System.String,System.String,System.DateOnly,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueGateway.ReadAppleSubscriptionsAsync(System.String,System.String,System.DateOnly,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueGateway.ReadAppleSubscriptionEventsAsync(System.String,System.String,System.DateOnly,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
         <member name="M:Storeasy.Infrastructure.Revenue.RevenueGateway.ReadPlayFileAsync(System.String,System.String,System.String,System.Threading.CancellationToken)">
@@ -4533,6 +4551,7 @@
             <param name="revenueCatLinkRepository"></param>
             <param name="snapshotRepository"></param>
             <param name="gateway"></param>
+            <param name="subscriptionReports"></param>
             <param name="revenueCat"></param>
             <param name="secretProtector"></param>
             <param name="storeJobQueue"></param>
@@ -4540,7 +4559,7 @@
             <param name="options"></param>
             <param name="timeProvider"></param>
         </member>
-        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueDay},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueFeed},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.ExchangeRate},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Stores.StoreConnection},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.Organization},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueCatConnection},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueCatProjectLink},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueCatSnapshot},Storeasy.Application.Interfaces.IRevenueGateway,Storeasy.Application.Interfaces.IRevenueCatApi,Storeasy.Application.Interfaces.ISecretProtector,Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Utils.Models.RevenueOptions,System.TimeProvider)">
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueDay},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueFeed},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.ExchangeRate},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Stores.StoreConnection},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.Organization},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueCatConnection},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueCatProjectLink},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueCatSnapshot},Storeasy.Application.Interfaces.IRevenueGateway,Storeasy.Application.Interfaces.ISubscriptionReportService,Storeasy.Application.Interfaces.IRevenueCatApi,Storeasy.Application.Interfaces.ISecretProtector,Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Utils.Models.RevenueOptions,System.TimeProvider)">
             <summary>
             <see cref="T:Storeasy.Application.Interfaces.IRevenueService"/> (docs/dashboard.md). Sales reports are read with the store connections' existing
             credentials: the App Store daily summary sales report needs the connection's vendor number and a key with the Sales,
@@ -4560,6 +4579,7 @@
             <param name="revenueCatLinkRepository"></param>
             <param name="snapshotRepository"></param>
             <param name="gateway"></param>
+            <param name="subscriptionReports"></param>
             <param name="revenueCat"></param>
             <param name="secretProtector"></param>
             <param name="storeJobQueue"></param>
@@ -4597,16 +4617,33 @@
         <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.SyncRevenueCatAsync(Storeasy.Application.Interfaces.IStoreJobContext,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
-        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.SaveRevenueCatAsync(System.Int32,System.String,System.Threading.CancellationToken)">
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.ReadProjectAsync(Storeasy.Application.Interfaces.IStoreJobContext,Storeasy.Domain.Analytics.RevenueCatConnection,Storeasy.Domain.Analytics.RevenueCatProjectLink,System.Collections.Generic.Dictionary{System.ValueTuple{System.Int32,System.DateOnly},Storeasy.Domain.Analytics.RevenueCatSnapshot},System.DateOnly,System.DateOnly,System.Threading.CancellationToken)">
+            <summary>
+            Reads one linked project with its connection's key into <paramref name="snapshots"/> and notes the result on the
+            link; returns the failure, or null.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.Answered(Storeasy.Domain.Analytics.RevenueCatConnection,Storeasy.Application.Interfaces.StoreCallException)">
+            <summary>
+            Notes on the connection what RevenueCat answered to its key.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.SaveAnswersAsync(System.Collections.Generic.List{Storeasy.Domain.Analytics.RevenueCatConnection},System.Threading.CancellationToken)">
+            <summary>
+            Saves what RevenueCat answered to each key, and only that: the key itself may have been replaced in the meantime. A
+            connection removed in the meantime has nothing left to note.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.SaveRevenueCatAsync(System.Int32,System.Nullable{System.Int32},System.String,System.String,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
-        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.RemoveRevenueCatAsync(System.Int32,System.Threading.CancellationToken)">
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.RemoveRevenueCatAsync(System.Int32,System.Nullable{System.Int32},System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
-        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.ListRevenueCatProjectsAsync(System.Int32,System.Threading.CancellationToken)">
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.ListRevenueCatProjectsAsync(System.Int32,System.Nullable{System.Int32},System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
-        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.LinkRevenueCatProjectAsync(System.Int32,System.Int32,System.String,System.Threading.CancellationToken)">
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.LinkRevenueCatProjectAsync(System.Int32,System.Int32,System.String,System.Nullable{System.Int32},System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
         <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.QueueAsync(System.Int32,System.Threading.CancellationToken)">
@@ -4637,6 +4674,21 @@
             RevenueCat figures per linked app of the organization (or of <paramref name="appIds"/>), in the reporting currency.
             </summary>
         </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.RevenueCatConnectionsAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            The organization's RevenueCat connections with their sealed keys, by name.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.OpenKey(Storeasy.Domain.Analytics.RevenueCatConnection)">
+            <summary>
+            The key of a connection. One this server cannot open is reported like a refused key, so the other connections go on.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.FreeName(System.Collections.Generic.List{Storeasy.Domain.Analytics.RevenueCatConnection},System.String)">
+            <summary>
+            A name for a key saved without one: its only project's name, or "RevenueCat", with a number when taken.
+            </summary>
+        </member>
         <member name="T:Storeasy.Infrastructure.Revenue.RevenueServiceCollectionExtensions">
             <summary>
             Registers revenue and the dashboard (docs/dashboard.md): the sales report reader, the RevenueCat client, the services,
@@ -4650,6 +4702,36 @@
             <param name="services"></param>
             <param name="configurationManager"></param>
             <returns></returns>
+        </member>
+        <member name="T:Storeasy.Infrastructure.Revenue.SubscriptionReportService">
+            <summary>
+            <see cref="T:Storeasy.Application.Interfaces.ISubscriptionReportService"/>. Apple answers 404 for a day without a report, which is also all an account
+            without subscriptions ever gets: until a report exists only the last <see cref="F:Storeasy.Application.Utils.Revenue.RevenueRules.SubscriptionProbeDays"/> days
+            are asked for, then the backfill is read once and later runs repeat the last <see cref="F:Storeasy.Application.Utils.Revenue.RevenueRules.AppleRefreshDays"/>
+            days, like the sales report. Read days are replaced as a whole.
+            </summary>
+            <param name="dayRepository"></param>
+            <param name="eventRepository"></param>
+            <param name="gateway"></param>
+            <param name="timeProvider"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.SubscriptionReportService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueSubscriptionDay},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueSubscriptionEvent},Storeasy.Application.Interfaces.IRevenueGateway,System.TimeProvider)">
+            <summary>
+            <see cref="T:Storeasy.Application.Interfaces.ISubscriptionReportService"/>. Apple answers 404 for a day without a report, which is also all an account
+            without subscriptions ever gets: until a report exists only the last <see cref="F:Storeasy.Application.Utils.Revenue.RevenueRules.SubscriptionProbeDays"/> days
+            are asked for, then the backfill is read once and later runs repeat the last <see cref="F:Storeasy.Application.Utils.Revenue.RevenueRules.AppleRefreshDays"/>
+            days, like the sales report. Read days are replaced as a whole.
+            </summary>
+            <param name="dayRepository"></param>
+            <param name="eventRepository"></param>
+            <param name="gateway"></param>
+            <param name="timeProvider"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.SubscriptionReportService.SyncAsync(Storeasy.Application.Interfaces.IStoreJobContext,Storeasy.Domain.Stores.StoreConnection,System.String,Storeasy.Domain.Analytics.RevenueFeed,System.Collections.Generic.IReadOnlyCollection{Storeasy.Domain.Apps.StoreApp},System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.SubscriptionReportService.GetFiguresAsync(System.Int32,System.Nullable{System.Int32},System.DateOnly,System.DateOnly,System.String,Storeasy.Application.Utils.Revenue.ExchangeRates,System.Threading.CancellationToken)">
+            <inheritdoc/>
         </member>
         <member name="T:Storeasy.Infrastructure.Rules.ContentNormalizer">
             <summary>

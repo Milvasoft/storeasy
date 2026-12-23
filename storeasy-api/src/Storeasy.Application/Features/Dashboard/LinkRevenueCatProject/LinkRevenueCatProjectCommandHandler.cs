@@ -15,5 +15,5 @@ public record LinkRevenueCatProjectCommandHandler(IRevenueService RevenueService
 
     /// <inheritdoc/>
     public Task<Response<RevenueCatProjectDto>> Handle(LinkRevenueCatProjectCommand request, CancellationToken cancellationToken)
-        => _revenueService.LinkRevenueCatProjectAsync(request.OrganizationId, request.AppId, request.ProjectId, cancellationToken);
+        => _revenueService.LinkRevenueCatProjectAsync(request.OrganizationId, request.AppId, request.ProjectId, request.ConnectionId, cancellationToken);
 }
