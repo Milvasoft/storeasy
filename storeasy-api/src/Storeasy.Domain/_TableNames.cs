@@ -95,6 +95,7 @@ public static class TableNames
     public const string RegistryConnections = nameof(RegistryConnections);
     public const string RegistryPlans = nameof(RegistryPlans);
     public const string ExpoConnections = nameof(ExpoConnections);
+    public const string EasSettings = nameof(EasSettings);
     public const string EasProjectLinks = nameof(EasProjectLinks);
     public const string EasBuilds = nameof(EasBuilds);
     public const string EasSubmissions = nameof(EasSubmissions);

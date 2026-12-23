@@ -6,7 +6,7 @@ import { useConfirm } from '@/components/ui/ConfirmProvider'
 import { FormErrors } from '@/components/ui/Feedback'
 import { Modal } from '@/components/ui/Modal'
 import { ScreenState } from '@/components/ui/ScreenState'
-import { Button, CardSkeleton, Field, PasswordInput } from '@/components/ui/primitives'
+import { Button, CardSkeleton, Field, PasswordInput, Switch } from '@/components/ui/primitives'
 import { apiErrorMessage } from '@/lib/api/http'
 import { ConnectionStatus } from '@/lib/api/types'
 import { useFeature } from '@/lib/features/FeatureFlagsContext'
@@ -76,6 +76,45 @@ function TokenDialog({ onClose }: { onClose: () => void }) {
   )
 }
 
+// Whether builds that would be charged are refused; the setting belongs to the organization, not to the token.
+function PaidBuildsSetting() {
+  const t = useEas()
+  const base = useT()
+  const organization = useCurrentOrganization()
+  const queryClient = useQueryClient()
+  const settings = useQuery({ queryKey: easKeys.settings(organization.Id), queryFn: () => easApi.settings(organization.Id) })
+
+  const save = useMutation({
+    mutationFn: (block: boolean) => easApi.saveSettings(organization.Id, block),
+    meta: { silentError: true },
+    onSuccess: (saved) => {
+      showToast(t.settings.saved, 'success')
+      queryClient.setQueryData(easKeys.settings(organization.Id), saved)
+      void queryClient.invalidateQueries({ queryKey: ['eas', 'usage', organization.Id] })
+    },
+    onError: (failure) => showToast(apiErrorMessage(failure, base.common.error), 'error'),
+  })
+
+  if (!settings.data) {
+    return null
+  }
+
+  return (
+    <div className="flex items-center justify-between gap-4 border-t border-border pt-3">
+      <span>
+        <b className="block">{t.settings.blockPaid}</b>
+        <span className="text-xs text-fg3">{t.settings.blockPaidHint}</span>
+      </span>
+      <Switch
+        checked={settings.data.BlockPaidBuilds}
+        disabled={save.isPending}
+        label={t.settings.blockPaid}
+        onChange={(block) => save.mutate(block)}
+      />
+    </div>
+  )
+}
+
 function Section() {
   const t = useEas()
   const base = useT()
@@ -140,6 +179,7 @@ function Section() {
       <div className="card-b grid gap-2">
         <p className="text-fg2">{t.connection.intro}</p>
         {body}
+        {connection.data ? <PaidBuildsSetting /> : null}
       </div>
       {adding ? <TokenDialog onClose={() => setAdding(false)} /> : null}
     </section>

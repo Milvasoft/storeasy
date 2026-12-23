@@ -67,10 +67,12 @@ using Storeasy.Application.Features.Dashboard.SyncRevenue;
 using Storeasy.Application.Features.Eas.CancelEasBuild;
 using Storeasy.Application.Features.Eas.GetEasApp;
 using Storeasy.Application.Features.Eas.GetEasBuild;
+using Storeasy.Application.Features.Eas.GetEasPreflight;
 using Storeasy.Application.Features.Eas.GetEasProfiles;
 using Storeasy.Application.Features.Eas.GetEasProjectList;
 using Storeasy.Application.Features.Eas.GetEasSubmission;
 using Storeasy.Application.Features.Eas.GetEasSubmissionList;
+using Storeasy.Application.Features.Eas.GetEasUsage;
 using Storeasy.Application.Features.Eas.SaveEasChain;
 using Storeasy.Application.Features.Eas.LinkEasProject;
 using Storeasy.Application.Features.Eas.SendEasBuildToIntake;
@@ -468,6 +470,8 @@ public static class McpToolCatalog
         Gated(FeatureFlagKeys.EasBuilds, Read<GetEasAppQuery>("eas_builds_list", "Reads an app's EAS project link and its recent builds, newest first: storeasy id, Expo build id, platform, state (Requested, New, InQueue, InProgress, PendingCancel, Finished, Errored, Canceled, NotStarted), profile, git ref and commit, app version and build number, who started it, the expo.dev page, logs and package links, dates and error.")),
         Gated(FeatureFlagKeys.EasBuilds, Read<GetEasBuildQuery>("eas_build_get", "Reads one EAS build by its storeasy id (as eas_build_start and eas_builds_list return it); the schedule refreshes running builds every two minutes.")),
         Gated(FeatureFlagKeys.EasBuilds, Read<GetEasProfilesQuery>("eas_build_profiles", "Lists the build profiles to start a build with: from eas.json in the project's GitHub repository (at gitRef, else the default branch) when the organization's GitHub token can read it, otherwise development, preview and production.")),
+        Gated(FeatureFlagKeys.EasBuilds, Read<GetEasUsageQuery>("eas_usage_get", "Reads how much of the EAS builds included in the plan is used in this billing period, for the Expo account owning the app's EAS project (appId): state (Unknown, Available, AlmostUsedUp from 80 percent, UsedUp), used, limit and percent, the unit (Builds, or CreditCents: US cents of the plan's build credit), values per platform when the plan has platform limits, builds not counted yet, the cost beyond the plan in US cents and resetDate. blockPaidBuilds tells whether the organization refuses builds that would be charged; overLimit lists the platform choices (Ios, Android, All) eas_build_start would refuse for that, uncertain those it only starts with acknowledgeUnknownUsage. refresh true asks Expo again instead of using a value up to a minute old.")),
+        Gated(FeatureFlagKeys.EasBuilds, Read<GetEasPreflightQuery>("eas_preflight_get", "Checks an iOS build before it starts (appId, profile, optional gitRef), read only: the entitlements a static app config (app.json) and known config plugins ask for against the App ID's capabilities in App Store Connect and the provisioning profile and certificate EAS holds. findings carry blocking (a certain problem: eas_build_start refuses the build) or a warning, what is wrong, the fix and a link. Sources that cannot be read, and dynamic configs (app.config.ts), are reported as warnings; nothing is executed or changed.")),
         Gated(FeatureFlagKeys.EasBuilds, Write<CancelEasBuildCommand>("eas_build_cancel", "Cancels a queued or running EAS build (storeasy id). ReleaseTest permission; audited.")),
         Gated(FeatureFlagKeys.EasBuilds, Write<SendEasBuildToIntakeCommand>("eas_build_send_to_intake", "Hands a finished EAS build's package (IPA, AAB, APK; not simulator builds) to the build intake by storeasy id; the app's delivery rule then takes it to TestFlight or a Play test track as for any upload. ReleaseTest permission; audited.")),
         Gated(FeatureFlagKeys.EasBuilds, Write<SyncEasBuildsCommand>("eas_builds_sync", "Queues a read of the recent EAS builds of one app (appId) or every linked app, including builds started with eas-cli. Returns the job id.")),

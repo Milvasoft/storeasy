@@ -12,6 +12,7 @@ using Storeasy.IntegrationTests.TestBase;
 using Storeasy.IntegrationTests.TestBase.Fakes;
 using System.Net;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Storeasy.IntegrationTests.ControllersTests;
 
@@ -216,7 +217,7 @@ public class EasBuildsTests(StoreasyApiFactory factory) : IntakeTestBase(factory
             var withoutConfirm = await owner.CallToolAsync("eas_build_start", args, cancellationToken: ct);
             var asViewer = await readOnly.CallToolAsync("eas_build_start", new Dictionary<string, object>(args) { ["confirm"] = true }, cancellationToken: ct);
             var started = await owner.CallToolAsync("eas_build_start", new Dictionary<string, object>(args) { ["confirm"] = true }, cancellationToken: ct);
-            var ids = Data(started).EnumerateArray().Select(b => b.GetProperty("id").GetInt64()).ToList();
+            var ids = Data(started).GetProperty("builds").EnumerateArray().Select(b => b.GetProperty("id").GetInt64()).ToList();
             var get = await owner.CallToolAsync("eas_build_get", new Dictionary<string, object> { ["id"] = ids[0] }, cancellationToken: ct);
             var cancel = await owner.CallToolAsync("eas_build_cancel", new Dictionary<string, object> { ["id"] = ids[0] }, cancellationToken: ct);
             var buildId = Data(get).GetProperty("buildId").GetString();
@@ -240,6 +241,7 @@ public class EasBuildsTests(StoreasyApiFactory factory) : IntakeTestBase(factory
             Text(asViewer).Should().Contain(MessageKey.OrganizationForbidden);
             started.IsError.Should().NotBe(true, Text(started));
             ids.Should().HaveCount(2);
+            Data(started).GetProperty("usage").GetProperty("limit").GetDouble().Should().Be(30, "the start tells the account's build usage");
             get.IsError.Should().NotBe(true, Text(get));
             buildId.Should().NotBeNull("Expo created the builds at once");
             cancel.IsError.Should().NotBe(true, Text(cancel));
@@ -254,6 +256,138 @@ public class EasBuildsTests(StoreasyApiFactory factory) : IntakeTestBase(factory
         {
             Expo.CreateAtOnce = false;
         }
+    }
+
+    [Fact]
+    public async Task Start_ShouldBeRefused_WhenTheBuildWouldBeCharged_UnlessTheOrganizationAllowsIt()
+    {
+        // Arrange
+        var (org, google, _, _, projectId, _) = await SetupAsync();
+        var editor = await MemberAsync(org, OrgRole.Editor);
+        var appName = await _factory.DbAsync(db => db.Apps.Where(a => a.Id == google.AppId).Select(a => a.Name).SingleAsync());
+        await LinkAsync(org, google, projectId);
+        Expo.Usage[projectId] = (29, 30, 0);
+        var ct = TestContext.Current.CancellationToken;
+        await using var mcp = await ConnectAsync(await PatAsync(org.Owner, org.OrganizationId));
+        Task<(HttpResponseMessage Http, Milvasoft.Components.Rest.MilvaResponse.Response<List<EasBuildDto>> Body)> StartAsync(EasPlatform platform, string word)
+            => org.Owner.Client.PostAsync<List<EasBuildDto>>("eas/build/start", new { organizationId = org.OrganizationId, appId = google.AppId, platform, profile = "production", gitRef = "main", acknowledgeUnknownUsage = true, ignorePreflightErrors = true, confirm = $"{appName} {word}" });
+
+        // Act
+        var (_, usage) = await org.Owner.Client.GetAsync<EasUsageDto>($"eas/usage?organizationId={org.OrganizationId}&appId={google.AppId}");
+        var (bothHttp, both) = await StartAsync(EasPlatform.All, "all");
+        var (lastHttp, last) = await StartAsync(EasPlatform.Android, "Android");
+        var (nextHttp, _) = await StartAsync(EasPlatform.Android, "Android");
+        var overMcp = await mcp.CallToolAsync("eas_build_start", new Dictionary<string, object> { ["appId"] = google.AppId, ["platform"] = "android", ["profile"] = "production", ["gitRef"] = "main", ["acknowledgeUnknownUsage"] = true, ["confirm"] = true, ["confirmText"] = $"{appName} Android" }, cancellationToken: ct);
+        var requests = Expo.GitHubBuilds.Count(r => r.StartsWith(projectId, StringComparison.Ordinal));
+        var (editorHttp, _) = await editor.Client.PutAsync<EasSettingsDto>("eas/settings", new { organizationId = org.OrganizationId, blockPaidBuilds = false });
+        var (_, before) = await editor.Client.GetAsync<EasSettingsDto>($"eas/settings?organizationId={org.OrganizationId}");
+        var (saveHttp, saved) = await org.Owner.Client.PutAsync<EasSettingsDto>("eas/settings", new { organizationId = org.OrganizationId, blockPaidBuilds = false });
+        var (allowedHttp, allowed) = await StartAsync(EasPlatform.Android, "Android");
+        var audit = await _factory.DbAsync(db => db.StoreAuditLogs.Where(a => a.OrganizationId == org.OrganizationId).Select(a => a.Action).ToListAsync());
+
+        // Assert
+        usage.Data.Should().BeEquivalentTo(new { State = EasUsageState.AlmostUsedUp, AccountName = "kuzey", Used = 29d, Limit = 30d, Percent = 96, BlockPaidBuilds = true }, o => o.ExcludingMissingMembers());
+        usage.Data.ResetDate.Should().NotBeNull();
+        usage.Data.OverLimit.Should().Equal(EasPlatform.All);
+        bothHttp.StatusCode.Should().Be(HttpStatusCode.Conflict, "both platforms are two builds");
+        both.MessagesToString().Should().Contain("29 / 30");
+        lastHttp.StatusCode.Should().Be(HttpStatusCode.OK, last.MessagesToString());
+        nextHttp.StatusCode.Should().Be(HttpStatusCode.Conflict, "the build just asked for takes the last included one, although Expo does not count it yet");
+        overMcp.IsError.Should().BeTrue();
+        Text(overMcp).Should().Contain(MessageKey.EasBuildWouldBePaid);
+        requests.Should().Be(1, "a refused start asks Expo for nothing");
+        editorHttp.StatusCode.Should().Be(HttpStatusCode.Forbidden, "the setting needs Manage connections");
+        before.Data.BlockPaidBuilds.Should().BeTrue("paid builds are blocked by default");
+        saveHttp.StatusCode.Should().Be(HttpStatusCode.OK, saved.MessagesToString());
+        allowedHttp.StatusCode.Should().Be(HttpStatusCode.OK, allowed.MessagesToString());
+        audit.Should().Contain(AuditAction.EasSettingsSaved);
+    }
+
+    [Fact]
+    public async Task Start_ShouldNeedAnAcknowledgement_WhenTheUsageCannotBeRead()
+    {
+        // Arrange
+        var (org, google, _, _, projectId, _) = await SetupAsync();
+        var appName = await _factory.DbAsync(db => db.Apps.Where(a => a.Id == google.AppId).Select(a => a.Name).SingleAsync());
+        await LinkAsync(org, google, projectId);
+        Expo.UsageRefused[projectId] = true;
+        var start = new { organizationId = org.OrganizationId, appId = google.AppId, platform = EasPlatform.Android, profile = "production", gitRef = "main", confirm = $"{appName} Android" };
+
+        // Act
+        var (_, usage) = await org.Owner.Client.GetAsync<EasUsageDto>($"eas/usage?organizationId={org.OrganizationId}&appId={google.AppId}");
+        var (refusedHttp, _) = await org.Owner.Client.PostAsync<List<EasBuildDto>>("eas/build/start", start);
+        var (http, started) = await org.Owner.Client.PostAsync<List<EasBuildDto>>("eas/build/start", new { start.organizationId, start.appId, start.platform, start.profile, start.gitRef, start.confirm, acknowledgeUnknownUsage = true });
+        var details = await _factory.DbAsync(db => db.StoreAuditLogs.Where(a => a.OrganizationId == org.OrganizationId && a.Action == AuditAction.EasBuildStarted).Select(a => a.Details).SingleAsync());
+
+        // Assert
+        usage.Data.State.Should().Be(EasUsageState.Unknown);
+        usage.Data.Used.Should().BeNull();
+        usage.Data.Note.Should().NotBeNullOrEmpty();
+        refusedHttp.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        http.StatusCode.Should().Be(HttpStatusCode.OK, started.MessagesToString());
+        details.Should().Contain("UsageAcknowledged");
+    }
+
+    [Fact]
+    public async Task Preflight_ShouldFindAMissingCapability_BlockTheStart_AndLetItBeOverridden()
+    {
+        // Arrange
+        var org = await NewOrgAsync();
+        var (apple, _) = await NewAppAsync(org, TestApi.Unique());
+        var bundleId = $"com.{org.Suffix}.pusula";
+        var token = Expo.AddToken("storeasy-robot");
+        var repository = $"kuzey/{FakeRegistries.NewName("pusula")}";
+        var projectId = Expo.AddProject(token, "kuzey", $"pusula-{org.Suffix}", repository, bundleId);
+        await org.Owner.Client.PostAsync<ExpoConnectionDto>("eas/connection", new { organizationId = org.OrganizationId, token });
+        await org.Owner.Client.PostAsync<int>("registries/connection", new { organizationId = org.OrganizationId, kind = RegistryConnectionKind.GitHub, secret = FakeRegistryGitHub.Token });
+        await LinkAsync(org, apple, projectId);
+        _factory.RegistryGitHub.SetFile(repository, "main", "eas.json", """{ "build": { "production": {}, "simulator": { "ios": { "simulator": true } } } }""");
+        _factory.RegistryGitHub.SetFile(repository, "main", "app.json", $$"""{ "expo": { "ios": { "bundleIdentifier": "{{bundleId}}", "entitlements": { "com.apple.developer.healthkit": true } }, "plugins": ["expo-notifications"] } }""");
+        _factory.Stores.Apple.AppIds[bundleId] = (["PUSH_NOTIFICATIONS"], ["aps-environment"]);
+        Expo.IosSigning[projectId] = new JsonObject
+        {
+            ["appleAppIdentifier"] = new JsonObject { ["bundleIdentifier"] = bundleId },
+            ["appStoreConnectApiKeyForSubmissions"] = null,
+            ["iosAppBuildCredentialsList"] = new JsonArray(new JsonObject
+            {
+                ["iosDistributionType"] = "APP_STORE",
+                ["distributionCertificate"] = new JsonObject { ["validityNotAfter"] = DateTime.UtcNow.AddDays(10).ToString("O") },
+                ["provisioningProfile"] = new JsonObject { ["developerPortalIdentifier"] = $"profile-{bundleId}", ["status"] = "active", ["expiration"] = DateTime.UtcNow.AddDays(200).ToString("O") },
+            }),
+        };
+        var appName = await _factory.DbAsync(db => db.Apps.Where(a => a.Id == apple.AppId).Select(a => a.Name).SingleAsync());
+        var start = new { organizationId = org.OrganizationId, appId = apple.AppId, platform = EasPlatform.Ios, profile = "production", gitRef = "main", confirm = $"{appName} iOS" };
+        await using var mcp = await ConnectAsync(await PatAsync(org.Owner, org.OrganizationId));
+
+        // Act
+        var (http, check) = await org.Owner.Client.GetAsync<EasPreflightDto>($"eas/preflight?organizationId={org.OrganizationId}&appId={apple.AppId}&profile=production&gitRef=main");
+        var (_, simulator) = await org.Owner.Client.GetAsync<EasPreflightDto>($"eas/preflight?organizationId={org.OrganizationId}&appId={apple.AppId}&profile=simulator&gitRef=main");
+        var overMcp = await mcp.CallToolAsync("eas_preflight_get", new Dictionary<string, object> { ["appId"] = apple.AppId, ["profile"] = "production" }, cancellationToken: TestContext.Current.CancellationToken);
+        var (refusedHttp, refused) = await org.Owner.Client.PostAsync<List<EasBuildDto>>("eas/build/start", start);
+        var requests = Expo.GitHubBuilds.Count(r => r.StartsWith(projectId, StringComparison.Ordinal));
+        var (startHttp, started) = await org.Owner.Client.PostAsync<List<EasBuildDto>>("eas/build/start", new { start.organizationId, start.appId, start.platform, start.profile, start.gitRef, start.confirm, ignorePreflightErrors = true });
+        var details = await _factory.DbAsync(db => db.StoreAuditLogs.Where(a => a.OrganizationId == org.OrganizationId && a.Action == AuditAction.EasBuildStarted).Select(a => a.Details).SingleAsync());
+        var foreign = await NewOrgAsync();
+        var (foreignHttp, _) = await foreign.Owner.Client.GetAsync<EasPreflightDto>($"eas/preflight?organizationId={foreign.OrganizationId}&appId={apple.AppId}&profile=production");
+
+        // Assert
+        http.StatusCode.Should().Be(HttpStatusCode.OK, check.MessagesToString());
+        check.Data.Blocking.Should().BeTrue();
+        check.Data.EntitlementsSource.Should().Be("app.json");
+        check.Data.Findings.Select(f => (f.Code, f.Blocking)).Should().Equal((MessageKey.EasPreflightCapabilityMissing, true), (MessageKey.EasPreflightCertificateExpiresSoon, false));
+        check.Data.Findings[0].Message.Should().Contain("HealthKit").And.Contain(bundleId);
+        check.Data.Findings[0].Url.Should().StartWith("https://developer.apple.com/");
+        check.Data.Targets.Should().ContainSingle().Which.Entitlements.Should().Contain(e => e.Key == "aps-environment" && e.OnAppId == true && e.InProfile == true);
+        simulator.Data.Checked.Should().BeFalse();
+        overMcp.IsError.Should().NotBe(true, Text(overMcp));
+        Data(overMcp).GetProperty("blocking").GetBoolean().Should().BeTrue();
+        refusedHttp.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        refused.MessagesToString().Should().Contain("HealthKit");
+        requests.Should().Be(0);
+        startHttp.StatusCode.Should().Be(HttpStatusCode.OK, started.MessagesToString());
+        details.Should().Contain(MessageKey.EasPreflightCapabilityMissing, "an override is audited");
+        foreignHttp.IsSuccessStatusCode.Should().BeFalse();
+        _factory.Stores.Apple.Requests.Should().NotContain(r => !r.StartsWith("GET ", StringComparison.Ordinal) && (r.Contains("/v1/bundleId", StringComparison.Ordinal) || r.Contains("/v1/profiles", StringComparison.Ordinal)));
     }
 
     private async Task<(Org Org, Record Google, string Package, string ProjectId, long BuildRowId, string BuildId)> FinishedAndroidBuildAsync(object chain, int versionCode)

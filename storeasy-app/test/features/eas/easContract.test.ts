@@ -30,7 +30,7 @@ function controllerRoutes(): Set<string> {
 
 describe('EAS api contract', () => {
   it('finds every endpoint of EasController the screens call', () => {
-    expect(calledEndpoints().size).toBe(16)
+    expect(calledEndpoints().size).toBe(20)
     expect([...calledEndpoints()].sort()).toEqual([...controllerRoutes()].sort())
   })
 

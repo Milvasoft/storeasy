@@ -139,6 +139,11 @@ public class StoreasyDbContext(DbContextOptions options) : MilvaBulkDbContext(op
     public DbSet<ExpoConnection> ExpoConnections { get; set; }
 
     /// <summary>
+    /// EAS build settings of the organizations.
+    /// </summary>
+    public DbSet<EasSetting> EasSettings { get; set; }
+
+    /// <summary>
     /// EAS projects linked to apps.
     /// </summary>
     public DbSet<EasProjectLink> EasProjectLinks { get; set; }

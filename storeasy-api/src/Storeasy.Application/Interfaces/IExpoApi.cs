@@ -89,6 +89,76 @@ public sealed record ExpoSubmission(string Id, EasPlatform Platform, EasSubmissi
 public sealed record ExpoSubmitCredentials(string AscApiKeyId, string GoogleServiceAccountKeyId);
 
 /// <summary>
+/// The EAS builds of an account in a billing period (<c>Account.usageMetrics.byBillingPeriod</c>, the numbers eas-cli
+/// shows) and, when Expo has them, the same in the plan's build credit (<c>Account.billingPeriodUsage</c>).
+/// </summary>
+/// <param name="AccountName">Account.</param>
+/// <param name="PlanName">Plan name, or null without a subscription.</param>
+/// <param name="PeriodStart">Start of the period.</param>
+/// <param name="PeriodEnd">End of the period.</param>
+/// <param name="Used">Builds counted against the plan.</param>
+/// <param name="Limit">Builds the plan includes; 0 when Expo names none.</param>
+/// <param name="Platforms">The same per platform, when Expo breaks it down.</param>
+/// <param name="OverageCostCents">Cost beyond the plan, in US cents.</param>
+/// <param name="UnavailableReason">Expo's text when it could not compute the build usage.</param>
+/// <param name="Credit">The build credit, or null when the plan has none or it cannot be read.</param>
+public sealed record ExpoBuildUsage(string AccountName,
+                                    string PlanName,
+                                    DateTime? PeriodStart,
+                                    DateTime? PeriodEnd,
+                                    double Used,
+                                    double Limit,
+                                    List<ExpoPlatformUsage> Platforms,
+                                    double OverageCostCents,
+                                    string UnavailableReason,
+                                    ExpoBuildCredit Credit);
+
+/// <summary>
+/// The builds of one platform in a billing period.
+/// </summary>
+/// <param name="Platform">Platform.</param>
+/// <param name="Used">Builds counted.</param>
+/// <param name="Limit">Builds included; 0 when Expo names none.</param>
+public sealed record ExpoPlatformUsage(EasPlatform Platform, double Used, double Limit);
+
+/// <summary>
+/// The build credit of a plan in a billing period, in US cents.
+/// </summary>
+/// <param name="UsedCents">Cost of the builds of the period.</param>
+/// <param name="LimitCents">Credit of the plan; null when the plan has none.</param>
+/// <param name="UpdatedDate">When Expo last updated these numbers.</param>
+/// <param name="CostCents">The highest cost of one build seen in the period, by platform.</param>
+public sealed record ExpoBuildCredit(int UsedCents, int? LimitCents, DateTime? UpdatedDate, Dictionary<EasPlatform, double> CostCents);
+
+/// <summary>
+/// A build storeasy knows of, for the usage check.
+/// </summary>
+/// <param name="Platform">Platform.</param>
+/// <param name="Status">State.</param>
+/// <param name="StartedDate">Started.</param>
+public sealed record EasUsageBuild(EasPlatform Platform, EasBuildStatus Status, DateTime? StartedDate);
+
+/// <summary>
+/// The iOS credentials stored on expo.dev for a bundle id. The certificate, its password and the profile content are never
+/// asked for.
+/// </summary>
+/// <param name="BundleId">Bundle id.</param>
+/// <param name="HasApiKey">Whether an App Store Connect API key is stored, with which EAS can renew the signing files.</param>
+/// <param name="Signing">Signing files by distribution.</param>
+public sealed record ExpoIosCredentials(string BundleId, bool HasApiKey, List<ExpoIosSigning> Signing);
+
+/// <summary>
+/// The dates and state of stored iOS signing files.
+/// </summary>
+/// <param name="Distribution">Expo's <c>IosDistributionType</c>: APP_STORE, AD_HOC, ENTERPRISE or DEVELOPMENT.</param>
+/// <param name="CertificateExpirationDate">Distribution certificate expires; null without one.</param>
+/// <param name="ProfileId">Apple's id of the provisioning profile.</param>
+/// <param name="ProfileUuid">UUID of the provisioning profile.</param>
+/// <param name="ProfileStatus">State Expo keeps for the profile.</param>
+/// <param name="ProfileExpirationDate">Provisioning profile expires; null without one.</param>
+public sealed record ExpoIosSigning(string Distribution, DateTime? CertificateExpirationDate, string ProfileId, string ProfileUuid, string ProfileStatus, DateTime? ProfileExpirationDate);
+
+/// <summary>
 /// What an EAS Submit sends.
 /// </summary>
 /// <param name="ProjectId">Expo project.</param>
@@ -134,6 +204,12 @@ public interface IExpoApi
 
     /// <summary>The submit credentials on expo.dev (<c>app.byId.iosAppCredentials</c> or <c>androidAppCredentials</c>) for an app identifier.</summary>
     Task<ExpoSubmitCredentials> GetSubmitCredentialsAsync(string token, string projectId, EasPlatform platform, string appIdentifier, CancellationToken cancellationToken);
+
+    /// <summary>The build usage of the account owning a project in the billing period of <paramref name="date"/>; null when Expo has no such project for the token.</summary>
+    Task<ExpoBuildUsage> GetBuildUsageAsync(string token, string projectId, DateTime date, CancellationToken cancellationToken);
+
+    /// <summary>The state and dates of the iOS signing files stored for a project (<c>app.byId.iosAppCredentials</c>), never their content.</summary>
+    Task<List<ExpoIosCredentials>> ListIosCredentialsAsync(string token, string projectId, CancellationToken cancellationToken);
 
     /// <summary><c>submission.createIosSubmission</c> or <c>createAndroidSubmission</c> of a finished build.</summary>
     Task<ExpoSubmission> StartSubmissionAsync(string token, ExpoSubmitRequest request, CancellationToken cancellationToken);

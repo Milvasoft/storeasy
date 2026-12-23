@@ -9,13 +9,11 @@ using Storeasy.Application.Utils.Constants;
 using Storeasy.Application.Utils.Eas;
 using Storeasy.Application.Utils.Helpers;
 using Storeasy.Application.Utils.Models;
-using Storeasy.Application.Utils.Registries;
 using Storeasy.Domain;
 using Storeasy.Domain.Apps;
 using Storeasy.Domain.Eas;
 using Storeasy.Domain.Enums;
 using Storeasy.Domain.Intake;
-using Storeasy.Domain.Registries;
 using System.Globalization;
 using System.Text;
 
@@ -32,8 +30,11 @@ namespace Storeasy.Infrastructure.Eas;
 /// <param name="buildRepository"></param>
 /// <param name="appRepository"></param>
 /// <param name="storeAppRepository"></param>
-/// <param name="registryConnectionRepository"></param>
 /// <param name="secretProtector"></param>
+/// <param name="secrets"></param>
+/// <param name="usageService"></param>
+/// <param name="usageCache"></param>
+/// <param name="preflightService"></param>
 /// <param name="expo"></param>
 /// <param name="gitHub"></param>
 /// <param name="storeJobQueue"></param>
@@ -57,8 +58,11 @@ public sealed partial class EasService(IStoreasyRepositoryBase<ExpoConnection> c
                                IStoreasyRepositoryBase<EasBuild> buildRepository,
                                IStoreasyRepositoryBase<App> appRepository,
                                IStoreasyRepositoryBase<StoreApp> storeAppRepository,
-                               IStoreasyRepositoryBase<RegistryConnection> registryConnectionRepository,
                                ISecretProtector secretProtector,
+                               EasSecretReader secrets,
+                               IEasUsageService usageService,
+                               EasUsageCache usageCache,
+                               IEasPreflightService preflightService,
                                IExpoApi expo,
                                IRegistryGitHub gitHub,
                                IStoreJobQueue storeJobQueue,
@@ -86,8 +90,11 @@ public sealed partial class EasService(IStoreasyRepositoryBase<ExpoConnection> c
     private readonly StoreasyDbContext _dbContext = dbContext;
     private readonly IStoreasyRepositoryBase<App> _appRepository = appRepository;
     private readonly IStoreasyRepositoryBase<StoreApp> _storeAppRepository = storeAppRepository;
-    private readonly IStoreasyRepositoryBase<RegistryConnection> _registryConnectionRepository = registryConnectionRepository;
     private readonly ISecretProtector _secretProtector = secretProtector;
+    private readonly EasSecretReader _secrets = secrets;
+    private readonly IEasUsageService _usageService = usageService;
+    private readonly EasUsageCache _usageCache = usageCache;
+    private readonly IEasPreflightService _preflightService = preflightService;
     private readonly IExpoApi _expo = expo;
     private readonly IRegistryGitHub _gitHub = gitHub;
     private readonly IStoreJobQueue _storeJobQueue = storeJobQueue;
@@ -312,7 +319,7 @@ public sealed partial class EasService(IStoreasyRepositoryBase<ExpoConnection> c
         if (link.GitHubRepository == null)
             return Response<EasProfilesDto>.Success(With(defaults, "The project has no GitHub repository on expo.dev."));
 
-        var token = await OpenGitHubAsync(organizationId, cancellationToken);
+        var token = await _secrets.OpenGitHubAsync(organizationId, cancellationToken);
 
         if (token == null)
             return Response<EasProfilesDto>.Success(With(defaults, "Add a GitHub token under Package registries to read eas.json."));
@@ -337,7 +344,7 @@ public sealed partial class EasService(IStoreasyRepositoryBase<ExpoConnection> c
     #region Builds
 
     /// <inheritdoc/>
-    public async Task<Response<List<EasBuildDto>>> StartBuildAsync(int organizationId, int appId, EasPlatform platform, string profile, string gitRef, EasChainDto chain, string confirm, CancellationToken cancellationToken)
+    public async Task<Response<List<EasBuildDto>>> StartBuildAsync(int organizationId, int appId, EasPlatform platform, string profile, string gitRef, EasChainDto chain, string confirm, EasStartOverrides overrides, CancellationToken cancellationToken)
     {
         profile = profile?.Trim();
         gitRef = gitRef?.Trim();
@@ -373,7 +380,11 @@ public sealed partial class EasService(IStoreasyRepositoryBase<ExpoConnection> c
         if (token == null)
             return Response<List<EasBuildDto>>.Error(null, MessageKey.ExpoConnectionMissing);
 
+        // One start per Expo account at a time: the usage check below must see the builds of the start before it.
+        using var turn = await _usageCache.EnterStartAsync(link.AccountName, cancellationToken);
+
         var builds = new List<EasBuild>();
+        var check = new StartCheck(null);
 
         try
         {
@@ -390,6 +401,11 @@ public sealed partial class EasService(IStoreasyRepositoryBase<ExpoConnection> c
 
                 return Response<List<EasBuildDto>>.Error(null, new ResponseMessage(MessageKey.EasGitHubNotLinked, _localizer[MessageKey.EasGitHubNotLinked, url]));
             }
+
+            check = await CheckStartAsync(organizationId, appId, platform, profile, gitRef, overrides ?? new EasStartOverrides(), cancellationToken);
+
+            if (check.Refusal != null)
+                return Response<List<EasBuildDto>>.Error(null, check.Refusal);
 
             foreach (var single in EasRules.Expand(platform))
             {
@@ -417,11 +433,52 @@ public sealed partial class EasService(IStoreasyRepositoryBase<ExpoConnection> c
         await _buildRepository.AddRangeAsync(builds, cancellationToken);
         await _auditTrail.WriteManyAsync([.. builds.Select(b => new AuditEntry(organizationId, AuditAction.EasBuildStarted, b.Id.ToString(CultureInfo.InvariantCulture),
                                                                                 $"EAS build of {app.Name} ({b.Platform}, {b.Profile}, {b.GitRef}) requested from GitHub.",
-                                                                                Details: new { b.ProjectId, b.Platform, b.Profile, b.GitRef, b.ReceiptId, b.AfterBuild, b.PrepareReviewPlan, b.SubmitTrack }))],
+                                                                                Details: new { b.ProjectId, b.Platform, b.Profile, b.GitRef, b.ReceiptId, b.AfterBuild, b.PrepareReviewPlan, b.SubmitTrack, check.Usage, check.UsageAcknowledged, check.OverriddenFindings }))],
                                          cancellationToken);
 
         return Response<List<EasBuildDto>>.Success([.. builds.Select(EasBuildDto.From)]);
     }
+
+    /// <summary>
+    /// The last checks before Expo is asked for a build: the included builds, read again now, and the iOS signing. Every
+    /// start goes through here, whatever asked for it.
+    /// </summary>
+    private async Task<StartCheck> CheckStartAsync(int organizationId, int appId, EasPlatform platform, string profile, string gitRef, EasStartOverrides overrides, CancellationToken cancellationToken)
+    {
+        var usage = (await _usageService.GetAsync(organizationId, appId, refresh: true, cancellationToken)).Data
+                    ?? EasUsageRules.Unknown(null, _localizer[MessageKey.EasUsageNoLimit]);
+        var uncertain = usage.BlockPaidBuilds && usage.Uncertain.Contains(platform);
+
+        if (usage.BlockPaidBuilds && usage.OverLimit.Contains(platform))
+            return new StartCheck(new ResponseMessage(MessageKey.EasBuildWouldBePaid, _localizer[MessageKey.EasBuildWouldBePaid, UsageText(usage), usage.ResetDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "?"]));
+
+        if (uncertain && !overrides.AcknowledgeUnknownUsage)
+            return new StartCheck(new ResponseMessage(MessageKey.EasUsageUnknownNotAcknowledged, _localizer[MessageKey.EasUsageUnknownNotAcknowledged, usage.Note ?? UsageText(usage)]));
+
+        var blocking = new List<EasPreflightFindingDto>();
+
+        if (platform != EasPlatform.Android)
+        {
+            var preflight = await _preflightService.CheckAsync(organizationId, appId, profile, gitRef, cancellationToken);
+
+            blocking = [.. preflight.Data?.Findings.Where(f => f.Blocking) ?? []];
+        }
+
+        if (blocking.Count > 0 && !overrides.IgnorePreflightErrors)
+            return new StartCheck(new ResponseMessage(MessageKey.EasPreflightBlocked, _localizer[MessageKey.EasPreflightBlocked, string.Join(" ", blocking.Select(f => f.Message))]));
+
+        return new StartCheck(null, new { usage.State, usage.Unit, usage.Used, usage.Limit, usage.OverageCostCents }, uncertain, [.. blocking.Select(f => f.Code)]);
+    }
+
+    // "28 / 30", or "$41.00 / $45.00" for a credit; with builds Expo has not counted yet as "+1".
+    private static string UsageText(EasUsageDto usage)
+    {
+        string Value(double? value) => value == null ? "?" : usage.Unit == EasUsageUnit.CreditCents ? string.Create(CultureInfo.InvariantCulture, $"${value.Value / 100:0.00}") : value.Value.ToString("0.##", CultureInfo.InvariantCulture);
+
+        return $"{Value(usage.Used)} / {Value(usage.Limit)}{(usage.PendingBuilds > 0 ? $" (+{usage.PendingBuilds})" : string.Empty)}";
+    }
+
+    private sealed record StartCheck(ResponseMessage Refusal, object Usage = null, bool UsageAcknowledged = false, List<string> OverriddenFindings = null);
 
     /// <inheritdoc/>
     public async Task<Response<EasBuildDto>> GetBuildAsync(int organizationId, long id, CancellationToken cancellationToken)
@@ -835,32 +892,11 @@ public sealed partial class EasService(IStoreasyRepositoryBase<ExpoConnection> c
 
     #region Helpers
 
-    private async Task<string> OpenAsync(int organizationId, CancellationToken cancellationToken)
-    {
-        var connection = await _connectionRepository.GetFirstOrDefaultAsync(c => c.OrganizationId == organizationId,
-                                                                            projection: c => new ExpoConnection { EncryptedSecret = c.EncryptedSecret, EncryptedDataKey = c.EncryptedDataKey, KeyVersion = c.KeyVersion },
-                                                                            cancellationToken: cancellationToken);
-
-        return connection == null ? null : Open(organizationId, connection);
-    }
+    private Task<string> OpenAsync(int organizationId, CancellationToken cancellationToken) => _secrets.OpenExpoAsync(organizationId, cancellationToken);
 
     private async Task<Dictionary<int, string>> TokensAsync(List<int> organizations, CancellationToken cancellationToken)
         => (await _connectionRepository.GetAllAsync(c => organizations.Contains(c.OrganizationId), cancellationToken: cancellationToken))
-           .ToDictionary(c => c.OrganizationId, c => Open(c.OrganizationId, c));
-
-    private string Open(int organizationId, ExpoConnection connection)
-        => Encoding.UTF8.GetString(_secretProtector.Unprotect(new ProtectedSecret(connection.EncryptedSecret, connection.EncryptedDataKey, connection.KeyVersion), EasRules.Context(organizationId)));
-
-    private async Task<string> OpenGitHubAsync(int organizationId, CancellationToken cancellationToken)
-    {
-        var connection = await _registryConnectionRepository.GetFirstOrDefaultAsync(c => c.OrganizationId == organizationId && c.Kind == RegistryConnectionKind.GitHub,
-                                                                                    projection: c => new RegistryConnection { EncryptedSecret = c.EncryptedSecret, EncryptedDataKey = c.EncryptedDataKey, KeyVersion = c.KeyVersion },
-                                                                                    cancellationToken: cancellationToken);
-
-        return connection == null
-            ? null
-            : Encoding.UTF8.GetString(_secretProtector.Unprotect(new ProtectedSecret(connection.EncryptedSecret, connection.EncryptedDataKey, connection.KeyVersion), RegistrySecrets.Context(organizationId, RegistryConnectionKind.GitHub)));
-    }
+           .ToDictionary(c => c.OrganizationId, c => _secrets.Open(c.OrganizationId, c));
 
     private static string Refusal(StoreCallException ex) => ex.Transient ? MessageKey.ExpoUnreachable : MessageKey.ExpoTokenRejected;
 

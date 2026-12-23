@@ -57,6 +57,9 @@ You need an App Store Connect API **team key**.
    Checked live on 2026-11-18: an App Manager team key worked for metadata, screenshots, builds, age rating and
    subscriptions (including review screenshots). Registering App Store Connect webhooks may need an **Admin** key (not
    tested yet); everything else works with App Manager.
+   The [iOS check before an EAS build](eas-builds.md#ios-check-before-a-build) reads App IDs and provisioning profiles, so
+   the key also needs access to certificates, identifiers and profiles (not tested yet with App Manager); without it the
+   check says so and nothing else changes.
 3. Download the `.p8` file (Apple lets you download it once) and note the **Key ID** and the **Issuer ID** shown on the
    page.
 4. In storeasy, add an Apple connection with the issuer id, key id and the content of the `.p8` file, then verify it.

@@ -3,11 +3,14 @@ import type {
   EasAppDto,
   EasBuildDto,
   EasChainDto,
+  EasPreflightDto,
   EasProfilesDto,
   EasProjectDto,
+  EasSettingsDto,
   EasStartInput,
   EasSubmissionDto,
   EasSubmitInput,
+  EasUsageDto,
   ExpoConnectionDto,
 } from './types'
 
@@ -35,6 +38,18 @@ export const easApi = {
 
   profiles: (organizationId: number, appId: number, gitRef?: string) =>
     apiGet<EasProfilesDto>('/eas/profiles', { OrganizationId: organizationId, AppId: appId, ...(gitRef ? { GitRef: gitRef } : {}) }),
+
+  // refresh asks Expo again instead of taking a value up to a minute old.
+  usage: (organizationId: number, appId: number, refresh = false) =>
+    apiGet<EasUsageDto>('/eas/usage', { OrganizationId: organizationId, AppId: appId, Refresh: refresh }),
+
+  preflight: (organizationId: number, appId: number, profile: string, gitRef: string) =>
+    apiGet<EasPreflightDto>('/eas/preflight', { OrganizationId: organizationId, AppId: appId, Profile: profile, GitRef: gitRef }),
+
+  settings: (organizationId: number) => apiGet<EasSettingsDto>('/eas/settings', { OrganizationId: organizationId }),
+
+  saveSettings: (organizationId: number, blockPaidBuilds: boolean) =>
+    apiPut<EasSettingsDto>('/eas/settings', { OrganizationId: organizationId, BlockPaidBuilds: blockPaidBuilds }),
 
   start: (organizationId: number, appId: number, input: EasStartInput) =>
     apiPost<EasBuildDto[]>('/eas/build/start', { OrganizationId: organizationId, AppId: appId, ...input }),

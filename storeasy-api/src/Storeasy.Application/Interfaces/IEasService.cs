@@ -4,6 +4,13 @@ using Storeasy.Application.Dtos.EasDtos;
 namespace Storeasy.Application.Interfaces;
 
 /// <summary>
+/// What a member accepts when starting a build, on top of the typed confirmation.
+/// </summary>
+/// <param name="AcknowledgeUnknownUsage">The build may be charged: its usage could not be read.</param>
+/// <param name="IgnorePreflightErrors">Start although the iOS check found certain problems.</param>
+public sealed record EasStartOverrides(bool AcknowledgeUnknownUsage = false, bool IgnorePreflightErrors = false);
+
+/// <summary>
 /// EAS builds through the Expo API (docs/eas-builds.md): the organization's Expo token, project links, starting builds from
 /// GitHub on a member's request, following them, and handing finished packages to the build intake. Nothing starts on its
 /// own.
@@ -31,8 +38,11 @@ public interface IEasService
     /// <summary>The build profiles: from eas.json in the linked repository when it can be read, else the defaults.</summary>
     Task<Response<EasProfilesDto>> GetProfilesAsync(int organizationId, int appId, string gitRef, CancellationToken cancellationToken);
 
-    /// <summary>Asks Expo to build from GitHub, one build per platform, after the typed confirmation.</summary>
-    Task<Response<List<EasBuildDto>>> StartBuildAsync(int organizationId, int appId, EasPlatform platform, string profile, string gitRef, EasChainDto chain, string confirm, CancellationToken cancellationToken);
+    /// <summary>
+    /// Asks Expo to build from GitHub, one build per platform, after the typed confirmation. Refused when the build would be
+    /// charged (unless the organization allows that) or an iOS build surely cannot be signed.
+    /// </summary>
+    Task<Response<List<EasBuildDto>>> StartBuildAsync(int organizationId, int appId, EasPlatform platform, string profile, string gitRef, EasChainDto chain, string confirm, EasStartOverrides overrides, CancellationToken cancellationToken);
 
     /// <summary>One build.</summary>
     Task<Response<EasBuildDto>> GetBuildAsync(int organizationId, long id, CancellationToken cancellationToken);

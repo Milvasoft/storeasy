@@ -15,5 +15,5 @@ public record StartEasBuildCommandHandler(IEasService EasService) : IInterceptab
 
     /// <inheritdoc/>
     public Task<Response<List<EasBuildDto>>> Handle(StartEasBuildCommand request, CancellationToken cancellationToken)
-        => _easService.StartBuildAsync(request.OrganizationId, request.AppId, request.Platform, request.Profile, request.GitRef, request.Chain, request.Confirm, cancellationToken);
+        => _easService.StartBuildAsync(request.OrganizationId, request.AppId, request.Platform, request.Profile, request.GitRef, request.Chain, request.Confirm, new EasStartOverrides(request.AcknowledgeUnknownUsage, request.IgnorePreflightErrors), cancellationToken);
 }

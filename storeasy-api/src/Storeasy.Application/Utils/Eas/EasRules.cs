@@ -130,6 +130,12 @@ public static partial class EasRules
         => $"{websiteUrl.TrimEnd('/')}/accounts/{Uri.EscapeDataString(accountName)}/projects/{Uri.EscapeDataString(slug)}/github";
 
     /// <summary>
+    /// The project's credentials on expo.dev.
+    /// </summary>
+    public static string CredentialsUrl(string websiteUrl, string accountName, string slug)
+        => $"{websiteUrl.TrimEnd('/')}/accounts/{Uri.EscapeDataString(accountName)}/projects/{Uri.EscapeDataString(slug)}/credentials";
+
+    /// <summary>
     /// The extension of a build package address (<c>.ipa</c>, <c>.aab</c>, <c>.apk</c>), or null for anything else (for
     /// example a simulator <c>.tar.gz</c>).
     /// </summary>
