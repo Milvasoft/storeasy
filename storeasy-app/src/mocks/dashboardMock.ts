@@ -1,7 +1,7 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
 
-// The dev mock's dashboard and revenue endpoints (DashboardController): sample numbers for the demo apps, no RevenueCat
-// key and no settings stored.
+// The dev mock's dashboard and revenue endpoints (DashboardController): sample numbers for the demo apps, no
+// subscription reports, no RevenueCat key and no settings stored.
 
 const BASE = '*/api/v1.0'
 
@@ -59,6 +59,7 @@ const summary = {
   AverageRating: figure(4.6, 4.5),
   NewReviews: figure(34, 29),
   RevenueCat: null,
+  Subscriptions: null,
   RevenueEstimated: true,
   Unconverted: [],
   HasRevenueSource: true,
@@ -79,6 +80,7 @@ const summary = {
       OpenRejections: 0,
       LastReleaseDate: `${day(12)}T10:00:00Z`,
       RevenueCat: null,
+      Subscriptions: null,
     },
     {
       AppId: 103,
@@ -92,6 +94,7 @@ const summary = {
       OpenRejections: 1,
       LastReleaseDate: null,
       RevenueCat: null,
+      Subscriptions: null,
     },
   ],
   Attention: [
@@ -121,10 +124,13 @@ const sources = {
       LastSucceededDate: `${day(0)}T05:31:00Z`,
       LatestDataDate: day(1),
       LastError: null,
+      SubscriptionLatestDate: null,
+      SubscriptionError: null,
       Supported: true,
     },
   ],
   RevenueCat: null,
+  RevenueCatConnections: [],
   RevenueCatLinks: [],
   RatesDate: day(1),
 }
@@ -163,6 +169,8 @@ export const dashboardMockHandlers: HttpHandler[] = [
       PreviousUnits: 0,
       RevenueCat: null,
       RevenueCatByApp: {},
+      Subscriptions: null,
+      SubscriptionsByApp: {},
     })
   }),
   http.get(`${BASE}/dashboard/revenue/sources`, () => envelope(sources)),
