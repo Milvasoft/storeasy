@@ -10,7 +10,7 @@ public class SubscriptionReportsTests
     private const string _header = "App Name\tApp Apple ID\tSubscription Name\tSubscription Apple ID\tSubscription Group ID\tStandard Subscription Duration\tSubscription Offer Name\tPromotional Offer ID\tCustomer Price\tCustomer Currency\tDeveloper Proceeds\tProceeds Currency\tPreserved Pricing\tProceeds Reason\tClient\tDevice\tState\tCountry\tActive Standard Price Subscriptions\tActive Free Trial Introductory Offer Subscriptions\tActive Pay Up Front Introductory Offer Subscriptions\tActive Pay as You Go Introductory Offer Subscriptions\tFree Trial Promotional Offer Subscriptions\tPay Up Front Promotional Offer Subscriptions\tPay As You Go Promotional Offer Subscriptions\tFree Trial Offer Code Subscriptions\tPay Up Front Offer Code Subscriptions\tPay As You Go Offer Code Subscriptions\tMarketing Opt-Ins\tBilling Retry\tGrace Period\tSubscribers\tFree Trial Win-Back Offers\tPay Up Front Win-Back Offers\tPay As You Go Win-Back Offers";
 
     private static readonly DateOnly _day = new(2026, 11, 30);
-    private static readonly ExchangeRates _rates = new([new EuroRate(_day, "USD", 1.1m)]);
+    private static readonly ExchangeRates _rates = new([new EuroRate(_day.AddDays(-3), "USD", 1.1m)]);
 
     private static string Row(string id, string duration, string price, string proceeds, int active, string counts = "0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t\t0\t0\t0", string country = "US")
         => $"Mola\t1234567890\tPro {id}\t{id}\t21\t{duration}\t\t\t{price}\tUSD\t{proceeds}\tUSD\t\t\t\tiPhone\t\t{country}\t{active}\t{counts}";

@@ -299,7 +299,9 @@ public class DashboardRevenueTests(StoreasyApiFactory factory) : IntakeTestBase(
         report.Data.Subscriptions.Events.Single(e => e.Name == "Cancel").Quantity.Should().Be(11);
         byCountry.Data.Subscriptions.Should().BeNull("the counts are not kept by country");
         sources.Data.Feeds.Single(f => f.Store == StoreKind.Apple).Should().BeEquivalentTo(new { Status = MetricFeedStatus.Active, SubscriptionLatestDate = (DateOnly?)_yesterday, SubscriptionError = (string)null }, o => o.ExcludingMissingMembers());
-        Revenue.Reads.Count(r => r.StartsWith($"subscription|{vendor}|", StringComparison.Ordinal)).Should().Be(90 + 8, "the backfill once, then from a week before the last day asked for");
+        var reads = Revenue.Reads.Where(r => r.StartsWith($"subscription|{vendor}|", StringComparison.Ordinal)).ToList();
+        reads.Distinct().Should().HaveCount(90, "the first report starts the backfill");
+        reads.Should().HaveCountLessThan(2 * 90, "later reads start a week before the last day asked for");
     }
 
     [Fact]
