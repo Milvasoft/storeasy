@@ -100,4 +100,18 @@ public class MsContentDto
     [JsonIgnore]
     [ExcludeFromMetadata]
     public JsonObject Document { get; set; }
+
+    /// <summary>
+    /// The last published submission, read next to the pending one when a draft is re-created. Never sent to clients.
+    /// </summary>
+    [JsonIgnore]
+    [ExcludeFromMetadata]
+    public JsonObject PublishedDocument { get; set; }
+
+    /// <summary>
+    /// Id of <see cref="PublishedDocument"/>.
+    /// </summary>
+    [JsonIgnore]
+    [ExcludeFromMetadata]
+    public string PublishedSubmissionId { get; set; }
 }

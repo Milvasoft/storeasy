@@ -56,6 +56,7 @@ public static class TableNames
     public const string RuleProposals = nameof(RuleProposals);
     public const string MsProducts = nameof(MsProducts);
     public const string MsSubmissions = nameof(MsSubmissions);
+    public const string MsSavedDrafts = nameof(MsSavedDrafts);
     public const string MsFlights = nameof(MsFlights);
     public const string MsFlightGroups = nameof(MsFlightGroups);
     public const string MsAddons = nameof(MsAddons);
@@ -95,11 +96,14 @@ public static class TableNames
     public const string RegistryConnections = nameof(RegistryConnections);
     public const string RegistryPlans = nameof(RegistryPlans);
     public const string ExpoConnections = nameof(ExpoConnections);
+    public const string EasSettings = nameof(EasSettings);
     public const string EasProjectLinks = nameof(EasProjectLinks);
     public const string EasBuilds = nameof(EasBuilds);
     public const string EasSubmissions = nameof(EasSubmissions);
     public const string RevenueDays = nameof(RevenueDays);
     public const string RevenueFeeds = nameof(RevenueFeeds);
+    public const string RevenueSubscriptionDays = nameof(RevenueSubscriptionDays);
+    public const string RevenueSubscriptionEvents = nameof(RevenueSubscriptionEvents);
     public const string ExchangeRates = nameof(ExchangeRates);
     public const string RevenueCatConnections = nameof(RevenueCatConnections);
     public const string RevenueCatProjectLinks = nameof(RevenueCatProjectLinks);

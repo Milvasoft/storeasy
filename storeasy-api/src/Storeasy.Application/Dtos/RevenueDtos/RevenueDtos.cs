@@ -70,17 +70,26 @@ public class RevenueFeedDto
     /// <summary>Why the last read failed or what it needs.</summary>
     public string LastError { get; set; }
 
+    /// <summary>Latest day of the App Store subscription reports; null without subscriptions.</summary>
+    public DateOnly? SubscriptionLatestDate { get; set; }
+
+    /// <summary>Why the last read of the subscription reports failed.</summary>
+    public string SubscriptionError { get; set; }
+
     /// <summary>Whether the store offers a sales API storeasy reads (false for the Microsoft Store and other channels).</summary>
     public bool Supported { get; set; }
 }
 
 /// <summary>
-/// The organization's RevenueCat key: never the key.
+/// A RevenueCat key of the organization: never the key.
 /// </summary>
 public class RevenueCatConnectionDto
 {
     /// <summary>Id.</summary>
     public int Id { get; set; }
+
+    /// <summary>Name.</summary>
+    public string Name { get; set; }
 
     /// <summary>The end of the key and the projects it reaches.</summary>
     public string Fingerprint { get; set; }
@@ -109,6 +118,12 @@ public class RevenueCatProjectDto
     /// <summary>App linked to it.</summary>
     public int? AppId { get; set; }
 
+    /// <summary>RevenueCat connection whose key reaches it.</summary>
+    public int ConnectionId { get; set; }
+
+    /// <summary>Name of that connection.</summary>
+    public string ConnectionName { get; set; }
+
     /// <summary>When its metrics were last read.</summary>
     public DateTime? SyncedDate { get; set; }
 
@@ -130,8 +145,11 @@ public class RevenueSourcesDto
     /// <summary>Store connections.</summary>
     public List<RevenueFeedDto> Feeds { get; set; } = [];
 
-    /// <summary>RevenueCat key, or null.</summary>
+    /// <summary>First RevenueCat key, or null (all of them are in <see cref="RevenueCatConnections"/>).</summary>
     public RevenueCatConnectionDto RevenueCat { get; set; }
+
+    /// <summary>RevenueCat keys, by name.</summary>
+    public List<RevenueCatConnectionDto> RevenueCatConnections { get; set; } = [];
 
     /// <summary>RevenueCat project links of the apps.</summary>
     public List<RevenueCatProjectDto> RevenueCatLinks { get; set; } = [];
@@ -210,6 +228,136 @@ public class RevenueCatFiguresDto
 }
 
 /// <summary>
+/// One subscription product of the App Store on the figures' day.
+/// </summary>
+public class SubscriptionProductDto
+{
+    /// <summary>Apple Identifier of the subscription.</summary>
+    public string Id { get; set; }
+
+    /// <summary>Name.</summary>
+    public string Name { get; set; }
+
+    /// <summary>App, when it is linked.</summary>
+    public int? AppId { get; set; }
+
+    /// <summary>Standard duration as Apple writes it ("1 Month").</summary>
+    public string Duration { get; set; }
+
+    /// <summary>Paid subscriptions at the standard price.</summary>
+    public long ActiveSubscriptions { get; set; }
+
+    /// <summary>Free trials.</summary>
+    public long ActiveTrials { get; set; }
+
+    /// <summary>Paid offers.</summary>
+    public long PaidOffers { get; set; }
+
+    /// <summary>In billing retry.</summary>
+    public long BillingRetry { get; set; }
+
+    /// <summary>In the billing grace period.</summary>
+    public long GracePeriod { get; set; }
+
+    /// <summary>Estimated monthly proceeds.</summary>
+    public decimal? MrrProceeds { get; set; }
+
+    /// <summary>Estimated monthly customer price.</summary>
+    public decimal? MrrSales { get; set; }
+}
+
+/// <summary>
+/// How often a subscription event happened in the period.
+/// </summary>
+public class SubscriptionEventDto
+{
+    /// <summary>Event as Apple names it.</summary>
+    public string Name { get; set; }
+
+    /// <summary>Number of events.</summary>
+    public long Quantity { get; set; }
+}
+
+/// <summary>
+/// App Store subscription figures of an app or the organization, from Apple's Subscription and Subscription Event reports.
+/// They describe the same purchases as the sales report and RevenueCat, so they are never added to either.
+/// </summary>
+public class SubscriptionFiguresDto
+{
+    /// <summary>Report day of the counts; null when the last week has no report.</summary>
+    public DateOnly? Date { get; set; }
+
+    /// <summary>Paid subscriptions at the standard price.</summary>
+    public long ActiveSubscriptions { get; set; }
+
+    /// <summary>The same count right before the period; null without a report.</summary>
+    public long? PreviousActiveSubscriptions { get; set; }
+
+    /// <summary>Free trials of every offer kind.</summary>
+    public long ActiveTrials { get; set; }
+
+    /// <summary>Paid offers (pay up front, pay as you go) of every offer kind.</summary>
+    public long PaidOffers { get; set; }
+
+    /// <summary>Free marketing opt-in bonus periods.</summary>
+    public long MarketingOptIns { get; set; }
+
+    /// <summary>In billing retry.</summary>
+    public long BillingRetry { get; set; }
+
+    /// <summary>In the billing grace period.</summary>
+    public long GracePeriod { get; set; }
+
+    /// <summary>Estimated monthly recurring proceeds (after Apple's commission) of the standard price subscriptions, in the reporting currency.</summary>
+    public decimal? MrrProceeds { get; set; }
+
+    /// <summary>The same at the price customers pay.</summary>
+    public decimal? MrrSales { get; set; }
+
+    /// <summary>Subscriptions the monthly amounts cover: less than the active ones when a duration or an exchange rate is missing.</summary>
+    public long MrrSubscriptions { get; set; }
+
+    /// <summary>New subscriptions without an offer in the period.</summary>
+    public long NewSubscriptions { get; set; }
+
+    /// <summary>Free trials started in the period.</summary>
+    public long TrialStarts { get; set; }
+
+    /// <summary>New subscriptions with a paid offer or an opt-in bonus in the period.</summary>
+    public long OfferStarts { get; set; }
+
+    /// <summary>Free trials that became paid at the standard price in the period.</summary>
+    public long TrialConversions { get; set; }
+
+    /// <summary>Trial conversions divided by trial starts of the same period (not the same people).</summary>
+    public double? TrialConversion { get; set; }
+
+    /// <summary>Renewals, also recovered ones.</summary>
+    public long Renewals { get; set; }
+
+    /// <summary>Subscriptions with a paid period that ended.</summary>
+    public long Cancellations { get; set; }
+
+    /// <summary>Subscriptions that ended without a paid period (trials, bonus periods).</summary>
+    public long TrialCancellations { get; set; }
+
+    /// <summary>Former subscribers who came back.</summary>
+    public long Reactivations { get; set; }
+
+    /// <summary>Refunds.</summary>
+    public long Refunds { get; set; }
+
+    /// <summary>Cancellations divided by the paying subscriptions right before the period.</summary>
+    public double? Churn { get; set; }
+
+    /// <summary>Every event of the period by Apple's name (only on the total).</summary>
+    public List<SubscriptionEventDto> Events { get; set; } = [];
+
+    /// <summary>Subscription products (only on the total).</summary>
+    public List<SubscriptionProductDto> Products { get; set; } = [];
+}
+
+/// <summary>
 /// The revenue report of a period.
 /// </summary>
 public class RevenueReportDto
@@ -270,6 +418,12 @@ public class RevenueReportDto
 
     /// <summary>RevenueCat figures per linked app.</summary>
     public Dictionary<int, RevenueCatFiguresDto> RevenueCatByApp { get; set; } = [];
+
+    /// <summary>App Store subscription reports, apart from the proceeds and RevenueCat; null without subscriptions or with a filter they cannot answer (country, another store or product type).</summary>
+    public SubscriptionFiguresDto Subscriptions { get; set; }
+
+    /// <summary>App Store subscription figures per app.</summary>
+    public Dictionary<int, SubscriptionFiguresDto> SubscriptionsByApp { get; set; } = [];
 }
 
 /// <summary>
@@ -342,6 +496,9 @@ public class DashboardAppDto
 
     /// <summary>RevenueCat figures, when the app is linked.</summary>
     public RevenueCatFiguresDto RevenueCat { get; set; }
+
+    /// <summary>App Store subscription figures, when the app has subscriptions.</summary>
+    public SubscriptionFiguresDto Subscriptions { get; set; }
 }
 
 /// <summary>
@@ -435,6 +592,9 @@ public class DashboardDto
 
     /// <summary>RevenueCat totals of the linked apps, shown apart from the store revenue.</summary>
     public RevenueCatFiguresDto RevenueCat { get; set; }
+
+    /// <summary>App Store subscription reports, apart from the store revenue and RevenueCat; null without subscriptions.</summary>
+    public SubscriptionFiguresDto Subscriptions { get; set; }
 
     /// <summary>Whether some proceeds are estimated.</summary>
     public bool RevenueEstimated { get; set; }

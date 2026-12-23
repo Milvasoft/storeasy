@@ -1,7 +1,7 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ExternalLink, Hammer, RefreshCw } from 'lucide-react'
+import { Hammer, RefreshCw } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { useConfirm } from '@/components/ui/ConfirmProvider'
 import { DataTable, type Column } from '@/components/ui/DataTable'
@@ -9,7 +9,7 @@ import { Callout, FormErrors } from '@/components/ui/Feedback'
 import { Modal } from '@/components/ui/Modal'
 import { ScreenState } from '@/components/ui/ScreenState'
 import { Select } from '@/components/ui/Select'
-import { Button, CardSkeleton, Field, Input } from '@/components/ui/primitives'
+import { Button, CardSkeleton, Checkbox, Field, Input } from '@/components/ui/primitives'
 import { apiErrorMessage } from '@/lib/api/http'
 import { OrgPermission } from '@/lib/api/types'
 import { useFormat, useT } from '@/lib/i18n/I18nContext'
@@ -32,6 +32,7 @@ import {
   statusTone,
 } from './rules'
 import { ChainDefaults, ChainFields, SubmitDialog, Submissions } from './EasChain'
+import { ExternalAnchor, PreflightSummary, UsageSummary } from './EasChecks'
 import { EasAfterBuild, EasPlatform, type EasAppDto, type EasBuildDto, type EasChainDto } from './types'
 
 // The EAS tab of an app (docs/eas-builds.md): the EAS project link, the start dialog with the typed confirmation and the
@@ -39,14 +40,8 @@ import { EasAfterBuild, EasPlatform, type EasAppDto, type EasBuildDto, type EasC
 
 const PLATFORMS: readonly EasPlatform[] = [EasPlatform.Ios, EasPlatform.Android, EasPlatform.All]
 
-function ExternalAnchor({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline underline-offset-2">
-      {children}
-      <ExternalLink aria-hidden className="size-3.5" />
-    </a>
-  )
-}
+// Pause after typing before the iOS check reads GitHub, Expo and Apple.
+const PREFLIGHT_DELAY_MS = 600
 
 function LinkProject({ appId, data, canEdit }: { appId: number; data: EasAppDto; canEdit: boolean }) {
   const t = useEas()
@@ -140,6 +135,31 @@ function LinkProject({ appId, data, canEdit }: { appId: number; data: EasAppDto;
   )
 }
 
+// The iOS check of what the form holds now; it waits until typing stopped and is off for Android.
+function usePreflight(appId: number, platform: EasPlatform, profile: string, gitRef: string) {
+  const organization = useCurrentOrganization()
+  const wanted = platform !== EasPlatform.Android && isProfile(profile) && isGitRef(gitRef) ? `${profile.trim()} ${gitRef.trim()}` : ''
+  const [settled, setSettled] = useState('')
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSettled(wanted), wanted ? PREFLIGHT_DELAY_MS : 0)
+    return () => window.clearTimeout(timer)
+  }, [wanted])
+
+  const [checkedProfile = '', checkedRef = ''] = settled.split(' ')
+  const query = useQuery({
+    queryKey: easKeys.preflight(organization.Id, appId, checkedProfile, checkedRef),
+    queryFn: () => easApi.preflight(organization.Id, appId, checkedProfile, checkedRef),
+    enabled: settled !== '' && settled === wanted,
+  })
+
+  return {
+    needed: wanted !== '',
+    data: wanted !== '' && settled === wanted ? query.data : undefined,
+    failed: settled === wanted && query.isError,
+  }
+}
+
 function StartDialog({ data, onClose }: { data: EasAppDto; onClose: () => void }) {
   const t = useEas()
   const base = useT()
@@ -151,6 +171,8 @@ function StartDialog({ data, onClose }: { data: EasAppDto; onClose: () => void }
   const [typed, setTyped] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [chain, setChain] = useState<EasChainDto>(data.Link?.Chain ?? { AfterBuild: EasAfterBuild.None, PrepareReviewPlan: false })
+  const [acknowledged, setAcknowledged] = useState(false)
+  const [ignored, setIgnored] = useState(false)
   const expected = confirmText(data.AppName, platform)
 
   const profiles = useQuery({
@@ -158,6 +180,18 @@ function StartDialog({ data, onClose }: { data: EasAppDto; onClose: () => void }
     queryFn: () => easApi.profiles(organization.Id, data.AppId),
   })
   const chosen = profile || profiles.data?.Profiles.find((name) => name === 'production') || profiles.data?.Profiles[0] || ''
+
+  // Read again for the decision; the server checks once more when the build starts.
+  const usage = useQuery({
+    queryKey: [...easKeys.usage(organization.Id, data.AppId), 'start'],
+    queryFn: () => easApi.usage(organization.Id, data.AppId, true),
+    staleTime: 0,
+  })
+  const over = usage.data?.OverLimit.includes(platform) ?? false
+  const blocked = over && (usage.data?.BlockPaidBuilds ?? false)
+  const uncertain = usage.isError || (usage.data?.BlockPaidBuilds === true && usage.data.Uncertain.includes(platform))
+  const preflight = usePreflight(data.AppId, platform, chosen, gitRef)
+  const failing = preflight.data?.Blocking ?? false
 
   const start = useMutation({
     mutationFn: () =>
@@ -167,6 +201,8 @@ function StartDialog({ data, onClose }: { data: EasAppDto; onClose: () => void }
         GitRef: gitRef.trim(),
         Chain: chain,
         Confirm: typed,
+        AcknowledgeUnknownUsage: uncertain && acknowledged,
+        IgnorePreflightErrors: failing && ignored,
       }),
     meta: { silentError: true },
     onSuccess: () => {
@@ -174,7 +210,12 @@ function StartDialog({ data, onClose }: { data: EasAppDto; onClose: () => void }
       void queryClient.invalidateQueries({ queryKey: easKeys.all })
       onClose()
     },
-    onError: (failure) => setError(apiErrorMessage(failure, base.common.error)),
+    onError: (failure) => {
+      setError(apiErrorMessage(failure, base.common.error))
+      // A refusal may rest on newer numbers than the dialog shows.
+      void queryClient.invalidateQueries({ queryKey: easKeys.usage(organization.Id, data.AppId) })
+      void queryClient.invalidateQueries({ queryKey: easKeys.preflight(organization.Id, data.AppId, chosen.trim(), gitRef.trim()) })
+    },
   })
 
   const submit = (event: FormEvent) => {
@@ -191,6 +232,10 @@ function StartDialog({ data, onClose }: { data: EasAppDto; onClose: () => void }
       setError(t.start.confirmMismatch)
       return
     }
+    if ((uncertain && !acknowledged) || (failing && !ignored)) {
+      setError(t.start.fixFirst)
+      return
+    }
     setError(null)
     start.mutate()
   }
@@ -205,7 +250,7 @@ function StartDialog({ data, onClose }: { data: EasAppDto; onClose: () => void }
           <Button variant="ghost" onClick={onClose}>
             {base.common.cancel}
           </Button>
-          <Button type="submit" form="eas-start-form" variant="primary" loading={start.isPending}>
+          <Button type="submit" form="eas-start-form" variant="primary" loading={start.isPending} disabled={blocked}>
             <Hammer aria-hidden />
             {t.start.submit}
           </Button>
@@ -219,11 +264,23 @@ function StartDialog({ data, onClose }: { data: EasAppDto; onClose: () => void }
             aria-label={t.start.platform}
             value={platform}
             options={PLATFORMS.map((value) => ({ value, label: platformLabel(value, t) }))}
-            onChange={setPlatform}
+            onChange={(value) => {
+              setPlatform(value)
+              setAcknowledged(false)
+              setIgnored(false)
+            }}
           />
         </Field>
         <Field label={t.start.profile} hint={profiles.data?.FromRepository ? t.start.profileHint : t.start.profileDefaults}>
-          <Input value={chosen} list="eas-profiles" autoComplete="off" onChange={(event) => setProfile(event.target.value)} />
+          <Input
+            value={chosen}
+            list="eas-profiles"
+            autoComplete="off"
+            onChange={(event) => {
+              setProfile(event.target.value)
+              setIgnored(false)
+            }}
+          />
         </Field>
         <datalist id="eas-profiles">
           {(profiles.data?.Profiles ?? []).map((name) => (
@@ -231,10 +288,41 @@ function StartDialog({ data, onClose }: { data: EasAppDto; onClose: () => void }
           ))}
         </datalist>
         <Field label={t.start.gitRef}>
-          <Input value={gitRef} mono autoComplete="off" onChange={(event) => setGitRef(event.target.value)} />
+          <Input
+            value={gitRef}
+            mono
+            autoComplete="off"
+            onChange={(event) => {
+              setGitRef(event.target.value)
+              setIgnored(false)
+            }}
+          />
         </Field>
         <ChainFields value={chain} onChange={setChain} />
-        <p className="text-fg3">{t.start.quota}</p>
+        {usage.data ? <UsageSummary usage={usage.data} /> : <p className="text-fg3">{usage.isError ? t.usage.unread : t.start.quota}</p>}
+        {blocked ? (
+          <Callout tone="danger" title={t.usage.blocked}>
+            {t.usage.blockedHint}
+          </Callout>
+        ) : over ? (
+          <Callout tone="warning">{t.usage.paid}</Callout>
+        ) : null}
+        {uncertain ? (
+          <Callout tone="warning" title={t.usage.uncertain}>
+            <Checkbox checked={acknowledged} onChange={setAcknowledged}>
+              {t.usage.acknowledge}
+            </Checkbox>
+          </Callout>
+        ) : null}
+        {preflight.data ? <PreflightSummary preflight={preflight.data} /> : null}
+        {preflight.needed && !preflight.data ? (
+          <p className="text-fg3">{preflight.failed ? t.preflight.failed : t.preflight.checking}</p>
+        ) : null}
+        {failing ? (
+          <Checkbox checked={ignored} onChange={setIgnored}>
+            {t.preflight.ignore}
+          </Checkbox>
+        ) : null}
         <Field label={interpolate(t.start.confirm, { text: expected })}>
           <Input value={typed} autoComplete="off" onChange={(event) => setTyped(event.target.value)} />
         </Field>
@@ -397,6 +485,13 @@ export function EasTab({ appId }: { appId: number }) {
         : false,
   })
 
+  const linked = !!app.data?.Link && app.data.Connected
+  const usage = useQuery({
+    queryKey: easKeys.usage(organization.Id, appId),
+    queryFn: () => easApi.usage(organization.Id, appId),
+    enabled: linked,
+  })
+
   const sync = useMutation({
     mutationFn: () => easApi.sync(organization.Id, appId),
     meta: { silentError: true },
@@ -450,6 +545,8 @@ export function EasTab({ appId }: { appId: number }) {
           ) : null}
           {data.Link?.SyncError ? <Callout tone="danger">{data.Link.SyncError}</Callout> : null}
           {data.Link && !canRelease ? <p className="text-fg3">{t.start.needsPermission}</p> : null}
+          {usage.data ? <UsageSummary usage={usage.data} /> : null}
+          {usage.isError ? <p className="text-fg3">{t.usage.unread}</p> : null}
           {data.Link ? <ChainDefaults key={JSON.stringify(data.Link.Chain)} data={data} canEdit={canEdit} /> : null}
         </div>
       </article>

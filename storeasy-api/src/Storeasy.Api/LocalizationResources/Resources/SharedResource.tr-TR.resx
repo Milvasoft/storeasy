@@ -2788,6 +2788,9 @@ Maksimum dosya boyutu:
   <data name="Notification.Rejection" xml:space="preserve">
     <value>{0} {1} reddedildi ({2}). Red kaydı açıldı; Resolution Center metnini kayda yapıştır.</value>
   </data>
+  <data name="Notification.PlayRejection" xml:space="preserve">
+    <value>{0} {1} Google Play tarafından onaylanmadı. Red kaydı açıldı; API gerekçe vermediği için Play Console'daki ya da Google'ın e-postasındaki metni kayda yapıştır.</value>
+  </data>
   <data name="Notification.VersionState" xml:space="preserve">
     <value>{0} {1}: {2} -&gt; {3}.</value>
   </data>
@@ -2843,13 +2846,19 @@ Maksimum dosya boyutu:
     <value>Microsoft aynı anda tek aktif gönderime izin veriyor ve sürmekte olan bir gönderim var.</value>
   </data>
   <data name="MsSubmissionModifiedOutsideApi" xml:space="preserve">
-    <value>Bu gönderim Partner Center'da değiştirildi; API onu artık değiştiremez ve gönderemez. Silip yenisini oluştur.</value>
+    <value>Bu gönderim Partner Center'da değiştirildi; API onu artık değiştiremez ve gönderemez. "Taslağı yeniden oluştur" değişikliği onu siler ve içeriğiyle birlikte yeniden oluşturur.</value>
   </data>
   <data name="MsSubmissionNotOurs" xml:space="preserve">
-    <value>Bekleyen gönderim Partner Center'da oluşturuldu. Önce orada tamamla ya da sil.</value>
+    <value>Bekleyen gönderim Partner Center'da oluşturuldu. Orada tamamla ya da sil; içeriğiyle burada devam etmek için "Taslağı yeniden oluştur" değişikliğini planla.</value>
   </data>
   <data name="MsNoPendingSubmission" xml:space="preserve">
-    <value>Gönderilecek bekleyen bir gönderim yok.</value>
+    <value>Bekleyen bir gönderim yok.</value>
+  </data>
+  <data name="MsSavedDraftNotFound" xml:space="preserve">
+    <value>Kaydedilmiş taslak bulunamadı.</value>
+  </data>
+  <data name="MsNoPackageLeft" xml:space="preserve">
+    <value>Yeni taslakta gönderilecek paket kalmıyor. En az bir paketi tut ya da storeasy'ye yükle.</value>
   </data>
   <data name="MsPlanStale" xml:space="preserve">
     <value>Plan hazırlandıktan sonra mağazadaki içerik değişti. Planı yeniden hazırla.</value>
@@ -2926,6 +2935,21 @@ Maksimum dosya boyutu:
   <data name="Ms.Warn.InstallerUnchecked" xml:space="preserve">
     <value>Yükleyicinin Authenticode imzası, uygulama işi hiçbir şey yazmadan önce kontrol edilir.</value>
   </data>
+  <data name="Ms.Warn.PackageMissing" xml:space="preserve">
+    <value>storeasy {0} paketinin dosyasını bulamadı; yeni taslakta olmayacak. Taslak silinince Partner Center'daki kopyası da silinir.</value>
+  </data>
+  <data name="Ms.Warn.ImageMissing" xml:space="preserve">
+    <value>storeasy {0} görselinin dosyasını bulamadı; yeni taslakta olmayacak.</value>
+  </data>
+  <data name="Ms.Warn.PriceNotCarried" xml:space="preserve">
+    <value>Fiyat yeni taslağa taşınamıyor (Pricing Version 2); yayımdaki fiyat kalır. Partner Center'da ayarla.</value>
+  </data>
+  <data name="Ms.Warn.FromSavedDraft" xml:space="preserve">
+    <value>İçerik, bekleyen taslaktan değil {0} numaralı kaydedilmiş taslaktan alınır.</value>
+  </data>
+  <data name="Ms.Warn.SavedDraftWaiting" xml:space="preserve">
+    <value>Yarım kalmış bir yeniden oluşturmanın içeriği {0} numarasıyla kayıtlı ve bu planda kullanılmıyor.</value>
+  </data>
   <data name="Ms.Step.ReserveName" xml:space="preserve">
     <value>Uygulama adını Partner Center'da ayır (API uygulama oluşturamaz)</value>
   </data>
@@ -2945,7 +2969,7 @@ Maksimum dosya boyutu:
     <value>Uygulama zorunlu güncelleme kullandığı sürece gönderimleri Partner Center'da yönet</value>
   </data>
   <data name="Ms.Step.ManualEdit" xml:space="preserve">
-    <value>Partner Center'da değiştirilen gönderimi sil ve yenisini oluştur</value>
+    <value>Partner Center'da değiştirilen gönderimi içeriğiyle birlikte yeniden oluştur</value>
   </data>
   <data name="Ms.Step.FlightGroups" xml:space="preserve">
     <value>Uçuş gruplarını oluştur ve uçuş sıralarını Partner Center'da değiştir</value>
@@ -2961,6 +2985,9 @@ Maksimum dosya boyutu:
   </data>
   <data name="Global.MsSubmission" xml:space="preserve">
     <value>Microsoft Store gönderimi</value>
+  </data>
+  <data name="Global.MsSavedDraft" xml:space="preserve">
+    <value>Kaydedilmiş taslak</value>
   </data>
   <data name="Global.MsFlight" xml:space="preserve">
     <value>Paket uçuşu</value>
@@ -3181,6 +3208,24 @@ Maksimum dosya boyutu:
   <data name="MsPublishMode" xml:space="preserve">
     <value>Yayımlama biçimi</value>
   </data>
+  <data name="MsSavedDraftState.Saved" xml:space="preserve">
+    <value>Kaydedildi</value>
+  </data>
+  <data name="MsSavedDraftState.Deleted" xml:space="preserve">
+    <value>Eski taslak silindi</value>
+  </data>
+  <data name="MsSavedDraftState.Created" xml:space="preserve">
+    <value>Yeni taslak oluşturuldu</value>
+  </data>
+  <data name="MsSavedDraftState.Updated" xml:space="preserve">
+    <value>İçerik yazıldı</value>
+  </data>
+  <data name="MsSavedDraftState.Completed" xml:space="preserve">
+    <value>Tamamlandı</value>
+  </data>
+  <data name="MsSavedDraftState" xml:space="preserve">
+    <value>Kaydedilmiş taslak durumu</value>
+  </data>
   <data name="MsRolloutAction.SetPercentage" xml:space="preserve">
     <value>Yüzdeyi ayarla</value>
   </data>
@@ -3276,6 +3321,9 @@ Maksimum dosya boyutu:
   </data>
   <data name="MsChangeKind.DiscardSubmission" xml:space="preserve">
     <value>Taslak gönderimi silme</value>
+  </data>
+  <data name="MsChangeKind.RecreateDraft" xml:space="preserve">
+    <value>Taslağı yeniden oluşturma</value>
   </data>
   <data name="MsChangeKind" xml:space="preserve">
     <value>Microsoft Store değişikliği</value>
@@ -3706,6 +3754,15 @@ Maksimum dosya boyutu:
   <data name="ArtifactNotHeld" xml:space="preserve">
     <value>Yalnız bekletilen bir paket elle teslim edilebilir.</value>
   </data>
+  <data name="ArtifactNotRedeliverable" xml:space="preserve">
+    <value>Yalnız teslim edilmiş, başarısız olmuş ya da bekletilen bir paket yeniden teslim edilebilir.</value>
+  </data>
+  <data name="ArtifactPackageGone" xml:space="preserve">
+    <value>Saklanan paket temizlendiği için yeniden teslim edilemiyor. Paketi yeniden yükle.</value>
+  </data>
+  <data name="ArtifactDeliveryInProgress" xml:space="preserve">
+    <value>Aynı paket başka bir oturumda teslim ediliyor. Bitmesini bekle.</value>
+  </data>
   <data name="ArtifactTooLarge" xml:space="preserve">
     <value>Dosya organizasyon sınırından büyük ({0} bayt).</value>
   </data>
@@ -4056,6 +4113,9 @@ Maksimum dosya boyutu:
   </data>
   <data name="AuditAction.ArtifactDeleted" xml:space="preserve">
     <value>Paket silindi</value>
+  </data>
+  <data name="AuditAction.ArtifactRedelivered" xml:space="preserve">
+    <value>Paket yeniden teslim edildi</value>
   </data>
   <data name="AuditAction.IntakeSettingsUpdated" xml:space="preserve">
     <value>Paket alma ayarları güncellendi</value>
@@ -6205,6 +6265,159 @@ Maksimum dosya boyutu:
   <data name="EasSubmissionNotFound" xml:space="preserve">
     <value>EAS gönderimi bulunamadı.</value>
   </data>
+  <data name="EasUsageNoLimit" xml:space="preserve">
+    <value>Expo bu hesap için bir derleme sınırı bildirmiyor: plan sınırsız ya da her derleme ücretli.</value>
+  </data>
+  <data name="EasBuildWouldBePaid" xml:space="preserve">
+    <value>Plana dahil EAS derlemeleri doldu ({0}): Expo bu derlemeyi ücretlendirir, ücretsiz planda ise reddeder. {1} tarihinde yenilenir. Bağlantıları yönetenler ücretli derlemelere izin verebilir.</value>
+  </data>
+  <data name="EasUsageUnknownNotAcknowledged" xml:space="preserve">
+    <value>Bu derlemenin ücretli olup olmayacağı belli değil ({0}). Başlatmak için ücretli olabileceğini kabul edin.</value>
+  </data>
+  <data name="EasPreflightBlocked" xml:space="preserve">
+    <value>iOS derlemesi başarısız olur: {0} Düzeltin veya yine de başlatmayı seçin.</value>
+  </data>
+  <data name="EasPreflight.CapabilityMissing" xml:space="preserve">
+    <value>{0} App ID'sinde şu yetenekler açık değil: {1}.</value>
+  </data>
+  <data name="EasPreflight.CapabilityFix" xml:space="preserve">
+    <value>developer.apple.com üzerinde Identifiers bölümünü açın, {0} kaydını seçin, yeteneği açıp kaydedin. Sonra "eas credentials --platform ios" komutunu çalıştırın ve EAS'ın yeni bir provisioning profile oluşturmasını sağlayın.</value>
+  </data>
+  <data name="EasPreflight.EntitlementNotInProfile" xml:space="preserve">
+    <value>{0} için expo.dev'de duran provisioning profile şunlara izin vermiyor: {1}.</value>
+  </data>
+  <data name="EasPreflight.ProfileFix" xml:space="preserve">
+    <value>Projede "eas credentials --platform ios" komutunu çalıştırın, Apple hesabınızla giriş yapın ve EAS'ın {0} için yeni bir provisioning profile oluşturmasını sağlayın.</value>
+  </data>
+  <data name="EasPreflight.ProfileExpired" xml:space="preserve">
+    <value>{0} için kullanılan provisioning profile'ın süresi {1} tarihinde doldu.</value>
+  </data>
+  <data name="EasPreflight.ProfileExpiresSoon" xml:space="preserve">
+    <value>{0} için kullanılan provisioning profile'ın süresi {1} tarihinde doluyor.</value>
+  </data>
+  <data name="EasPreflight.ProfileInvalid" xml:space="preserve">
+    <value>{0} için kullanılan provisioning profile artık geçerli değil. Bunun nedeni genellikle App ID'nin veya sertifikanın değişmesidir.</value>
+  </data>
+  <data name="EasPreflight.ProfileNotAtApple" xml:space="preserve">
+    <value>App Store Connect, EAS'ın {0} için tuttuğu provisioning profile'ı listelemiyor. Silinmiş veya başka bir takıma ait olabilir.</value>
+  </data>
+  <data name="EasPreflight.CertificateExpired" xml:space="preserve">
+    <value>{0} için kullanılan dağıtım sertifikasının süresi {1} tarihinde doldu.</value>
+  </data>
+  <data name="EasPreflight.CertificateExpiresSoon" xml:space="preserve">
+    <value>{0} için kullanılan dağıtım sertifikasının süresi {1} tarihinde doluyor.</value>
+  </data>
+  <data name="EasPreflight.CertificateFix" xml:space="preserve">
+    <value>Projede "eas credentials --platform ios" komutunu çalıştırın, yeni bir dağıtım sertifikası ve onunla {0} için bir provisioning profile oluşturun.</value>
+  </data>
+  <data name="EasPreflight.CredentialsMissing" xml:space="preserve">
+    <value>expo.dev'de {0} ve bu derleme türü için sertifika ve provisioning profile yok.</value>
+  </data>
+  <data name="EasPreflight.CredentialsFix" xml:space="preserve">
+    <value>Projede "eas credentials --platform ios" komutunu bu derleme profiliyle çalıştırın ve {0} için imzalamayı kurun.</value>
+  </data>
+  <data name="EasPreflight.CredentialsUnreadable" xml:space="preserve">
+    <value>Expo projenin imza dosyalarını göstermedi: {1}</value>
+  </data>
+  <data name="EasPreflight.CredentialsUnreadableFix" xml:space="preserve">
+    <value>Expo token'ının rolünün projenin kimlik bilgilerini görebildiğini kontrol edin.</value>
+  </data>
+  <data name="EasPreflight.LocalCredentials" xml:space="preserve">
+    <value>Derleme profili depodaki dosyalarla imzalıyor (credentialsSource local); storeasy bunları okumaz.</value>
+  </data>
+  <data name="EasPreflight.LocalCredentialsFix" xml:space="preserve">
+    <value>Depodaki sertifikayı ve provisioning profile'ı kendiniz kontrol edin.</value>
+  </data>
+  <data name="EasPreflight.AppIdNotFound" xml:space="preserve">
+    <value>Bağlı App Store Connect hesabında {0} App ID'si yok.</value>
+  </data>
+  <data name="EasPreflight.AppIdFix" xml:space="preserve">
+    <value>Bundle id'yi ve takımı kontrol edin. Yeni {0} App ID'si developer.apple.com üzerinde Identifiers bölümünde kaydedilir.</value>
+  </data>
+  <data name="EasPreflight.BundleIdDiffers" xml:space="preserve">
+    <value>Uygulama yapılandırması {0} üretiyor, storeasy'deki App Store kaydı ise {1}.</value>
+  </data>
+  <data name="EasPreflight.BundleIdDiffersFix" xml:space="preserve">
+    <value>ios.bundleIdentifier değerini düzeltin veya doğru mağaza kaydını bağlayın.</value>
+  </data>
+  <data name="EasPreflight.AppleNotConnected" xml:space="preserve">
+    <value>Uygulamanın çalışan bağlantısı olan bir App Store kaydı yok, bu yüzden yetenekleri kontrol edilmedi.</value>
+  </data>
+  <data name="EasPreflight.AppleNotConnectedFix" xml:space="preserve">
+    <value>App Store Connect'i bağlayın ve uygulamanın App Store kaydını eşleştirin.</value>
+  </data>
+  <data name="EasPreflight.AppleUnreadable" xml:space="preserve">
+    <value>App Store Connect {0} App ID'sini göstermedi: {1}</value>
+  </data>
+  <data name="EasPreflight.AppleUnreadableFix" xml:space="preserve">
+    <value>App Store Connect API anahtarının rolünün sertifika, tanımlayıcı ve profillere erişebildiğini kontrol edin.</value>
+  </data>
+  <data name="EasPreflight.NoRepository" xml:space="preserve">
+    <value>Uygulama yapılandırması okunamadı, bu yüzden gereken yetenekler belirlenemedi.</value>
+  </data>
+  <data name="EasPreflight.NoRepositoryFix" xml:space="preserve">
+    <value>GitHub deposunu expo.dev üzerinde bağlayın ve Paket kayıtları bölümüne okuma yetkili bir GitHub token'ı ekleyin.</value>
+  </data>
+  <data name="EasPreflight.RepositoryUnreadable" xml:space="preserve">
+    <value>GitHub uygulama yapılandırmasını vermedi, bu yüzden gereken yetenekler belirlenemedi: {1}</value>
+  </data>
+  <data name="EasPreflight.ProfileUnknown" xml:space="preserve">
+    <value>{1} derleme profili eas.json'da bulunamadı, App Store derlemesi varsayıldı.</value>
+  </data>
+  <data name="EasPreflight.ProfileUnknownFix" xml:space="preserve">
+    <value>Profil adını, git referansını ve eas.json'ın deponun kökünde olduğunu kontrol edin.</value>
+  </data>
+  <data name="EasPreflight.ConfigNative" xml:space="preserve">
+    <value>Depoda native ios projesi var, bu yüzden gereken yetenekler belirlenemedi.</value>
+  </data>
+  <data name="EasPreflight.ConfigDynamic" xml:space="preserve">
+    <value>Uygulama yapılandırması kod ({1}) ve storeasy onu çalıştırmaz, bu yüzden gereken yetenekler belirlenemedi.</value>
+  </data>
+  <data name="EasPreflight.ConfigMissing" xml:space="preserve">
+    <value>Deponun kökünde okunabilir bir app.json bulunamadı, bu yüzden gereken yetenekler belirlenemedi.</value>
+  </data>
+  <data name="EasPreflight.EntitlementsFix" xml:space="preserve">
+    <value>Uygulamanın kullandığı entitlement'ları App ID'de açık olan yeteneklerle kendiniz karşılaştırın.</value>
+  </data>
+  <data name="Global.EasSetting" xml:space="preserve">
+    <value>EAS derleme ayarları</value>
+  </data>
+  <data name="EasUsageState" xml:space="preserve">
+    <value>EAS derleme kullanımı</value>
+  </data>
+  <data name="EasUsageState.Unknown" xml:space="preserve">
+    <value>Bilinmiyor</value>
+  </data>
+  <data name="EasUsageState.Available" xml:space="preserve">
+    <value>Kullanılabilir</value>
+  </data>
+  <data name="EasUsageState.AlmostUsedUp" xml:space="preserve">
+    <value>Dolmak üzere</value>
+  </data>
+  <data name="EasUsageState.UsedUp" xml:space="preserve">
+    <value>Doldu</value>
+  </data>
+  <data name="EasUsageUnit" xml:space="preserve">
+    <value>Kullanım birimi</value>
+  </data>
+  <data name="EasUsageUnit.Builds" xml:space="preserve">
+    <value>Derleme</value>
+  </data>
+  <data name="EasUsageUnit.CreditCents" xml:space="preserve">
+    <value>Kredi (ABD senti)</value>
+  </data>
+  <data name="EasFixPlace" xml:space="preserve">
+    <value>Düzeltilecek yer</value>
+  </data>
+  <data name="EasFixPlace.Storeasy" xml:space="preserve">
+    <value>storeasy veya depo</value>
+  </data>
+  <data name="EasFixPlace.Expo" xml:space="preserve">
+    <value>expo.dev</value>
+  </data>
+  <data name="EasFixPlace.Apple" xml:space="preserve">
+    <value>developer.apple.com</value>
+  </data>
   <data name="Global.EasSubmission" xml:space="preserve">
     <value>EAS gönderimi</value>
   </data>
@@ -6265,6 +6478,9 @@ Maksimum dosya boyutu:
   <data name="AuditAction.EasChainSaved" xml:space="preserve">
     <value>EAS varsayılanları kaydedildi</value>
   </data>
+  <data name="AuditAction.EasSettingsSaved" xml:space="preserve">
+    <value>EAS derleme ayarları kaydedildi</value>
+  </data>
   <data name="RevenueCatKeyInvalid" xml:space="preserve">
     <value>RevenueCat gizli API anahtarının (v2) kendisini yapıştırın (boşluksuz, en çok 500 karakter).</value>
   </data>
@@ -6276,6 +6492,21 @@ Maksimum dosya boyutu:
   </data>
   <data name="RevenueCatConnectionMissing" xml:space="preserve">
     <value>Önce bir RevenueCat anahtarı ekleyin.</value>
+  </data>
+  <data name="RevenueCatConnectionNotFound" xml:space="preserve">
+    <value>RevenueCat bağlantısı bulunamadı.</value>
+  </data>
+  <data name="RevenueCatConnectionRequired" xml:space="preserve">
+    <value>Birden fazla RevenueCat anahtarı var. Hangisinin kaldırılacağını seçin.</value>
+  </data>
+  <data name="RevenueCatNameInvalid" xml:space="preserve">
+    <value>RevenueCat bağlantısının adı en çok 100 karakter olabilir.</value>
+  </data>
+  <data name="RevenueCatNameTaken" xml:space="preserve">
+    <value>Bu adla bir RevenueCat bağlantısı zaten var.</value>
+  </data>
+  <data name="RevenueCatKeyExists" xml:space="preserve">
+    <value>Bu RevenueCat anahtarı zaten kayıtlı.</value>
   </data>
   <data name="RevenueCatProjectNotFound" xml:space="preserve">
     <value>RevenueCat projesi bu anahtarla bulunamadı.</value>
@@ -6333,6 +6564,12 @@ Maksimum dosya boyutu:
   </data>
   <data name="Global.RevenueDay" xml:space="preserve">
     <value>Gelir günü</value>
+  </data>
+  <data name="Global.RevenueSubscriptionDay" xml:space="preserve">
+    <value>Günlük abonelik sayıları</value>
+  </data>
+  <data name="Global.RevenueSubscriptionEvent" xml:space="preserve">
+    <value>Günlük abonelik olayları</value>
   </data>
   <data name="Global.ExchangeRate" xml:space="preserve">
     <value>Döviz kuru</value>

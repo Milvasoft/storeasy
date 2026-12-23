@@ -58,6 +58,71 @@ public class RejectionsControllerTests(StoreasyApiFactory factory) : Integration
         history.Data.RejectionCount.Should().Be(1);
     }
 
+    private async Task<StoreJobStatus> SyncPlayAsync(EventOrg org)
+    {
+        var jobIds = await _factory.EnqueueAsync(new StoreJobRequest(org.OrganizationId, StoreJobKind.SyncVersionStates, new SyncVersionStatesPayload(org.GoogleConnectionId), StoreKind.Google));
+
+        return (await _factory.WaitForJobAsync(jobIds[0])).Status;
+    }
+
+    private async Task<List<RejectionCaseListDto>> CasesAsync(EventOrg org, int appId)
+        => (await org.Owner.Client.PatchListAsync<RejectionCaseListDto>("rejections", new { organizationId = org.OrganizationId, appId, pageNumber = 1, rowCount = 10 })).Body.Data;
+
+    [Fact]
+    public async Task PlaySync_ShouldOpenACasePerRejectedTrackAndCloseItOnlyFromTheSameTrack()
+    {
+        // Arrange
+        var org = await _factory.NewOrgAsync();
+        var (appId, storeAppId, package) = await _factory.AddAppAsync(org, StoreKind.Google);
+        var live = new PlayTrackReleases("production", [new PlayReleaseRecord("2.4.0", ["61"], "PUBLISHED")]);
+        _factory.StoreEvents.PlayReleases[package] = [live, new PlayTrackReleases("tv:production", [new PlayReleaseRecord("2.4.0", ["60"], "NOT_APPROVED")])];
+
+        // Act
+        var first = await SyncPlayAsync(org);
+        await SyncPlayAsync(org);
+        var opened = await CasesAsync(org, appId);
+        var audited = await _factory.DbAsync(db => db.StoreAuditLogs.CountAsync(a => a.OrganizationId == org.OrganizationId && a.Action == AuditAction.RejectionOpened));
+
+        _factory.StoreEvents.PlayReleases[package] = [live, new PlayTrackReleases("tv:production", [new PlayReleaseRecord("2.4.1", ["62"], "IN_REVIEW")])];
+        await SyncPlayAsync(org);
+
+        var (_, closed) = await org.Owner.Client.GetAsync<RejectionCaseDto>($"rejections/case?organizationId={org.OrganizationId}&caseId={opened.Single().Id}");
+        var states = await _factory.DbAsync(db => db.AppVersionStates.Where(s => s.StoreAppId == storeAppId).ToDictionaryAsync(s => s.ExternalVersionId, s => s.State));
+        var steps = await _factory.DbAsync(db => db.AssistedSteps.CountAsync(s => s.OrganizationId == org.OrganizationId));
+
+        // Assert
+        first.Should().Be(StoreJobStatus.Succeeded);
+        opened.Should().ContainSingle("the live phone release does not close the TV case, and a second sync does not open another")
+              .Which.Should().Match<RejectionCaseListDto>(c => c.Track == "tv:production" && c.VersionString == "2.4.0" && c.BuildNumber == "60" && c.State == RejectionState.Open);
+        audited.Should().Be(1);
+        closed.Data.State.Should().Be(RejectionState.Closed);
+        closed.Data.ClosedVia.Should().Be(RejectionCloseReason.Submission);
+        closed.Data.ResolutionCenterUrl.Should().StartWith("https://play.google.com/console");
+        states.Should().BeEquivalentTo(new Dictionary<string, string> { ["production/61"] = "PUBLISHED", ["tv:production/60"] = "SUPERSEDED", ["tv:production/62"] = "IN_REVIEW" });
+        steps.Should().Be(0, "a Play rejection has no Resolution Center reply");
+    }
+
+    [Fact]
+    public async Task PlaySync_ShouldSkipARefusedAppAndStillReadTheOthers()
+    {
+        // Arrange
+        var org = await _factory.NewOrgAsync();
+        var (_, _, refused) = await _factory.AddAppAsync(org, StoreKind.Google, "Refused");
+        var (_, _, missing) = await _factory.AddAppAsync(org, StoreKind.Google, "Missing");
+        var (appId, _, package) = await _factory.AddAppAsync(org, StoreKind.Google, "Rejected");
+        _factory.StoreEvents.PlayReleaseFailures[refused] = new StoreCallException("403: The caller does not have permission", 403, false);
+        _factory.StoreEvents.PlayReleaseFailures[missing] = new StoreCallException("404: Package not found", 404, false);
+        _factory.StoreEvents.PlayReleases[package] = [new PlayTrackReleases("alpha", [new PlayReleaseRecord(null, ["7", "8"], "NOT_APPROVED")])];
+
+        // Act
+        var status = await SyncPlayAsync(org);
+        var cases = await CasesAsync(org, appId);
+
+        // Assert
+        status.Should().Be(StoreJobStatus.Succeeded);
+        cases.Should().ContainSingle().Which.Should().Match<RejectionCaseListDto>(c => c.Track == "alpha" && c.BuildNumber == "7, 8");
+    }
+
     [Fact]
     public async Task Case_ShouldParseGuidelinesKeepTheDraftAndOnlyMarkFittingRepliesSent()
     {

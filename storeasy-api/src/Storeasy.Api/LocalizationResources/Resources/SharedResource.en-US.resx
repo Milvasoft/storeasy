@@ -2788,6 +2788,9 @@ Maximum file size:
   <data name="Notification.Rejection" xml:space="preserve">
     <value>{0} {1} was rejected ({2}). A rejection case was opened; paste the Resolution Center text into it.</value>
   </data>
+  <data name="Notification.PlayRejection" xml:space="preserve">
+    <value>{0} {1} was not approved by Google Play. A rejection case was opened; the API gives no reason, so paste the text from the Play Console or Google's e-mail into it.</value>
+  </data>
   <data name="Notification.VersionState" xml:space="preserve">
     <value>{0} {1}: {2} -&gt; {3}.</value>
   </data>
@@ -2843,13 +2846,19 @@ Maximum file size:
     <value>Microsoft allows one active submission at a time and another one is in progress.</value>
   </data>
   <data name="MsSubmissionModifiedOutsideApi" xml:space="preserve">
-    <value>This submission was changed in Partner Center, so the API cannot change or commit it anymore. Delete it and create a new one.</value>
+    <value>This submission was changed in Partner Center, so the API cannot change or commit it anymore. The "Recreate draft" change deletes it and creates it again with its content.</value>
   </data>
   <data name="MsSubmissionNotOurs" xml:space="preserve">
-    <value>The pending submission was created in Partner Center. Finish or delete it there first.</value>
+    <value>The pending submission was created in Partner Center. Finish or delete it there, or plan the "Recreate draft" change to go on here with its content.</value>
   </data>
   <data name="MsNoPendingSubmission" xml:space="preserve">
-    <value>There is no pending submission to send.</value>
+    <value>There is no pending submission.</value>
+  </data>
+  <data name="MsSavedDraftNotFound" xml:space="preserve">
+    <value>Saved draft not found.</value>
+  </data>
+  <data name="MsNoPackageLeft" xml:space="preserve">
+    <value>The new draft would have no package left to ship. Keep at least one package or upload it to storeasy.</value>
   </data>
   <data name="MsPlanStale" xml:space="preserve">
     <value>The store content changed after the plan was made. Plan again.</value>
@@ -2926,6 +2935,21 @@ Maximum file size:
   <data name="Ms.Warn.InstallerUnchecked" xml:space="preserve">
     <value>The installer's Authenticode signature is checked by the apply job before anything is written.</value>
   </data>
+  <data name="Ms.Warn.PackageMissing" xml:space="preserve">
+    <value>storeasy does not have the file of package {0}, so the new draft will not contain it. Partner Center's copy is deleted with the draft.</value>
+  </data>
+  <data name="Ms.Warn.ImageMissing" xml:space="preserve">
+    <value>storeasy does not have the file of image {0}, so the new draft will not contain it.</value>
+  </data>
+  <data name="Ms.Warn.PriceNotCarried" xml:space="preserve">
+    <value>The price cannot be taken over (Pricing Version 2); the published price stays. Set it in Partner Center.</value>
+  </data>
+  <data name="Ms.Warn.FromSavedDraft" xml:space="preserve">
+    <value>The content comes from saved draft {0}, not from the pending draft.</value>
+  </data>
+  <data name="Ms.Warn.SavedDraftWaiting" xml:space="preserve">
+    <value>The content of an unfinished re-creation is kept as saved draft {0} and is not used by this plan.</value>
+  </data>
   <data name="Ms.Step.ReserveName" xml:space="preserve">
     <value>Reserve the app name in Partner Center (the API cannot create apps)</value>
   </data>
@@ -2945,7 +2969,7 @@ Maximum file size:
     <value>Manage submissions in Partner Center while the app uses mandatory updates</value>
   </data>
   <data name="Ms.Step.ManualEdit" xml:space="preserve">
-    <value>Delete the submission changed in Partner Center and create a new one</value>
+    <value>Create the submission changed in Partner Center again with its content</value>
   </data>
   <data name="Ms.Step.FlightGroups" xml:space="preserve">
     <value>Create flight groups and change flight ranks in Partner Center</value>
@@ -2961,6 +2985,9 @@ Maximum file size:
   </data>
   <data name="Global.MsSubmission" xml:space="preserve">
     <value>Microsoft Store submission</value>
+  </data>
+  <data name="Global.MsSavedDraft" xml:space="preserve">
+    <value>Saved draft</value>
   </data>
   <data name="Global.MsFlight" xml:space="preserve">
     <value>Package flight</value>
@@ -3181,6 +3208,24 @@ Maximum file size:
   <data name="MsPublishMode" xml:space="preserve">
     <value>Publish mode</value>
   </data>
+  <data name="MsSavedDraftState.Saved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="MsSavedDraftState.Deleted" xml:space="preserve">
+    <value>Old draft deleted</value>
+  </data>
+  <data name="MsSavedDraftState.Created" xml:space="preserve">
+    <value>New draft created</value>
+  </data>
+  <data name="MsSavedDraftState.Updated" xml:space="preserve">
+    <value>Content written</value>
+  </data>
+  <data name="MsSavedDraftState.Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="MsSavedDraftState" xml:space="preserve">
+    <value>Saved draft state</value>
+  </data>
   <data name="MsRolloutAction.SetPercentage" xml:space="preserve">
     <value>Set percentage</value>
   </data>
@@ -3276,6 +3321,9 @@ Maximum file size:
   </data>
   <data name="MsChangeKind.DiscardSubmission" xml:space="preserve">
     <value>Discard draft submission</value>
+  </data>
+  <data name="MsChangeKind.RecreateDraft" xml:space="preserve">
+    <value>Re-create the draft</value>
   </data>
   <data name="MsChangeKind" xml:space="preserve">
     <value>Microsoft Store change</value>
@@ -3706,6 +3754,15 @@ Maximum file size:
   <data name="ArtifactNotHeld" xml:space="preserve">
     <value>Only a held package can be delivered by hand.</value>
   </data>
+  <data name="ArtifactNotRedeliverable" xml:space="preserve">
+    <value>Only a delivered, failed or held package can be delivered again.</value>
+  </data>
+  <data name="ArtifactPackageGone" xml:space="preserve">
+    <value>The stored package was cleaned up, so it cannot be delivered again. Upload it again.</value>
+  </data>
+  <data name="ArtifactDeliveryInProgress" xml:space="preserve">
+    <value>The same package is being delivered in another session. Wait for it to finish.</value>
+  </data>
   <data name="ArtifactTooLarge" xml:space="preserve">
     <value>The file is larger than the organization limit ({0} bytes).</value>
   </data>
@@ -4056,6 +4113,9 @@ Maximum file size:
   </data>
   <data name="AuditAction.ArtifactDeleted" xml:space="preserve">
     <value>Package deleted</value>
+  </data>
+  <data name="AuditAction.ArtifactRedelivered" xml:space="preserve">
+    <value>Package redelivered</value>
   </data>
   <data name="AuditAction.IntakeSettingsUpdated" xml:space="preserve">
     <value>Intake settings updated</value>
@@ -6205,6 +6265,159 @@ Maximum file size:
   <data name="EasSubmissionNotFound" xml:space="preserve">
     <value>EAS submission not found.</value>
   </data>
+  <data name="EasUsageNoLimit" xml:space="preserve">
+    <value>Expo names no build limit for this account: the plan is unlimited or every build is charged.</value>
+  </data>
+  <data name="EasBuildWouldBePaid" xml:space="preserve">
+    <value>The EAS builds included in the plan are used up ({0}): Expo would charge this build, or refuse it on the free plan. They are renewed on {1}. Whoever manages connections can allow paid builds.</value>
+  </data>
+  <data name="EasUsageUnknownNotAcknowledged" xml:space="preserve">
+    <value>storeasy cannot tell whether this build is charged ({0}). Accept that it may be charged to start it.</value>
+  </data>
+  <data name="EasPreflightBlocked" xml:space="preserve">
+    <value>The iOS build would fail: {0} Fix it, or choose to start anyway.</value>
+  </data>
+  <data name="EasPreflight.CapabilityMissing" xml:space="preserve">
+    <value>The App ID {0} does not have these capabilities: {1}.</value>
+  </data>
+  <data name="EasPreflight.CapabilityFix" xml:space="preserve">
+    <value>On developer.apple.com open Identifiers, choose {0}, switch the capability on and save. Then run "eas credentials --platform ios" and let EAS create a new provisioning profile.</value>
+  </data>
+  <data name="EasPreflight.EntitlementNotInProfile" xml:space="preserve">
+    <value>The provisioning profile of {0} on expo.dev does not grant: {1}.</value>
+  </data>
+  <data name="EasPreflight.ProfileFix" xml:space="preserve">
+    <value>Run "eas credentials --platform ios" in the project, sign in to Apple and let EAS create a new provisioning profile for {0}.</value>
+  </data>
+  <data name="EasPreflight.ProfileExpired" xml:space="preserve">
+    <value>The provisioning profile of {0} expired on {1}.</value>
+  </data>
+  <data name="EasPreflight.ProfileExpiresSoon" xml:space="preserve">
+    <value>The provisioning profile of {0} expires on {1}.</value>
+  </data>
+  <data name="EasPreflight.ProfileInvalid" xml:space="preserve">
+    <value>The provisioning profile of {0} is no longer valid, usually because the App ID or the certificate changed.</value>
+  </data>
+  <data name="EasPreflight.ProfileNotAtApple" xml:space="preserve">
+    <value>App Store Connect does not list the provisioning profile EAS holds for {0}. It was deleted or belongs to another team.</value>
+  </data>
+  <data name="EasPreflight.CertificateExpired" xml:space="preserve">
+    <value>The distribution certificate for {0} expired on {1}.</value>
+  </data>
+  <data name="EasPreflight.CertificateExpiresSoon" xml:space="preserve">
+    <value>The distribution certificate for {0} expires on {1}.</value>
+  </data>
+  <data name="EasPreflight.CertificateFix" xml:space="preserve">
+    <value>Run "eas credentials --platform ios" in the project, create a new distribution certificate and a provisioning profile with it for {0}.</value>
+  </data>
+  <data name="EasPreflight.CredentialsMissing" xml:space="preserve">
+    <value>expo.dev has no certificate and provisioning profile for {0} and this kind of build.</value>
+  </data>
+  <data name="EasPreflight.CredentialsFix" xml:space="preserve">
+    <value>Run "eas credentials --platform ios" in the project with this build profile and set up the signing of {0}.</value>
+  </data>
+  <data name="EasPreflight.CredentialsUnreadable" xml:space="preserve">
+    <value>Expo did not show the project's signing files: {1}</value>
+  </data>
+  <data name="EasPreflight.CredentialsUnreadableFix" xml:space="preserve">
+    <value>Check that the Expo token's role may see the project's credentials.</value>
+  </data>
+  <data name="EasPreflight.LocalCredentials" xml:space="preserve">
+    <value>The build profile signs with files from the repository (credentialsSource local), which storeasy does not read.</value>
+  </data>
+  <data name="EasPreflight.LocalCredentialsFix" xml:space="preserve">
+    <value>Check the certificate and provisioning profile in the repository yourself.</value>
+  </data>
+  <data name="EasPreflight.AppIdNotFound" xml:space="preserve">
+    <value>The connected App Store Connect account has no App ID {0}.</value>
+  </data>
+  <data name="EasPreflight.AppIdFix" xml:space="preserve">
+    <value>Check the bundle id and the team. A new App ID {0} is registered under Identifiers on developer.apple.com.</value>
+  </data>
+  <data name="EasPreflight.BundleIdDiffers" xml:space="preserve">
+    <value>The app config builds {0}, but the App Store record in storeasy is {1}.</value>
+  </data>
+  <data name="EasPreflight.BundleIdDiffersFix" xml:space="preserve">
+    <value>Correct ios.bundleIdentifier or link the right store record.</value>
+  </data>
+  <data name="EasPreflight.AppleNotConnected" xml:space="preserve">
+    <value>The app has no App Store record with a working connection, so its capabilities were not checked.</value>
+  </data>
+  <data name="EasPreflight.AppleNotConnectedFix" xml:space="preserve">
+    <value>Connect App Store Connect and link the app's App Store record.</value>
+  </data>
+  <data name="EasPreflight.AppleUnreadable" xml:space="preserve">
+    <value>App Store Connect did not show the App ID {0}: {1}</value>
+  </data>
+  <data name="EasPreflight.AppleUnreadableFix" xml:space="preserve">
+    <value>Check that the App Store Connect API key's role has access to certificates, identifiers and profiles.</value>
+  </data>
+  <data name="EasPreflight.NoRepository" xml:space="preserve">
+    <value>The app config could not be read, so the needed capabilities could not be determined.</value>
+  </data>
+  <data name="EasPreflight.NoRepositoryFix" xml:space="preserve">
+    <value>Connect the GitHub repository on expo.dev and add a GitHub token with read access under Package registries.</value>
+  </data>
+  <data name="EasPreflight.RepositoryUnreadable" xml:space="preserve">
+    <value>GitHub did not return the app config, so the needed capabilities could not be determined: {1}</value>
+  </data>
+  <data name="EasPreflight.ProfileUnknown" xml:space="preserve">
+    <value>The build profile {1} was not found in eas.json, so an App Store build is assumed.</value>
+  </data>
+  <data name="EasPreflight.ProfileUnknownFix" xml:space="preserve">
+    <value>Check the profile name, the git ref and that eas.json is at the root of the repository.</value>
+  </data>
+  <data name="EasPreflight.ConfigNative" xml:space="preserve">
+    <value>The repository contains the native ios project, so the needed capabilities could not be determined.</value>
+  </data>
+  <data name="EasPreflight.ConfigDynamic" xml:space="preserve">
+    <value>The app config is code ({1}), which storeasy does not run, so the needed capabilities could not be determined.</value>
+  </data>
+  <data name="EasPreflight.ConfigMissing" xml:space="preserve">
+    <value>No readable app.json was found at the root of the repository, so the needed capabilities could not be determined.</value>
+  </data>
+  <data name="EasPreflight.EntitlementsFix" xml:space="preserve">
+    <value>Compare the entitlements the app uses with the capabilities shown for its App ID yourself.</value>
+  </data>
+  <data name="Global.EasSetting" xml:space="preserve">
+    <value>EAS build settings</value>
+  </data>
+  <data name="EasUsageState" xml:space="preserve">
+    <value>EAS build usage</value>
+  </data>
+  <data name="EasUsageState.Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="EasUsageState.Available" xml:space="preserve">
+    <value>Available</value>
+  </data>
+  <data name="EasUsageState.AlmostUsedUp" xml:space="preserve">
+    <value>Almost used up</value>
+  </data>
+  <data name="EasUsageState.UsedUp" xml:space="preserve">
+    <value>Used up</value>
+  </data>
+  <data name="EasUsageUnit" xml:space="preserve">
+    <value>Usage unit</value>
+  </data>
+  <data name="EasUsageUnit.Builds" xml:space="preserve">
+    <value>Builds</value>
+  </data>
+  <data name="EasUsageUnit.CreditCents" xml:space="preserve">
+    <value>Credit (US cents)</value>
+  </data>
+  <data name="EasFixPlace" xml:space="preserve">
+    <value>Where to fix it</value>
+  </data>
+  <data name="EasFixPlace.Storeasy" xml:space="preserve">
+    <value>storeasy or the repository</value>
+  </data>
+  <data name="EasFixPlace.Expo" xml:space="preserve">
+    <value>expo.dev</value>
+  </data>
+  <data name="EasFixPlace.Apple" xml:space="preserve">
+    <value>developer.apple.com</value>
+  </data>
   <data name="Global.EasSubmission" xml:space="preserve">
     <value>EAS submission</value>
   </data>
@@ -6265,6 +6478,9 @@ Maximum file size:
   <data name="AuditAction.EasChainSaved" xml:space="preserve">
     <value>EAS defaults saved</value>
   </data>
+  <data name="AuditAction.EasSettingsSaved" xml:space="preserve">
+    <value>EAS build settings saved</value>
+  </data>
   <data name="RevenueCatKeyInvalid" xml:space="preserve">
     <value>Paste the RevenueCat secret API key (v2) itself (no spaces, at most 500 characters).</value>
   </data>
@@ -6276,6 +6492,21 @@ Maximum file size:
   </data>
   <data name="RevenueCatConnectionMissing" xml:space="preserve">
     <value>Add a RevenueCat key first.</value>
+  </data>
+  <data name="RevenueCatConnectionNotFound" xml:space="preserve">
+    <value>The RevenueCat connection was not found.</value>
+  </data>
+  <data name="RevenueCatConnectionRequired" xml:space="preserve">
+    <value>There are several RevenueCat keys. Choose which one to remove.</value>
+  </data>
+  <data name="RevenueCatNameInvalid" xml:space="preserve">
+    <value>The name of a RevenueCat connection can have at most 100 characters.</value>
+  </data>
+  <data name="RevenueCatNameTaken" xml:space="preserve">
+    <value>A RevenueCat connection with this name already exists.</value>
+  </data>
+  <data name="RevenueCatKeyExists" xml:space="preserve">
+    <value>This RevenueCat key is already saved.</value>
   </data>
   <data name="RevenueCatProjectNotFound" xml:space="preserve">
     <value>The RevenueCat project was not found for this key.</value>
@@ -6333,6 +6564,12 @@ Maximum file size:
   </data>
   <data name="Global.RevenueDay" xml:space="preserve">
     <value>Revenue day</value>
+  </data>
+  <data name="Global.RevenueSubscriptionDay" xml:space="preserve">
+    <value>Daily subscription counts</value>
+  </data>
+  <data name="Global.RevenueSubscriptionEvent" xml:space="preserve">
+    <value>Daily subscription events</value>
   </data>
   <data name="Global.ExchangeRate" xml:space="preserve">
     <value>Exchange rate</value>

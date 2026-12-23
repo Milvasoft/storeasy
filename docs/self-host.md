@@ -423,6 +423,7 @@ needs outbound HTTPS to the push services (`fcm.googleapis.com`, `updates.push.s
 | `Storeasy:Registries:GitHubApiBaseUrl`, `NuGetPublishUrl` | | `https://api.github.com`, `https://www.nuget.org/api/v2/package` | GitHub REST API of releases (version bump commits, tags, workflow dispatches, runs) and NuGet's publish endpoint (unlist and relist). Both are called only by approved plans, with the organization's sealed credentials. |
 | `Storeasy:Eas:ApiUrl`, `WebsiteUrl` | | `https://api.expo.dev/graphql`, `https://expo.dev` | Expo GraphQL API of EAS builds and submissions, and the web site for build pages and project settings links. Called with the organization's sealed Expo token only. |
 | `Storeasy:Eas:DownloadDomains` | | `expo.dev`, `*.expo.dev`, `storage.googleapis.com` | Hosts a finished EAS build's package may be downloaded from when it is sent to the build intake. |
+| `Storeasy:Eas:UsageCacheSeconds` | | `60` | How long the shown EAS build usage may be old. A build start always reads it again. |
 | `Storeasy:Eas:RequestTimeoutSeconds`, `BuildsPerSync`, `RequestTimeoutHours` | | `30`, `20`, `2` | Timeout of one Expo request, recent builds read per project and sync, and hours storeasy waits for Expo to create a build it asked for. |
 | `Storeasy:Revenue:EuroRatesUrl`, `RevenueCatBaseUrl` | | `https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml`, `https://api.revenuecat.com/v2` | ECB daily reference rates (public, no key) used to convert revenue, and the RevenueCat API v2, called only with an organization's sealed RevenueCat key. |
 | `Storeasy:Revenue:PlayEstimatedServiceFee`, `RevenueCatCurrency`, `RevenueCatBackfillDays`, `RequestTimeoutSeconds` | | `0.15`, `USD`, `90`, `60` | Fee subtracted from Play's estimated sales until the earnings report arrives, the currency RevenueCat amounts are requested in, days of RevenueCat revenue read on the first run, and the timeout of one request. |
@@ -630,6 +631,8 @@ watcher also needs `Storeasy:RuleWatcher:Enabled`.
 | Work | When | What |
 |---|---|---|
 | Version state sync | Every 15 minutes | App Store version states; a rejection opens a rejection case. |
+| Play release state sync | Hourly (minute 17) | The review state of every Google Play release per track (closed and form factor tracks too); a release that was not approved opens a rejection case. |
+| App sync | Every 6 hours (minute 50) | Apps, builds and icons of every App Store Connect and Google Play connection. A Play connection waits for the next run while a package or a change plan of its organization is being written. |
 | winget sync | Every 15 minutes (minute 10) | Review state of open winget pull requests (labels, checks, comments); a merge reads the package again. |
 | Chrome Web Store sync | Every 15 minutes (minute 12) | Status of Chrome Web Store items with a submission in review or an upload in progress. |
 | Review sync | Every 30 minutes | New App Store, Google Play and Chrome Web Store reviews. |

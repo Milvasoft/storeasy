@@ -6,11 +6,16 @@ import {
   EasBuildStatus,
   EasPlatform,
   EasSubmissionStatus,
+  EasUsageState,
+  EasUsageUnit,
   type EasAppDto,
+  type EasPreflightDto,
+  type EasSettingsDto,
   type EasSubmissionDto,
   type EasBuildDto,
   type EasProfilesDto,
   type EasProjectDto,
+  type EasUsageDto,
   type ExpoConnectionDto,
 } from '@/features/eas/types'
 import { make } from './factories'
@@ -115,11 +120,57 @@ export function easApp(overrides: Partial<EasAppDto> = {}): EasAppDto {
   )
 }
 
+export function easUsage(overrides: Partial<EasUsageDto> = {}): EasUsageDto {
+  return make<EasUsageDto>(
+    {
+      State: EasUsageState.Available,
+      AccountName: 'kuzeylab',
+      PlanName: 'Starter',
+      FreePlan: false,
+      Unit: EasUsageUnit.Builds,
+      Used: 12,
+      Limit: 30,
+      Percent: 40,
+      Platforms: [],
+      PendingBuilds: 0,
+      OverageCostCents: 0,
+      PeriodStart: '2026-11-01T00:00:00Z',
+      ResetDate: '2026-12-01T00:00:00Z',
+      BillingUrl: 'https://expo.dev/accounts/kuzeylab/settings/billing',
+      ReadDate: '2026-11-24T08:30:00Z',
+      Note: null,
+      BlockPaidBuilds: true,
+      OverLimit: [],
+      Uncertain: [],
+    },
+    overrides,
+  )
+}
+
+export function easPreflight(overrides: Partial<EasPreflightDto> = {}): EasPreflightDto {
+  return make<EasPreflightDto>(
+    {
+      Checked: true,
+      Blocking: false,
+      Profile: 'production',
+      Distribution: 'store',
+      EntitlementsSource: 'app.json',
+      Targets: [],
+      Findings: [],
+      CheckedDate: '2026-11-24T08:30:00Z',
+    },
+    overrides,
+  )
+}
+
 export interface EasState {
   connection: ExpoConnectionDto | null
   app: EasAppDto
   projects: EasProjectDto[]
   profiles: EasProfilesDto
+  usage: EasUsageDto
+  preflight: EasPreflightDto
+  settings: EasSettingsDto
 }
 
 function initialEas(): EasState {
@@ -155,6 +206,9 @@ function initialEas(): EasState {
       },
     ],
     profiles: { Profiles: ['development', 'preview', 'production'], FromRepository: true, Note: null },
+    usage: easUsage(),
+    preflight: easPreflight(),
+    settings: { BlockPaidBuilds: true },
   }
 }
 
@@ -170,6 +224,10 @@ export const easHandlers: HttpHandler[] = [
   endpoint('put', '/eas/project', () => json(envelope(easState.app))),
   endpoint('get', '/eas/app', () => json(envelope(easState.app))),
   endpoint('get', '/eas/profiles', () => json(envelope(easState.profiles))),
+  endpoint('get', '/eas/usage', () => json(envelope(easState.usage))),
+  endpoint('get', '/eas/preflight', () => json(envelope(easState.preflight))),
+  endpoint('get', '/eas/settings', () => json(envelope(easState.settings))),
+  endpoint('put', '/eas/settings', () => json(envelope({ BlockPaidBuilds: !easState.settings.BlockPaidBuilds }))),
   endpoint('post', '/eas/build/start', () => json(envelope([easBuild({ Id: 703, Status: EasBuildStatus.Requested, BuildId: null })]))),
   endpoint('get', '/eas/build', () => json(envelope(easBuild()))),
   endpoint('post', '/eas/build/cancel', () => json(envelope(easBuild({ Id: 702, Status: EasBuildStatus.Canceled })))),

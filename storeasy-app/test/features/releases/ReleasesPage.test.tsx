@@ -31,6 +31,7 @@ function useGoogleTracks() {
             Name: '2.3.0',
             VersionCodes: ['230'],
             Status: 'inProgress',
+            LifecycleState: 'NOT_APPROVED',
             UserFraction: 0.2,
             ReleaseNotes: [{ Language: 'tr-TR', Text: 'Hız iyileştirmesi.' }],
           },
@@ -113,6 +114,7 @@ describe('ReleasesPage on Google Play', () => {
 
     const production = await screen.findByRole('article', { name: 'production' })
     expect(within(production).getByText('%20')).toBeInTheDocument()
+    expect(within(production).getByText('Onaylanmadı')).toBeInTheDocument()
     expect(within(production).getByText(/Hız iyileştirmesi/)).toBeInTheDocument()
   })
 

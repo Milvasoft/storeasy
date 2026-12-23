@@ -41,6 +41,11 @@ public class EasOptions
     public int BuildsPerSync { get; set; } = 20;
 
     /// <summary>
+    /// Seconds the build usage of an Expo account is kept before Expo is asked again (a build start always asks).
+    /// </summary>
+    public int UsageCacheSeconds { get; set; } = 60;
+
+    /// <summary>
     /// Hours storeasy waits for Expo to create a build it asked for before it gives up.
     /// </summary>
     public int RequestTimeoutHours { get; set; } = 2;

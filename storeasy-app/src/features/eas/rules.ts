@@ -1,6 +1,6 @@
 import type { BadgeTone } from '@/components/ui/Badge'
 import type { EasDictionary } from './i18n/en'
-import { EasAfterBuild, EasBuildStatus, EasPlatform, EasSubmissionStatus } from './types'
+import { EasAfterBuild, EasBuildStatus, EasPlatform, EasSubmissionStatus, EasUsageState } from './types'
 
 // The API's EasRules: the typed confirmation, which states are running or cancelable, and the labels of the EAS enums.
 
@@ -81,6 +81,26 @@ export function platformLabel(platform: EasPlatform, t: EasDictionary): string {
     return t.platform.ios
   }
   return platform === EasPlatform.Android ? t.platform.android : t.platform.all
+}
+
+export function usageStateLabel(state: EasUsageState, t: EasDictionary): string {
+  if (state === EasUsageState.Available) {
+    return t.usage.available
+  }
+  if (state === EasUsageState.AlmostUsedUp) {
+    return t.usage.almostUsedUp
+  }
+  return state === EasUsageState.UsedUp ? t.usage.usedUp : t.usage.unknown
+}
+
+export function usageTone(state: EasUsageState): BadgeTone {
+  if (state === EasUsageState.Available) {
+    return 'success'
+  }
+  if (state === EasUsageState.AlmostUsedUp) {
+    return 'warning'
+  }
+  return state === EasUsageState.UsedUp ? 'danger' : 'neutral'
 }
 
 export const TRACKS = ['internal', 'alpha', 'beta', 'production'] as const

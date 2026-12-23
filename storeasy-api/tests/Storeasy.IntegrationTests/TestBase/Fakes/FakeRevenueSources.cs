@@ -5,13 +5,22 @@ using System.Collections.Concurrent;
 namespace Storeasy.IntegrationTests.TestBase.Fakes;
 
 /// <summary>
-/// The sales report reads without a store: App Store daily summary reports by vendor number and day, Play bucket files by
+/// The sales report reads without a store: App Store daily sales, subscription and event reports by vendor number and day, Play bucket files by
 /// bucket and object name, and the ECB rates. Records every read; never calls anything.
 /// </summary>
 public sealed class FakeRevenueGateway : IRevenueGateway
 {
     /// <summary>App Store reports by "vendor|yyyy-MM-dd".</summary>
     public ConcurrentDictionary<string, string> AppleReports { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>App Store subscription reports by "vendor|yyyy-MM-dd".</summary>
+    public ConcurrentDictionary<string, string> AppleSubscriptions { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>App Store subscription event reports by "vendor|yyyy-MM-dd".</summary>
+    public ConcurrentDictionary<string, string> AppleSubscriptionEvents { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>Failures of the subscription reports only, by vendor number.</summary>
+    public ConcurrentDictionary<string, StoreCallException> SubscriptionFailures { get; } = new(StringComparer.Ordinal);
 
     /// <summary>Play files by "bucket|object".</summary>
     public ConcurrentDictionary<string, byte[]> PlayFiles { get; } = new(StringComparer.Ordinal);
@@ -34,6 +43,25 @@ public sealed class FakeRevenueGateway : IRevenueGateway
             throw failure;
 
         return Task.FromResult(AppleReports.GetValueOrDefault($"{vendorNumber}|{day:yyyy-MM-dd}"));
+    }
+
+    /// <inheritdoc/>
+    public Task<string> ReadAppleSubscriptionsAsync(string secretJson, string vendorNumber, DateOnly day, CancellationToken cancellationToken)
+    {
+        Reads.Enqueue($"subscription|{vendorNumber}|{day:yyyy-MM-dd}");
+
+        if (SubscriptionFailures.TryGetValue(vendorNumber, out var failure))
+            throw failure;
+
+        return Task.FromResult(AppleSubscriptions.GetValueOrDefault($"{vendorNumber}|{day:yyyy-MM-dd}"));
+    }
+
+    /// <inheritdoc/>
+    public Task<string> ReadAppleSubscriptionEventsAsync(string secretJson, string vendorNumber, DateOnly day, CancellationToken cancellationToken)
+    {
+        Reads.Enqueue($"subscription-event|{vendorNumber}|{day:yyyy-MM-dd}");
+
+        return Task.FromResult(AppleSubscriptionEvents.GetValueOrDefault($"{vendorNumber}|{day:yyyy-MM-dd}"));
     }
 
     /// <inheritdoc/>
@@ -65,13 +93,16 @@ public sealed class FakeRevenueCat : IRevenueCatApi
     /// <summary>Daily revenue by project id.</summary>
     public ConcurrentDictionary<string, Dictionary<DateOnly, decimal>> Daily { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>Keys RevenueCat stopped accepting.</summary>
+    public ConcurrentDictionary<string, StoreCallException> Failures { get; } = new(StringComparer.Ordinal);
+
     /// <inheritdoc/>
     public Task<List<RevenueCatProject>> ListProjectsAsync(string key, CancellationToken cancellationToken)
-        => Projects.TryGetValue(key, out var projects) ? Task.FromResult(projects) : throw new StoreCallException("RevenueCat answered 401: invalid key", 401, false);
+        => Failures.TryGetValue(key, out var failure) ? throw failure : Projects.TryGetValue(key, out var projects) ? Task.FromResult(projects) : throw new StoreCallException("RevenueCat answered 401: invalid key", 401, false);
 
     /// <inheritdoc/>
     public Task<RevenueCatOverview> GetOverviewAsync(string key, string projectId, string currency, CancellationToken cancellationToken)
-        => Task.FromResult(Overviews.GetValueOrDefault(projectId) ?? new RevenueCatOverview(currency, []));
+        => Failures.TryGetValue(key, out var failure) ? throw failure : Task.FromResult(Overviews.GetValueOrDefault(projectId) ?? new RevenueCatOverview(currency, []));
 
     /// <inheritdoc/>
     public Task<Dictionary<DateOnly, decimal>> GetDailyRevenueAsync(string key, string projectId, string currency, DateOnly from, DateOnly to, CancellationToken cancellationToken)

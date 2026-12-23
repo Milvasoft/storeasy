@@ -1,6 +1,7 @@
 ﻿using Milvasoft.Components.Rest.MilvaResponse;
 using Storeasy.Application.Dtos.RevenueDtos;
 using Storeasy.Application.Interfaces;
+using Storeasy.Application.Utils.Helpers;
 using Storeasy.Application.Utils.Revenue;
 using Storeasy.Domain.Analytics;
 using Storeasy.Domain.Apps;
@@ -81,7 +82,9 @@ public sealed class DashboardService(IRevenueService revenueService,
         var reviews = await _reviewRepository.GetAllAsync(r => r.OrganizationId == organizationId && r.ReviewDate >= periodStart,
                                                           projection: r => new StoreReview { AppId = r.AppId, Rating = r.Rating, ReviewDate = r.ReviewDate },
                                                           cancellationToken: cancellationToken);
-        var versions = await _versionRepository.GetAllAsync(v => v.OrganizationId == organizationId,
+        // Google Play keeps a state per track and release: only the production track is the app's version in the store.
+        var versions = await _versionRepository.GetAllAsync(v => v.OrganizationId == organizationId
+                                                                 && (v.Store != StoreKind.Google || (v.ExternalVersionId.StartsWith("production/") && v.State != PlayReleaseStates.Superseded)),
                                                             projection: v => new AppVersionState { AppId = v.AppId, StoreAppId = v.StoreAppId, Store = v.Store, VersionString = v.VersionString, State = v.State, ChangedDate = v.ChangedDate },
                                                             cancellationToken: cancellationToken);
         var hasSource = (await _feedRepository.GetFirstOrDefaultAsync(f => f.OrganizationId == organizationId && f.Status == MetricFeedStatus.Active, projection: f => (int?)f.Id, cancellationToken: cancellationToken)).HasValue;

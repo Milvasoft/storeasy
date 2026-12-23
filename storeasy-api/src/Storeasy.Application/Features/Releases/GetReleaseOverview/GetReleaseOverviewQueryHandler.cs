@@ -3,6 +3,8 @@ using Milvasoft.Components.Rest.MilvaResponse;
 using Milvasoft.Core.Abstractions;
 using Storeasy.Application.Dtos.ContentDtos;
 using Storeasy.Application.Utils.Content;
+using Storeasy.Application.Utils.Helpers;
+using Storeasy.Domain.Events;
 
 namespace Storeasy.Application.Features.Releases.GetReleaseOverview;
 
@@ -10,9 +12,11 @@ namespace Storeasy.Application.Features.Releases.GetReleaseOverview;
 /// Handles <see cref="GetReleaseOverviewQuery"/>.
 /// </summary>
 /// <param name="contentService"></param>
-public class GetReleaseOverviewQueryHandler(IStoreContentService contentService) : IInterceptable, IQueryHandler<GetReleaseOverviewQuery, ReleaseOverviewDto>
+/// <param name="versionStateRepository"></param>
+public class GetReleaseOverviewQueryHandler(IStoreContentService contentService, IStoreasyRepositoryBase<AppVersionState> versionStateRepository) : IInterceptable, IQueryHandler<GetReleaseOverviewQuery, ReleaseOverviewDto>
 {
     private readonly IStoreContentService _contentService = contentService;
+    private readonly IStoreasyRepositoryBase<AppVersionState> _versionStateRepository = versionStateRepository;
 
     /// <inheritdoc/>
     public async Task<Response<ReleaseOverviewDto>> Handle(GetReleaseOverviewQuery request, CancellationToken cancellationToken)
@@ -21,6 +25,13 @@ public class GetReleaseOverviewQueryHandler(IStoreContentService contentService)
 
         if (!read.IsSuccess)
             return read.Error<ReleaseOverviewDto>();
+
+        // The review states come from the last release state sync; the edits API behind this read does not carry them.
+        var lifecycle = read.App.Store != StoreKind.Google
+            ? []
+            : (await _versionStateRepository.GetAllAsync(s => s.StoreAppId == request.StoreAppId && s.OrganizationId == request.OrganizationId && s.State != PlayReleaseStates.Superseded,
+                                                         projection: s => new AppVersionState { ExternalVersionId = s.ExternalVersionId, State = s.State },
+                                                         cancellationToken: cancellationToken)).ToDictionary(s => s.ExternalVersionId, s => s.State);
 
         return Response<ReleaseOverviewDto>.Success(new ReleaseOverviewDto
         {
@@ -47,6 +58,7 @@ public class GetReleaseOverviewQueryHandler(IStoreContentService contentService)
                     Name = r.Name,
                     VersionCodes = r.VersionCodes,
                     Status = r.Status,
+                    LifecycleState = PlayReleaseStates.ExternalId(t.Track, r.VersionCodes, r.Name) is { } key ? lifecycle.GetValueOrDefault(key) : null,
                     UserFraction = r.UserFraction,
                     ReleaseNotes = r.ReleaseNotes,
                     Countries = r.Countries,

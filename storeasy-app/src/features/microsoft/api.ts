@@ -10,6 +10,8 @@ import type {
   MsInstallerPackageDto,
   MsProductAddedDto,
   MsProductDto,
+  MsSavedDraftDetailDto,
+  MsSavedDraftDto,
   MsSubmissionDto,
   MsSubmissionTarget,
 } from './types'
@@ -41,6 +43,13 @@ export const msApi = {
 
   submissions: (organizationId: number, storeAppId: number) =>
     apiGet<MsSubmissionDto[]>('/ms/submissions', { OrganizationId: organizationId, StoreAppId: storeAppId }),
+
+  savedDrafts: (organizationId: number, storeAppId: number) =>
+    apiGet<MsSavedDraftDto[]>('/ms/saved-drafts', { OrganizationId: organizationId, StoreAppId: storeAppId }),
+
+  // EditContent: the submission can hold certification notes with a test account.
+  savedDraft: (organizationId: number, savedDraftId: number) =>
+    apiGet<MsSavedDraftDetailDto>('/ms/saved-draft', { OrganizationId: organizationId, SavedDraftId: savedDraftId }),
 
   flights: (organizationId: number, storeAppId: number) =>
     apiGet<MsFlightDto[]>('/ms/flights', { OrganizationId: organizationId, StoreAppId: storeAppId }),

@@ -14,6 +14,7 @@ using Storeasy.Domain.Enums;
 using Storeasy.Domain.Organizations;
 using Storeasy.Domain.Stores;
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace Storeasy.Infrastructure.Revenue;
@@ -37,6 +38,7 @@ namespace Storeasy.Infrastructure.Revenue;
 /// <param name="revenueCatLinkRepository"></param>
 /// <param name="snapshotRepository"></param>
 /// <param name="gateway"></param>
+/// <param name="subscriptionReports"></param>
 /// <param name="revenueCat"></param>
 /// <param name="secretProtector"></param>
 /// <param name="storeJobQueue"></param>
@@ -54,6 +56,7 @@ public sealed class RevenueService(IStoreasyRepositoryBase<RevenueDay> dayReposi
                                    IStoreasyRepositoryBase<RevenueCatProjectLink> revenueCatLinkRepository,
                                    IStoreasyRepositoryBase<RevenueCatSnapshot> snapshotRepository,
                                    IRevenueGateway gateway,
+                                   ISubscriptionReportService subscriptionReports,
                                    IRevenueCatApi revenueCat,
                                    ISecretProtector secretProtector,
                                    IStoreJobQueue storeJobQueue,
@@ -74,6 +77,7 @@ public sealed class RevenueService(IStoreasyRepositoryBase<RevenueDay> dayReposi
     private readonly IStoreasyRepositoryBase<RevenueCatProjectLink> _revenueCatLinkRepository = revenueCatLinkRepository;
     private readonly IStoreasyRepositoryBase<RevenueCatSnapshot> _snapshotRepository = snapshotRepository;
     private readonly IRevenueGateway _gateway = gateway;
+    private readonly ISubscriptionReportService _subscriptionReports = subscriptionReports;
     private readonly IRevenueCatApi _revenueCat = revenueCat;
     private readonly ISecretProtector _secretProtector = secretProtector;
     private readonly IStoreJobQueue _storeJobQueue = storeJobQueue;
@@ -107,6 +111,7 @@ public sealed class RevenueService(IStoreasyRepositoryBase<RevenueDay> dayReposi
 
         var results = new List<ReadResult>();
         var failed = new List<string>();
+        var subscriptions = new List<(StoreConnection Connection, string SecretJson, List<StoreApp> Records)>();
         var now = _timeProvider.GetUtcNow().UtcDateTime;
 
         foreach (var connection in connections)
@@ -138,6 +143,10 @@ public sealed class RevenueService(IStoreasyRepositoryBase<RevenueDay> dayReposi
 
                 results.Add(result);
                 Succeeded(feed, result.Rows, now);
+
+                if (connection.Store == StoreKind.Apple)
+                    subscriptions.Add((connection, opened.SecretJson, mine));
+
                 await context.EndStepAsync(step, StoreJobStepStatus.Succeeded, $"{result.Rows.Count} rows.", cancellationToken);
             }
             catch (StoreCallException ex)
@@ -161,6 +170,10 @@ public sealed class RevenueService(IStoreasyRepositoryBase<RevenueDay> dayReposi
         }
 
         var written = await SaveAsync(organizationId, results, cancellationToken);
+
+        foreach (var (connection, secretJson, mine) in subscriptions)
+            await _subscriptionReports.SyncAsync(context, connection, secretJson, feeds[connection.Id], mine, cancellationToken);
+
         var newFeeds = feeds.Values.Where(f => f.Id == 0).ToList();
 
         await _feedRepository.AddRangeAsync(newFeeds, cancellationToken);
@@ -361,58 +374,121 @@ public sealed class RevenueService(IStoreasyRepositoryBase<RevenueDay> dayReposi
     public async Task<RevenueSyncSummary> SyncRevenueCatAsync(IStoreJobContext context, CancellationToken cancellationToken)
     {
         var organizationId = context.OrganizationId;
-        var key = await OpenRevenueCatAsync(organizationId, cancellationToken) ?? throw new StoreJobException("The organization has no RevenueCat key.", transient: false);
+        var connections = await RevenueCatConnectionsAsync(organizationId, cancellationToken);
+
+        if (connections.Count == 0)
+            throw new StoreJobException("The organization has no RevenueCat key.", transient: false);
+
         var links = await _revenueCatLinkRepository.GetAllAsync(l => l.OrganizationId == organizationId, cancellationToken: cancellationToken);
         var today = Today();
-        var currency = _options.RevenueCatCurrency;
         var appIds = links.Select(l => l.AppId).ToList();
         var from = today.AddDays(-Math.Max(7, _options.RevenueCatBackfillDays));
         var snapshots = (await _snapshotRepository.GetAllAsync(s => s.OrganizationId == organizationId && appIds.Contains(s.AppId) && s.Date >= from, cancellationToken: cancellationToken))
                         .ToDictionary(s => (s.AppId, s.Date));
         var failed = new List<string>();
-        var read = 0;
-        var now = _timeProvider.GetUtcNow().UtcDateTime;
 
-        foreach (var link in links)
+        // Each connection on its own: a refused key is noted on it and on its links, and the next one is still read.
+        foreach (var connection in connections)
         {
-            var step = await context.BeginStepAsync("revenuecat.read", StepDirection.Inbound, link.ProjectName, cancellationToken: cancellationToken);
+            var mine = links.Where(l => l.ConnectionId == connection.Id).ToList();
+            var failures = new List<StoreCallException>();
 
-            try
+            foreach (var link in mine)
             {
-                var overview = await _revenueCat.GetOverviewAsync(key, link.ProjectId, currency, cancellationToken);
-                var start = link.SyncedDate == null ? from : today.AddDays(-7);
-                var daily = await _revenueCat.GetDailyRevenueAsync(key, link.ProjectId, overview.Currency ?? currency, start, today, cancellationToken);
-
-                foreach (var (day, revenue) in daily)
-                    Snapshot(snapshots, organizationId, link.AppId, day, overview.Currency ?? currency).Revenue = revenue;
-
-                var current = Snapshot(snapshots, organizationId, link.AppId, today, overview.Currency ?? currency);
-
-                current.HasOverview = true;
-                current.Metrics = overview.Metrics;
-                current.Mrr = RevenueCatResponses.Value(overview.Metrics, RevenueCatResponses.Mrr);
-                current.Revenue28Days = RevenueCatResponses.Value(overview.Metrics, RevenueCatResponses.Revenue);
-                current.ActiveSubscriptions = (long?)RevenueCatResponses.Value(overview.Metrics, RevenueCatResponses.ActiveSubscriptions);
-                current.ActiveTrials = (long?)RevenueCatResponses.Value(overview.Metrics, RevenueCatResponses.ActiveTrials);
-                current.NewCustomers = (long?)RevenueCatResponses.Value(overview.Metrics, RevenueCatResponses.NewCustomers);
-                link.SyncedDate = now;
-                link.SyncError = null;
-                read++;
-                await context.EndStepAsync(step, StoreJobStepStatus.Succeeded, $"{daily.Count} days, {overview.Metrics.Count} metrics.", cancellationToken);
+                if (await ReadProjectAsync(context, connection, link, snapshots, from, today, cancellationToken) is StoreCallException failure)
+                    failures.Add(failure);
             }
-            catch (StoreCallException ex)
-            {
-                link.SyncError = Trim(ex.StatusCode is 401 or 403 ? $"RevenueCat refused the key for this project ({ex.Message}). It needs charts_metrics read permissions." : ex.Message, 500);
-                failed.Add($"{link.ProjectName}: {link.SyncError}");
-                await context.EndStepAsync(step, StoreJobStepStatus.Failed, link.SyncError, cancellationToken);
-            }
+
+            // One project that answers proves the key; its other links say themselves what is wrong with them.
+            if (mine.Count > 0)
+                Answered(connection, failures.Count == mine.Count ? failures[^1] : null);
+
+            failed.AddRange(mine.Where(l => l.SyncError != null).Select(l => $"{connection.Name}, {l.ProjectName}: {l.SyncError}"));
         }
 
         await _snapshotRepository.AddRangeAsync([.. snapshots.Values.Where(s => s.Id == 0)], cancellationToken);
         await _snapshotRepository.UpdateAsync([.. snapshots.Values.Where(s => s.Id != 0)], cancellationToken);
-        await _revenueCatLinkRepository.UpdateAsync(links, cancellationToken);
+        await _revenueCatLinkRepository.UpdateAsync(links, cancellationToken, l => l.SyncedDate, l => l.SyncError);
+        await SaveAnswersAsync(connections, cancellationToken);
 
-        return new RevenueSyncSummary(read, snapshots.Count, failed);
+        return new RevenueSyncSummary(links.Count - failed.Count, snapshots.Count, failed);
+    }
+
+    /// <summary>
+    /// Reads one linked project with its connection's key into <paramref name="snapshots"/> and notes the result on the
+    /// link; returns the failure, or null.
+    /// </summary>
+    private async Task<StoreCallException> ReadProjectAsync(IStoreJobContext context,
+                                                            RevenueCatConnection connection,
+                                                            RevenueCatProjectLink link,
+                                                            Dictionary<(int, DateOnly), RevenueCatSnapshot> snapshots,
+                                                            DateOnly from,
+                                                            DateOnly today,
+                                                            CancellationToken cancellationToken)
+    {
+        var step = await context.BeginStepAsync("revenuecat.read", StepDirection.Inbound, link.ProjectName, cancellationToken: cancellationToken);
+
+        try
+        {
+            var key = OpenKey(connection);
+            var overview = await _revenueCat.GetOverviewAsync(key, link.ProjectId, _options.RevenueCatCurrency, cancellationToken);
+            var currency = overview.Currency ?? _options.RevenueCatCurrency;
+            var start = link.SyncedDate == null ? from : today.AddDays(-7);
+            var daily = await _revenueCat.GetDailyRevenueAsync(key, link.ProjectId, currency, start, today, cancellationToken);
+
+            foreach (var (day, revenue) in daily)
+                Snapshot(snapshots, link.OrganizationId, link.AppId, day, currency).Revenue = revenue;
+
+            var current = Snapshot(snapshots, link.OrganizationId, link.AppId, today, currency);
+
+            current.HasOverview = true;
+            current.Metrics = overview.Metrics;
+            current.Mrr = RevenueCatResponses.Value(overview.Metrics, RevenueCatResponses.Mrr);
+            current.Revenue28Days = RevenueCatResponses.Value(overview.Metrics, RevenueCatResponses.Revenue);
+            current.ActiveSubscriptions = (long?)RevenueCatResponses.Value(overview.Metrics, RevenueCatResponses.ActiveSubscriptions);
+            current.ActiveTrials = (long?)RevenueCatResponses.Value(overview.Metrics, RevenueCatResponses.ActiveTrials);
+            current.NewCustomers = (long?)RevenueCatResponses.Value(overview.Metrics, RevenueCatResponses.NewCustomers);
+            link.SyncedDate = _timeProvider.GetUtcNow().UtcDateTime;
+            link.SyncError = null;
+            await context.EndStepAsync(step, StoreJobStepStatus.Succeeded, $"{daily.Count} days, {overview.Metrics.Count} metrics.", cancellationToken);
+
+            return null;
+        }
+        catch (StoreCallException ex)
+        {
+            link.SyncError = Trim(ex.StatusCode is 401 or 403 ? $"RevenueCat refused the key for this project ({ex.Message}). It needs charts_metrics read permissions." : ex.Message, 500);
+            await context.EndStepAsync(step, StoreJobStepStatus.Failed, link.SyncError, cancellationToken);
+
+            return ex;
+        }
+    }
+
+    /// <summary>
+    /// Notes on the connection what RevenueCat answered to its key.
+    /// </summary>
+    private void Answered(RevenueCatConnection connection, StoreCallException failure)
+    {
+        connection.Status = failure == null ? ConnectionStatus.Verified : failure.StatusCode is 401 or 403 ? ConnectionStatus.Rejected : ConnectionStatus.Unreachable;
+        connection.LastVerifyError = Trim(failure?.Message, RevenueCatConnection.ErrorMaxLength);
+
+        if (failure == null)
+            connection.LastVerifiedDate = _timeProvider.GetUtcNow().UtcDateTime;
+    }
+
+    /// <summary>
+    /// Saves what RevenueCat answered to each key, and only that: the key itself may have been replaced in the meantime. A
+    /// connection removed in the meantime has nothing left to note.
+    /// </summary>
+    private async Task SaveAnswersAsync(List<RevenueCatConnection> connections, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _revenueCatRepository.UpdateAsync(connections, cancellationToken, c => c.Status, c => c.LastVerifiedDate, c => c.LastVerifyError);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Removed while its projects were read.
+        }
     }
 
     private static RevenueCatSnapshot Snapshot(Dictionary<(int, DateOnly), RevenueCatSnapshot> snapshots, int organizationId, int appId, DateOnly day, string currency)
@@ -429,86 +505,168 @@ public sealed class RevenueService(IStoreasyRepositoryBase<RevenueDay> dayReposi
     }
 
     /// <inheritdoc/>
-    public async Task<Response<RevenueCatConnectionDto>> SaveRevenueCatAsync(int organizationId, string key, CancellationToken cancellationToken)
+    public async Task<Response<RevenueCatConnectionDto>> SaveRevenueCatAsync(int organizationId, int? connectionId, string name, string key, CancellationToken cancellationToken)
     {
-        key = key.Trim();
+        name = string.IsNullOrWhiteSpace(name) ? null : name.Trim();
+        key = string.IsNullOrWhiteSpace(key) ? null : key.Trim();
 
-        List<RevenueCatProject> projects;
+        var connections = await RevenueCatConnectionsAsync(organizationId, cancellationToken);
+        var connection = connectionId == null ? new RevenueCatConnection { OrganizationId = organizationId } : connections.Find(c => c.Id == connectionId);
+
+        if (connection == null)
+            return Response<RevenueCatConnectionDto>.Error(null, MessageKey.RevenueCatConnectionNotFound);
+
+        if (key == null && connectionId == null)
+            return Response<RevenueCatConnectionDto>.Error(null, MessageKey.RevenueCatKeyInvalid);
+
+        if (name != null && connections.Exists(c => c.Id != connection.Id && string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)))
+            return Response<RevenueCatConnectionDto>.Error(null, MessageKey.RevenueCatNameTaken);
+
+        if (key != null)
+        {
+            // A key saved before several were possible has no hash yet: it is opened once to get one.
+            foreach (var unhashed in connections.Where(c => c.KeyHash == null))
+                unhashed.KeyHash = TryOpenKey(unhashed) is string opened ? KeyHash(organizationId, opened) : null;
+
+            var hash = KeyHash(organizationId, key);
+
+            if (connections.Exists(c => c.Id != connection.Id && c.KeyHash == hash))
+                return Response<RevenueCatConnectionDto>.Error(null, MessageKey.RevenueCatKeyExists);
+
+            List<RevenueCatProject> projects;
+
+            try
+            {
+                projects = await _revenueCat.ListProjectsAsync(key, cancellationToken);
+            }
+            catch (StoreCallException ex)
+            {
+                return Response<RevenueCatConnectionDto>.Error(null, ex.Transient ? MessageKey.RevenueCatUnreachable : MessageKey.RevenueCatKeyRejected);
+            }
+
+            var sealedSecret = _secretProtector.Protect(Encoding.UTF8.GetBytes(key), Context(organizationId));
+
+            connection.EncryptedSecret = sealedSecret.EncryptedSecret;
+            connection.EncryptedDataKey = sealedSecret.EncryptedDataKey;
+            connection.KeyVersion = sealedSecret.KeyVersion;
+            connection.KeyHash = hash;
+            connection.Fingerprint = Trim($"****{(key.Length > 8 ? key[^4..] : string.Empty)} ({projects.Count} projects)", RevenueCatConnection.FingerprintMaxLength);
+            Answered(connection, null);
+            name ??= connection.Name ?? FreeName(connections, projects.Count == 1 ? projects[0].Name : null);
+        }
+
+        connection.Name = name ?? connection.Name;
 
         try
         {
-            projects = await _revenueCat.ListProjectsAsync(key, cancellationToken);
+            if (connection.Id == 0)
+                await _revenueCatRepository.AddAsync(connection, cancellationToken);
+            else
+                await _revenueCatRepository.UpdateAsync(connection, cancellationToken);
+
+            var hashed = connections.Where(c => c.Id != connection.Id && c.KeyHash != null).ToList();
+
+            if (key != null && hashed.Count > 0)
+                await _revenueCatRepository.UpdateAsync(hashed, cancellationToken, c => c.KeyHash);
         }
-        catch (StoreCallException ex)
+        catch (DbUpdateException)
         {
-            return Response<RevenueCatConnectionDto>.Error(null, ex.Transient ? MessageKey.RevenueCatUnreachable : MessageKey.RevenueCatKeyRejected);
+            // The same key or name was saved at the same moment (unique keys).
+            return Response<RevenueCatConnectionDto>.Error(null, key == null ? MessageKey.RevenueCatNameTaken : MessageKey.RevenueCatKeyExists);
         }
 
-        var connection = await _revenueCatRepository.GetFirstOrDefaultAsync(c => c.OrganizationId == organizationId, cancellationToken: cancellationToken)
-                         ?? new RevenueCatConnection { OrganizationId = organizationId };
-        var sealedSecret = _secretProtector.Protect(Encoding.UTF8.GetBytes(key), Context(organizationId));
-
-        connection.EncryptedSecret = sealedSecret.EncryptedSecret;
-        connection.EncryptedDataKey = sealedSecret.EncryptedDataKey;
-        connection.KeyVersion = sealedSecret.KeyVersion;
-        connection.Fingerprint = Trim($"****{(key.Length > 8 ? key[^4..] : string.Empty)} ({projects.Count} projects)", RevenueCatConnection.FingerprintMaxLength);
-        connection.Status = ConnectionStatus.Verified;
-        connection.LastVerifiedDate = _timeProvider.GetUtcNow().UtcDateTime;
-        connection.LastVerifyError = null;
-
-        if (connection.Id == 0)
-            await _revenueCatRepository.AddAsync(connection, cancellationToken);
-        else
-            await _revenueCatRepository.UpdateAsync(connection, cancellationToken);
-
-        await _auditTrail.WriteAsync(organizationId, AuditAction.RevenueCatConnectionSaved, connection.Id.ToString(CultureInfo.InvariantCulture), $"RevenueCat key saved ({connection.Fingerprint}).", details: new { connection.Fingerprint }, cancellationToken: cancellationToken);
+        await _auditTrail.WriteAsync(organizationId,
+                                     AuditAction.RevenueCatConnectionSaved,
+                                     connection.Id.ToString(CultureInfo.InvariantCulture),
+                                     key == null ? $"RevenueCat key renamed to '{connection.Name}'." : $"RevenueCat key '{connection.Name}' saved ({connection.Fingerprint}).",
+                                     details: new { connection.Name, connection.Fingerprint },
+                                     cancellationToken: cancellationToken);
 
         return Response<RevenueCatConnectionDto>.Success(ConnectionDto(connection));
     }
 
     /// <inheritdoc/>
-    public async Task<Response<int>> RemoveRevenueCatAsync(int organizationId, CancellationToken cancellationToken)
+    public async Task<Response<int>> RemoveRevenueCatAsync(int organizationId, int? connectionId, CancellationToken cancellationToken)
     {
-        var removed = await _revenueCatRepository.ExecuteDeleteAsync(c => c.OrganizationId == organizationId, cancellationToken: cancellationToken);
+        var connections = await _revenueCatRepository.GetAllAsync(c => c.OrganizationId == organizationId, projection: c => new RevenueCatConnection { Id = c.Id, Name = c.Name }, cancellationToken: cancellationToken);
 
-        if (removed == 0)
+        if (connections.Count == 0)
             return Response<int>.Error(0, MessageKey.RevenueCatConnectionMissing);
 
-        await _revenueCatLinkRepository.ExecuteDeleteAsync(l => l.OrganizationId == organizationId, cancellationToken: cancellationToken);
-        await _auditTrail.WriteAsync(organizationId, AuditAction.RevenueCatConnectionRemoved, organizationId.ToString(CultureInfo.InvariantCulture), "RevenueCat key removed.", cancellationToken: cancellationToken);
+        // Without an id only a single key is unambiguous.
+        if (connectionId == null && connections.Count > 1)
+            return Response<int>.Error(0, MessageKey.RevenueCatConnectionRequired);
+
+        var connection = connections.FirstOrDefault(c => connectionId == null || c.Id == connectionId);
+
+        if (connection == null)
+            return Response<int>.Error(0, MessageKey.RevenueCatConnectionNotFound);
+
+        var removed = await _revenueCatRepository.ExecuteDeleteAsync(c => c.Id == connection.Id && c.OrganizationId == organizationId, cancellationToken: cancellationToken);
+
+        await _revenueCatLinkRepository.ExecuteDeleteAsync(l => l.ConnectionId == connection.Id && l.OrganizationId == organizationId, cancellationToken: cancellationToken);
+        await _auditTrail.WriteAsync(organizationId, AuditAction.RevenueCatConnectionRemoved, connection.Id.ToString(CultureInfo.InvariantCulture), $"RevenueCat key '{connection.Name}' removed.", details: new { connection.Name }, cancellationToken: cancellationToken);
 
         return Response<int>.Success(removed);
     }
 
     /// <inheritdoc/>
-    public async Task<Response<List<RevenueCatProjectDto>>> ListRevenueCatProjectsAsync(int organizationId, CancellationToken cancellationToken)
+    public async Task<Response<List<RevenueCatProjectDto>>> ListRevenueCatProjectsAsync(int organizationId, int? connectionId, CancellationToken cancellationToken)
     {
-        var key = await OpenRevenueCatAsync(organizationId, cancellationToken);
+        var connections = await RevenueCatConnectionsAsync(organizationId, cancellationToken);
 
-        if (key == null)
+        if (connections.Count == 0)
             return Response<List<RevenueCatProjectDto>>.Error(null, MessageKey.RevenueCatConnectionMissing);
 
+        var asked = connections.Where(c => connectionId == null || c.Id == connectionId).ToList();
+
+        if (asked.Count == 0)
+            return Response<List<RevenueCatProjectDto>>.Error(null, MessageKey.RevenueCatConnectionNotFound);
+
         var links = await _revenueCatLinkRepository.GetAllAsync(l => l.OrganizationId == organizationId, cancellationToken: cancellationToken);
+        var projects = new List<RevenueCatProjectDto>();
+        var failures = new List<StoreCallException>();
 
-        try
+        // A refused key leaves out its own projects only; its state on the revenue sources says why.
+        foreach (var connection in asked)
         {
-            var projects = await _revenueCat.ListProjectsAsync(key, cancellationToken);
-
-            return Response<List<RevenueCatProjectDto>>.Success([.. projects.Select(p =>
+            try
             {
-                var link = links.FirstOrDefault(l => l.ProjectId == p.Id);
+                var listed = await _revenueCat.ListProjectsAsync(OpenKey(connection), cancellationToken);
 
-                return new RevenueCatProjectDto { Id = p.Id, Name = p.Name, AppId = link?.AppId, SyncedDate = link?.SyncedDate, SyncError = link?.SyncError };
-            })]);
+                Answered(connection, null);
+                projects.AddRange(listed.Select(p =>
+                {
+                    var link = links.FirstOrDefault(l => l.ConnectionId == connection.Id && l.ProjectId == p.Id);
+
+                    return new RevenueCatProjectDto
+                    {
+                        Id = p.Id,
+                        Name = p.Name,
+                        AppId = link?.AppId,
+                        ConnectionId = connection.Id,
+                        ConnectionName = connection.Name,
+                        SyncedDate = link?.SyncedDate,
+                        SyncError = link?.SyncError,
+                    };
+                }));
+            }
+            catch (StoreCallException ex)
+            {
+                Answered(connection, ex);
+                failures.Add(ex);
+            }
         }
-        catch (StoreCallException ex)
-        {
-            return Response<List<RevenueCatProjectDto>>.Error(null, ex.Transient ? MessageKey.RevenueCatUnreachable : MessageKey.RevenueCatKeyRejected);
-        }
+
+        await SaveAnswersAsync(asked, cancellationToken);
+
+        return failures.Count == asked.Count
+            ? Response<List<RevenueCatProjectDto>>.Error(null, failures.Exists(f => f.Transient) ? MessageKey.RevenueCatUnreachable : MessageKey.RevenueCatKeyRejected)
+            : Response<List<RevenueCatProjectDto>>.Success(projects);
     }
 
     /// <inheritdoc/>
-    public async Task<Response<RevenueCatProjectDto>> LinkRevenueCatProjectAsync(int organizationId, int appId, string projectId, CancellationToken cancellationToken)
+    public async Task<Response<RevenueCatProjectDto>> LinkRevenueCatProjectAsync(int organizationId, int appId, string projectId, int? connectionId, CancellationToken cancellationToken)
     {
         var app = await _appRepository.GetFirstOrDefaultAsync(a => a.Id == appId && a.OrganizationId == organizationId, projection: a => new App { Id = a.Id, Name = a.Name }, cancellationToken: cancellationToken);
 
@@ -523,7 +681,8 @@ public sealed class RevenueService(IStoreasyRepositoryBase<RevenueDay> dayReposi
             return Response<RevenueCatProjectDto>.Success(null);
         }
 
-        var projects = await ListRevenueCatProjectsAsync(organizationId, cancellationToken);
+        // Without a connection the project is looked for behind every key.
+        var projects = await ListRevenueCatProjectsAsync(organizationId, connectionId, cancellationToken);
 
         if (!projects.IsSuccess)
             return Response<RevenueCatProjectDto>.Error(null, projects.Messages?.FirstOrDefault()?.Key ?? MessageKey.RevenueCatKeyRejected);
@@ -536,6 +695,12 @@ public sealed class RevenueService(IStoreasyRepositoryBase<RevenueDay> dayReposi
         var link = await _revenueCatLinkRepository.GetFirstOrDefaultAsync(l => l.AppId == appId && l.OrganizationId == organizationId, cancellationToken: cancellationToken)
                    ?? new RevenueCatProjectLink { OrganizationId = organizationId, AppId = appId };
 
+        // Another project starts its own history: its first read goes back again.
+        if (link.ProjectId != project.Id)
+            link.SyncedDate = null;
+
+        link.ConnectionId = project.ConnectionId;
+        link.SyncError = null;
         link.ProjectId = project.Id;
         link.ProjectName = Trim(project.Name, RevenueCatProjectLink.ShortMaxLength);
 
@@ -544,10 +709,10 @@ public sealed class RevenueService(IStoreasyRepositoryBase<RevenueDay> dayReposi
         else
             await _revenueCatLinkRepository.UpdateAsync(link, cancellationToken);
 
-        await _auditTrail.WriteAsync(organizationId, AuditAction.RevenueCatProjectLinked, appId.ToString(CultureInfo.InvariantCulture), $"{app.Name} linked to the RevenueCat project {project.Name}.", details: new { project.Id, project.Name }, cancellationToken: cancellationToken);
+        await _auditTrail.WriteAsync(organizationId, AuditAction.RevenueCatProjectLinked, appId.ToString(CultureInfo.InvariantCulture), $"{app.Name} linked to the RevenueCat project {project.Name} ({project.ConnectionName}).", details: new { project.Id, project.Name, project.ConnectionId }, cancellationToken: cancellationToken);
         await _storeJobQueue.EnqueueAsync([new StoreJobRequest(organizationId, StoreJobKind.SyncRevenueCat, null)], cancellationToken);
 
-        return Response<RevenueCatProjectDto>.Success(new RevenueCatProjectDto { Id = project.Id, Name = project.Name, AppId = appId });
+        return Response<RevenueCatProjectDto>.Success(new RevenueCatProjectDto { Id = project.Id, Name = project.Name, AppId = appId, ConnectionId = project.ConnectionId, ConnectionName = project.ConnectionName });
     }
 
     #endregion
@@ -593,9 +758,9 @@ public sealed class RevenueService(IStoreasyRepositoryBase<RevenueDay> dayReposi
                                                                   cancellationToken: cancellationToken);
         var feeds = (await _feedRepository.GetAllAsync(f => f.OrganizationId == organizationId, cancellationToken: cancellationToken)).ToDictionary(f => f.StoreConnectionId);
         var currency = await _organizationRepository.GetFirstOrDefaultAsync(o => o.Id == organizationId, projection: o => o.ReportingCurrency, cancellationToken: cancellationToken);
-        var revenueCat = await _revenueCatRepository.GetFirstOrDefaultAsync(c => c.OrganizationId == organizationId, cancellationToken: cancellationToken);
+        var revenueCat = (await RevenueCatConnectionsAsync(organizationId, cancellationToken)).Select(ConnectionDto).ToList();
         var links = await _revenueCatLinkRepository.GetAllAsync(l => l.OrganizationId == organizationId,
-                                                                projection: l => new RevenueCatProjectLink { AppId = l.AppId, ProjectId = l.ProjectId, ProjectName = l.ProjectName, SyncedDate = l.SyncedDate, SyncError = l.SyncError },
+                                                                projection: l => new RevenueCatProjectLink { AppId = l.AppId, ConnectionId = l.ConnectionId, ProjectId = l.ProjectId, ProjectName = l.ProjectName, SyncedDate = l.SyncedDate, SyncError = l.SyncError },
                                                                 cancellationToken: cancellationToken);
         var ratesDate = (await _rateRepository.GetAllAsync(r => r.Currency == "USD", projection: r => new ExchangeRate { Date = r.Date }, cancellationToken: cancellationToken))
                         .Select(r => (DateOnly?)r.Date).DefaultIfEmpty(null).Max();
@@ -620,11 +785,23 @@ public sealed class RevenueService(IStoreasyRepositoryBase<RevenueDay> dayReposi
                     LastSucceededDate = feed?.LastSucceededDate,
                     LatestDataDate = feed?.LatestDataDate,
                     LastError = feed?.LastError,
+                    SubscriptionLatestDate = feed?.SubscriptionLatestDate,
+                    SubscriptionError = feed?.SubscriptionError,
                     Supported = supported,
                 };
             })],
-            RevenueCat = revenueCat == null ? null : ConnectionDto(revenueCat),
-            RevenueCatLinks = [.. links.Select(l => new RevenueCatProjectDto { Id = l.ProjectId, Name = l.ProjectName, AppId = l.AppId, SyncedDate = l.SyncedDate, SyncError = l.SyncError })],
+            RevenueCat = revenueCat.OrderBy(c => c.Id).FirstOrDefault(),
+            RevenueCatConnections = revenueCat,
+            RevenueCatLinks = [.. links.Select(l => new RevenueCatProjectDto
+            {
+                Id = l.ProjectId,
+                Name = l.ProjectName,
+                AppId = l.AppId,
+                ConnectionId = l.ConnectionId,
+                ConnectionName = revenueCat.Find(c => c.Id == l.ConnectionId)?.Name,
+                SyncedDate = l.SyncedDate,
+                SyncError = l.SyncError,
+            })],
             RatesDate = ratesDate,
         });
     }
@@ -723,6 +900,10 @@ public sealed class RevenueService(IStoreasyRepositoryBase<RevenueDay> dayReposi
         report.RevenueCatByApp = figures;
         report.RevenueCat = figures.Count > 0 ? RevenueReports.Sum(figures.Values) : null;
 
+        // The subscription reports are App Store only and are not split by country here: a filter they cannot answer leaves them out.
+        if (country == null && (filter.Store is null or StoreKind.Apple) && (filter.ProductType is null or RevenueProductType.Subscription))
+            (report.Subscriptions, report.SubscriptionsByApp) = await _subscriptionReports.GetFiguresAsync(organizationId, filter.AppId, from, to, currency, rates, cancellationToken);
+
         return Response<RevenueReportDto>.Success(report);
     }
 
@@ -779,15 +960,44 @@ public sealed class RevenueService(IStoreasyRepositoryBase<RevenueDay> dayReposi
 
     #endregion
 
-    private async Task<string> OpenRevenueCatAsync(int organizationId, CancellationToken cancellationToken)
-    {
-        var connection = await _revenueCatRepository.GetFirstOrDefaultAsync(c => c.OrganizationId == organizationId,
-                                                                            projection: c => new RevenueCatConnection { EncryptedSecret = c.EncryptedSecret, EncryptedDataKey = c.EncryptedDataKey, KeyVersion = c.KeyVersion },
-                                                                            cancellationToken: cancellationToken);
+    /// <summary>
+    /// The organization's RevenueCat connections with their sealed keys, by name.
+    /// </summary>
+    private async Task<List<RevenueCatConnection>> RevenueCatConnectionsAsync(int organizationId, CancellationToken cancellationToken)
+        => [.. (await _revenueCatRepository.GetAllAsync(c => c.OrganizationId == organizationId, cancellationToken: cancellationToken)).OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ThenBy(c => c.Id)];
 
-        return connection == null
-            ? null
-            : Encoding.UTF8.GetString(_secretProtector.Unprotect(new ProtectedSecret(connection.EncryptedSecret, connection.EncryptedDataKey, connection.KeyVersion), Context(organizationId)));
+    /// <summary>
+    /// The key of a connection. One this server cannot open is reported like a refused key, so the other connections go on.
+    /// </summary>
+    private string OpenKey(RevenueCatConnection connection)
+        => TryOpenKey(connection) ?? throw new StoreCallException("The saved key cannot be opened with this server's encryption key. Save the RevenueCat key again.", 401, false);
+
+    private string TryOpenKey(RevenueCatConnection connection)
+    {
+        try
+        {
+            return Encoding.UTF8.GetString(_secretProtector.Unprotect(new ProtectedSecret(connection.EncryptedSecret, connection.EncryptedDataKey, connection.KeyVersion), Context(connection.OrganizationId)));
+        }
+        catch (CryptographicException)
+        {
+            return null;
+        }
+    }
+
+    private static string KeyHash(int organizationId, string key) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{Context(organizationId)}:{key}")));
+
+    /// <summary>
+    /// A name for a key saved without one: its only project's name, or "RevenueCat", with a number when taken.
+    /// </summary>
+    private static string FreeName(List<RevenueCatConnection> connections, string projectName)
+    {
+        var wanted = string.IsNullOrWhiteSpace(projectName) ? "RevenueCat" : Trim(projectName.Trim(), RevenueCatConnection.NameMaxLength - 5);
+        var name = wanted;
+
+        for (var number = 2; connections.Exists(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)); number++)
+            name = $"{wanted} {number}";
+
+        return name;
     }
 
     private static string Context(int organizationId) => string.Create(CultureInfo.InvariantCulture, $"RevenueCatConnection:{organizationId}");
@@ -795,6 +1005,7 @@ public sealed class RevenueService(IStoreasyRepositoryBase<RevenueDay> dayReposi
     private static RevenueCatConnectionDto ConnectionDto(RevenueCatConnection connection) => new()
     {
         Id = connection.Id,
+        Name = connection.Name,
         Fingerprint = connection.Fingerprint,
         Status = connection.Status,
         LastVerifiedDate = connection.LastVerifiedDate,

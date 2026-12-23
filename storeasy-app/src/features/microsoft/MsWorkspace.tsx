@@ -21,6 +21,7 @@ import { msApi } from './api'
 import { useMs } from './i18n/useMs'
 import { msKeys } from './keys'
 import { blockText, statusLabel, targetLabel } from './labels'
+import { RecreateDraftDialog, type RecreateTarget } from './RecreateDraft'
 import { canPlan, lockState, type MsLockState } from './rules'
 import {
   MsChangeKind,
@@ -34,7 +35,8 @@ import {
 
 // The frame of the Microsoft Store screens: the app workspace with the Microsoft record selected, the product (flags,
 // active submission), the sub screens of its product type and the Partner Center rules every submission screen shows
-// (design 7.4, 8.20: one active submission; a draft changed in Partner Center is locked, only discarding is left).
+// (design 7.4, 8.20: one active submission; a draft changed in Partner Center is locked until it is
+// discarded or created again).
 
 export type MsSub = 'product' | 'listings' | 'images' | 'pricing' | 'packages' | 'installers' | 'flights' | 'addons' | 'submissions'
 
@@ -64,12 +66,20 @@ export interface MsContext extends WorkspaceContext {
 }
 
 // ---- Change plans ------------------------------------------------------------------------------------------------------
+// Blocks a re-created draft solves; it is planned on the submissions screen.
+const RECREATE_BLOCKS = ['MsSubmissionModifiedOutsideApi', 'MsSubmissionNotOurs']
+
 /** The blocked answer of a dry run: why, and the assisted steps link when Partner Center owns the change. */
 export function BlockedCallout({ plan, appId }: { plan: MsChangePlanDto; appId: number }) {
   const t = useMs()
   return (
     <Callout tone="warning" title={t.plan.blockedTitle}>
       <span className="block">{blockText(plan.BlockKey, t)}</span>
+      {plan.BlockKey && RECREATE_BLOCKS.includes(plan.BlockKey) ? (
+        <Link className="lnk mt-1 block" to={`/apps/${appId}/ms/submissions?store=microsoft`}>
+          {t.plan.openSubmissions}
+        </Link>
+      ) : null}
       {plan.AssistedReason ? (
         <span className="mt-1 block">
           {t.plan.assisted}{' '}
@@ -252,6 +262,7 @@ function RulesPanel({ context }: { context: MsContext }) {
   const t = useMs()
   const { product, lock } = context
   const plan = useMsPlan(context)
+  const [recreating, setRecreating] = useState<RecreateTarget | null>(null)
   const active = product.ActiveSubmission
   const activeName = active?.FriendlyName ?? active?.PackageVersion ?? active?.SubmissionId ?? '-'
   const notices = product.Notices ?? []
@@ -261,7 +272,16 @@ function RulesPanel({ context }: { context: MsContext }) {
         <Callout tone="danger" title={t.rules.editedTitle}>
           <span className="block">{t.rules.edited}</span>
           {context.editor ? (
-            <span className="mt-2 block">
+            <span className="mt-2 flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                variant="primary"
+                loading={plan.pending}
+                onClick={() => setRecreating({ Target: active.Target, FlightId: active.FlightId, AddonStoreId: active.AddonStoreId })}
+                data-tour="ms-recreate-draft"
+              >
+                {t.recreate.open}
+              </Button>
               <Button
                 size="sm"
                 variant="danger-outline"
@@ -296,6 +316,13 @@ function RulesPanel({ context }: { context: MsContext }) {
         </Callout>
       ) : null}
       {plan.element}
+      <RecreateDraftDialog
+        target={recreating}
+        onClose={() => setRecreating(null)}
+        onPlan={plan.make}
+        organizationId={context.organizationId}
+        storeAppId={context.record.StoreAppId}
+      />
     </div>
   )
 }

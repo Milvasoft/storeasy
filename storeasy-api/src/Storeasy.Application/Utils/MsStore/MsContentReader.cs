@@ -45,6 +45,11 @@ public static class MsContentReader
         /// Published submission whose gradual rollout is read instead (rollout changes).
         /// </summary>
         public string RolloutSubmissionId { get; init; }
+
+        /// <summary>
+        /// Whether the last published submission is read next to the pending one (re-creating a draft).
+        /// </summary>
+        public bool WithPublished { get; init; }
     }
 
     /// <summary>
@@ -92,6 +97,7 @@ public static class MsContentReader
             FlightId = Value(parts[3]),
             AddonStoreId = Value(parts[4]),
             RolloutSubmissionId = Value(parts[5]),
+            WithPublished = kind == MsChangeKind.RecreateDraft,
         };
 
         return true;
@@ -164,12 +170,18 @@ public static class MsContentReader
         if (string.IsNullOrEmpty(submissionId))
             return content;
 
-        var submission = new MsSubmissionRef { Target = request.Target, ApplicationId = request.ProductId, FlightId = request.FlightId, AddonStoreId = request.AddonStoreId, SubmissionId = submissionId };
+        var submissionOf = new MsSubmissionRef { Target = request.Target, ApplicationId = request.ProductId, FlightId = request.FlightId, AddonStoreId = request.AddonStoreId };
         JsonObject document;
 
         try
         {
-            document = await client.GetSubmissionAsync(secretJson, submission, cancellationToken);
+            document = await client.GetSubmissionAsync(secretJson, submissionOf.WithSubmission(submissionId), cancellationToken);
+
+            if (request.WithPublished && !string.IsNullOrEmpty(published))
+            {
+                content.PublishedSubmissionId = published;
+                content.PublishedDocument = published == submissionId ? document : await client.GetSubmissionAsync(secretJson, submissionOf.WithSubmission(published), cancellationToken);
+            }
         }
         catch (StoreCallException ex) when (ex.StatusCode == 409)
         {

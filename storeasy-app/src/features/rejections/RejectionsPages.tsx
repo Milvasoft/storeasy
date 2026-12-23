@@ -95,8 +95,10 @@ function StateBadge({ state }: { state: RejectionState }) {
   )
 }
 
-function versionLabel(item: { VersionString?: string; BuildNumber?: string }): string {
-  return item.BuildNumber ? `${item.VersionString ?? '-'} (${item.BuildNumber})` : (item.VersionString ?? '-')
+// "2.4.0 (60)", for Google Play with the track: "2.4.0 (60, tv:production)".
+function versionLabel(item: { VersionString?: string; BuildNumber?: string; Track?: string }): string {
+  const details = [item.BuildNumber === item.VersionString ? undefined : item.BuildNumber, item.Track].filter(Boolean)
+  return details.length > 0 ? `${item.VersionString ?? '-'} (${details.join(', ')})` : (item.VersionString ?? '-')
 }
 
 function guidelineList(item: { Guidelines?: Array<{ Code?: string }> }): string {
@@ -220,7 +222,10 @@ function History({ context }: { context: WorkspaceContext }) {
         {(data.Submissions ?? []).map((submission, index) => {
           const rejected = (submission.Rejections ?? []).length > 0
           return (
-            <li key={`${submission.StoreAppId}-${submission.VersionString}-${submission.BuildNumber}-${index}`} className="grid gap-0.5">
+            <li
+              key={`${submission.StoreAppId}-${submission.Track}-${submission.VersionString}-${submission.BuildNumber}-${index}`}
+              className="grid gap-0.5"
+            >
               <Badge tone={rejected ? 'danger' : 'success'} small>
                 {versionLabel(submission)}
               </Badge>
@@ -369,7 +374,7 @@ function TextStep({ item, editable }: { item: RejectionCaseDto; editable: boolea
   if (!editable && !item.RawText) {
     return (
       <Step number={1} title={t.text.title}>
-        <Callout tone="info">{t.text.waiting}</Callout>
+        <Callout tone="info">{item.Store === StoreKind.Google ? t.text.waitingGoogle : t.text.waiting}</Callout>
       </Step>
     )
   }
@@ -377,7 +382,7 @@ function TextStep({ item, editable }: { item: RejectionCaseDto; editable: boolea
     <Step number={1} title={t.text.title}>
       {editing && editable ? (
         <>
-          <Field label={t.text.paste} hint={t.text.pasteHint}>
+          <Field label={t.text.paste} hint={item.Store === StoreKind.Google ? t.text.pasteHintGoogle : t.text.pasteHint}>
             <Textarea rows={8} value={text} onChange={(event) => setText(event.target.value)} />
           </Field>
           <div className="flex flex-wrap justify-end gap-2">
@@ -411,7 +416,7 @@ function TextStep({ item, editable }: { item: RejectionCaseDto; editable: boolea
       )}
       {missingGuidelines ? (
         <Callout tone="warning" title={t.text.noGuidelineTitle}>
-          {t.text.noGuidelineBody}
+          {item.Store === StoreKind.Google ? t.text.noGuidelineBodyGoogle : t.text.noGuidelineBody}
         </Callout>
       ) : null}
     </Step>
@@ -705,6 +710,7 @@ function CaseDetail({ context }: { context: WorkspaceContext }) {
     version: versionLabel(item),
   })
   const guidelines = (item.Guidelines ?? []).map((guideline) => guideline.Code).filter(Boolean)
+  const google = item.Store === StoreKind.Google
 
   return (
     <>
@@ -728,7 +734,7 @@ function CaseDetail({ context }: { context: WorkspaceContext }) {
             {item.ResolutionCenterUrl ? (
               <a className="btn" href={item.ResolutionCenterUrl} target="_blank" rel="noopener noreferrer">
                 <ExternalLink aria-hidden />
-                {t.detail.resolutionCenter}
+                {google ? t.detail.playConsole : t.detail.resolutionCenter}
               </a>
             ) : null}
             {editable ? (
@@ -760,13 +766,18 @@ function CaseDetail({ context }: { context: WorkspaceContext }) {
         <div className="grid gap-3">
           <TextStep key={`text-${item.RawText ?? ''}`} item={item} editable={editable} />
           <ChecklistStep item={item} editable={editable} />
-          <ReplyStep
-            key={`reply-${item.ReplyDraft?.UpdatedDate ?? ''}-${item.ReplyDraft?.SentDate ?? ''}`}
-            item={item}
-            editable={editable}
-          />
-          <Step number={4} title={t.resubmit.title}>
-            <p className="text-[13px] text-fg2">{item.Kind === RejectionKind.MetadataRejected ? t.resubmit.metadata : t.resubmit.body}</p>
+          {/* The reply goes to Resolution Center; Google Play has no reply thread, an appeal is made in the Play Console. */}
+          {google ? null : (
+            <ReplyStep
+              key={`reply-${item.ReplyDraft?.UpdatedDate ?? ''}-${item.ReplyDraft?.SentDate ?? ''}`}
+              item={item}
+              editable={editable}
+            />
+          )}
+          <Step number={google ? 3 : 4} title={t.resubmit.title}>
+            <p className="text-[13px] text-fg2">
+              {google ? t.resubmit.google : item.Kind === RejectionKind.MetadataRejected ? t.resubmit.metadata : t.resubmit.body}
+            </p>
             <div>
               <Link className="btn" to={`/apps/${item.AppId}/readiness?store=${storeSlug(item.Store)}`}>
                 {t.resubmit.readiness}

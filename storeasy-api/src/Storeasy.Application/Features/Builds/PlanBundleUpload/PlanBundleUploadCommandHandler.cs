@@ -26,7 +26,7 @@ public record PlanBundleUploadCommandHandler(IStoreContentService ContentService
     public async Task<Response<ChangePlanDto>> Handle(PlanBundleUploadCommand request, CancellationToken cancellationToken)
     {
         var asset = await _assetRepository.GetFirstOrDefaultAsync(a => a.Id == request.AssetId && a.OrganizationId == request.OrganizationId && a.Status == AssetStatus.Uploaded,
-                                                                  projection: a => new Storeasy.Domain.Assets.Asset { Id = a.Id, ObjectKey = a.ObjectKey, FileName = a.FileName, Size = a.Size },
+                                                                  projection: a => new Storeasy.Domain.Assets.Asset { Id = a.Id, ObjectKey = a.ObjectKey, FileName = a.FileName, Size = a.Size, Sha256 = a.Sha256 },
                                                                   cancellationToken: cancellationToken);
 
         if (asset == null)
@@ -37,7 +37,7 @@ public record PlanBundleUploadCommandHandler(IStoreContentService ContentService
         if (!read.IsSuccess)
             return read.Error<ChangePlanDto>();
 
-        var bundle = new BundleChange { AssetId = asset.Id, ObjectKey = asset.ObjectKey, FileName = asset.FileName, Size = asset.Size };
+        var bundle = new BundleChange { AssetId = asset.Id, ObjectKey = asset.ObjectKey, FileName = asset.FileName, Size = asset.Size, Sha256 = asset.Sha256 };
         PlanDraft draft;
 
         if (string.IsNullOrWhiteSpace(request.Track))

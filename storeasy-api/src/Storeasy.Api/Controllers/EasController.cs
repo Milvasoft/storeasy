@@ -7,10 +7,14 @@ using Storeasy.Application.Dtos.EasDtos;
 using Storeasy.Application.Features.Eas.CancelEasBuild;
 using Storeasy.Application.Features.Eas.GetEasApp;
 using Storeasy.Application.Features.Eas.GetEasBuild;
+using Storeasy.Application.Features.Eas.GetEasPreflight;
 using Storeasy.Application.Features.Eas.GetEasProfiles;
+using Storeasy.Application.Features.Eas.GetEasSettings;
 using Storeasy.Application.Features.Eas.GetEasSubmission;
 using Storeasy.Application.Features.Eas.GetEasSubmissionList;
+using Storeasy.Application.Features.Eas.GetEasUsage;
 using Storeasy.Application.Features.Eas.SaveEasChain;
+using Storeasy.Application.Features.Eas.SaveEasSettings;
 using Storeasy.Application.Features.Eas.StartEasSubmission;
 using Storeasy.Application.Features.Eas.GetEasProjectList;
 using Storeasy.Application.Features.Eas.GetExpoConnection;
@@ -105,6 +109,44 @@ public class EasController(IMediator mediator) : ControllerBase
     [HttpGet("profiles")]
     [RateLimit(120, 3600, "eas-profiles")]
     public Task<Response<EasProfilesDto>> GetProfilesAsync([FromQuery] GetEasProfilesQuery request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
+
+    /// <summary>
+    /// The EAS builds used and included in this billing period of the Expo account behind an app.
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="cancellation"></param>
+    /// <returns></returns>
+    [HttpGet("usage")]
+    [RateLimit(240, 3600, "eas-usage")]
+    public Task<Response<EasUsageDto>> GetUsageAsync([FromQuery] GetEasUsageQuery request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
+
+    /// <summary>
+    /// Checks the capabilities and signing files of an iOS build before it starts (read only).
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="cancellation"></param>
+    /// <returns></returns>
+    [HttpGet("preflight")]
+    [RateLimit(120, 3600, "eas-preflight")]
+    public Task<Response<EasPreflightDto>> GetPreflightAsync([FromQuery] GetEasPreflightQuery request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
+
+    /// <summary>
+    /// The organization's EAS build settings.
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="cancellation"></param>
+    /// <returns></returns>
+    [HttpGet("settings")]
+    public Task<Response<EasSettingsDto>> GetSettingsAsync([FromQuery] GetEasSettingsQuery request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
+
+    /// <summary>
+    /// Chooses whether EAS builds that would be charged are refused.
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="cancellation"></param>
+    /// <returns></returns>
+    [HttpPut("settings")]
+    public Task<Response<EasSettingsDto>> SaveSettingsAsync(SaveEasSettingsCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>
     /// Starts EAS builds from GitHub after the typed confirmation (uses the EAS build quota).

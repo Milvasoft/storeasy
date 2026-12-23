@@ -94,6 +94,7 @@ public class StoreasyDbContext(DbContextOptions options) : MilvaBulkDbContext(op
     public DbSet<RuleProposal> RuleProposals { get; set; }
     public DbSet<MsProduct> MsProducts { get; set; }
     public DbSet<MsSubmission> MsSubmissions { get; set; }
+    public DbSet<MsSavedDraft> MsSavedDrafts { get; set; }
     public DbSet<MsFlight> MsFlights { get; set; }
     public DbSet<MsFlightGroup> MsFlightGroups { get; set; }
     public DbSet<MsAddon> MsAddons { get; set; }
@@ -139,6 +140,11 @@ public class StoreasyDbContext(DbContextOptions options) : MilvaBulkDbContext(op
     public DbSet<ExpoConnection> ExpoConnections { get; set; }
 
     /// <summary>
+    /// EAS build settings of the organizations.
+    /// </summary>
+    public DbSet<EasSetting> EasSettings { get; set; }
+
+    /// <summary>
     /// EAS projects linked to apps.
     /// </summary>
     public DbSet<EasProjectLink> EasProjectLinks { get; set; }
@@ -162,6 +168,16 @@ public class StoreasyDbContext(DbContextOptions options) : MilvaBulkDbContext(op
     /// Sales report reading per store connection.
     /// </summary>
     public DbSet<RevenueFeed> RevenueFeeds { get; set; }
+
+    /// <summary>
+    /// Daily App Store subscription counts.
+    /// </summary>
+    public DbSet<RevenueSubscriptionDay> RevenueSubscriptionDays { get; set; }
+
+    /// <summary>
+    /// Daily App Store subscription events.
+    /// </summary>
+    public DbSet<RevenueSubscriptionEvent> RevenueSubscriptionEvents { get; set; }
 
     /// <summary>
     /// ECB euro reference rates.

@@ -236,4 +236,171 @@ public class DashboardRevenueTests(StoreasyApiFactory factory) : IntakeTestBase(
         sourcesTool.IsError.Should().NotBe(true, Text(sourcesTool));
         Text(sourcesTool).Should().NotContain(key);
     }
+
+    private const string _subscriptionHeader = "App Name\tApp Apple ID\tSubscription Name\tSubscription Apple ID\tSubscription Group ID\tStandard Subscription Duration\tSubscription Offer Name\tPromotional Offer ID\tCustomer Price\tCustomer Currency\tDeveloper Proceeds\tProceeds Currency\tPreserved Pricing\tProceeds Reason\tClient\tDevice\tState\tCountry\tActive Standard Price Subscriptions\tActive Free Trial Introductory Offer Subscriptions\tActive Pay Up Front Introductory Offer Subscriptions\tActive Pay as You Go Introductory Offer Subscriptions\tMarketing Opt-Ins\tBilling Retry\tGrace Period";
+    private const string _eventHeader = "Event Date\tEvent\tApp Name\tApp Apple ID\tSubscription Name\tSubscription Apple ID\tSubscription Group ID\tStandard Subscription Duration\tSubscription Offer Type\tConsecutive Paid Periods\tCountry\tQuantity";
+
+    private static string Subscriptions(string appleId, int monthly, int yearly, int trials)
+        => string.Join('\n',
+                       _subscriptionHeader,
+                       $"Mola\t{appleId}\tPro Monthly\t6600000001\t21\t1 Month\t\t\t10.00\tUSD\t7.00\tUSD\t\t\t\tiPhone\t\tUS\t{monthly}\t{trials}\t2\t0\t0\t3\t1",
+                       $"Mola\t{appleId}\tPro Yearly\t6600000002\t21\t1 Year\t\t\t60.00\tEUR\t48.00\tEUR\t\t\t\tiPhone\t\tDE\t{yearly}\t0\t0\t0\t0\t0\t0");
+
+    private static string Event(string appleId, string name, string offerType, int periods, int quantity)
+        => $"{_yesterday:yyyy-MM-dd}\t{name}\tMola\t{appleId}\tPro Monthly\t6600000001\t21\t1 Month\t{offerType}\t{periods}\tUS\t{quantity}";
+
+    [Fact]
+    public async Task SubscriptionReports_ShouldBeShownApart_AndReplacedOnTheNextRead()
+    {
+        // Arrange
+        var (org, apple, _, vendor, _, appleId, _) = await SetupAsync();
+        var before = _yesterday.AddDays(-7);
+
+        Revenue.AppleSubscriptions[$"{vendor}|{before:yyyy-MM-dd}"] = Subscriptions(appleId, monthly: 90, yearly: 10, trials: 5);
+        Revenue.AppleSubscriptions[$"{vendor}|{_yesterday:yyyy-MM-dd}"] = Subscriptions(appleId, monthly: 100, yearly: 12, trials: 8);
+        Revenue.AppleSubscriptionEvents[$"{vendor}|{_yesterday:yyyy-MM-dd}"] = string.Join('\n',
+            _eventHeader,
+            Event(appleId, "Subscribe", "", 1, 9),
+            Event(appleId, "Start Introductory Offer", "Free Trial", 0, 10),
+            Event(appleId, "Paid Subscription from Introductory Offer", "Free Trial", 1, 4),
+            Event(appleId, "Cancel", "", 3, 5),
+            Event(appleId, "Cancel", "Free Trial", 0, 6),
+            Event(appleId, "Refund", "", 1, 1));
+
+        // Act: saving the vendor number queues the first read.
+        await org.Owner.Client.PutAsync<string>("dashboard/revenue/vendor-number", new { organizationId = org.OrganizationId, connectionId = org.AppleConnectionId, vendorNumber = vendor });
+        await WaitForQueuedJobsAsync(org.OrganizationId, StoreJobKind.SyncRevenue);
+        await SyncAsync(org);
+        await SyncAsync(org);
+        var (_, dashboard) = await org.Owner.Client.GetAsync<DashboardDto>($"dashboard/summary?organizationId={org.OrganizationId}&days=7");
+        var (_, report) = await org.Owner.Client.GetAsync<RevenueReportDto>($"dashboard/revenue?organizationId={org.OrganizationId}&appId={apple.AppId}&days=7");
+        var (_, byCountry) = await org.Owner.Client.GetAsync<RevenueReportDto>($"dashboard/revenue?organizationId={org.OrganizationId}&days=7&country=DE");
+        var (_, sources) = await org.Owner.Client.GetAsync<RevenueSourcesDto>($"dashboard/revenue/sources?organizationId={org.OrganizationId}");
+
+        // Assert: 100 x 7 USD and 12 x 48 EUR a year (1 EUR = 1.10 USD) of proceeds; 100 x 10 USD and 12 x 60 EUR a year of sales.
+        var total = dashboard.Data.Subscriptions;
+        total.Date.Should().Be(_yesterday);
+        total.ActiveSubscriptions.Should().Be(112);
+        total.PreviousActiveSubscriptions.Should().Be(100);
+        total.ActiveTrials.Should().Be(8);
+        total.PaidOffers.Should().Be(2);
+        total.BillingRetry.Should().Be(3);
+        total.GracePeriod.Should().Be(1);
+        total.MrrProceeds.Should().Be(700m + 48m * 1.10m);
+        total.MrrSales.Should().Be(1000m + 60m * 1.10m);
+        total.NewSubscriptions.Should().Be(9, "a second read replaces the days");
+        total.TrialConversion.Should().Be(0.4);
+        total.Cancellations.Should().Be(5);
+        total.TrialCancellations.Should().Be(6);
+        total.Churn.Should().BeApproximately(5d / 102, 0.0001);
+        total.Refunds.Should().Be(1);
+        total.Products.Select(p => p.Name).Should().Equal("Pro Monthly", "Pro Yearly");
+        dashboard.Data.Apps.Single(a => a.AppId == apple.AppId).Subscriptions.ActiveSubscriptions.Should().Be(112);
+        dashboard.Data.Revenue.Value.Should().BeLessThan(20m, "the subscription reports are never added to the store revenue");
+        report.Data.Subscriptions.Events.Single(e => e.Name == "Cancel").Quantity.Should().Be(11);
+        byCountry.Data.Subscriptions.Should().BeNull("the counts are not kept by country");
+        sources.Data.Feeds.Single(f => f.Store == StoreKind.Apple).Should().BeEquivalentTo(new { Status = MetricFeedStatus.Active, SubscriptionLatestDate = (DateOnly?)_yesterday, SubscriptionError = (string)null }, o => o.ExcludingMissingMembers());
+        var reads = Revenue.Reads.Where(r => r.StartsWith($"subscription|{vendor}|", StringComparison.Ordinal)).ToList();
+        reads.Distinct().Should().HaveCount(90, "the first report starts the backfill");
+        reads.Should().HaveCountLessThan(2 * 90, "later reads start a week before the last day asked for");
+    }
+
+    [Fact]
+    public async Task SubscriptionReports_ShouldStayQuietWithoutSubscriptions_AndNeverStopTheSalesReport()
+    {
+        // Arrange
+        var (org, _, _, vendor, _, _, _) = await SetupAsync();
+        var (failing, _, _, otherVendor, _, _, _) = await SetupAsync();
+
+        Revenue.SubscriptionFailures[otherVendor] = new StoreCallException("400: The version parameter you have specified is invalid.", 400, false);
+
+        // Act
+        await org.Owner.Client.PutAsync<string>("dashboard/revenue/vendor-number", new { organizationId = org.OrganizationId, connectionId = org.AppleConnectionId, vendorNumber = vendor });
+        await failing.Owner.Client.PutAsync<string>("dashboard/revenue/vendor-number", new { organizationId = failing.OrganizationId, connectionId = failing.AppleConnectionId, vendorNumber = otherVendor });
+        await SyncAsync(org);
+        await SyncAsync(failing);
+        var (_, quiet) = await org.Owner.Client.GetAsync<RevenueSourcesDto>($"dashboard/revenue/sources?organizationId={org.OrganizationId}");
+        var (_, dashboard) = await org.Owner.Client.GetAsync<DashboardDto>($"dashboard/summary?organizationId={org.OrganizationId}&days=7");
+        var (_, noted) = await failing.Owner.Client.GetAsync<RevenueSourcesDto>($"dashboard/revenue/sources?organizationId={failing.OrganizationId}");
+
+        // Assert
+        var feed = quiet.Data.Feeds.Single(f => f.Store == StoreKind.Apple);
+        feed.Status.Should().Be(MetricFeedStatus.Active);
+        feed.SubscriptionLatestDate.Should().BeNull();
+        feed.SubscriptionError.Should().BeNull();
+        dashboard.Data.Subscriptions.Should().BeNull();
+        Revenue.Reads.Should().NotContain(r => r.StartsWith($"subscription-event|{vendor}|", StringComparison.Ordinal));
+        var broken = noted.Data.Feeds.Single(f => f.Store == StoreKind.Apple);
+        broken.Status.Should().Be(MetricFeedStatus.Active, "the sales report was read");
+        broken.LastError.Should().BeNull();
+        broken.SubscriptionError.Should().Contain("version parameter");
+    }
+
+    [Fact]
+    public async Task RevenueCat_ShouldKeepSeveralNamedKeysApart()
+    {
+        // Arrange
+        var (org, first, _, _, _, _, _) = await SetupAsync();
+        var (second, _) = await NewAppAsync(org, $"{Random.Shared.NextInt64(1000000000, 9999999999)}");
+        var keyA = $"sk_{Guid.NewGuid():N}";
+        var keyB = $"sk_{Guid.NewGuid():N}";
+        var projectA = $"proj{TestApi.Unique()}a";
+        var projectB = $"proj{TestApi.Unique()}b";
+        RevenueCatOverview Mrr(decimal value) => new("USD", [new RevenueCatMetric { Id = "mrr", Name = "MRR", Unit = "$", Period = "P28D", Value = value }]);
+
+        _factory.RevenueCat.Projects[keyA] = [new RevenueCatProject(projectA, "Mola")];
+        _factory.RevenueCat.Projects[keyB] = [new RevenueCatProject(projectB, "Pusula")];
+        _factory.RevenueCat.Overviews[projectA] = Mrr(100m);
+        _factory.RevenueCat.Overviews[projectB] = Mrr(40m);
+
+        object Body(string key = null, string name = null, int? connectionId = null) => new { organizationId = org.OrganizationId, key, name, connectionId };
+
+        // Act: two keys, the same key again, a taken name, a rename without the key.
+        var (_, a) = await org.Owner.Client.PostAsync<RevenueCatConnectionDto>("dashboard/revenuecat/connection", Body(keyA));
+        var (_, b) = await org.Owner.Client.PostAsync<RevenueCatConnectionDto>("dashboard/revenuecat/connection", Body(keyB, "Second studio"));
+
+        // A key saved before several were possible has no hash; it is still recognised.
+        await _factory.DbAsync(db => db.RevenueCatConnections.Where(c => c.Id == a.Data.Id).ExecuteUpdateAsync(s => s.SetProperty(c => c.KeyHash, (string)null)));
+        var (sameKey, _) = await org.Owner.Client.PostAsync<RevenueCatConnectionDto>("dashboard/revenuecat/connection", Body(keyA, "Again"));
+        var (sameName, _) = await org.Owner.Client.PostAsync<RevenueCatConnectionDto>("dashboard/revenuecat/connection", Body(name: "second STUDIO", connectionId: a.Data.Id));
+        var (renameHttp, renamed) = await org.Owner.Client.PostAsync<RevenueCatConnectionDto>("dashboard/revenuecat/connection", Body(name: "First studio", connectionId: a.Data.Id));
+        var (foreign, _) = await (await NewOrgAsync()).Owner.Client.PostAsync<RevenueCatConnectionDto>("dashboard/revenuecat/connection", Body(name: "Mine", connectionId: a.Data.Id));
+        var (_, projects) = await org.Owner.Client.GetAsync<List<RevenueCatProjectDto>>($"dashboard/revenuecat/projects?organizationId={org.OrganizationId}");
+        await org.Owner.Client.PutAsync<RevenueCatProjectDto>("dashboard/revenuecat/project", new { organizationId = org.OrganizationId, appId = first.AppId, projectId = projectA });
+        var (wrongKey, _) = await org.Owner.Client.PutAsync<RevenueCatProjectDto>("dashboard/revenuecat/project", new { organizationId = org.OrganizationId, appId = second.AppId, projectId = projectB, connectionId = a.Data.Id });
+        await org.Owner.Client.PutAsync<RevenueCatProjectDto>("dashboard/revenuecat/project", new { organizationId = org.OrganizationId, appId = second.AppId, projectId = projectB, connectionId = b.Data.Id });
+        await SyncAsync(org);
+
+        // The first key stops working: the second is still read and listed.
+        _factory.RevenueCat.Failures[keyA] = new StoreCallException("RevenueCat answered 401: invalid key", 401, false);
+        _factory.RevenueCat.Overviews[projectB] = Mrr(55m);
+        await SyncAsync(org);
+        var (_, dashboard) = await org.Owner.Client.GetAsync<DashboardDto>($"dashboard/summary?organizationId={org.OrganizationId}&days=7");
+        var (_, sources) = await org.Owner.Client.GetAsync<RevenueSourcesDto>($"dashboard/revenue/sources?organizationId={org.OrganizationId}");
+        var (_, reachable) = await org.Owner.Client.GetAsync<List<RevenueCatProjectDto>>($"dashboard/revenuecat/projects?organizationId={org.OrganizationId}");
+        var (ambiguous, _) = await org.Owner.Client.SendAsync<int>(HttpMethod.Delete, "dashboard/revenuecat/connection", new { organizationId = org.OrganizationId });
+        var (removeHttp, _) = await org.Owner.Client.SendAsync<int>(HttpMethod.Delete, "dashboard/revenuecat/connection", new { organizationId = org.OrganizationId, connectionId = a.Data.Id });
+        var (_, after) = await org.Owner.Client.GetAsync<RevenueSourcesDto>($"dashboard/revenue/sources?organizationId={org.OrganizationId}");
+
+        // Assert
+        a.Data.Name.Should().Be("Mola", "a key without a name takes its project's");
+        b.Data.Name.Should().Be("Second studio");
+        sameKey.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        sameName.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        renameHttp.StatusCode.Should().Be(HttpStatusCode.OK, renamed.MessagesToString());
+        renamed.Data.Should().BeEquivalentTo(new { Name = "First studio", a.Data.Fingerprint }, o => o.ExcludingMissingMembers());
+        foreign.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        projects.Data.Select(p => (p.Id, p.ConnectionId)).Should().BeEquivalentTo([(projectA, a.Data.Id), (projectB, b.Data.Id)]);
+        wrongKey.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        dashboard.Data.Apps.Single(x => x.AppId == first.AppId).RevenueCat.Mrr.Should().Be(100m, "the last good read stays");
+        dashboard.Data.Apps.Single(x => x.AppId == second.AppId).RevenueCat.Mrr.Should().Be(55m);
+        sources.Data.RevenueCatConnections.Select(c => (c.Name, c.Status)).Should().Equal(("First studio", ConnectionStatus.Rejected), ("Second studio", ConnectionStatus.Verified));
+        sources.Data.RevenueCatConnections[0].LastVerifyError.Should().Contain("401");
+        sources.Data.RevenueCatLinks.Single(l => l.Id == projectA).SyncError.Should().NotBeNull();
+        reachable.Data.Should().ContainSingle().Which.Id.Should().Be(projectB);
+        ambiguous.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        removeHttp.StatusCode.Should().Be(HttpStatusCode.OK);
+        after.Data.RevenueCatConnections.Should().ContainSingle().Which.Id.Should().Be(b.Data.Id);
+        after.Data.RevenueCatLinks.Should().ContainSingle().Which.AppId.Should().Be(second.AppId);
+    }
 }

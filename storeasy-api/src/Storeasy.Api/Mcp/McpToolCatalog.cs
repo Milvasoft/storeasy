@@ -14,6 +14,7 @@ using Storeasy.Application.Features.Apps.SyncApps;
 using Storeasy.Application.Features.Apps.UnlinkStoreApp;
 using Storeasy.Application.Features.Apps.UpdateAppProfile;
 using Storeasy.Application.Features.Artifacts.DeliverArtifactSession;
+using Storeasy.Application.Features.Artifacts.RedeliverArtifactSession;
 using Storeasy.Application.Features.Artifacts.GetArtifactSessionDetail;
 using Storeasy.Application.Features.Artifacts.GetArtifactSessionList;
 using Storeasy.Application.Features.Artifacts.GetArtifactSummary;
@@ -66,10 +67,12 @@ using Storeasy.Application.Features.Dashboard.SyncRevenue;
 using Storeasy.Application.Features.Eas.CancelEasBuild;
 using Storeasy.Application.Features.Eas.GetEasApp;
 using Storeasy.Application.Features.Eas.GetEasBuild;
+using Storeasy.Application.Features.Eas.GetEasPreflight;
 using Storeasy.Application.Features.Eas.GetEasProfiles;
 using Storeasy.Application.Features.Eas.GetEasProjectList;
 using Storeasy.Application.Features.Eas.GetEasSubmission;
 using Storeasy.Application.Features.Eas.GetEasSubmissionList;
+using Storeasy.Application.Features.Eas.GetEasUsage;
 using Storeasy.Application.Features.Eas.SaveEasChain;
 using Storeasy.Application.Features.Eas.LinkEasProject;
 using Storeasy.Application.Features.Eas.SendEasBuildToIntake;
@@ -135,6 +138,8 @@ using Storeasy.Application.Features.MsStore.GetMsContent;
 using Storeasy.Application.Features.MsStore.GetMsFlightList;
 using Storeasy.Application.Features.MsStore.GetMsInstallerPackageList;
 using Storeasy.Application.Features.MsStore.GetMsProductDetail;
+using Storeasy.Application.Features.MsStore.GetMsSavedDraftDetail;
+using Storeasy.Application.Features.MsStore.GetMsSavedDraftList;
 using Storeasy.Application.Features.MsStore.GetMsSubmissionList;
 using Storeasy.Application.Features.MsStore.SaveMsFlightGroup;
 using Storeasy.Application.Features.Chrome.AddChromeItem;
@@ -255,12 +260,12 @@ public static class McpToolCatalog
     private static List<McpToolDefinition> PlainTools() =>
     [
         // Apps and overview
-        Read<GetDashboardQuery>("dashboard_get", "The organization dashboard of a period (days 7, 30, 90, or from and to), compared with the previous period of the same length: revenue (proceeds from the App Store and Google Play sales reports, in the organization's reporting currency; Play proceeds are estimated until the month's earnings report), units, downloads, page views, conversion, average rating and new reviews, RevenueCat figures shown apart (MRR, active subscriptions and trials, never added to the store revenue), daily revenue and downloads per app, one row per app (revenue, downloads, rating, version state per store, open rejections, last release) and what needs attention (refused or expiring credentials, open rejections, failed jobs and EAS builds, plans waiting for approval, compliance deadlines of the next 30 days, package alerts)."),
-        Read<GetRevenueQuery>("revenue_get", "The revenue of a period from the stores' sales reports: proceeds and sales in the reporting currency, units, the change against the previous period, daily, by country, product type (App, InApp, Subscription, Other), app and store, and RevenueCat's figures apart. Filters: appId, store, country (ISO 3166 alpha-2), productType, from and to or days. Currencies without an ECB rate are named and left out."),
-        Read<GetRevenueSourcesQuery>("revenue_sources_get", "The revenue sources: each store connection's sales report reading (App Store vendor number, Play reports bucket, state, latest day read, error; the Microsoft Store has no sales API), the RevenueCat key's fingerprint and project links, the reporting currency."),
-        Read<GetRevenueCatProjectsQuery>("revenuecat_projects_list", "The RevenueCat projects the organization's key reaches, with the app each is linked to and when its metrics were last read."),
-        Write<LinkRevenueCatProjectCommand>("revenuecat_project_link", "Links an app (appId) to a RevenueCat project (projectId from revenuecat_projects_list), or unlinks it with an empty projectId, and queues a read of its metrics. EditContent permission."),
-        Write<SyncRevenueCommand>("revenue_sync", "Queues a read of the sales reports (and RevenueCat when a key is set) now; the schedule reads them daily. Returns the job ids."),
+        Read<GetDashboardQuery>("dashboard_get", "The organization dashboard of a period (days 7, 30, 90, or from and to), compared with the previous period of the same length: revenue (proceeds from the App Store and Google Play sales reports, in the organization's reporting currency; Play proceeds are estimated until the month's earnings report), units, downloads, page views, conversion, average rating and new reviews, RevenueCat figures shown apart (MRR, active subscriptions and trials, never added to the store revenue), the App Store subscription reports shown apart too (subscriptions: active, trials, paid offers, billing retry, grace period, trial conversion, churn, estimated MRR; describe the same purchases, so never add them to the revenue or to RevenueCat), daily revenue and downloads per app, one row per app (revenue, downloads, rating, version state per store, open rejections, last release) and what needs attention (refused or expiring credentials, open rejections, failed jobs and EAS builds, plans waiting for approval, compliance deadlines of the next 30 days, package alerts)."),
+        Read<GetRevenueQuery>("revenue_get", "The revenue of a period from the stores' sales reports: proceeds and sales in the reporting currency, units, the change against the previous period, daily, by country, product type (App, InApp, Subscription, Other), app and store, and RevenueCat's figures apart. subscriptions holds the App Store subscription reports of the period, in total with products and Apple's event names, and per app in subscriptionsByApp: active standard price subscriptions, free trials, paid offers, billing retry and grace period on the latest report day; new subscriptions, trial starts and conversions, renewals, cancellations, reactivations and refunds in the period; mrrProceeds (after Apple's commission) and mrrSales (customer price) are estimates for standard price subscriptions only (mrrSubscriptions says how many). They describe the same purchases as the proceeds and RevenueCat: never add them together. null without subscriptions, or with a country, another store or another product type. Filters: appId, store, country (ISO 3166 alpha-2), productType, from and to or days. Currencies without an ECB rate are named and left out."),
+        Read<GetRevenueSourcesQuery>("revenue_sources_get", "The revenue sources: each store connection's sales report reading (App Store vendor number, Play reports bucket, state, latest day read, error, latest subscription report day and its error; the Microsoft Store has no sales API), each RevenueCat key's name, fingerprint and state, the project links with their connection, the reporting currency."),
+        Read<GetRevenueCatProjectsQuery>("revenuecat_projects_list", "The RevenueCat projects the organization's keys reach, with the connection of each (connectionId, connectionName), the app it is linked to and when its metrics were last read. A key RevenueCat refuses leaves out its own projects only; revenue_sources_get says why. connectionId asks one key."),
+        Write<LinkRevenueCatProjectCommand>("revenuecat_project_link", "Links an app (appId) to a RevenueCat project (projectId, and optionally connectionId, from revenuecat_projects_list), or unlinks it with an empty projectId, and queues a read of its metrics. EditContent permission."),
+        Write<SyncRevenueCommand>("revenue_sync", "Queues a read of the sales reports (sales and App Store subscriptions, and RevenueCat with every key saved) now; the schedule reads them daily. Returns the job ids."),
 
         Read<GetAppsOverviewQuery>("apps_summary", "One call summary of every app in both stores: state, version, readiness and what is missing."),
         Read<GetAppListQuery>("apps_list", "Lists the organization's apps with their store records (App Store Connect app id, Play package)."),
@@ -353,6 +358,7 @@ public static class McpToolCatalog
         Read<GetArtifactSessionListQuery>("artifacts_sessions", "Lists package upload sessions (CI, CLI, webhooks, manual)."),
         Read<GetArtifactSessionDetailQuery>("artifacts_session_get", "Reads one upload session: steps, package, checks, delivery target and CI result."),
         Write<DeliverArtifactSessionCommand>("artifacts_deliver_held", "Delivers a held package to its test channel (never production or review)."),
+        Write<RedeliverArtifactSessionCommand>("artifacts_redeliver", "Delivers a delivered, failed or held package again to its test channel (never production or review), for example after its draft was deleted in the store. Uses the stored package; a version the store already has is reused where the store allows it."),
         Read<GetDeliveryRulesQuery>("delivery_rules_get", "Reads the delivery rules of an app."),
 
         // Reviews
@@ -418,8 +424,10 @@ public static class McpToolCatalog
         Write<AddMsProductCommand>("ms_product_add", "Adds an MSI/EXE product by its Store id (MSIX apps come with the sync)."),
         Read<GetMsProductDetailQuery>("ms_product_get", "Reads a Microsoft Store product: flags, active submission, Partner Center rules and assisted steps."),
         Read<GetMsContentQuery>("ms_content_get", "Reads the current Microsoft Store content of a product, flight or add-on (listings, images, packages, pricing, rollout)."),
-        Plan<ApplyMsChangeCommand>("ms_change_plan", "Plans one Microsoft Store change (listings, images, MSIX packages of the app or a flight, pricing, installers, rollout, new flight or add-on, add-on content, discard a draft).", [], ["BaseHash"], []),
+        Plan<ApplyMsChangeCommand>("ms_change_plan", "Plans one Microsoft Store change (listings, images, MSIX packages of the app or a flight, pricing, installers, rollout, new flight or add-on, add-on content, discard a draft, re-create a draft). A draft that was changed or made in Partner Center blocks the other changes and ms_submit: plan Kind RecreateDraft, which deletes it and creates it again with its content (Recreate chooses the parts and the packages to remove); the diff shows what is kept, uploaded again, removed and lost.", [], ["BaseHash"], []),
         Read<GetMsSubmissionListQuery>("ms_submissions_list", "Lists the Microsoft Store submissions storeasy knows for a product, with status history."),
+        Read<GetMsSavedDraftListQuery>("ms_saved_drafts_list", "Lists the Microsoft Store drafts storeasy saved before a RecreateDraft change deleted them, with how far the re-creation got."),
+        Read<GetMsSavedDraftDetailQuery>("ms_saved_draft_get", "Reads the content of one saved Microsoft Store draft (EditContent permission): listings, images, packages, price and the whole submission as JSON."),
         Read<GetMsFlightListQuery>("ms_flights_list", "Lists the package flights of an MSIX app."),
         Write<SaveMsFlightGroupCommand>("ms_flight_group_save", "Records the name of a Partner Center flight group (groups are made in Partner Center)."),
         Read<GetMsAddonListQuery>("ms_addons_list", "Lists the add-ons of an MSIX app."),
@@ -466,6 +474,8 @@ public static class McpToolCatalog
         Gated(FeatureFlagKeys.EasBuilds, Read<GetEasAppQuery>("eas_builds_list", "Reads an app's EAS project link and its recent builds, newest first: storeasy id, Expo build id, platform, state (Requested, New, InQueue, InProgress, PendingCancel, Finished, Errored, Canceled, NotStarted), profile, git ref and commit, app version and build number, who started it, the expo.dev page, logs and package links, dates and error.")),
         Gated(FeatureFlagKeys.EasBuilds, Read<GetEasBuildQuery>("eas_build_get", "Reads one EAS build by its storeasy id (as eas_build_start and eas_builds_list return it); the schedule refreshes running builds every two minutes.")),
         Gated(FeatureFlagKeys.EasBuilds, Read<GetEasProfilesQuery>("eas_build_profiles", "Lists the build profiles to start a build with: from eas.json in the project's GitHub repository (at gitRef, else the default branch) when the organization's GitHub token can read it, otherwise development, preview and production.")),
+        Gated(FeatureFlagKeys.EasBuilds, Read<GetEasUsageQuery>("eas_usage_get", "Reads how much of the EAS builds included in the plan is used in this billing period, for the Expo account owning the app's EAS project (appId): state (Unknown, Available, AlmostUsedUp from 80 percent, UsedUp), used, limit and percent, the unit (Builds, or CreditCents: US cents of the plan's build credit), values per platform when the plan has platform limits, builds not counted yet, the cost beyond the plan in US cents and resetDate. blockPaidBuilds tells whether the organization refuses builds that would be charged; overLimit lists the platform choices (Ios, Android, All) eas_build_start would refuse for that, uncertain those it only starts with acknowledgeUnknownUsage. refresh true asks Expo again instead of using a value up to a minute old.")),
+        Gated(FeatureFlagKeys.EasBuilds, Read<GetEasPreflightQuery>("eas_preflight_get", "Checks an iOS build before it starts (appId, profile, optional gitRef), read only: the entitlements a static app config (app.json) and known config plugins ask for against the App ID's capabilities in App Store Connect and the provisioning profile and certificate EAS holds. findings carry blocking (a certain problem: eas_build_start refuses the build) or a warning, what is wrong, the fix and a link. Sources that cannot be read, and dynamic configs (app.config.ts), are reported as warnings; nothing is executed or changed.")),
         Gated(FeatureFlagKeys.EasBuilds, Write<CancelEasBuildCommand>("eas_build_cancel", "Cancels a queued or running EAS build (storeasy id). ReleaseTest permission; audited.")),
         Gated(FeatureFlagKeys.EasBuilds, Write<SendEasBuildToIntakeCommand>("eas_build_send_to_intake", "Hands a finished EAS build's package (IPA, AAB, APK; not simulator builds) to the build intake by storeasy id; the app's delivery rule then takes it to TestFlight or a Play test track as for any upload. ReleaseTest permission; audited.")),
         Gated(FeatureFlagKeys.EasBuilds, Write<SyncEasBuildsCommand>("eas_builds_sync", "Queues a read of the recent EAS builds of one app (appId) or every linked app, including builds started with eas-cli. Returns the job id.")),

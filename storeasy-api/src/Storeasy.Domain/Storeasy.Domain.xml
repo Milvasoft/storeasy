@@ -111,8 +111,19 @@
         </member>
         <member name="T:Storeasy.Domain.Analytics.RevenueCatConnection">
             <summary>
-            The organization's RevenueCat secret API key (v2), one per organization. Sealed with the same envelope encryption as
-            store connection secrets and never returned; only its last characters are shown.
+            One of the organization's named RevenueCat secret API keys (v2). A key belongs to one RevenueCat project, so apps in
+            different projects need a key each. Sealed with the same envelope encryption as store connection secrets and never
+            returned; only its last characters are shown.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.RevenueCatConnection.NameMaxLength">
+            <summary>
+            Maximum length of <see cref="P:Storeasy.Domain.Analytics.RevenueCatConnection.Name"/>.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.RevenueCatConnection.KeyHashMaxLength">
+            <summary>
+            Maximum length of <see cref="P:Storeasy.Domain.Analytics.RevenueCatConnection.KeyHash"/>.
             </summary>
         </member>
         <member name="F:Storeasy.Domain.Analytics.RevenueCatConnection.FingerprintMaxLength">
@@ -128,6 +139,17 @@
         <member name="P:Storeasy.Domain.Analytics.RevenueCatConnection.OrganizationId">
             <summary>
             Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatConnection.Name">
+            <summary>
+            Name the organization gave the key, unique in the organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatConnection.KeyHash">
+            <summary>
+            SHA-256 of the organization and the key (hex), so the same key is not saved twice. Null for a key saved before
+            several keys were possible, until the next key is saved.
             </summary>
         </member>
         <member name="P:Storeasy.Domain.Analytics.RevenueCatConnection.Fingerprint">
@@ -183,6 +205,11 @@
         <member name="P:Storeasy.Domain.Analytics.RevenueCatProjectLink.AppId">
             <summary>
             storeasy app.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatProjectLink.ConnectionId">
+            <summary>
+            RevenueCat connection whose key reaches the project.
             </summary>
         </member>
         <member name="P:Storeasy.Domain.Analytics.RevenueCatProjectLink.ProjectId">
@@ -419,9 +446,213 @@
             Why the last read failed or what it needs.
             </summary>
         </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueFeed.SubscriptionReadDate">
+            <summary>
+            Last day the App Store subscription reports were asked for; null before their first read. Kept apart from the sales
+            report, so an account without subscriptions stays quiet and a connection read before gets its own backfill.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueFeed.SubscriptionLatestDate">
+            <summary>
+            Latest day with an App Store subscription report; null when the account has none.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueFeed.SubscriptionError">
+            <summary>
+            Why the last read of the subscription reports failed; the sales report is not affected.
+            </summary>
+        </member>
         <member name="P:Storeasy.Domain.Analytics.RevenueFeed.LastJobId">
             <summary>
             Job of the last read.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Analytics.RevenueSubscriptionDay">
+            <summary>
+            The subscriptions of one product on one day in one pair of currencies, from the App Store Connect Subscription report: a
+            state at the end of the day, never added up over days. Kept apart from <see cref="T:Storeasy.Domain.Analytics.RevenueDay"/> and from
+            <see cref="T:Storeasy.Domain.Analytics.RevenueCatSnapshot"/>, which describe the same purchases.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.RevenueSubscriptionDay.DurationMaxLength">
+            <summary>
+            Maximum length of <see cref="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.Duration"/>.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.OrganizationId">
+            <summary>
+            Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.StoreConnectionId">
+            <summary>
+            Store connection whose report it came from.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.AppId">
+            <summary>
+            storeasy app, when the app is a linked store record.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.StoreAppId">
+            <summary>
+            Store record, when linked.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.AppExternalId">
+            <summary>
+            Apple Identifier of the app.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.SubscriptionId">
+            <summary>
+            Apple Identifier of the subscription.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.SubscriptionName">
+            <summary>
+            Name of the subscription.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.Date">
+            <summary>
+            Report day.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.Duration">
+            <summary>
+            Standard duration as Apple writes it ("7 Days", "1 Month", "1 Year").
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.CustomerCurrency">
+            <summary>
+            Currency of the customer price.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.ProceedsCurrency">
+            <summary>
+            Currency of the proceeds.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.ActiveSubscriptions">
+            <summary>
+            Paid subscriptions at the standard price.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.ActiveTrials">
+            <summary>
+            Free trials: introductory, promotional, offer code and win-back offers.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.PaidOffers">
+            <summary>
+            Paid offers (pay up front, pay as you go): introductory, promotional, offer code and win-back offers.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.MarketingOptIns">
+            <summary>
+            Marketing opt-in bonus periods (free).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.BillingRetry">
+            <summary>
+            Subscriptions whose renewal payment the App Store keeps retrying.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.GracePeriod">
+            <summary>
+            Subscriptions in the billing grace period.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.PricedSubscriptions">
+            <summary>
+            Part of <see cref="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.ActiveSubscriptions"/> whose price and duration are known, so <see cref="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.MonthlyProceeds"/> covers them.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.MonthlyProceeds">
+            <summary>
+            Proceeds of the priced subscriptions per month, in <see cref="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.ProceedsCurrency"/>.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.MonthlySales">
+            <summary>
+            Customer price of the priced subscriptions per month, in <see cref="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.CustomerCurrency"/>.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Analytics.RevenueSubscriptionEvent">
+            <summary>
+            How often one subscription event happened to one product on one day, from the App Store Connect Subscription Event
+            report. The event keeps Apple's name; what it counts as is decided when it is shown.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.EventMaxLength">
+            <summary>
+            Maximum length of <see cref="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.Event"/>.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.OfferTypeMaxLength">
+            <summary>
+            Maximum length of <see cref="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.OfferType"/>.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.OrganizationId">
+            <summary>
+            Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.StoreConnectionId">
+            <summary>
+            Store connection whose report it came from.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.AppId">
+            <summary>
+            storeasy app, when the app is a linked store record.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.StoreAppId">
+            <summary>
+            Store record, when linked.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.AppExternalId">
+            <summary>
+            Apple Identifier of the app.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.SubscriptionId">
+            <summary>
+            Apple Identifier of the subscription.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.SubscriptionName">
+            <summary>
+            Name of the subscription.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.Date">
+            <summary>
+            Report day.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.Event">
+            <summary>
+            Event as Apple names it ("Subscribe", "Renew", "Cancel").
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.OfferType">
+            <summary>
+            Offer pricing of the event ("Free Trial", "Pay Up Front", "Pay As You Go"); empty without an offer.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.Paid">
+            <summary>
+            Whether the subscription had at least one paid period (Consecutive Paid Periods above zero).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.Quantity">
+            <summary>
+            Number of events.
             </summary>
         </member>
         <member name="T:Storeasy.Domain.Analytics.StoreMetric">
@@ -2214,7 +2445,7 @@
         </member>
         <member name="M:Storeasy.Domain.Content.ChangePlanRules.IsProduction(System.String)">
             <summary>
-            Whether <paramref name="track"/> is the Play production track.
+            Whether <paramref name="track"/> releases to users on Play: production, or the production track of a form factor (<c>tv:production</c>).
             </summary>
             <param name="track"></param>
             <returns></returns>
@@ -2752,6 +2983,23 @@
         <member name="P:Storeasy.Domain.Eas.EasProjectLink.SubmitReleaseStatus">
             <summary>
             Default Play release status of EAS Submit (Android).
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Eas.EasSetting">
+            <summary>
+            EAS build settings of an organization. An organization without a row uses the defaults. Kept apart from
+            <see cref="T:Storeasy.Domain.Eas.ExpoConnection"/>, so removing or replacing the token never turns the protection off.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Eas.EasSetting.OrganizationId">
+            <summary>
+            Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Eas.EasSetting.BlockPaidBuilds">
+            <summary>
+            Whether a build start is refused once the included EAS build credits are used up, that is when the build would be
+            charged. On by default.
             </summary>
         </member>
         <member name="T:Storeasy.Domain.Eas.EasSubmission">
@@ -3804,6 +4052,9 @@
         <member name="F:Storeasy.Domain.Enums.AuditAction.BuildPackageDownloaded">
             <summary>A member asked for a download link of a stored build package.</summary>
         </member>
+        <member name="F:Storeasy.Domain.Enums.AuditAction.ArtifactRedelivered">
+            <summary>A member asked to deliver a finished package again.</summary>
+        </member>
         <member name="F:Storeasy.Domain.Enums.AuditAction.AppleAnalyticsEnabled">
             <summary>A member asked App Store Connect to start the analytics reports of an app.</summary>
         </member>
@@ -3965,6 +4216,9 @@
         </member>
         <member name="F:Storeasy.Domain.Enums.AuditAction.EasChainSaved">
             <summary>The app's after build defaults were saved.</summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.AuditAction.EasSettingsSaved">
+            <summary>The organization's EAS build settings (block builds that would be charged) were saved.</summary>
         </member>
         <member name="F:Storeasy.Domain.Enums.AuditAction.VendorNumberUpdated">
             <summary>An App Store Connect connection's vendor number (for sales reports) was set or cleared.</summary>
@@ -4653,6 +4907,26 @@
             Expo could not start the build from GitHub (for example no GitHub integration or an unknown profile).
             </summary>
         </member>
+        <member name="T:Storeasy.Domain.Enums.EasFixPlace">
+            <summary>
+            Where a problem found before an iOS build is fixed.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.EasFixPlace.Storeasy">
+            <summary>
+            In storeasy or the repository.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.EasFixPlace.Expo">
+            <summary>
+            The project's credentials on expo.dev.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.EasFixPlace.Apple">
+            <summary>
+            The App ID on developer.apple.com.
+            </summary>
+        </member>
         <member name="T:Storeasy.Domain.Enums.EasPlatform">
             <summary>
             Platform of an EAS build (Expo's <c>AppPlatform</c>); <see cref="F:Storeasy.Domain.Enums.EasPlatform.All"/> only when starting builds.
@@ -4706,6 +4980,46 @@
         <member name="F:Storeasy.Domain.Enums.EasSubmissionStatus.Canceled">
             <summary>
             Canceled.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Enums.EasUsageState">
+            <summary>
+            How much of the EAS builds included in an Expo account's plan is used.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.EasUsageState.Unknown">
+            <summary>
+            The usage could not be read, or the plan names no limit.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.EasUsageState.Available">
+            <summary>
+            Below 80 percent.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.EasUsageState.AlmostUsedUp">
+            <summary>
+            80 percent or more is used.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.EasUsageState.UsedUp">
+            <summary>
+            Nothing is left: the next build is charged, or refused by Expo on the free plan.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Enums.EasUsageUnit">
+            <summary>
+            What the used and limit values of an EAS build usage count.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.EasUsageUnit.Builds">
+            <summary>
+            Builds.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.EasUsageUnit.CreditCents">
+            <summary>
+            US cents of the plan's build credit.
             </summary>
         </member>
         <member name="T:Storeasy.Domain.Enums.EmailOutboxKind">
@@ -5444,6 +5758,11 @@
             Deletes the pending draft submission.
             </summary>
         </member>
+        <member name="F:Storeasy.Domain.Enums.MsChangeKind.RecreateDraft">
+            <summary>
+            Deletes the pending draft submission and creates it again, carrying over what the member chose.
+            </summary>
+        </member>
         <member name="T:Storeasy.Domain.Enums.MsInstallerType">
             <summary>
             Installer type of an MSI/EXE package.
@@ -5538,6 +5857,36 @@
         <member name="F:Storeasy.Domain.Enums.MsRolloutStatus.Stopped">
             <summary>
             Halted; customers who did not get the packages get the fallback submission's packages.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Enums.MsSavedDraftState">
+            <summary>
+            How far the re-creation of a Microsoft Store draft got (<c>MsSavedDraft</c>). A retried job continues from here.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.MsSavedDraftState.Saved">
+            <summary>
+            The old draft's content is saved; the draft may still exist in the store.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.MsSavedDraftState.Deleted">
+            <summary>
+            The old draft was deleted; the new one is not known yet.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.MsSavedDraftState.Created">
+            <summary>
+            The new draft exists; the saved content is not written into it yet.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.MsSavedDraftState.Updated">
+            <summary>
+            The saved content is written; its files may not be uploaded yet.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.MsSavedDraftState.Completed">
+            <summary>
+            Everything chosen is in the new draft.
             </summary>
         </member>
         <member name="T:Storeasy.Domain.Enums.MsSignatureStatus">
@@ -9463,6 +9812,12 @@
             Play tracks storeasy never releases to automatically.
             </summary>
         </member>
+        <member name="M:Storeasy.Domain.Intake.IntakeRules.IsProductionTrack(System.String)">
+            <summary>
+            Whether <paramref name="track"/> releases to users: production, or the production track of a form factor
+            (<c>tv:production</c>, <c>wear:production</c>).
+            </summary>
+        </member>
         <member name="M:Storeasy.Domain.Intake.IntakeRules.Classify(System.String)">
             <summary>
             Platform and format of <paramref name="fileName"/> by its extension; null for an unsupported file.
@@ -9499,6 +9854,12 @@
         <member name="M:Storeasy.Domain.Intake.IntakeRules.IsFinal(Storeasy.Domain.Enums.ArtifactSessionStatus)">
             <summary>
             Whether a session in <paramref name="status"/> is final for the CI.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Domain.Intake.IntakeRules.IsRedeliverable(Storeasy.Domain.Enums.ArtifactSessionStatus)">
+            <summary>
+            Whether a session in <paramref name="status"/> can be delivered again by hand. A rejected package was refused by the
+            checks and a duplicate has no file of its own.
             </summary>
         </member>
         <member name="M:Storeasy.Domain.Intake.IntakeRules.ExitCodeOf(Storeasy.Domain.Enums.ArtifactSessionStatus)">
@@ -12510,6 +12871,78 @@
             </summary>
         </member>
         <member name="P:Storeasy.Domain.MsStore.MsProduct.StoreApp">
+            <summary>
+            Navigation property of the store record.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.MsStore.MsSavedDraft">
+            <summary>
+            Content of a Microsoft Store draft, saved before storeasy deletes the draft to create it again. It lets a retried job
+            continue after a crash at any step (<see cref="P:Storeasy.Domain.MsStore.MsSavedDraft.State"/>) and stays readable for the members when the job gives up. The
+            content is sealed, because certification notes may hold test accounts.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.MsStore.MsSavedDraft.OrganizationId">
+            <summary>
+            Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.MsStore.MsSavedDraft.StoreAppId">
+            <summary>
+            Store record.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.MsStore.MsSavedDraft.Target">
+            <summary>
+            What the draft belongs to.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.MsStore.MsSavedDraft.FlightId">
+            <summary>
+            Package flight of a flight draft.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.MsStore.MsSavedDraft.AddonStoreId">
+            <summary>
+            Store id of the add-on of an add-on draft.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.MsStore.MsSavedDraft.OldSubmissionId">
+            <summary>
+            The draft that was deleted; null when the content came from an earlier saved draft and no draft was pending.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.MsStore.MsSavedDraft.NewSubmissionId">
+            <summary>
+            The draft created in its place, once known.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.MsStore.MsSavedDraft.StoreJobId">
+            <summary>
+            The job that creates the draft again.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.MsStore.MsSavedDraft.State">
+            <summary>
+            How far that job got.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.MsStore.MsSavedDraft.EncryptedContent">
+            <summary>
+            The saved content, sealed.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.MsStore.MsSavedDraft.EncryptedDataKey">
+            <summary>
+            Data key of <see cref="P:Storeasy.Domain.MsStore.MsSavedDraft.EncryptedContent"/>, sealed with the master key.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.MsStore.MsSavedDraft.KeyVersion">
+            <summary>
+            Master key version.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.MsStore.MsSavedDraft.StoreApp">
             <summary>
             Navigation property of the store record.
             </summary>

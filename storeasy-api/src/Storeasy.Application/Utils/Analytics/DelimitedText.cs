@@ -108,6 +108,14 @@ public sealed class DelimitedText
     }
 
     /// <summary>
+    /// Indexes of every column whose name contains <paramref name="part"/> (ignoring case, spaces and punctuation).
+    /// </summary>
+    /// <param name="part"></param>
+    /// <returns></returns>
+    public List<int> ColumnsContaining(string part)
+        => [.. Header.Select((name, index) => (Name: Key(name), Index: index)).Where(c => c.Name.Contains(Key(part), StringComparison.Ordinal)).Select(c => c.Index)];
+
+    /// <summary>
     /// A trimmed cell, or null when the row is shorter or the column is missing.
     /// </summary>
     /// <param name="row"></param>

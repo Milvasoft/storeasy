@@ -135,6 +135,17 @@ public abstract class ContentTestBase(StoreasyApiFactory factory) : IntegrationT
         }
     }
 
+    /// <summary>
+    /// Waits for the jobs of a kind that a request queued on its own, so they do not run next to the ones of the test.
+    /// </summary>
+    protected async Task WaitForQueuedJobsAsync(int organizationId, StoreJobKind kind)
+    {
+        var ids = await _factory.DbAsync(db => db.StoreJobs.Where(j => j.OrganizationId == organizationId && j.Kind == kind).Select(j => j.Id).ToListAsync());
+
+        foreach (var id in ids)
+            await WaitForJobAsync(id);
+    }
+
     protected async Task<ChangePlanDto> ApproveAndWaitAsync(TestUser user, int organizationId, long planId, string confirm = null)
     {
         var (_, approved) = await user.Client.PostAsync<ChangePlanDto>("plans/approve", new { organizationId, planId, confirm });

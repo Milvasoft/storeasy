@@ -27,6 +27,11 @@ public static class EasServiceCollectionExtensions
         // Tests replace the handler with a fake Expo.
         services.AddHttpClient(ExpoClient.HttpClientName, client => client.Timeout = TimeSpan.FromMinutes(2));
         services.AddSingleton<IExpoApi, ExpoClient>();
+        services.AddSingleton<EasUsageCache>();
+        services.AddScoped<EasSecretReader>();
+        services.AddScoped<IEasUsageService, EasUsageService>();
+        services.AddScoped<IAppleProvisioningGateway, AppleProvisioningGateway>();
+        services.AddScoped<IEasPreflightService, EasPreflightService>();
         services.AddScoped<IEasService, EasService>();
         services.AddScoped<IStoreJobHandler, EasSyncJobHandler>();
 

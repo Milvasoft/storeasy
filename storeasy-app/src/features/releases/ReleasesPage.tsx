@@ -40,7 +40,8 @@ export const PRODUCTION = 'production'
 export const EDITABLE_STATES = ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY']
 
 export function isProduction(track: string | null | undefined): boolean {
-  return (track ?? '').toLowerCase() === PRODUCTION
+  // tv:production and the other form factor tracks release to users too (ChangePlanRules.IsProduction).
+  return (track ?? '').trim().toLowerCase().split(':').pop() === PRODUCTION
 }
 
 function Reason({ text }: { text: string | null }) {
@@ -546,6 +547,7 @@ type PlayDialog = { kind: 'assign' } | { kind: 'percent' | 'halt'; release: Trac
 
 function PlayTracks({ context, tracks, plan }: { context: WorkspaceContext; tracks: TrackDto[]; plan: Planner }) {
   const t = useP2()
+  const base = useT()
   const { can, app, organizationId, record } = context
   const [dialog, setDialog] = useState<PlayDialog>(null)
   const planAndClose: Planner = (run) => {
@@ -592,6 +594,11 @@ function PlayTracks({ context, tracks, plan }: { context: WorkspaceContext; trac
                       <Badge small tone={release.Status === 'halted' ? 'danger' : release.Status === 'inProgress' ? 'info' : 'neutral'}>
                         {release.Status ?? '-'}
                       </Badge>
+                      {release.LifecycleState ? (
+                        <Badge small dot tone={versionStateView(release.LifecycleState, base).tone}>
+                          {t.release.lifecycle[release.LifecycleState as keyof typeof t.release.lifecycle] ?? release.LifecycleState}
+                        </Badge>
+                      ) : null}
                       {percent !== null ? <span className="mono">{interpolate(t.release.fraction, { percent })}</span> : null}
                       {(release.Countries ?? []).length > 0 ? (
                         <span className="text-xs text-fg3">

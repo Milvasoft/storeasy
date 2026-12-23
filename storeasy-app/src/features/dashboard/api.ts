@@ -11,7 +11,7 @@ import type {
 } from './types'
 
 // storeasy-api DashboardController. Every store read is read only (sales reports, RevenueCat metrics); the writes are
-// storeasy's own settings: the vendor number, the reporting currency, the RevenueCat key and project links.
+// storeasy's own settings: the vendor number, the reporting currency, the RevenueCat keys and project links.
 export const dashboardApi = {
   // View. 400 when the range is reversed or longer than 366 days.
   summary: (organizationId: number, range: DashboardRange) =>
@@ -39,25 +39,33 @@ export const dashboardApi = {
   setCurrency: (organizationId: number, currency: string) =>
     apiPut<string>('/dashboard/revenue/currency', { OrganizationId: organizationId, Currency: currency }),
 
-  // ManageConnections. The secret API key (v2) is verified with a read call and stored encrypted; only its fingerprint
-  // comes back. 400 RevenueCatKeyInvalid / RevenueCatKeyRejected, 502 RevenueCatUnreachable.
-  saveRevenueCat: (organizationId: number, key: string) =>
-    apiPost<RevenueCatConnectionDto>('/dashboard/revenuecat/connection', { OrganizationId: organizationId, Key: key }),
+  // ManageConnections. Adds a key, or changes the key or the name of ConnectionId (an empty key keeps it). The secret API
+  // key (v2) is verified with a read call and stored encrypted; only its fingerprint comes back. 400 RevenueCatKeyInvalid /
+  // RevenueCatKeyRejected / RevenueCatNameInvalid, 409 RevenueCatKeyExists / RevenueCatNameTaken, 502 RevenueCatUnreachable.
+  saveRevenueCat: (organizationId: number, change: { connectionId?: number; name?: string; key?: string }) =>
+    apiPost<RevenueCatConnectionDto>('/dashboard/revenuecat/connection', {
+      OrganizationId: organizationId,
+      ConnectionId: change.connectionId,
+      Name: change.name || undefined,
+      Key: change.key || undefined,
+    }),
 
-  // ManageConnections.
-  removeRevenueCat: (organizationId: number) =>
-    apiDelete<number>('/dashboard/revenuecat/connection', undefined, { OrganizationId: organizationId }),
+  // ManageConnections. Only that key's project links go with it. 404 RevenueCatConnectionNotFound.
+  removeRevenueCat: (organizationId: number, connectionId: number) =>
+    apiDelete<number>('/dashboard/revenuecat/connection', undefined, { OrganizationId: organizationId, ConnectionId: connectionId }),
 
-  // View. The projects the key can read, with the app each is linked to. 404 RevenueCatConnectionMissing.
+  // View. The projects the keys can read, with the app each is linked to; a refused key leaves out its own projects only.
+  // 404 RevenueCatConnectionMissing.
   projects: (organizationId: number) =>
     apiGet<RevenueCatProjectDto[]>('/dashboard/revenuecat/projects', { OrganizationId: organizationId }),
 
   // EditContent. An empty project id unlinks. 404 RevenueCatProjectNotFound.
-  linkProject: (organizationId: number, appId: number, projectId: string) =>
+  linkProject: (organizationId: number, appId: number, projectId: string, connectionId?: number) =>
     apiPut<RevenueCatProjectDto | null>('/dashboard/revenuecat/project', {
       OrganizationId: organizationId,
       AppId: appId,
       ProjectId: projectId,
+      ConnectionId: connectionId,
     }),
 }
 

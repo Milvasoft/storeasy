@@ -15,5 +15,5 @@ public record RemoveRevenueCatConnectionCommandHandler(IRevenueService RevenueSe
 
     /// <inheritdoc/>
     public Task<Response<int>> Handle(RemoveRevenueCatConnectionCommand request, CancellationToken cancellationToken)
-        => _revenueService.RemoveRevenueCatAsync(request.OrganizationId, cancellationToken);
+        => _revenueService.RemoveRevenueCatAsync(request.OrganizationId, request.ConnectionId, cancellationToken);
 }

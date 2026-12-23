@@ -35,11 +35,13 @@ public static class RejectionCases
     }
 
     /// <summary>
-    /// App Store Connect page that lists the app's review submissions and their App Review messages (no API reads them).
+    /// Store page with the review message (no API reads it): the app's review submissions in App Store Connect, Partner Center,
+    /// or the Play Console.
     /// </summary>
     public static string ResolutionCenterUrl(StoreKind store, string appExternalId) => store switch
     {
         StoreKind.Apple when !string.IsNullOrEmpty(appExternalId) => $"https://appstoreconnect.apple.com/apps/{Uri.EscapeDataString(appExternalId)}/distribution/reviewsubmissions",
+        StoreKind.Google => "https://play.google.com/console",
         StoreKind.Microsoft => "https://partner.microsoft.com/dashboard/apps-and-games/overview",
         _ => null,
     };
@@ -87,6 +89,7 @@ public static class RejectionCases
             StoreAppId = rejectionCase.StoreAppId,
             Store = rejectionCase.Store,
             ExternalVersionId = rejectionCase.ExternalVersionId,
+            Track = StoreVersionStates.TrackOf(rejectionCase.Store, rejectionCase.ExternalVersionId),
             VersionString = rejectionCase.VersionString,
             BuildNumber = rejectionCase.BuildNumber,
             Kind = rejectionCase.Kind,

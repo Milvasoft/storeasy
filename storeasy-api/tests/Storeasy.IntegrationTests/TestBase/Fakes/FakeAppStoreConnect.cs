@@ -152,7 +152,7 @@ public sealed partial class FakeAppStoreConnect
         {
             var json = body == null || body.Length == 0 ? null : JsonNode.Parse(body)?.AsObject();
 
-            return RouteIntake(method, path, query, json) ?? Route(method, path, query, json);
+            return RouteIntake(method, path, query, json) ?? RouteProvisioning(method, path, query) ?? Route(method, path, query, json);
         }
     }
 

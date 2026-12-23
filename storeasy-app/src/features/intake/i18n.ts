@@ -109,6 +109,10 @@ export const intakeEn = {
     deliverBody: 'The package goes to {target}. Production and review submission are not part of this.',
     deliverNoRule: 'the target of the delivery rule',
     delivered: 'Delivery started.',
+    redeliver: 'Deliver again',
+    redeliverTitle: 'Deliver {file} again?',
+    redeliverBody:
+      'The stored package goes to {target} once more, for example because its draft was deleted in the store. If the store already has this version, that one is used where the store allows it. Production and review submission are not part of this.',
     delete: 'Delete the package now',
     deleteTitle: 'Delete the stored package of {file}?',
     deleteBody: 'The file is removed from storage; the session and its record stay. This cannot be undone.',
@@ -556,6 +560,10 @@ export const intakeTr: IntakeDictionary = {
     deliverBody: 'Paket {target} hedefine gider. Production ve incelemeye gönderme bu akışta yok.',
     deliverNoRule: 'teslim kuralının hedefi',
     delivered: 'Teslim başladı.',
+    redeliver: 'Yeniden teslim et',
+    redeliverTitle: '{file} yeniden teslim edilsin mi?',
+    redeliverBody:
+      'Saklanan paket {target} hedefine bir kez daha gider; örneğin mağazadaki taslağı silindiyse. Mağazada bu sürüm zaten varsa ve mağaza izin veriyorsa o kullanılır. Production ve incelemeye gönderme bu akışta yok.',
     delete: 'Paketi şimdi sil',
     deleteTitle: '{file} için saklanan paket silinsin mi?',
     deleteBody: 'Dosya depodan silinir; oturum ve kaydı kalır. Geri alınamaz.',

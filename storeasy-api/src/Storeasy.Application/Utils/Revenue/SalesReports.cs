@@ -271,7 +271,7 @@ public static class SalesReports
     /// </summary>
     public static string PlayEarningsFile(DateOnly month) => $"earnings/earnings_{month:yyyyMM}.zip";
 
-    private static int Required(DelimitedText table, params string[] names)
+    internal static int Required(DelimitedText table, params string[] names)
     {
         var column = table.Column(names);
 
@@ -283,7 +283,7 @@ public static class SalesReports
             ? day
             : throw new FormatException($"The sales report has a date that is not MM/DD/YYYY: '{text}'.");
 
-    private static decimal Number(string text)
+    internal static decimal Number(string text)
     {
         if (string.IsNullOrWhiteSpace(text))
             return 0;
@@ -300,9 +300,9 @@ public static class SalesReports
             : throw new FormatException($"The sales report has an amount that is not a number: '{text}'.");
     }
 
-    private static string Currency(string text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim().ToUpperInvariant()[..Math.Min(3, text.Trim().Length)];
+    internal static string Currency(string text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim().ToUpperInvariant()[..Math.Min(3, text.Trim().Length)];
 
     private static string Country(string text) => string.IsNullOrWhiteSpace(text) ? "ZZ" : text.Trim().ToUpperInvariant()[..Math.Min(2, text.Trim().Length)];
 
-    private static string Blank(string text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+    internal static string Blank(string text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 }

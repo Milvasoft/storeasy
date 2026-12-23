@@ -768,4 +768,15 @@ public sealed class BundleChange
     /// File name.
     /// </summary>
     public string FileName { get; set; }
+
+    /// <summary>
+    /// SHA-256 of the file in lower case hex. When Google Play already holds a bundle with it, that one is used instead of
+    /// uploading the file again (Play refuses a version code twice).
+    /// </summary>
+    public string Sha256 { get; set; }
+
+    /// <summary>
+    /// Version code of the bundle when it is known, to tell a different file with the same version code before the upload.
+    /// </summary>
+    public string VersionCode { get; set; }
 }

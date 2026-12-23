@@ -30,7 +30,7 @@ export const rejectionsEn = {
     openOnly: 'Open',
     all: 'All',
     emptyTitle: 'No rejection',
-    emptyBody: 'A rejection opens a case here by itself (webhook or the 15 minute sync).',
+    emptyBody: 'A rejection opens a case here by itself (App Store: webhook or the 15 minute sync; Google Play: the hourly sync).',
   },
   history: {
     title: 'Submission history',
@@ -54,6 +54,7 @@ export const rejectionsEn = {
     titleCertification: '{app} {version} failed certification',
     subtitle: 'Guideline {guidelines} · opened {date} by {via}',
     resolutionCenter: 'Open Resolution Center',
+    playConsole: 'Open the Play Console',
     timeline: 'Timeline',
     previous: 'The earlier case of this version',
     closedTitle: 'This case is history; it cannot be edited.',
@@ -66,6 +67,8 @@ export const rejectionsEn = {
     title: 'Rejection text',
     paste: 'Paste the rejection text here',
     pasteHint: 'Copy the whole message from Resolution Center. Guideline numbers are found by themselves.',
+    pasteHintGoogle:
+      "The Google Play API gives no reason. Copy the text from the Play Console (Publishing overview or Policy status) or from Google's e-mail.",
     save: 'Save and parse',
     cancel: 'Cancel',
     edit: 'Edit',
@@ -73,9 +76,11 @@ export const rejectionsEn = {
     parsed: 'Text saved; the fix list was built from its guidelines.',
     savedNoGuideline: 'Text saved; no guideline number was found in it.',
     waiting: 'Waiting for the rejection text. An editor pastes it from Resolution Center.',
+    waitingGoogle: "Waiting for the rejection text. An editor pastes it from the Play Console or Google's e-mail.",
     noGuidelineTitle: 'No guideline number in the text',
     noGuidelineBody:
       'This looks like the App Store notification e-mail. The real reason is in the Resolution Center message: paste that, or add the items by hand.',
+    noGuidelineBodyGoogle: 'Google Play names a policy instead of a guideline number. Add the items to fix by hand.',
   },
   checklist: {
     title: 'Fix list {done} / {total}',
@@ -113,6 +118,8 @@ export const rejectionsEn = {
     title: 'Resubmit',
     body: 'When the list is done, link the new build, pass the readiness check and resubmit. A successful submission closes this case.',
     metadata: 'No new build is needed: fix the texts and resubmit the same build. The submission closes this case.',
+    google:
+      'Fix the listing or send a release with a higher version code to the same track. The case closes when Google has that release in review, approved or published on this track.',
     readiness: 'Go to readiness',
   },
   close: {
@@ -155,7 +162,7 @@ export const rejectionsTr: RejectionsDictionary = {
     openOnly: 'Açık',
     all: 'Tümü',
     emptyTitle: 'Red kaydı yok',
-    emptyBody: 'Bir red kendiliğinden burada kayıt açar (webhook ya da 15 dakikalık senkron).',
+    emptyBody: 'Bir red kendiliğinden burada kayıt açar (App Store: webhook ya da 15 dakikalık senkron; Google Play: saatlik senkron).',
   },
   history: {
     title: 'Gönderim geçmişi',
@@ -179,6 +186,7 @@ export const rejectionsTr: RejectionsDictionary = {
     titleCertification: '{app} {version} sertifikasyondan geçmedi',
     subtitle: 'Guideline {guidelines} · {date} tarihinde {via} ile açıldı',
     resolutionCenter: "Resolution Center'ı aç",
+    playConsole: "Play Console'u aç",
     timeline: 'Zaman çizelgesi',
     previous: 'Bu sürümün önceki kaydı',
     closedTitle: 'Bu kayıt geçmişte; düzenlenemez.',
@@ -191,6 +199,8 @@ export const rejectionsTr: RejectionsDictionary = {
     title: 'Red metni',
     paste: 'Red metnini buraya yapıştır',
     pasteHint: "Resolution Center'daki mesajın tamamını kopyala. Guideline numaraları kendiliğinden ayrıştırılır.",
+    pasteHintGoogle:
+      "Google Play API'si gerekçe vermez. Metni Play Console'dan (Yayınlamaya genel bakış ya da Politika durumu) veya Google'ın e-postasından kopyala.",
     save: 'Kaydet ve ayrıştır',
     cancel: 'Vazgeç',
     edit: 'Düzenle',
@@ -198,9 +208,11 @@ export const rejectionsTr: RejectionsDictionary = {
     parsed: "Metin kaydedildi; düzeltme listesi guideline'lardan kuruldu.",
     savedNoGuideline: 'Metin kaydedildi; içinde guideline numarası bulunamadı.',
     waiting: "Red metni bekleniyor. Bir editör Resolution Center'dan yapıştırır.",
+    waitingGoogle: "Red metni bekleniyor. Bir editör Play Console'dan ya da Google'ın e-postasından yapıştırır.",
     noGuidelineTitle: 'Metinde guideline numarası bulunamadı',
     noGuidelineBody:
       "Bu, App Store'un bildirim e-postası gibi görünüyor. Asıl red nedeni Resolution Center'daki mesajda: onu yapıştır ya da maddeleri elle ekle.",
+    noGuidelineBodyGoogle: 'Google Play guideline numarası yerine bir politika adı verir. Düzeltilecek maddeleri elle ekle.',
   },
   checklist: {
     title: 'Düzeltme listesi {done} / {total}',
@@ -238,6 +250,8 @@ export const rejectionsTr: RejectionsDictionary = {
     title: 'Yeniden gönder',
     body: "Liste tamamlanınca yeni build'i bağla, hazırlık kontrolünden geçir ve yeniden gönder. Gönderim başarıyla bitince bu kayıt kapanır.",
     metadata: "Yeni build gerekmez: metinleri düzelt ve aynı build'le yeniden gönder. Gönderimle kayıt kapanır.",
+    google:
+      "Mağaza sayfasını düzelt ya da aynı track'e daha yüksek sürüm kodlu bir sürüm gönder. O sürüm bu track'te incelemeye girince, onaylanınca ya da yayınlanınca kayıt kapanır.",
     readiness: 'Hazırlığa git',
   },
   close: {

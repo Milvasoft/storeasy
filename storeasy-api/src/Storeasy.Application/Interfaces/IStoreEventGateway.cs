@@ -1,8 +1,8 @@
 ﻿namespace Storeasy.Application.Interfaces;
 
 /// <summary>
-/// App Store Connect calls of the events phase: webhook registrations (an App Store Connect webhook belongs to an app)
-/// and App Store version reads. Failures throw <see cref="StoreCallException"/>; tests use a fake.
+/// Store calls of the events phase: App Store Connect webhook registrations (a webhook belongs to an app), App Store
+/// version reads and Google Play release states. Failures throw <see cref="StoreCallException"/>; tests use a fake.
 /// </summary>
 public interface IStoreEventGateway
 {
@@ -52,7 +52,34 @@ public interface IStoreEventGateway
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     Task<IReadOnlyList<StoreVersionRecord>> ListVersionsAsync(string secretJson, string appExternalId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Reads the releases of a Google Play app with their review state, per track. The releases are read outside edits; Play
+    /// lists an app's tracks only inside one, so without <paramref name="tracks"/> an edit is opened for that single read and
+    /// deleted again. A track Play does not know is left out of the answer.
+    /// </summary>
+    /// <param name="secretJson"></param>
+    /// <param name="packageName"></param>
+    /// <param name="tracks">Tracks to read; null for every track of the app, closed and form factor tracks included.</param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task<IReadOnlyList<PlayTrackReleases>> ListPlayReleasesAsync(string secretJson, string packageName, IReadOnlyList<string> tracks, CancellationToken cancellationToken);
 }
+
+/// <summary>
+/// The releases of one Google Play track.
+/// </summary>
+/// <param name="Track">Track (production, internal, a closed track, tv:production...).</param>
+/// <param name="Releases">Releases Play lists for it, at most 20; replaced releases are not among them.</param>
+public sealed record PlayTrackReleases(string Track, IReadOnlyList<PlayReleaseRecord> Releases);
+
+/// <summary>
+/// A Google Play release with its review state. Play gives neither a date nor the reason of a rejection.
+/// </summary>
+/// <param name="Name">Release name.</param>
+/// <param name="VersionCodes">Active version codes.</param>
+/// <param name="State">Lifecycle state without its prefix (IN_REVIEW, NOT_APPROVED, PUBLISHED...); null when Play names none.</param>
+public sealed record PlayReleaseRecord(string Name, IReadOnlyList<string> VersionCodes, string State);
 
 /// <summary>
 /// What a webhook registration asks the store for.

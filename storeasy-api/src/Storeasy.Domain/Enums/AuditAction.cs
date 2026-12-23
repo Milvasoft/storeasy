@@ -515,6 +515,10 @@ public enum AuditAction : short
     [Description("Build package downloaded")]
     BuildPackageDownloaded = 314,
 
+    /// <summary>A member asked to deliver a finished package again.</summary>
+    [Description("Package redelivered")]
+    ArtifactRedelivered = 315,
+
     /// <summary>A member asked App Store Connect to start the analytics reports of an app.</summary>
     [Description("App Store analytics enabled")]
     AppleAnalyticsEnabled = 480,
@@ -724,6 +728,10 @@ public enum AuditAction : short
     /// <summary>The app's after build defaults were saved.</summary>
     [Description("EAS defaults saved")]
     EasChainSaved = 542,
+
+    /// <summary>The organization's EAS build settings (block builds that would be charged) were saved.</summary>
+    [Description("EAS build settings saved")]
+    EasSettingsSaved = 543,
 
     /// <summary>An App Store Connect connection's vendor number (for sales reports) was set or cleared.</summary>
     [Description("Vendor number updated")]

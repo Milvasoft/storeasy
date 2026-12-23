@@ -357,6 +357,9 @@ export const phase3Handlers: HttpHandler[] = [
   endpoint('post', '/Artifacts/session/deliver', () =>
     json(envelope({ ...phase3State.session, Status: ArtifactSessionStatus.Delivering, HoldReason: null })),
   ),
+  endpoint('post', '/Artifacts/session/redeliver', () =>
+    json(envelope({ ...phase3State.session, Status: ArtifactSessionStatus.Checking, HoldReason: null })),
+  ),
   endpoint('delete', '/Artifacts/session', () => json(envelope(phase3State.session.Id))),
   endpoint('post', '/apps/:appId/artifacts', () => json(envelope(phase3State.upload))),
   endpoint('put', '/Artifacts/:sessionId/complete', () =>
