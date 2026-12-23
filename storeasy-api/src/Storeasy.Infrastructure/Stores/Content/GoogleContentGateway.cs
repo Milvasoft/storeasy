@@ -33,7 +33,7 @@ public sealed class GoogleContentGateway(StoreHttp http, IFileStorage fileStorag
     /// <summary>
     /// How much longer than the HTTP retry delay the first wait for the bundle is: Play needs seconds, not milliseconds.
     /// </summary>
-    private const int CommitDelayFactor = 5;
+    private const int _commitDelayFactor = 5;
 
     private readonly StoreHttp _http = http;
     private readonly IFileStorage _fileStorage = fileStorage;
@@ -343,7 +343,7 @@ public sealed class GoogleContentGateway(StoreHttp http, IFileStorage fileStorag
     /// </summary>
     private async Task<string> CommitAsync(GooglePlayApi api, string editId, CancellationToken cancellationToken)
     {
-        var baseDelay = TimeSpan.FromMilliseconds((double)_http.Options.RetryBaseDelayMilliseconds * CommitDelayFactor);
+        var baseDelay = TimeSpan.FromMilliseconds((double)_http.Options.RetryBaseDelayMilliseconds * _commitDelayFactor);
         var maxDelay = TimeSpan.FromSeconds(_http.Options.RetryMaxDelaySeconds);
 
         for (var attempt = 1; ; attempt++)

@@ -333,7 +333,14 @@ describe('muted apps', () => {
         MutedAppIds: [103],
         Versions: [version({ AppId: 103, StoreAppId: 220, State: 'REJECTED' }), version({ AppId: 105, StoreAppId: 250 })],
         Builds: [
-          { AppId: 103, StoreAppId: 220, Store: StoreKind.Apple, Version: '1.4', BuildNumber: '9', ProcessingState: BuildProcessingState.Processing },
+          {
+            AppId: 103,
+            StoreAppId: 220,
+            Store: StoreKind.Apple,
+            Version: '1.4',
+            BuildNumber: '9',
+            ProcessingState: BuildProcessingState.Processing,
+          },
         ],
       }),
     })

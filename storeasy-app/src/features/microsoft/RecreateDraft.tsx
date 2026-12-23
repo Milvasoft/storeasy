@@ -171,7 +171,13 @@ export function RecreateDraftDialog({
             ))}
           </section>
           {target.Target !== MsSubmissionTarget.Addon ? (
-            <PackageChoice target={target} organizationId={organizationId} storeAppId={storeAppId} removed={removed} onChange={setRemoved} />
+            <PackageChoice
+              target={target}
+              organizationId={organizationId}
+              storeAppId={storeAppId}
+              removed={removed}
+              onChange={setRemoved}
+            />
           ) : null}
         </div>
       ) : null}

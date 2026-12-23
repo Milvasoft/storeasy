@@ -31,8 +31,7 @@ export const msEn = {
   recreate: {
     open: 'Recreate the draft',
     title: 'Recreate the draft',
-    body:
-      'One plan: storeasy saves the draft, deletes it and creates it again as a copy of the last published submission with the parts chosen here. Nothing is sent to certification. The plan shows what is kept, uploaded again, removed and lost before you approve.',
+    body: 'One plan: storeasy saves the draft, deletes it and creates it again as a copy of the last published submission with the parts chosen here. Nothing is sent to certification. The plan shows what is kept, uploaded again, removed and lost before you approve.',
     savedFrom: 'The content comes from saved draft {id}.',
     parts: 'Take over from the old draft',
     listings: 'Texts and release notes',

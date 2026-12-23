@@ -3322,6 +3322,9 @@ Maximum file size:
   <data name="MsChangeKind.DiscardSubmission" xml:space="preserve">
     <value>Discard draft submission</value>
   </data>
+  <data name="MsChangeKind.RecreateDraft" xml:space="preserve">
+    <value>Re-create the draft</value>
+  </data>
   <data name="MsChangeKind" xml:space="preserve">
     <value>Microsoft Store change</value>
   </data>

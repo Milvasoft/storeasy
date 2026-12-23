@@ -8246,7 +8246,7 @@
             Most waits for Play to finish processing an uploaded bundle before a commit is given back to the job's own retry.
             </summary>
         </member>
-        <member name="F:Storeasy.Infrastructure.Stores.Content.GoogleContentGateway.CommitDelayFactor">
+        <member name="F:Storeasy.Infrastructure.Stores.Content.GoogleContentGateway._commitDelayFactor">
             <summary>
             How much longer than the HTTP retry delay the first wait for the bundle is: Play needs seconds, not milliseconds.
             </summary>

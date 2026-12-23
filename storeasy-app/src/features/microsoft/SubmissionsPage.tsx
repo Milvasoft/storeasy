@@ -180,9 +180,7 @@ export function SubmissionCard({
             size="sm"
             variant="primary"
             aria-label={`${t.recreate.open}: ${name}`}
-            onClick={() =>
-              onRecreate({ Target: submission.Target, FlightId: submission.FlightId, AddonStoreId: submission.AddonStoreId })
-            }
+            onClick={() => onRecreate({ Target: submission.Target, FlightId: submission.FlightId, AddonStoreId: submission.AddonStoreId })}
           >
             {t.recreate.open}
           </Button>

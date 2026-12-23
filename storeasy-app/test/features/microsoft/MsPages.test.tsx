@@ -115,7 +115,13 @@ describe('Microsoft Store product', () => {
       DryRun: true,
       Change: {
         Kind: MsChangeKind.RecreateDraft,
-        Recreate: { Listings: true, Pricing: false, Packages: true, RemovePackageFileNames: ['Pusula_2.2.0.0_x64.msix'], SavedDraftId: null },
+        Recreate: {
+          Listings: true,
+          Pricing: false,
+          Packages: true,
+          RemovePackageFileNames: ['Pusula_2.2.0.0_x64.msix'],
+          SavedDraftId: null,
+        },
       },
     })
   })
@@ -137,7 +143,9 @@ describe('Microsoft Store product', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Planı hazırla' }))
 
     await screen.findByRole('dialog', { name: 'Microsoft Store Listings of 9P4K7Q2MZL1D' })
-    expect(lastRequestTo('/ms/change')?.body).toMatchObject({ Change: { Kind: MsChangeKind.RecreateDraft, Recreate: { SavedDraftId: 31 } } })
+    expect(lastRequestTo('/ms/change')?.body).toMatchObject({
+      Change: { Kind: MsChangeKind.RecreateDraft, Recreate: { SavedDraftId: 31 } },
+    })
   })
 
   it('sends a ready MSI/EXE draft with the Store id typed', async () => {

@@ -239,6 +239,7 @@ export const AuditAction = {
   EasSubmissionFailed: 540,
   EasReviewPlanPrepared: 541,
   EasChainSaved: 542,
+  EasSettingsSaved: 543,
   VendorNumberUpdated: 550,
   ReportingCurrencyUpdated: 551,
   RevenueCatConnectionSaved: 552,

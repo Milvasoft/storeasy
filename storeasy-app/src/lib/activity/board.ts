@@ -111,15 +111,7 @@ export function reviewPhase(state: string | null | undefined): ReviewPhase {
 // ---- Gates ----
 
 export type GateItemKind =
-  | 'inReview'
-  | 'waiting'
-  | 'pendingRelease'
-  | 'pendingPublish'
-  | 'rejected'
-  | 'live'
-  | 'processing'
-  | 'connection'
-  | 'lastFailed'
+  'inReview' | 'waiting' | 'pendingRelease' | 'pendingPublish' | 'rejected' | 'live' | 'processing' | 'connection' | 'lastFailed'
 
 export interface GateItem {
   key: string
@@ -428,14 +420,7 @@ export function upcomingOf(inputs: BoardInputs, now: number): UpcomingItem[] {
 // ---- Needs attention ----
 
 export type AttentionKind =
-  | 'rejection'
-  | 'jobFailed'
-  | 'connection'
-  | 'pendingRelease'
-  | 'pendingPublish'
-  | 'expiry'
-  | 'deadline'
-  | 'unverified'
+  'rejection' | 'jobFailed' | 'connection' | 'pendingRelease' | 'pendingPublish' | 'expiry' | 'deadline' | 'unverified'
 
 export interface AttentionItem {
   key: string

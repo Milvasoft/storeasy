@@ -31,8 +31,7 @@ export const msTr: MsDictionary = {
   recreate: {
     open: 'Taslağı yeniden oluştur',
     title: 'Taslağı yeniden oluştur',
-    body:
-      'Tek plan: storeasy taslağı kaydeder, siler ve burada seçilen bölümlerle, son yayımlanan gönderimin kopyası olarak yeniden oluşturur. Sertifikasyona hiçbir şey gönderilmez. Plan; neyin korunacağını, yeniden yükleneceğini, kaldırılacağını ve kaybolacağını onaydan önce gösterir.',
+    body: 'Tek plan: storeasy taslağı kaydeder, siler ve burada seçilen bölümlerle, son yayımlanan gönderimin kopyası olarak yeniden oluşturur. Sertifikasyona hiçbir şey gönderilmez. Plan; neyin korunacağını, yeniden yükleneceğini, kaldırılacağını ve kaybolacağını onaydan önce gösterir.',
     savedFrom: 'İçerik {id} numaralı kaydedilmiş taslaktan alınır.',
     parts: 'Eski taslaktan taşınacaklar',
     listings: 'Metinler ve sürüm notları',

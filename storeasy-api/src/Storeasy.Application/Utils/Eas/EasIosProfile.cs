@@ -45,11 +45,11 @@ public sealed record EasIosProfile(bool Simulator, bool Internal, bool? Enterpri
     /// <summary>
     /// Expo's <c>IosDistributionType</c> names a build of this profile can be signed with.
     /// </summary>
-    public IReadOnlyList<string> Distributions => (Internal, Enterprise) switch
+    public IReadOnlyList<string> Distributions => this switch
     {
-        (false, _) => ["APP_STORE"],
-        (true, true) => ["ENTERPRISE"],
-        (true, false) => ["AD_HOC"],
+        (_, false, _, _) => ["APP_STORE"],
+        (_, _, true, _) => ["ENTERPRISE"],
+        (_, _, false, _) => ["AD_HOC"],
         _ => ["AD_HOC", "ENTERPRISE"],
     };
 

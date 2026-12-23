@@ -3322,6 +3322,9 @@ Maksimum dosya boyutu:
   <data name="MsChangeKind.DiscardSubmission" xml:space="preserve">
     <value>Taslak gönderimi silme</value>
   </data>
+  <data name="MsChangeKind.RecreateDraft" xml:space="preserve">
+    <value>Taslağı yeniden oluşturma</value>
+  </data>
   <data name="MsChangeKind" xml:space="preserve">
     <value>Microsoft Store değişikliği</value>
   </data>
