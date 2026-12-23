@@ -385,6 +385,7 @@ public static class MessageKey
     public const string GlobalUrl = "Global.Url";
     public const string GlobalNotificationType = "Global.NotificationType";
     public const string NotificationRejection = "Notification.Rejection";
+    public const string NotificationPlayRejection = "Notification.PlayRejection";
     public const string NotificationVersionState = "Notification.VersionState";
     public const string NotificationNewReview = "Notification.NewReview";
     public const string NotificationReviewReplyFailed = "Notification.ReviewReplyFailed";

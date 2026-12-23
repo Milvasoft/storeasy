@@ -2788,6 +2788,9 @@ Maximum file size:
   <data name="Notification.Rejection" xml:space="preserve">
     <value>{0} {1} was rejected ({2}). A rejection case was opened; paste the Resolution Center text into it.</value>
   </data>
+  <data name="Notification.PlayRejection" xml:space="preserve">
+    <value>{0} {1} was not approved by Google Play. A rejection case was opened; the API gives no reason, so paste the text from the Play Console or Google's e-mail into it.</value>
+  </data>
   <data name="Notification.VersionState" xml:space="preserve">
     <value>{0} {1}: {2} -&gt; {3}.</value>
   </data>

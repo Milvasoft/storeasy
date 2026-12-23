@@ -2,6 +2,7 @@
 using Milvasoft.Components.Rest.MilvaResponse;
 using Milvasoft.Core.Abstractions;
 using Storeasy.Application.Dtos.StoreJobDtos;
+using Storeasy.Application.Utils.Helpers;
 using Storeasy.Application.Utils.MsStore;
 using Storeasy.Domain.Apps;
 using Storeasy.Domain.Events;
@@ -89,6 +90,7 @@ public class GetActivityBoardQueryHandler(IStoreasyRepositoryBase<App> appReposi
                                                                    AppId = s.AppId,
                                                                    StoreAppId = s.StoreAppId,
                                                                    Store = s.Store,
+                                                                   ExternalVersionId = s.ExternalVersionId,
                                                                    VersionString = s.VersionString,
                                                                    BuildNumber = s.BuildNumber,
                                                                    State = s.State,
@@ -158,7 +160,7 @@ public class GetActivityBoardQueryHandler(IStoreasyRepositoryBase<App> appReposi
         var storeOfEndpoint = endpoints.ToDictionary(e => e.Id, e => StoreOf(e.Source));
 
         var versions = states.GroupBy(s => s.StoreAppId)
-                             .Select(g => g.OrderByDescending(s => s.ChangedDate).First())
+                             .Select(g => g.OrderBy(s => s.Store == StoreKind.Google ? PlayReleaseStates.DisplayOrder(s.State, s.ExternalVersionId) : 0).ThenByDescending(s => s.ChangedDate).First())
                              .OrderByDescending(s => s.ChangedDate)
                              .Take(MaxRows)
                              .Select(s => new ActivityBoardVersionDto

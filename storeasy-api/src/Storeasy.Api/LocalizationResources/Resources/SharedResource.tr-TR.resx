@@ -2788,6 +2788,9 @@ Maksimum dosya boyutu:
   <data name="Notification.Rejection" xml:space="preserve">
     <value>{0} {1} reddedildi ({2}). Red kaydı açıldı; Resolution Center metnini kayda yapıştır.</value>
   </data>
+  <data name="Notification.PlayRejection" xml:space="preserve">
+    <value>{0} {1} Google Play tarafından onaylanmadı. Red kaydı açıldı; API gerekçe vermediği için Play Console'daki ya da Google'ın e-postasındaki metni kayda yapıştır.</value>
+  </data>
   <data name="Notification.VersionState" xml:space="preserve">
     <value>{0} {1}: {2} -&gt; {3}.</value>
   </data>

@@ -85,12 +85,14 @@ public static class EventsServiceCollectionExtensions
 
         // Schedules (UTC).
         services.AddMilvaCronJob<VersionStateSyncJob>(c => Schedule(c, "*/15 * * * *"));
+        services.AddMilvaCronJob<PlayReleaseSyncJob>(c => Schedule(c, "17 * * * *"));
         services.AddMilvaCronJob<MsSyncJob>(c => Schedule(c, "5-59/15 * * * *"));
         services.AddMilvaCronJob<WingetSyncJob>(c => Schedule(c, "10-59/15 * * * *"));
         services.AddMilvaCronJob<ChromeSyncJob>(c => Schedule(c, "12-59/15 * * * *"));
         services.AddMilvaCronJob<FirefoxSyncJob>(c => Schedule(c, "13-59/15 * * * *"));
         services.AddMilvaCronJob<ReviewSyncJob>(c => Schedule(c, "*/30 * * * *"));
         services.AddMilvaCronJob<TestFlightSyncJob>(c => Schedule(c, "0 */6 * * *"));
+        services.AddMilvaCronJob<AppSyncJob>(c => Schedule(c, "50 */6 * * *"));
         services.AddMilvaCronJob<DeadlineReminderJob>(c => Schedule(c, "0 8 * * *"));
         services.AddMilvaCronJob<RuleWatcherJob>(c => Schedule(c, "0 6 * * *"));
 

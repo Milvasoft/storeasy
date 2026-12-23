@@ -74,7 +74,8 @@ export const EXPIRY_ATTENTION_DAYS = 3
 export const DEADLINE_ATTENTION_DAYS = 7
 export const UPCOMING_DAYS = 45
 
-// ---- Version states (App Store Connect names, and the one Microsoft Store state the board names) ----
+// ---- Version states (App Store Connect names, Google Play review states, and the one Microsoft Store state the board
+// names). A PUBLISHED Play release stays "other": testing releases are published too, so it does not mean live. ----
 
 // pendingPublish: a Microsoft Store submission passed certification and waits for "Publish now" in Partner Center; the
 // API has no call that publishes it, so the person acts there.
@@ -88,12 +89,14 @@ export function reviewPhase(state: string | null | undefined): ReviewPhase {
       return 'inReview'
     case 'PENDING_DEVELOPER_RELEASE':
     case 'PENDING_APPLE_RELEASE':
+    case 'APPROVED_NOT_PUBLISHED':
       return 'pendingRelease'
     case 'PENDINGPUBLICATION':
       return 'pendingPublish'
     case 'REJECTED':
     case 'METADATA_REJECTED':
     case 'INVALID_BINARY':
+    case 'NOT_APPROVED':
       return 'rejected'
     case 'READY_FOR_SALE':
     case 'READY_FOR_DISTRIBUTION':

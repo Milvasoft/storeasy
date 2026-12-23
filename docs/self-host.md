@@ -630,6 +630,8 @@ watcher also needs `Storeasy:RuleWatcher:Enabled`.
 | Work | When | What |
 |---|---|---|
 | Version state sync | Every 15 minutes | App Store version states; a rejection opens a rejection case. |
+| Play release state sync | Hourly (minute 17) | The review state of every Google Play release per track (closed and form factor tracks too); a release that was not approved opens a rejection case. |
+| App sync | Every 6 hours (minute 50) | Apps, builds and icons of every App Store Connect and Google Play connection. A Play connection waits for the next run while a package or a change plan of its organization is being written. |
 | winget sync | Every 15 minutes (minute 10) | Review state of open winget pull requests (labels, checks, comments); a merge reads the package again. |
 | Chrome Web Store sync | Every 15 minutes (minute 12) | Status of Chrome Web Store items with a submission in review or an upload in progress. |
 | Review sync | Every 30 minutes | New App Store, Google Play and Chrome Web Store reviews. |

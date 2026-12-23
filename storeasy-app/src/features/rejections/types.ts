@@ -63,6 +63,8 @@ export interface RejectionCaseDto {
   StoreAppId: number
   Store: StoreKind
   ExternalVersionId?: string
+  // Google Play track of the rejected release (production, tv:production...).
+  Track?: string
   VersionString?: string
   BuildNumber?: string
   Kind: RejectionKind
@@ -90,6 +92,7 @@ export interface RejectionCaseListDto {
   AppId: number
   Store: StoreKind
   StoreAppId: number
+  Track?: string
   VersionString?: string
   BuildNumber?: string
   Kind: RejectionKind
@@ -104,6 +107,7 @@ export interface RejectionCaseListDto {
 
 export interface SubmissionHistoryItemDto {
   StoreAppId: number
+  Track?: string
   VersionString?: string
   BuildNumber?: string
   State?: string

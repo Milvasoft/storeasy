@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { OrgRole } from '@/lib/api/types'
+import { OrgRole, StoreKind } from '@/lib/api/types'
 import { RejectionCasePage, RejectionsPage, replyLength } from '@/features/rejections/RejectionsPages'
 import { ChecklistItemStatus, RejectionCloseReason, RejectionKind, RejectionState } from '@/features/rejections/types'
 import { activityEvent, organization } from '../../support/factories'
@@ -79,6 +79,26 @@ describe('RejectionCasePage', () => {
     expect(screen.getByRole('link', { name: /Asistanlı adımla gönder/ })).toHaveAttribute('href', '/apps/101/assisted/5590')
     expect(screen.getByText('Webhook geldi: REJECTED')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Resolution Center'ı aç/ })).toHaveAttribute('href', phase4State.rejection.ResolutionCenterUrl)
+  })
+
+  it('shows the track of a Google Play case, its own source for the text and no Resolution Center reply', async () => {
+    phase4State.rejection = rejectionCase({
+      Store: StoreKind.Google,
+      VersionString: '2.4.0',
+      BuildNumber: '60',
+      Track: 'tv:production',
+      ResolutionCenterUrl: 'https://play.google.com/console',
+      RawText: undefined,
+      Guidelines: [],
+      Checklist: [],
+    })
+
+    renderCase()
+
+    expect(await screen.findByRole('heading', { name: 'Pusula 2.4.0 (60, tv:production) reddedildi' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Play Console'u aç/ })).toHaveAttribute('href', 'https://play.google.com/console')
+    expect(screen.getByText(/Google Play API'si gerekçe vermez/)).toBeInTheDocument()
+    expect(screen.queryByText('Resolution Center yanıtı')).not.toBeInTheDocument()
   })
 
   it('pastes the text and says when no guideline was found', async () => {

@@ -18,6 +18,15 @@ public sealed class FakeStoreEventGateway : IStoreEventGateway, IStoreReviewGate
     /// <summary>Version lists by app id (version state sync).</summary>
     public ConcurrentDictionary<string, List<StoreVersionRecord>> VersionLists { get; } = new();
 
+    /// <summary>Google Play releases by package (release state sync).</summary>
+    public ConcurrentDictionary<string, List<PlayTrackReleases>> PlayReleases { get; } = new();
+
+    /// <summary>Google Play release read failures by package.</summary>
+    public ConcurrentDictionary<string, StoreCallException> PlayReleaseFailures { get; } = new();
+
+    /// <summary>Google Play release reads: (package, tracks asked for; null for all).</summary>
+    public ConcurrentQueue<(string Package, IReadOnlyList<string> Tracks)> PlayReleaseReads { get; } = new();
+
     /// <summary>Webhook registrations made: (app id, webhook id, registration).</summary>
     public ConcurrentQueue<(string AppId, string WebhookId, StoreWebhookRegistration Registration)> Webhooks { get; } = new();
 
@@ -79,6 +88,17 @@ public sealed class FakeStoreEventGateway : IStoreEventGateway, IStoreReviewGate
     /// <inheritdoc/>
     public Task<IReadOnlyList<StoreVersionRecord>> ListVersionsAsync(string secretJson, string appExternalId, CancellationToken cancellationToken)
         => Task.FromResult<IReadOnlyList<StoreVersionRecord>>(VersionLists.TryGetValue(appExternalId, out var list) ? [.. list] : []);
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<PlayTrackReleases>> ListPlayReleasesAsync(string secretJson, string packageName, IReadOnlyList<string> tracks, CancellationToken cancellationToken)
+    {
+        PlayReleaseReads.Enqueue((packageName, tracks));
+
+        if (PlayReleaseFailures.TryGetValue(packageName, out var failure))
+            throw failure;
+
+        return Task.FromResult<IReadOnlyList<PlayTrackReleases>>(PlayReleases.TryGetValue(packageName, out var list) ? [.. list.Where(t => tracks == null || tracks.Contains(t.Track))] : []);
+    }
 
     /// <inheritdoc/>
     public Task<IReadOnlyList<StoreReviewRecord>> ListReviewsAsync(StoreKind store, string secretJson, string appExternalId, CancellationToken cancellationToken)

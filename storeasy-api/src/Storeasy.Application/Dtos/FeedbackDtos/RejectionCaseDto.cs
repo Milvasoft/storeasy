@@ -20,8 +20,11 @@ public class RejectionCaseDto
     /// <summary>Store.</summary>
     public StoreKind Store { get; set; }
 
-    /// <summary>The store's id of the version.</summary>
+    /// <summary>The store's id of the version (Google Play: track and version code).</summary>
     public string ExternalVersionId { get; set; }
+
+    /// <summary>Google Play track of the rejected release; null for other stores and for a case opened by hand.</summary>
+    public string Track { get; set; }
 
     /// <summary>Version.</summary>
     public string VersionString { get; set; }
@@ -50,7 +53,7 @@ public class RejectionCaseDto
     /// <summary>Note given when closed by hand.</summary>
     public string CloseNote { get; set; }
 
-    /// <summary>App Store Connect page where the review message is (no API reads it).</summary>
+    /// <summary>Store page where the review message is (App Store Connect, Play Console, Partner Center; no API reads it, so it is pasted).</summary>
     public string ResolutionCenterUrl { get; set; }
 
     /// <summary>Pasted review text.</summary>

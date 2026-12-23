@@ -2,6 +2,7 @@
 using Milvasoft.Components.Rest.MilvaResponse;
 using Milvasoft.Core.Abstractions;
 using Storeasy.Application.Dtos.FeedbackDtos;
+using Storeasy.Application.Utils.Helpers;
 using Storeasy.Domain.Apps;
 using Storeasy.Domain.Events;
 using Storeasy.Domain.Feedback;
@@ -33,7 +34,7 @@ public record GetRejectionHistoryQueryHandler(IStoreasyRepositoryBase<App> AppRe
             return Response<RejectionHistoryDto>.Error(null, MessageKey.AppNotFound);
 
         var states = await _versionStateRepository.GetAllAsync(s => s.AppId == app.Id && s.OrganizationId == request.OrganizationId && s.SubmittedDate != null,
-                                                               projection: s => new AppVersionState { StoreAppId = s.StoreAppId, VersionString = s.VersionString, BuildNumber = s.BuildNumber, State = s.State, SubmittedDate = s.SubmittedDate },
+                                                               projection: s => new AppVersionState { StoreAppId = s.StoreAppId, Store = s.Store, ExternalVersionId = s.ExternalVersionId, VersionString = s.VersionString, BuildNumber = s.BuildNumber, State = s.State, SubmittedDate = s.SubmittedDate },
                                                                cancellationToken: cancellationToken);
 
         var cases = (await _caseRepository.GetAllAsync(c => c.AppId == app.Id && c.OrganizationId == request.OrganizationId,
@@ -43,19 +44,21 @@ public record GetRejectionHistoryQueryHandler(IStoreasyRepositoryBase<App> AppRe
         var submissions = states.Select(s => new SubmissionHistoryItemDto
         {
             StoreAppId = s.StoreAppId,
+            Track = StoreVersionStates.TrackOf(s.Store, s.ExternalVersionId),
             VersionString = s.VersionString,
             BuildNumber = s.BuildNumber,
             State = s.State,
             SubmittedDate = s.SubmittedDate,
-            Rejections = [.. cases.Where(c => c.StoreAppId == s.StoreAppId && c.VersionString == s.VersionString)],
+            Rejections = [.. cases.Where(c => BelongsTo(c, s))],
         }).ToList();
 
         // Cases opened by hand (or before the version state was kept) still belong to the history.
-        submissions.AddRange(cases.Where(c => !states.Any(s => s.StoreAppId == c.StoreAppId && s.VersionString == c.VersionString))
-                                  .GroupBy(c => (c.StoreAppId, c.VersionString))
+        submissions.AddRange(cases.Where(c => !states.Any(s => BelongsTo(c, s)))
+                                  .GroupBy(c => (c.StoreAppId, c.Track, c.VersionString))
                                   .Select(g => new SubmissionHistoryItemDto
                                   {
                                       StoreAppId = g.Key.StoreAppId,
+                                      Track = g.Key.Track,
                                       VersionString = g.Key.VersionString,
                                       BuildNumber = g.First().BuildNumber,
                                       SubmittedDate = g.Min(c => c.OpenedDate),
@@ -77,4 +80,12 @@ public record GetRejectionHistoryQueryHandler(IStoreasyRepositoryBase<App> AppRe
             RepeatedGuidelines = repeated,
         });
     }
+
+    /// <summary>
+    /// Whether a case is about a version. A Play release has the same name on every track, so a case with a track is matched
+    /// by the release's own id.
+    /// </summary>
+    private static bool BelongsTo(RejectionCaseListDto rejectionCase, AppVersionState state)
+        => rejectionCase.StoreAppId == state.StoreAppId
+           && (rejectionCase.Track != null ? rejectionCase.ExternalVersionId == state.ExternalVersionId : rejectionCase.VersionString == state.VersionString);
 }
