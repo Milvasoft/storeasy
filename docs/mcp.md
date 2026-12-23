@@ -119,7 +119,7 @@ store. The full list with input schemas comes from the server (`tools/list`); th
 | Impact of changes (before and after) | 3 | `aso_impact_events`, `aso_impact_get`, `aso_impact_recent` |
 | Rejections | 9 | `rejections_list`, `rejections_get`, `rejections_paste_text`, `rejections_checklist_update`, `rejections_reply_draft`, `rejections_close` |
 | TestFlight | 12 | `testflight_groups`, `testflight_testers_update`, `testflight_add_build`, `testflight_what_to_test`, `testflight_beta_review` |
-| Microsoft Store | 11 | `ms_product_add`, `ms_product_get`, `ms_content_get`, `ms_change_plan`, `ms_submissions_list`, `ms_flights_list`, `ms_installer_check`, `ms_submit` |
+| Microsoft Store | 13 | `ms_product_add`, `ms_product_get`, `ms_content_get`, `ms_change_plan`, `ms_submissions_list`, `ms_saved_drafts_list`, `ms_saved_draft_get`, `ms_flights_list`, `ms_installer_check`, `ms_submit` |
 | winget | 6 | `winget_package_add`, `winget_package_get`, `winget_manifest_get`, `winget_change_plan`, `winget_pull_requests`, `winget_sync` |
 | Chrome Web Store | 4 | `chrome_item_add`, `chrome_item_get`, `chrome_change_plan`, `chrome_sync` |
 | Firefox Add-ons | 4 | `firefox_addon_add`, `firefox_addon_get`, `firefox_change_plan`, `firefox_sync` |

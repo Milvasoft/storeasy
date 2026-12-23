@@ -1,4 +1,6 @@
-﻿namespace Storeasy.Application.Utils.MsStore;
+﻿using System.Text.Json.Nodes;
+
+namespace Storeasy.Application.Utils.MsStore;
 
 /// <summary>
 /// What storeasy knows about a product beyond the store content, for <see cref="MsChangePlanner"/>: the product flags of
@@ -65,6 +67,21 @@ public sealed class MsPlanContext
     /// Listing limits of the rule catalog.
     /// </summary>
     public MsListingLimits Limits { get; init; } = MsListingLimits.Default;
+
+    /// <summary>
+    /// Content of an earlier saved draft a re-creation takes over; null when it takes the pending draft's.
+    /// </summary>
+    public JsonObject SavedDraft { get; set; }
+
+    /// <summary>
+    /// An unfinished re-creation whose saved content this change does not use.
+    /// </summary>
+    public long? WaitingSavedDraftId { get; set; }
+
+    /// <summary>
+    /// Files only the old draft had, with where storeasy has them.
+    /// </summary>
+    public IReadOnlyCollection<MsDraftFile> DraftFiles { get; set; } = [];
 }
 
 /// <summary>

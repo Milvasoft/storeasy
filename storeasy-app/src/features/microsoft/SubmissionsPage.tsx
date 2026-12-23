@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Callout } from '@/components/ui/Feedback'
 import { Timeline, type TimelineTone } from '@/components/ui/Progress'
 import { ScreenState } from '@/components/ui/ScreenState'
-import { CardSkeleton, EmptyState, PageHeader } from '@/components/ui/primitives'
+import { Button, CardSkeleton, EmptyState, PageHeader } from '@/components/ui/primitives'
 import { StoreKind } from '@/lib/api/types'
 import { storeLinksOf } from '@/lib/apps/storeLinks'
 import { useFormat } from '@/lib/i18n/I18nContext'
@@ -14,8 +14,9 @@ import { msApi } from './api'
 import { useMs } from './i18n/useMs'
 import { msKeys } from './keys'
 import { percentText, statusLabel, statusTone, targetLabel } from './labels'
-import { MsSubmitDialog, MsWorkspace, SubmitButton, submitTargetOf, type MsContext, type SubmitTarget } from './MsWorkspace'
-import { FAILED_STATUSES, isSubmittableDraft } from './rules'
+import { MsSubmitDialog, MsWorkspace, SubmitButton, submitTargetOf, useMsPlan, type MsContext, type SubmitTarget } from './MsWorkspace'
+import { RecreateDraftDialog, SavedDrafts, type RecreateTarget } from './RecreateDraft'
+import { FAILED_STATUSES, isRecreatableDraft, isSubmittableDraft } from './rules'
 import { MsPublishMode, MsSubmissionStatus, type MsSubmissionDto } from './types'
 
 // Design 8.22: the submissions of a product with their status machine, errors, warnings and certification reports, and
@@ -31,15 +32,19 @@ function historyTone(status: MsSubmissionStatus, last: boolean): TimelineTone {
   return last ? 'now' : 'ok'
 }
 
-/** One submission: status, where it came from, its history and certification. `onSubmit` shows the send button. */
+/**
+ * One submission: status, where it came from, its history and certification. `onSubmit` shows the send button,
+ * `onRecreate` the way out of a draft the API cannot edit. */
 export function SubmissionCard({
   submission,
   context,
   onSubmit,
+  onRecreate,
 }: {
   submission: MsSubmissionDto
   context: MsContext
   onSubmit?: (target: SubmitTarget) => void
+  onRecreate?: (target: RecreateTarget) => void
 }) {
   const t = useMs()
   const format = useFormat()
@@ -169,6 +174,20 @@ export function SubmissionCard({
           <SubmitButton context={context} onClick={() => onSubmit(submitTargetOf(submission, name))} />
         </div>
       ) : null}
+      {onRecreate && context.editor && isRecreatableDraft(submission) ? (
+        <div className="card-f justify-end">
+          <Button
+            size="sm"
+            variant="primary"
+            aria-label={`${t.recreate.open}: ${name}`}
+            onClick={() =>
+              onRecreate({ Target: submission.Target, FlightId: submission.FlightId, AddonStoreId: submission.AddonStoreId })
+            }
+          >
+            {t.recreate.open}
+          </Button>
+        </div>
+      ) : null}
     </article>
   )
 }
@@ -177,6 +196,8 @@ function Submissions({ context }: { context: MsContext }) {
   const t = useMs()
   const { organizationId, record, product } = context
   const [target, setTarget] = useState<SubmitTarget | null>(null)
+  const [recreating, setRecreating] = useState<RecreateTarget | null>(null)
+  const plan = useMsPlan(context)
   const submissions = useQuery({
     queryKey: msKeys.submissions(organizationId, record.StoreAppId),
     queryFn: () => msApi.submissions(organizationId, record.StoreAppId),
@@ -192,15 +213,24 @@ function Submissions({ context }: { context: MsContext }) {
   return (
     <>
       <PageHeader title={t.submissions.title} subtitle={t.submissions.lead} />
+      {plan.element}
       {list.length === 0 ? (
         <EmptyState icon={<Send aria-hidden />} title={t.submissions.none} />
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {list.map((submission) => (
-            <SubmissionCard key={submission.Id} submission={submission} context={context} onSubmit={setTarget} />
+            <SubmissionCard key={submission.Id} submission={submission} context={context} onSubmit={setTarget} onRecreate={setRecreating} />
           ))}
         </div>
       )}
+      <SavedDrafts organizationId={organizationId} storeAppId={record.StoreAppId} editor={context.editor} onRecreate={setRecreating} />
+      <RecreateDraftDialog
+        target={recreating}
+        onClose={() => setRecreating(null)}
+        onPlan={plan.make}
+        organizationId={organizationId}
+        storeAppId={record.StoreAppId}
+      />
       <MsSubmitDialog target={target} onClose={() => setTarget(null)} organizationId={organizationId} product={product} />
     </>
   )

@@ -7,6 +7,7 @@ using Storeasy.Application.Utils.MsStore;
 using Storeasy.Domain.Apps;
 using Storeasy.Domain.Assets;
 using Storeasy.Domain.Enums;
+using Storeasy.Domain.Intake;
 using Storeasy.Domain.MsStore;
 using System.Text.Json.Nodes;
 
@@ -26,24 +27,30 @@ namespace Storeasy.Infrastructure.Stores.Microsoft;
 /// <param name="addonRepository"></param>
 /// <param name="packageRepository"></param>
 /// <param name="assetRepository"></param>
+/// <param name="sessionRepository"></param>
+/// <param name="savedDraftRepository"></param>
 /// <param name="stepRepository"></param>
 /// <param name="microsoftStoreClient"></param>
 /// <param name="fileStorage"></param>
+/// <param name="secretProtector"></param>
 /// <param name="rulesCatalog"></param>
 /// <param name="options"></param>
 /// <param name="timeProvider"></param>
-public sealed class MsChangeApplier(IStoreasyRepositoryBase<MsProduct> productRepository,
-                                    IStoreasyRepositoryBase<MsSubmission> submissionRepository,
-                                    IStoreasyRepositoryBase<MsFlight> flightRepository,
-                                    IStoreasyRepositoryBase<MsAddon> addonRepository,
-                                    IStoreasyRepositoryBase<MsInstallerPackage> packageRepository,
-                                    IStoreasyRepositoryBase<Asset> assetRepository,
-                                    IStoreasyRepositoryBase<AssistedStep> stepRepository,
-                                    IMicrosoftStoreClient microsoftStoreClient,
-                                    IFileStorage fileStorage,
-                                    IRulesCatalog rulesCatalog,
-                                    MicrosoftStoreOptions options,
-                                    TimeProvider timeProvider)
+public sealed partial class MsChangeApplier(IStoreasyRepositoryBase<MsProduct> productRepository,
+                                            IStoreasyRepositoryBase<MsSubmission> submissionRepository,
+                                            IStoreasyRepositoryBase<MsFlight> flightRepository,
+                                            IStoreasyRepositoryBase<MsAddon> addonRepository,
+                                            IStoreasyRepositoryBase<MsInstallerPackage> packageRepository,
+                                            IStoreasyRepositoryBase<Asset> assetRepository,
+                                            IStoreasyRepositoryBase<ArtifactSession> sessionRepository,
+                                            IStoreasyRepositoryBase<MsSavedDraft> savedDraftRepository,
+                                            IStoreasyRepositoryBase<AssistedStep> stepRepository,
+                                            IMicrosoftStoreClient microsoftStoreClient,
+                                            IFileStorage fileStorage,
+                                            ISecretProtector secretProtector,
+                                            IRulesCatalog rulesCatalog,
+                                            MicrosoftStoreOptions options,
+                                            TimeProvider timeProvider)
 {
     private readonly IStoreasyRepositoryBase<MsProduct> _productRepository = productRepository;
     private readonly IStoreasyRepositoryBase<MsSubmission> _submissionRepository = submissionRepository;
@@ -51,9 +58,12 @@ public sealed class MsChangeApplier(IStoreasyRepositoryBase<MsProduct> productRe
     private readonly IStoreasyRepositoryBase<MsAddon> _addonRepository = addonRepository;
     private readonly IStoreasyRepositoryBase<MsInstallerPackage> _packageRepository = packageRepository;
     private readonly IStoreasyRepositoryBase<Asset> _assetRepository = assetRepository;
+    private readonly IStoreasyRepositoryBase<ArtifactSession> _sessionRepository = sessionRepository;
+    private readonly IStoreasyRepositoryBase<MsSavedDraft> _savedDraftRepository = savedDraftRepository;
     private readonly IStoreasyRepositoryBase<AssistedStep> _stepRepository = stepRepository;
     private readonly IMicrosoftStoreClient _microsoftStoreClient = microsoftStoreClient;
     private readonly IFileStorage _fileStorage = fileStorage;
+    private readonly ISecretProtector _secretProtector = secretProtector;
     private readonly IRulesCatalog _rulesCatalog = rulesCatalog;
     private readonly MicrosoftStoreOptions _options = options;
     private readonly TimeProvider _timeProvider = timeProvider;
@@ -75,6 +85,15 @@ public sealed class MsChangeApplier(IStoreasyRepositoryBase<MsProduct> productRe
         var product = await _productRepository.GetMsProductAsync(context.OrganizationId, storeAppId, cancellationToken) ?? throw new StoreJobException("The Microsoft Store product was removed.", transient: false);
         var change = planned?.Change ?? throw new StoreJobException("The plan has no Microsoft change.", transient: false);
 
+        // A re-creation that already saved the old draft goes on from there; the content its plan was made on may be gone.
+        if (change.Kind == MsChangeKind.RecreateDraft)
+        {
+            var saved = await _savedDraftRepository.GetFirstOrDefaultAsync(d => d.StoreJobId == context.JobId && d.OrganizationId == context.OrganizationId, cancellationToken: cancellationToken);
+
+            if (saved != null)
+                return [await RecreateDraftAsync(context, secretJson, product, change, saved, cancellationToken)];
+        }
+
         // 1. Plan again on fresh store content.
         var planStep = await context.BeginStepAsync("plan.check", StepDirection.Outbound, $"{change.Kind} of {product.ProductId}", cancellationToken: cancellationToken);
         var evaluation = await MsChangeEvaluator.EvaluateAsync(_microsoftStoreClient,
@@ -88,6 +107,10 @@ public sealed class MsChangeApplier(IStoreasyRepositoryBase<MsProduct> productRe
                                                                    Flights = _flightRepository,
                                                                    Addons = _addonRepository,
                                                                    Assets = _assetRepository,
+                                                                   Sessions = _sessionRepository,
+                                                                   SavedDrafts = _savedDraftRepository,
+                                                                   Files = _fileStorage,
+                                                                   SecretProtector = _secretProtector,
                                                                    Limits = MsListingLimits.From(_rulesCatalog.Current),
                                                                },
                                                                cancellationToken);
@@ -97,6 +120,9 @@ public sealed class MsChangeApplier(IStoreasyRepositoryBase<MsProduct> productRe
 
         if (evaluation.Plan.BaseHash != planned.BaseHash)
             throw new StoreJobException("The store content changed after the plan was approved; plan again.", transient: false);
+
+        if (MsChangePlanner.OutcomeHash(evaluation.Plan) != planned.OutcomeHash)
+            throw new StoreJobException("What can be taken over changed after the plan was approved (a stored file is gone or new); nothing was deleted. Plan again.", transient: false);
 
         await context.EndStepAsync(planStep, StoreJobStepStatus.Succeeded, $"{evaluation.Plan.Items.Count} items.", cancellationToken);
 
@@ -109,7 +135,8 @@ public sealed class MsChangeApplier(IStoreasyRepositoryBase<MsProduct> productRe
             MsChangeKind.Rollout => await ChangeRolloutAsync(context, secretJson, product, change, cancellationToken),
             MsChangeKind.CreateFlight => await CreateFlightAsync(context, secretJson, product, change.Flight, cancellationToken),
             MsChangeKind.CreateAddon => await CreateAddonAsync(context, secretJson, product, change.Addon, cancellationToken),
-            MsChangeKind.DiscardSubmission => await DiscardAsync(context, secretJson, product, change, evaluation.Content, cancellationToken),
+            MsChangeKind.DiscardSubmission => await DeleteDraftAsync(context, secretJson, product, change, evaluation.Content.SubmissionId, callStore: true, cancellationToken),
+            MsChangeKind.RecreateDraft => await RecreateDraftAsync(context, secretJson, product, change, await SaveOldDraftAsync(context, product, change, evaluation, cancellationToken), cancellationToken),
             _ => await EditSubmissionAsync(context, secretJson, product, change, evaluation, cancellationToken),
         };
 
@@ -154,9 +181,22 @@ public sealed class MsChangeApplier(IStoreasyRepositoryBase<MsProduct> productRe
 
         var files = await ApplyContentAsync(context.OrganizationId, document, target, change);
 
-        // The whole document goes back: every copied listing, image, price and unknown field, with the change written in.
+        var stored = await SendDraftAsync(context, secret, product, change, owner, submissionId, document, cancellationToken);
+
+        if (files.Count > 0)
+            await UploadFilesAsync(context, MsSubmissionJson.String(stored, "fileUploadUrl") ?? MsSubmissionJson.String(document, "fileUploadUrl"), files, cancellationToken);
+
+        return $"draft {submissionId} updated ({files.Count} files).";
+    }
+
+    /// <summary>
+    /// Sends the whole document back (every copied listing, image, price and unknown field, with the change written in) and
+    /// records what the store answered.
+    /// </summary>
+    private async Task<JsonObject> SendDraftAsync(IStoreJobContext context, string secret, MsProductContext product, MsChangeInputDto change, MsSubmissionRef owner, string submissionId, JsonObject document, CancellationToken cancellationToken)
+    {
         // An app submission without listings would be refused (and would drop the store page), so it is never sent.
-        if (target == MsSubmissionTarget.App && document["listings"] is not JsonObject { Count: > 0 })
+        if (owner.Target == MsSubmissionTarget.App && document["listings"] is not JsonObject { Count: > 0 })
             throw new StoreJobException($"Draft {submissionId} has no listings to send back; finish it in Partner Center.", transient: false);
 
         var writeStep = await context.BeginStepAsync("submission.update", StepDirection.Outbound, submissionId, cancellationToken: cancellationToken);
@@ -166,12 +206,9 @@ public sealed class MsChangeApplier(IStoreasyRepositoryBase<MsProduct> productRe
 
         // Recorded before the upload: if the upload fails, a retry finds the draft as storeasy wrote it and edits it again
         // instead of taking it for a Partner Center edit.
-        await SaveDraftAsync(context.OrganizationId, product, change, target, submissionId, stored, cancellationToken);
+        await SaveDraftAsync(context.OrganizationId, product, change, owner.Target, submissionId, stored, cancellationToken);
 
-        if (files.Count > 0)
-            await UploadFilesAsync(context, MsSubmissionJson.String(stored, "fileUploadUrl") ?? MsSubmissionJson.String(document, "fileUploadUrl"), files, cancellationToken);
-
-        return $"draft {submissionId} updated ({files.Count} files).";
+        return stored;
     }
 
     /// <summary>
@@ -233,24 +270,36 @@ public sealed class MsChangeApplier(IStoreasyRepositoryBase<MsProduct> productRe
 
     private async Task UploadFilesAsync(IStoreJobContext context, string fileUploadUrl, List<(string EntryName, string ObjectKey)> files, CancellationToken cancellationToken)
     {
-        var zipStep = await context.BeginStepAsync("files.zip", StepDirection.Internal, total: files.Count, cancellationToken: cancellationToken);
-        var path = await MsJobSupport.BuildZipAsync(_microsoftStoreClient, _fileStorage, files, cancellationToken);
+        var path = await BuildZipAsync(context, files, cancellationToken);
 
         try
         {
-            await context.EndStepAsync(zipStep, StoreJobStepStatus.Succeeded, $"{files.Count} files.", cancellationToken);
-
-            var uploadStep = await context.BeginStepAsync("files.upload", StepDirection.Outbound, total: new FileInfo(path).Length, cancellationToken: cancellationToken);
-
-            await using (var zip = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true))
-                await _microsoftStoreClient.UploadSubmissionFilesAsync(fileUploadUrl, zip, cancellationToken);
-
-            await context.EndStepAsync(uploadStep, StoreJobStepStatus.Succeeded, null, cancellationToken);
+            await UploadZipAsync(context, fileUploadUrl, path, cancellationToken);
         }
         finally
         {
             File.Delete(path);
         }
+    }
+
+    private async Task<string> BuildZipAsync(IStoreJobContext context, List<(string EntryName, string ObjectKey)> files, CancellationToken cancellationToken)
+    {
+        var step = await context.BeginStepAsync("files.zip", StepDirection.Internal, total: files.Count, cancellationToken: cancellationToken);
+        var path = await MsJobSupport.BuildZipAsync(_microsoftStoreClient, _fileStorage, files, cancellationToken);
+
+        await context.EndStepAsync(step, StoreJobStepStatus.Succeeded, $"{files.Count} files.", CancellationToken.None);
+
+        return path;
+    }
+
+    private async Task UploadZipAsync(IStoreJobContext context, string fileUploadUrl, string path, CancellationToken cancellationToken)
+    {
+        var step = await context.BeginStepAsync("files.upload", StepDirection.Outbound, total: new FileInfo(path).Length, cancellationToken: cancellationToken);
+
+        await using (var zip = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, useAsync: true))
+            await _microsoftStoreClient.UploadSubmissionFilesAsync(fileUploadUrl, zip, cancellationToken);
+
+        await context.EndStepAsync(step, StoreJobStepStatus.Succeeded, null, cancellationToken);
     }
 
     /// <summary>
@@ -265,7 +314,9 @@ public sealed class MsChangeApplier(IStoreasyRepositoryBase<MsProduct> productRe
         {
             MsRowWriter.Observe(row, MsSubmissionJson.ParseStatus(MsSubmissionJson.String(document, "status")), MsSubmissionJson.ReadStatusDetails(document["statusDetails"]), now);
 
+            // The store took storeasy's write, so the draft is not one that was changed in Partner Center.
             row.CreatedByStoreasy = true;
+            row.ModifiedOutsideApi = false;
             row.IsPending = true;
             row.ContentHash = MsSubmissionJson.ContentHash(document);
             row.FlightId = change.FlightId;
@@ -506,28 +557,33 @@ public sealed class MsChangeApplier(IStoreasyRepositoryBase<MsProduct> productRe
         return $"add-on {created.StoreId} created.";
     }
 
-    private async Task<string> DiscardAsync(IStoreJobContext context, string secret, MsProductContext product, MsChangeInputDto change, MsContentDto content, CancellationToken cancellationToken)
+    /// <summary>
+    /// Deletes a draft and records it as canceled. <paramref name="callStore"/> is false when the store no longer has it and
+    /// only storeasy's rows are left to write.
+    /// </summary>
+    private async Task<string> DeleteDraftAsync(IStoreJobContext context, string secret, MsProductContext product, MsChangeInputDto change, string submissionId, bool callStore, CancellationToken cancellationToken)
     {
         var target = MsChangePlanner.TargetOf(product.Kind, change);
-        var step = await context.BeginStepAsync("submission.delete", StepDirection.Outbound, content.SubmissionId, cancellationToken: cancellationToken);
+        var step = await context.BeginStepAsync("submission.delete", StepDirection.Outbound, submissionId, cancellationToken: cancellationToken);
 
-        await _microsoftStoreClient.DeleteSubmissionAsync(secret, MsJobSupport.Ref(target, product.ProductId, change.FlightId, change.AddonStoreId, content.SubmissionId), cancellationToken);
+        if (callStore)
+            await _microsoftStoreClient.DeleteSubmissionAsync(secret, MsJobSupport.Ref(target, product.ProductId, change.FlightId, change.AddonStoreId, submissionId), cancellationToken);
 
         var now = _timeProvider.GetUtcNow().UtcDateTime;
 
-        await _submissionRepository.UpsertSubmissionAsync(context.OrganizationId, product.StoreAppId, target, content.SubmissionId, row =>
+        await _submissionRepository.UpsertSubmissionAsync(context.OrganizationId, product.StoreAppId, target, submissionId, row =>
         {
             MsRowWriter.Observe(row, MsSubmissionStatus.Canceled, null, now);
             row.IsPending = false;
             row.FlightId = change.FlightId;
             row.AddonStoreId = change.AddonStoreId;
             row.SyncedDate = now;
-        }, cancellationToken);
+        }, CancellationToken.None);
 
-        await SetPendingAsync(product, target, change.FlightId, change.AddonStoreId, null, cancellationToken);
-        await context.EndStepAsync(step, StoreJobStepStatus.Succeeded, null, cancellationToken);
+        await SetPendingAsync(product, target, change.FlightId, change.AddonStoreId, null, CancellationToken.None);
+        await context.EndStepAsync(step, StoreJobStepStatus.Succeeded, null, CancellationToken.None);
 
-        return $"draft {content.SubmissionId} deleted.";
+        return $"draft {submissionId} deleted.";
     }
 
     private static string Trim(string value, int maxLength) => value?.Length > maxLength ? value[..maxLength] : value;

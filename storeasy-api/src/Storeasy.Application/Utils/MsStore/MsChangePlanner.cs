@@ -32,6 +32,7 @@ public static class MsChangePlanner
         MsChangeKind.CreateAddon,
         MsChangeKind.AddonContent,
         MsChangeKind.DiscardSubmission,
+        MsChangeKind.RecreateDraft,
     };
 
     /// <summary>
@@ -71,7 +72,7 @@ public static class MsChangePlanner
             MsChangeKind.CreateFlight => MsSubmissionTarget.Flight,
             MsChangeKind.CreateAddon or MsChangeKind.AddonContent => MsSubmissionTarget.Addon,
             MsChangeKind.Packages or MsChangeKind.Rollout => string.IsNullOrEmpty(change.FlightId) ? MsSubmissionTarget.App : MsSubmissionTarget.Flight,
-            MsChangeKind.DiscardSubmission => !string.IsNullOrEmpty(change.FlightId) ? MsSubmissionTarget.Flight : !string.IsNullOrEmpty(change.AddonStoreId) ? MsSubmissionTarget.Addon : MsSubmissionTarget.App,
+            MsChangeKind.DiscardSubmission or MsChangeKind.RecreateDraft => !string.IsNullOrEmpty(change.FlightId) ? MsSubmissionTarget.Flight : !string.IsNullOrEmpty(change.AddonStoreId) ? MsSubmissionTarget.Addon : MsSubmissionTarget.App,
             _ => MsSubmissionTarget.App,
         };
     }
@@ -89,7 +90,7 @@ public static class MsChangePlanner
     {
         MsChangeKind.Rollout => target == MsSubmissionTarget.Flight ? OrgPermission.ReleaseTest : OrgPermission.ReleaseProduction,
         MsChangeKind.CreateFlight => OrgPermission.ReleaseTest,
-        MsChangeKind.Packages when target == MsSubmissionTarget.Flight => OrgPermission.ReleaseTest,
+        MsChangeKind.Packages or MsChangeKind.RecreateDraft when target == MsSubmissionTarget.Flight => OrgPermission.ReleaseTest,
         _ => OrgPermission.EditContent,
     };
 
@@ -111,11 +112,20 @@ public static class MsChangePlanner
             MsChangeKind.Rollout => content.Rollout,
             MsChangeKind.AddonContent => new { content.AddonListings, content.AddonLifetime, content.Pricing },
             MsChangeKind.DiscardSubmission => content.SubmissionStatus,
+            MsChangeKind.RecreateDraft => new { content.SubmissionStatus, content.ContentHash, content.PublishedSubmissionId },
             _ => null,
         };
 
         return MsSubmissionJson.Hash(JsonSerializer.Serialize(new { kind, content.SubmissionId, content.SubmissionIsPending, section }));
     }
+
+    /// <summary>
+    /// Fingerprint of the diff of a draft re-creation; null for other changes, whose diff follows from the store content
+    /// alone.
+    /// </summary>
+    /// <param name="plan"></param>
+    /// <returns></returns>
+    public static string OutcomeHash(MsChangePlanDto plan) => plan.Kind == MsChangeKind.RecreateDraft ? MsSubmissionJson.Hash(JsonSerializer.Serialize(plan.Items)) : null;
 
     /// <summary>
     /// Plans <paramref name="change"/> on <paramref name="content"/>.
@@ -171,6 +181,9 @@ public static class MsChangePlanner
             case MsChangeKind.DiscardSubmission:
                 PlanDiscard(plan, content, target, change, context.ProductId);
                 break;
+            case MsChangeKind.RecreateDraft:
+                PlanRecreate(plan, content, target, change, context);
+                break;
         }
 
         ApplyBlockingRules(plan, content, change, target, context);
@@ -197,13 +210,16 @@ public static class MsChangePlanner
                 Block(plan, MessageKey.MsApiRefused, MsAssistedReason.MandatoryUpdate);
         }
 
-        if (target == MsSubmissionTarget.Addon && change.Kind == MsChangeKind.AddonContent && !context.AddonWritable)
+        if (target == MsSubmissionTarget.Addon && change.Kind is MsChangeKind.AddonContent or MsChangeKind.RecreateDraft && !context.AddonWritable)
             Block(plan, MessageKey.MsAddonAssisted, context.AddonAssistedReason ?? MsAssistedReason.StoreManagedConsumable);
 
         if (change.Kind == MsChangeKind.Pricing && context.Kind == MsProductKind.Msix && (context.PricingV2 || content.PricingV2))
             Block(plan, MessageKey.MsPricingAssisted, MsAssistedReason.PricingV2);
 
-        if (!EditsSubmission.Contains(change.Kind) && change.Kind != MsChangeKind.DiscardSubmission)
+        // Deleting a draft is what Partner Center still allows on a draft that was changed there or made there.
+        var deletesDraft = change.Kind is MsChangeKind.DiscardSubmission or MsChangeKind.RecreateDraft;
+
+        if (!EditsSubmission.Contains(change.Kind) && !deletesDraft)
             return;
 
         if (!content.SubmissionIsPending)
@@ -225,10 +241,10 @@ public static class MsChangePlanner
         {
             // Partner Center rule: a submission created through the API and then changed in Partner Center cannot be changed
             // or committed through the API anymore; it can only be deleted.
-            if (change.Kind != MsChangeKind.DiscardSubmission)
+            if (!deletesDraft)
                 Block(plan, MessageKey.MsSubmissionModifiedOutsideApi, MsAssistedReason.ManualEdit);
         }
-        else if (context.Pending?.CreatedByStoreasy != true && change.Kind != MsChangeKind.DiscardSubmission)
+        else if (context.Pending?.CreatedByStoreasy != true && !deletesDraft)
         {
             Block(plan, MessageKey.MsSubmissionNotOurs);
         }
@@ -480,7 +496,72 @@ public static class MsChangePlanner
         plan.Calls.Add(new MsPlanCallDto { Method = "DELETE", Path = submission.Path(), Target = "submission" });
     }
 
+    private static void PlanRecreate(MsChangePlanDto plan, MsContentDto content, MsSubmissionTarget target, MsChangeInputDto change, MsPlanContext context)
+    {
+        // A product the API refuses is blocked by its own rule; its content could not be read.
+        if (content.MandatoryUpdate)
+            return;
+
+        var draft = context.SavedDraft ?? (content.SubmissionIsPending ? content.Document : null);
+
+        if (draft == null)
+        {
+            Block(plan, MessageKey.MsNoPendingSubmission);
+            return;
+        }
+
+        if (target == MsSubmissionTarget.App && content.PublishedDocument == null)
+        {
+            Block(plan, MessageKey.MsFirstSubmissionRequired);
+            return;
+        }
+
+        var choice = change.Recreate ?? new MsRecreateDraftDto();
+        var published = content.PublishedDocument;
+        var result = MsDraftCarryOver.Preview(draft, published, target, choice, context.DraftFiles);
+        var known = MsSubmissionJson.ReadPackages(draft, target).Concat(MsSubmissionJson.ReadPackages(published, target)).Select(p => p.FileName).ToHashSet(StringComparer.Ordinal);
+
+        foreach (var fileName in (choice.RemovePackageFileNames ?? []).Where(f => !known.Contains(f)))
+        {
+            Block(plan, MessageKey.MsAssetInvalid);
+            plan.Warnings.Add(new MsPlanWarningDto { Key = MessageKey.MsAssetInvalid, Field = fileName });
+        }
+
+        if (target != MsSubmissionTarget.Addon && MsDraftCarryOver.ActivePackages(published, target) > 0 && MsDraftCarryOver.ActivePackages(result, target) == 0)
+            Block(plan, MessageKey.MsNoPackageLeft);
+
+        var owner = new MsSubmissionRef { Target = target, ApplicationId = context.ProductId, FlightId = change.FlightId, AddonStoreId = change.AddonStoreId };
+
+        if (content.SubmissionIsPending)
+        {
+            plan.Items.Add(Item(MsDraftCarryOver.Submission, null, "submission", content.SubmissionId, null, _remove));
+            plan.Calls.Add(new MsPlanCallDto { Method = "DELETE", Path = owner.WithSubmission(content.SubmissionId).Path(), Target = "submission" });
+        }
+
+        plan.Items.AddRange(MsDraftCarryOver.Items(draft, published, result, target, choice, context.DraftFiles));
+        plan.CreatesSubmission = true;
+
+        foreach (var file in context.DraftFiles.Where(f => f.EntryName == null))
+            plan.Warnings.Add(new MsPlanWarningDto { Key = file.IsPackage ? MessageKey.MsWarnPackageMissing : MessageKey.MsWarnImageMissing, Field = file.FileName });
+
+        if (choice.Pricing && MsDraftCarryOver.LosesPrice(draft, published))
+            plan.Warnings.Add(new MsPlanWarningDto { Key = MessageKey.MsWarnPriceNotCarried, Field = "pricing" });
+
+        if (context.SavedDraft != null)
+            plan.Warnings.Add(new MsPlanWarningDto { Key = MessageKey.MsWarnFromSavedDraft, Field = Id(choice.SavedDraftId) });
+        else if (context.WaitingSavedDraftId != null)
+            plan.Warnings.Add(new MsPlanWarningDto { Key = MessageKey.MsWarnSavedDraftWaiting, Field = Id(context.WaitingSavedDraftId) });
+
+        Warn(plan, MessageKey.MsWarnCreatesSubmission);
+        Warn(plan, MessageKey.MsWarnSubmitSeparately);
+
+        AddCreationCalls(plan, target, createsDraft: true, uploadsFiles: context.DraftFiles.Any(f => f.EntryName != null));
+    }
+
     private static void AddSubmissionCalls(MsChangePlanDto plan, MsContentDto content, MsSubmissionTarget target, bool uploadsFiles)
+        => AddCreationCalls(plan, target, createsDraft: !content.SubmissionIsPending, uploadsFiles);
+
+    private static void AddCreationCalls(MsChangePlanDto plan, MsSubmissionTarget target, bool createsDraft, bool uploadsFiles)
     {
         var path = target switch
         {
@@ -489,7 +570,7 @@ public static class MsChangePlanner
             _ => "applications/{id}/submissions",
         };
 
-        if (!content.SubmissionIsPending)
+        if (createsDraft)
             plan.Calls.Add(new MsPlanCallDto { Method = "POST", Path = path, Target = "submission" });
 
         plan.Calls.Add(new MsPlanCallDto { Method = "PUT", Path = $"{path}/{{submissionId}}", Target = "submission" });
@@ -533,5 +614,12 @@ public static class MsChangePlanner
 
     private static string Number(double value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
 
-    private static string Shorten(string value) => value?.Length > PreviewLength ? value[..PreviewLength] + "..." : value;
+    private static string Id(long? value) => value?.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Shortens a value to <see cref="PreviewLength"/> for a diff item.
+    /// </summary>
+    /// <param name="value"></param>
+    /// <returns></returns>
+    public static string Shorten(string value) => value?.Length > PreviewLength ? value[..PreviewLength] + "..." : value;
 }

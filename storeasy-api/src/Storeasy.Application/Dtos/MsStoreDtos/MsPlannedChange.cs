@@ -15,4 +15,10 @@ public sealed class MsPlannedChange
     /// Fingerprint of the planned content (<see cref="MsChangePlanDto.BaseHash"/>).
     /// </summary>
     public string BaseHash { get; set; }
+
+    /// <summary>
+    /// Fingerprint of the approved diff of a draft re-creation. What can be carried over also depends on storeasy's own
+    /// storage, so the job compares this too before it deletes anything. Null for other changes.
+    /// </summary>
+    public string OutcomeHash { get; set; }
 }

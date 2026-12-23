@@ -80,7 +80,7 @@ public static class McpCustomTools
             Name = "ms_submit",
             Kind = McpToolKind.Write,
             Description = "Sends a Microsoft Store draft (app, flight, add-on or MSI/EXE) to certification (SubmitForReview permission). Needs confirm: true "
-                          + "and confirmText typed exactly like the web: the product's Store id. Never automatic.",
+                          + "and confirmText typed exactly like the web: the product's Store id. Never automatic. A draft that was changed in Partner Center is refused: plan ms_change_plan with Kind RecreateDraft first.",
             Schema = Schema(("storeAppId", Integer("Microsoft Store record.")),
                             ("target", Text("app, flight, addon or installer.")),
                             ("flightId", Text("Flight of a flight submission.")),

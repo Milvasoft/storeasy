@@ -74,7 +74,7 @@ public sealed class MsSubmitJobHandler(IStoreasyRepositoryBase<MsProduct> produc
         {
             await _submissionRepository.MarkModifiedOutsideApiAsync(product.StoreAppId, payload.Target, payload.SubmissionId, CancellationToken.None);
 
-            throw new StoreJobException("The draft was changed in Partner Center; the API cannot commit it anymore. Delete it and create a new one.", transient: false);
+            throw new StoreJobException("The draft was changed in Partner Center; the API cannot commit it anymore. Plan a draft re-creation (RecreateDraft): it deletes the draft and creates it again with its content.", transient: false);
         }
 
         await context.EndStepAsync(checkStep, StoreJobStepStatus.Succeeded, null, cancellationToken);

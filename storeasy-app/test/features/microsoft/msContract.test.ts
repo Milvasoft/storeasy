@@ -29,7 +29,7 @@ function stubbed(): Set<string> {
 
 describe('microsoft store api contract', () => {
   it('finds every endpoint of MsController the screens call', () => {
-    expect(calledEndpoints().size).toBe(13)
+    expect(calledEndpoints().size).toBe(15)
   })
 
   it('answers every endpoint the screens call, and nothing else', () => {

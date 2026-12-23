@@ -2846,13 +2846,19 @@ Maximum file size:
     <value>Microsoft allows one active submission at a time and another one is in progress.</value>
   </data>
   <data name="MsSubmissionModifiedOutsideApi" xml:space="preserve">
-    <value>This submission was changed in Partner Center, so the API cannot change or commit it anymore. Delete it and create a new one.</value>
+    <value>This submission was changed in Partner Center, so the API cannot change or commit it anymore. The "Recreate draft" change deletes it and creates it again with its content.</value>
   </data>
   <data name="MsSubmissionNotOurs" xml:space="preserve">
-    <value>The pending submission was created in Partner Center. Finish or delete it there first.</value>
+    <value>The pending submission was created in Partner Center. Finish or delete it there, or plan the "Recreate draft" change to go on here with its content.</value>
   </data>
   <data name="MsNoPendingSubmission" xml:space="preserve">
-    <value>There is no pending submission to send.</value>
+    <value>There is no pending submission.</value>
+  </data>
+  <data name="MsSavedDraftNotFound" xml:space="preserve">
+    <value>Saved draft not found.</value>
+  </data>
+  <data name="MsNoPackageLeft" xml:space="preserve">
+    <value>The new draft would have no package left to ship. Keep at least one package or upload it to storeasy.</value>
   </data>
   <data name="MsPlanStale" xml:space="preserve">
     <value>The store content changed after the plan was made. Plan again.</value>
@@ -2929,6 +2935,21 @@ Maximum file size:
   <data name="Ms.Warn.InstallerUnchecked" xml:space="preserve">
     <value>The installer's Authenticode signature is checked by the apply job before anything is written.</value>
   </data>
+  <data name="Ms.Warn.PackageMissing" xml:space="preserve">
+    <value>storeasy does not have the file of package {0}, so the new draft will not contain it. Partner Center's copy is deleted with the draft.</value>
+  </data>
+  <data name="Ms.Warn.ImageMissing" xml:space="preserve">
+    <value>storeasy does not have the file of image {0}, so the new draft will not contain it.</value>
+  </data>
+  <data name="Ms.Warn.PriceNotCarried" xml:space="preserve">
+    <value>The price cannot be taken over (Pricing Version 2); the published price stays. Set it in Partner Center.</value>
+  </data>
+  <data name="Ms.Warn.FromSavedDraft" xml:space="preserve">
+    <value>The content comes from saved draft {0}, not from the pending draft.</value>
+  </data>
+  <data name="Ms.Warn.SavedDraftWaiting" xml:space="preserve">
+    <value>The content of an unfinished re-creation is kept as saved draft {0} and is not used by this plan.</value>
+  </data>
   <data name="Ms.Step.ReserveName" xml:space="preserve">
     <value>Reserve the app name in Partner Center (the API cannot create apps)</value>
   </data>
@@ -2948,7 +2969,7 @@ Maximum file size:
     <value>Manage submissions in Partner Center while the app uses mandatory updates</value>
   </data>
   <data name="Ms.Step.ManualEdit" xml:space="preserve">
-    <value>Delete the submission changed in Partner Center and create a new one</value>
+    <value>Create the submission changed in Partner Center again with its content</value>
   </data>
   <data name="Ms.Step.FlightGroups" xml:space="preserve">
     <value>Create flight groups and change flight ranks in Partner Center</value>
@@ -2964,6 +2985,9 @@ Maximum file size:
   </data>
   <data name="Global.MsSubmission" xml:space="preserve">
     <value>Microsoft Store submission</value>
+  </data>
+  <data name="Global.MsSavedDraft" xml:space="preserve">
+    <value>Saved draft</value>
   </data>
   <data name="Global.MsFlight" xml:space="preserve">
     <value>Package flight</value>
@@ -3183,6 +3207,24 @@ Maximum file size:
   </data>
   <data name="MsPublishMode" xml:space="preserve">
     <value>Publish mode</value>
+  </data>
+  <data name="MsSavedDraftState.Saved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="MsSavedDraftState.Deleted" xml:space="preserve">
+    <value>Old draft deleted</value>
+  </data>
+  <data name="MsSavedDraftState.Created" xml:space="preserve">
+    <value>New draft created</value>
+  </data>
+  <data name="MsSavedDraftState.Updated" xml:space="preserve">
+    <value>Content written</value>
+  </data>
+  <data name="MsSavedDraftState.Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="MsSavedDraftState" xml:space="preserve">
+    <value>Saved draft state</value>
   </data>
   <data name="MsRolloutAction.SetPercentage" xml:space="preserve">
     <value>Set percentage</value>

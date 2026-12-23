@@ -5,6 +5,7 @@ import {
   MsInstallerType,
   MsProductKind,
   MsSubmissionStatus,
+  MsSubmissionTarget,
   type MsInstallerPackageInputDto,
   type MsListingDto,
   type MsProductDto,
@@ -313,8 +314,18 @@ export function isSubmittableDraft(submission: MsSubmissionDto): boolean {
   )
 }
 
+/** A draft the API cannot edit (changed or made in Partner Center): it can be deleted and created again with its content. */
+export function isRecreatableDraft(submission: MsSubmissionDto): boolean {
+  return (
+    submission.IsPending &&
+    submission.Target !== MsSubmissionTarget.Installer &&
+    submission.Status === MsSubmissionStatus.PendingCommit &&
+    (submission.ModifiedOutsideApi || !submission.CreatedByStoreasy)
+  )
+}
+
 export interface MsLockState {
-  // The Partner Center rule: a draft storeasy created was changed there; only discarding it is left.
+  // The Partner Center rule: a draft storeasy created was changed there; it can only be deleted (and created again).
   editedInPartnerCenter: boolean
   // The single active submission rule: one is already committed and on its way (certification and so on).
   inProgress: MsSubmissionDto | null
