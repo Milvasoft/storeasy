@@ -12,6 +12,7 @@ using Storeasy.Application.Features.Artifacts.GetArtifactSessionList;
 using Storeasy.Application.Features.Artifacts.GetArtifactCounts;
 using Storeasy.Application.Features.Artifacts.GetArtifactSummary;
 using Storeasy.Application.Features.Artifacts.OpenArtifactSession;
+using Storeasy.Application.Features.Artifacts.RedeliverArtifactSession;
 using Storeasy.Application.Features.ArtifactSources.DeleteArtifactSource;
 using Storeasy.Application.Features.ArtifactSources.GetArtifactSourceList;
 using Storeasy.Application.Features.ArtifactSources.SaveArtifactSource;
@@ -125,6 +126,15 @@ public class ArtifactsController(IMediator mediator) : ControllerBase
     /// <returns></returns>
     [HttpPost("session/deliver")]
     public Task<Response<ArtifactSessionDetailDto>> DeliverSessionAsync(DeliverArtifactSessionCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
+
+    /// <summary>
+    /// Delivers a delivered, failed or held session again with its stored package (ReleaseTest).
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="cancellation"></param>
+    /// <returns></returns>
+    [HttpPost("session/redeliver")]
+    public Task<Response<ArtifactSessionDetailDto>> RedeliverSessionAsync(RedeliverArtifactSessionCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>
     /// Deletes the stored package of a finished session (ReleaseTest).

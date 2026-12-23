@@ -351,6 +351,77 @@ public sealed partial class ArtifactIntakeService(IStoreasyRepositoryBase<Artifa
     }
 
     /// <inheritdoc/>
+    public async Task<Response<ArtifactSessionDetailDto>> RedeliverAsync(int organizationId, long sessionId, CancellationToken cancellationToken)
+    {
+        var session = await FindVisibleAsync(organizationId, sessionId, cancellationToken);
+
+        if (session == null)
+            return Response<ArtifactSessionDetailDto>.Error(null, MessageKey.ArtifactSessionNotFound);
+
+        if (!IntakeRules.IsRedeliverable(session.Status))
+            return Response<ArtifactSessionDetailDto>.Error(null, MessageKey.ArtifactNotRedeliverable);
+
+        if (session.PackageDeleted || session.ObjectKey == null || await _fileStorage.GetObjectInfoAsync(session.ObjectKey, cancellationToken) == null)
+            return Response<ArtifactSessionDetailDto>.Error(null, MessageKey.ArtifactPackageGone);
+
+        // A failed session never blocks a new upload of its file, so the file may be on its way in another session.
+        var busy = await _sessionRepository.GetFirstOrDefaultAsync(s => s.OrganizationId == organizationId
+                                                                        && s.AppId == session.AppId
+                                                                        && s.Id != session.Id
+                                                                        && s.Sha256 == session.Sha256
+                                                                        && session.Sha256 != null
+                                                                        && (s.Status == ArtifactSessionStatus.Parsing || s.Status == ArtifactSessionStatus.Checking || s.Status == ArtifactSessionStatus.Delivering),
+                                                                   projection: s => new ArtifactSession { Id = s.Id },
+                                                                   cancellationToken: cancellationToken);
+
+        if (busy != null)
+            return Response<ArtifactSessionDetailDto>.Error(null, MessageKey.ArtifactDeliveryInProgress);
+
+        var restart = session.Package == null || session.StoreAppId == null ? ArtifactSessionStatus.Parsing : ArtifactSessionStatus.Checking;
+
+        // Only one caller moves the session out of the status it was read in, so two calls queue one delivery.
+        var moved = await _sessionRepository.ExecuteUpdateAsync(s => s.Id == session.Id && s.Status == session.Status && !s.PackageDeleted,
+                                                                new SetPropertyBuilder<ArtifactSession>().SetPropertyValue(s => s.Status, restart)
+                                                                                                         .SetPropertyValue(s => s.StatusDescription, "A member asked to deliver it again")
+                                                                                                         .SetPropertyValue(s => s.HoldReason, (string)null)
+                                                                                                         .SetPropertyValue(s => s.CiExitCode, (int?)null)
+                                                                                                         .SetPropertyValue(s => s.CiSummary, (string)null)
+                                                                                                         .SetPropertyValue(s => s.EndDate, (DateTime?)null)
+                                                                                                         .SetPropertyValue(s => s.DownloadUrl, (string)null)
+                                                                                                         .SetPropertyValue(s => s.StoreBuildId, (string)null),
+                                                                cancellationToken);
+
+        if (moved == 0)
+            return Response<ArtifactSessionDetailDto>.Error(null, MessageKey.ArtifactNotRedeliverable);
+
+        // The checks were seen by a member only when they ran; a package that failed before them can still be held for a warning.
+        var seen = session.Checks?.Count > 0;
+        var store = IntakeRules.StoreOf(session.Platform, session.FileName);
+
+        session.Steps = [.. session.Steps.Select(s => s.Kind == ArtifactStepKind.Upload ? s : new ArtifactStep { Kind = s.Kind })];
+        session.Checks = [];
+        session.AppliedRule = null;
+
+        // App Store Connect keeps an upload that may still be processing; any other store takes the file again.
+        if (store != StoreKind.Apple)
+            session.StoreUploadId = null;
+
+        await _sessionRepository.UpdateAsync(session, cancellationToken, s => s.Steps, s => s.Checks, s => s.AppliedRule, s => s.StoreUploadId);
+
+        await _auditTrail.WriteAsync(organizationId,
+                                     AuditAction.ArtifactRedelivered,
+                                     session.Id.ToString(),
+                                     $"{session.FileName} is delivered again (it was {session.Status}).",
+                                     store,
+                                     new { SessionId = session.Id, session.AppId, session.FileName, session.Sha256, PreviousStatus = session.Status, PreviousResult = session.CiSummary },
+                                     cancellationToken);
+
+        await QueueProcessingAsync(session.OrganizationId, session.AppId, session.Id, seen, cancellationToken, redeliver: true);
+
+        return Response<ArtifactSessionDetailDto>.Success(await GetAsync(organizationId, sessionId, cancellationToken));
+    }
+
+    /// <inheritdoc/>
     public async Task<Response<long>> DeletePackageAsync(int organizationId, long sessionId, CancellationToken cancellationToken)
     {
         var session = await FindVisibleAsync(organizationId, sessionId, cancellationToken);
@@ -479,7 +550,7 @@ public sealed partial class ArtifactIntakeService(IStoreasyRepositoryBase<Artifa
         if (delivery.Store is { } store && store != IntakeRules.StoreOf(platform))
             return MessageKey.DeliveryTargetNotAllowed;
 
-        if (!string.IsNullOrWhiteSpace(delivery.Track) && (platform != ArtifactPlatform.Android || IntakeRules.ProductionTracks.Contains(delivery.Track.Trim())))
+        if (!string.IsNullOrWhiteSpace(delivery.Track) && (platform != ArtifactPlatform.Android || IntakeRules.IsProductionTrack(delivery.Track)))
             return MessageKey.DeliveryTargetNotAllowed;
 
         if (!string.IsNullOrWhiteSpace(delivery.Group) && platform != ArtifactPlatform.Ios)
@@ -542,6 +613,11 @@ public sealed partial class ArtifactIntakeService(IStoreasyRepositoryBase<Artifa
                                                                           ResumeCount = s.ResumeCount,
                                                                           PackageDeleted = s.PackageDeleted,
                                                                           Steps = s.Steps,
+                                                                          Package = s.Package,
+                                                                          Checks = s.Checks,
+                                                                          StoreAppId = s.StoreAppId,
+                                                                          StoreUploadId = s.StoreUploadId,
+                                                                          CiSummary = s.CiSummary,
                                                                       },
                                                                       cancellationToken: cancellationToken);
 
@@ -561,10 +637,10 @@ public sealed partial class ArtifactIntakeService(IStoreasyRepositoryBase<Artifa
     private Task<ArtifactSessionListDto> GetListAsync(long sessionId, CancellationToken cancellationToken)
         => _sessionRepository.GetFirstOrDefaultAsync(s => s.Id == sessionId, projection: ArtifactSessionListDto.Projection, cancellationToken: cancellationToken);
 
-    private async Task QueueProcessingAsync(int organizationId, int appId, long sessionId, bool force, CancellationToken cancellationToken)
+    private async Task QueueProcessingAsync(int organizationId, int appId, long sessionId, bool force, CancellationToken cancellationToken, bool redeliver = false)
     {
         var maxAttempts = Math.Max(1, _options.ProcessMaxAttempts);
-        var jobIds = await _storeJobQueue.EnqueueAsync([new StoreJobRequest(organizationId, StoreJobKind.ProcessArtifact, new ProcessArtifactPayload(sessionId, maxAttempts, force), null, appId, maxAttempts)], cancellationToken);
+        var jobIds = await _storeJobQueue.EnqueueAsync([new StoreJobRequest(organizationId, StoreJobKind.ProcessArtifact, new ProcessArtifactPayload(sessionId, maxAttempts, force, redeliver), null, appId, maxAttempts)], cancellationToken);
 
         await _sessionRepository.ExecuteUpdateAsync(sessionId, new SetPropertyBuilder<ArtifactSession>().SetPropertyValue(s => s.StoreJobId, (long?)jobIds[0]), cancellationToken);
     }

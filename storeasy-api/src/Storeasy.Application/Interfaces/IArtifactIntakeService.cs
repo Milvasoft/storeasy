@@ -72,6 +72,16 @@ public interface IArtifactIntakeService
     Task<Response<ArtifactSessionDetailDto>> DeliverHeldAsync(int organizationId, long sessionId, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Delivers a delivered, failed or held session again with its stored package, to the test channel the delivery rule (or
+    /// the session's own target) names now. A new upload of the same file stays a duplicate; this is the explicit way.
+    /// </summary>
+    /// <param name="organizationId"></param>
+    /// <param name="sessionId"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    Task<Response<ArtifactSessionDetailDto>> RedeliverAsync(int organizationId, long sessionId, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Deletes the stored file of a session that is not being processed.
     /// </summary>
     /// <param name="organizationId"></param>

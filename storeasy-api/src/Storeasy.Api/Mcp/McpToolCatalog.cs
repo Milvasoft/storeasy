@@ -14,6 +14,7 @@ using Storeasy.Application.Features.Apps.SyncApps;
 using Storeasy.Application.Features.Apps.UnlinkStoreApp;
 using Storeasy.Application.Features.Apps.UpdateAppProfile;
 using Storeasy.Application.Features.Artifacts.DeliverArtifactSession;
+using Storeasy.Application.Features.Artifacts.RedeliverArtifactSession;
 using Storeasy.Application.Features.Artifacts.GetArtifactSessionDetail;
 using Storeasy.Application.Features.Artifacts.GetArtifactSessionList;
 using Storeasy.Application.Features.Artifacts.GetArtifactSummary;
@@ -353,6 +354,7 @@ public static class McpToolCatalog
         Read<GetArtifactSessionListQuery>("artifacts_sessions", "Lists package upload sessions (CI, CLI, webhooks, manual)."),
         Read<GetArtifactSessionDetailQuery>("artifacts_session_get", "Reads one upload session: steps, package, checks, delivery target and CI result."),
         Write<DeliverArtifactSessionCommand>("artifacts_deliver_held", "Delivers a held package to its test channel (never production or review)."),
+        Write<RedeliverArtifactSessionCommand>("artifacts_redeliver", "Delivers a delivered, failed or held package again to its test channel (never production or review), for example after its draft was deleted in the store. Uses the stored package; a version the store already has is reused where the store allows it."),
         Read<GetDeliveryRulesQuery>("delivery_rules_get", "Reads the delivery rules of an app."),
 
         // Reviews

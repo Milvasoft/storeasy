@@ -3706,6 +3706,15 @@ Maksimum dosya boyutu:
   <data name="ArtifactNotHeld" xml:space="preserve">
     <value>Yalnız bekletilen bir paket elle teslim edilebilir.</value>
   </data>
+  <data name="ArtifactNotRedeliverable" xml:space="preserve">
+    <value>Yalnız teslim edilmiş, başarısız olmuş ya da bekletilen bir paket yeniden teslim edilebilir.</value>
+  </data>
+  <data name="ArtifactPackageGone" xml:space="preserve">
+    <value>Saklanan paket temizlendiği için yeniden teslim edilemiyor. Paketi yeniden yükle.</value>
+  </data>
+  <data name="ArtifactDeliveryInProgress" xml:space="preserve">
+    <value>Aynı paket başka bir oturumda teslim ediliyor. Bitmesini bekle.</value>
+  </data>
   <data name="ArtifactTooLarge" xml:space="preserve">
     <value>Dosya organizasyon sınırından büyük ({0} bayt).</value>
   </data>
@@ -4056,6 +4065,9 @@ Maksimum dosya boyutu:
   </data>
   <data name="AuditAction.ArtifactDeleted" xml:space="preserve">
     <value>Paket silindi</value>
+  </data>
+  <data name="AuditAction.ArtifactRedelivered" xml:space="preserve">
+    <value>Paket yeniden teslim edildi</value>
   </data>
   <data name="AuditAction.IntakeSettingsUpdated" xml:space="preserve">
     <value>Paket alma ayarları güncellendi</value>

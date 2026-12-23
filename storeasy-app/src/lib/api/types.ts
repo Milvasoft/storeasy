@@ -164,6 +164,7 @@ export const AuditAction = {
   ArtifactDeleted: 312,
   IntakeSettingsUpdated: 313,
   BuildPackageDownloaded: 314,
+  ArtifactRedelivered: 315,
   WebhookEndpointAdded: 400,
   WebhookSecretRotated: 401,
   WebhookEndpointRemoved: 402,

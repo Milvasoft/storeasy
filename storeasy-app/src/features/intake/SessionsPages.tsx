@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Inbox, Send, Trash2 } from 'lucide-react'
+import { ArrowLeft, Inbox, RotateCcw, Send, Trash2 } from 'lucide-react'
 import { Badge, StoreTag } from '@/components/ui/Badge'
 import { useConfirm } from '@/components/ui/ConfirmProvider'
 import { DataTable, Pagination, type Column } from '@/components/ui/DataTable'
@@ -37,7 +37,8 @@ import {
 
 // Design 13.13-13.17: the upload sessions with filters and live status, and one session with its steps, what was read
 // from the package, the checks, the applied rule, the identity and the result for the CI. A held session can be
-// delivered and a finished one's stored package deleted (ReleaseTest), each after a confirmation.
+// delivered, a delivered or failed one delivered again and a finished one's stored package deleted (ReleaseTest), each
+// after a confirmation.
 
 const DEFAULT_PAGE_SIZE = 20
 
@@ -322,14 +323,13 @@ export function IntakeSessionPage() {
     refetchInterval: poll,
   })
   const refresh = () => void queryClient.invalidateQueries({ queryKey: intakeKeys.all })
-  const deliver = useMutation({
-    mutationFn: () => intakeApi.deliver(organization.Id, sessionId),
-    onSuccess: (session) => {
-      queryClient.setQueryData(intakeKeys.session(organization.Id, sessionId), session)
-      showToast(t.detail.delivered, 'success')
-      refresh()
-    },
-  })
+  const onDelivering = (session: ArtifactSessionDetailDto) => {
+    queryClient.setQueryData(intakeKeys.session(organization.Id, sessionId), session)
+    showToast(t.detail.delivered, 'success')
+    refresh()
+  }
+  const deliver = useMutation({ mutationFn: () => intakeApi.deliver(organization.Id, sessionId), onSuccess: onDelivering })
+  const redeliver = useMutation({ mutationFn: () => intakeApi.redeliver(organization.Id, sessionId), onSuccess: onDelivering })
   const remove = useMutation({
     mutationFn: () => intakeApi.deleteSession(organization.Id, sessionId),
     onSuccess: () => {
@@ -373,6 +373,17 @@ export function IntakeSessionPage() {
       })
     ) {
       deliver.mutate()
+    }
+  }
+  const askRedeliver = async () => {
+    if (
+      await confirm({
+        title: interpolate(t.detail.redeliverTitle, { file: session.FileName ?? '' }),
+        message: interpolate(t.detail.redeliverBody, { target }),
+        confirmLabel: t.detail.redeliver,
+      })
+    ) {
+      redeliver.mutate()
     }
   }
   const askDelete = async () => {
@@ -427,6 +438,14 @@ export function IntakeSessionPage() {
               <Button variant="primary" loading={deliver.isPending} onClick={() => void askDeliver()}>
                 <Send aria-hidden />
                 {t.detail.deliver}
+              </Button>
+            ) : null}
+            {releaseTest &&
+            (session.Status === ArtifactSessionStatus.Delivered || session.Status === ArtifactSessionStatus.Failed) &&
+            !session.PackageDeleted ? (
+              <Button loading={redeliver.isPending} onClick={() => void askRedeliver()} data-tour="intake-redeliver">
+                <RotateCcw aria-hidden />
+                {t.detail.redeliver}
               </Button>
             ) : null}
             {releaseTest && isFinal(session.Status) && session.Status !== ArtifactSessionStatus.Duplicate && !session.PackageDeleted ? (

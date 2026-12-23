@@ -40,6 +40,8 @@ public class IntakeRulesTests
     [Theory]
     [InlineData(ArtifactPlatform.Android, DeliveryTarget.PlayTrack, "internal", true)]
     [InlineData(ArtifactPlatform.Android, DeliveryTarget.PlayTrack, "Production", false)]
+    [InlineData(ArtifactPlatform.Android, DeliveryTarget.PlayTrack, "tv:production", false)]
+    [InlineData(ArtifactPlatform.Android, DeliveryTarget.PlayTrack, "tv:internal", true)]
     [InlineData(ArtifactPlatform.Android, DeliveryTarget.TestFlightGroup, "x", false)]
     [InlineData(ArtifactPlatform.Ios, DeliveryTarget.TestFlightGroup, "grp", true)]
     [InlineData(ArtifactPlatform.Ios, DeliveryTarget.TestFlightGroup, "", false)]

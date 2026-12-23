@@ -3706,6 +3706,15 @@ Maximum file size:
   <data name="ArtifactNotHeld" xml:space="preserve">
     <value>Only a held package can be delivered by hand.</value>
   </data>
+  <data name="ArtifactNotRedeliverable" xml:space="preserve">
+    <value>Only a delivered, failed or held package can be delivered again.</value>
+  </data>
+  <data name="ArtifactPackageGone" xml:space="preserve">
+    <value>The stored package was cleaned up, so it cannot be delivered again. Upload it again.</value>
+  </data>
+  <data name="ArtifactDeliveryInProgress" xml:space="preserve">
+    <value>The same package is being delivered in another session. Wait for it to finish.</value>
+  </data>
   <data name="ArtifactTooLarge" xml:space="preserve">
     <value>The file is larger than the organization limit ({0} bytes).</value>
   </data>
@@ -4056,6 +4065,9 @@ Maximum file size:
   </data>
   <data name="AuditAction.ArtifactDeleted" xml:space="preserve">
     <value>Package deleted</value>
+  </data>
+  <data name="AuditAction.ArtifactRedelivered" xml:space="preserve">
+    <value>Package redelivered</value>
   </data>
   <data name="AuditAction.IntakeSettingsUpdated" xml:space="preserve">
     <value>Intake settings updated</value>

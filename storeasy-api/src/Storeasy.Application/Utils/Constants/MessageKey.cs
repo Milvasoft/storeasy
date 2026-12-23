@@ -689,6 +689,9 @@ public static class MessageKey
     public const string SizeMismatch = nameof(SizeMismatch);
     public const string ArtifactSessionNotFound = nameof(ArtifactSessionNotFound);
     public const string ArtifactNotHeld = nameof(ArtifactNotHeld);
+    public const string ArtifactNotRedeliverable = nameof(ArtifactNotRedeliverable);
+    public const string ArtifactPackageGone = nameof(ArtifactPackageGone);
+    public const string ArtifactDeliveryInProgress = nameof(ArtifactDeliveryInProgress);
     public const string ArtifactTooLarge = nameof(ArtifactTooLarge);
     public const string ArtifactTypeNotSupported = nameof(ArtifactTypeNotSupported);
     public const string PersonalAccessTokenNotFound = nameof(PersonalAccessTokenNotFound);

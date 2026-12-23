@@ -48,6 +48,9 @@ export const intakeApi = {
   deliver: (organizationId: number, sessionId: number) =>
     apiPost<ArtifactSessionDetailDto>('/Artifacts/session/deliver', { OrganizationId: organizationId, SessionId: sessionId }),
 
+  redeliver: (organizationId: number, sessionId: number) =>
+    apiPost<ArtifactSessionDetailDto>('/Artifacts/session/redeliver', { OrganizationId: organizationId, SessionId: sessionId }),
+
   deleteSession: (organizationId: number, sessionId: number) =>
     apiDelete<number>('/Artifacts/session', undefined, { OrganizationId: organizationId, SessionId: sessionId }),
 

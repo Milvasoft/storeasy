@@ -60,6 +60,13 @@ public static class IntakeRules
     /// </summary>
     public static readonly IReadOnlySet<string> ProductionTracks = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "production" };
 
+    /// <summary>
+    /// Whether <paramref name="track"/> releases to users: production, or the production track of a form factor
+    /// (<c>tv:production</c>, <c>wear:production</c>).
+    /// </summary>
+    public static bool IsProductionTrack(string track)
+        => track != null && ProductionTracks.Contains(track.Trim()[(track.Trim().LastIndexOf(':') + 1)..]);
+
     private static readonly Dictionary<string, (ArtifactPlatform Platform, PackageKind Kind)> _extensions = new(StringComparer.OrdinalIgnoreCase)
     {
         [".ipa"] = (ArtifactPlatform.Ios, PackageKind.Ipa),
@@ -134,7 +141,7 @@ public static class IntakeRules
         {
             (_, DeliveryTarget.None) => true,
             (ArtifactPlatform.Ios, DeliveryTarget.TestFlightGroup) => !string.IsNullOrWhiteSpace(targetId),
-            (ArtifactPlatform.Android, DeliveryTarget.PlayTrack) => !string.IsNullOrWhiteSpace(targetId) && !ProductionTracks.Contains(targetId.Trim()),
+            (ArtifactPlatform.Android, DeliveryTarget.PlayTrack) => !string.IsNullOrWhiteSpace(targetId) && !IsProductionTrack(targetId),
             (ArtifactPlatform.Windows, DeliveryTarget.MsFlight) => !string.IsNullOrWhiteSpace(targetId),
             _ => false,
         };
@@ -148,6 +155,12 @@ public static class IntakeRules
                                                                        or ArtifactSessionStatus.Duplicate
                                                                        or ArtifactSessionStatus.Held
                                                                        or ArtifactSessionStatus.Failed;
+
+    /// <summary>
+    /// Whether a session in <paramref name="status"/> can be delivered again by hand. A rejected package was refused by the
+    /// checks and a duplicate has no file of its own.
+    /// </summary>
+    public static bool IsRedeliverable(ArtifactSessionStatus status) => status is ArtifactSessionStatus.Delivered or ArtifactSessionStatus.Failed or ArtifactSessionStatus.Held;
 
     /// <summary>
     /// CI exit code of a final status.

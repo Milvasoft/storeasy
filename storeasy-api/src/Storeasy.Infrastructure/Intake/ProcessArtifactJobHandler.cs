@@ -118,10 +118,10 @@ public sealed class ProcessArtifactJobHandler(IStoreasyRepositoryBase<ArtifactSe
                 await ParseAsync(session, cancellationToken);
 
             if (session.Status == ArtifactSessionStatus.Checking)
-                await CheckAsync(session, payload.Force, cancellationToken);
+                await CheckAsync(session, payload, cancellationToken);
 
             if (session.Status == ArtifactSessionStatus.Delivering)
-                await DeliverAsync(session, context, cancellationToken);
+                await DeliverAsync(session, payload.Redeliver && context.Attempt == 1, context, cancellationToken);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -325,8 +325,9 @@ public sealed class ProcessArtifactJobHandler(IStoreasyRepositoryBase<ArtifactSe
         await PublishAsync(session, cancellationToken);
     }
 
-    private async Task CheckAsync(ArtifactSession session, bool force, CancellationToken cancellationToken)
+    private async Task CheckAsync(ArtifactSession session, ProcessArtifactPayload payload, CancellationToken cancellationToken)
     {
+        var force = payload.Force;
         var step = Start(session, ArtifactStepKind.Check, "Checking");
         var package = session.Package;
 
@@ -347,7 +348,14 @@ public sealed class ProcessArtifactJobHandler(IStoreasyRepositoryBase<ArtifactSe
 
         var knownBuilds = builds.Select(b => (b.Version, b.BuildNumber)).Concat(delivered.Where(d => d.Package != null).Select(d => (d.Package.VersionName, d.Package.VersionCode))).ToList();
 
-        var checks = force && session.Checks?.Count > 0
+        // Delivering again uses the same version code and build number on purpose; every other check runs as usual.
+        if (payload.Redeliver)
+        {
+            knownCodes = [];
+            knownBuilds = [];
+        }
+
+        var checks = force && !payload.Redeliver && session.Checks?.Count > 0
             ? session.Checks
             : ArtifactChecks.Run(package, new ArtifactChecks.Context(_rulesCatalog.Current, DateOnly.FromDateTime(Now()), knownCodes, knownBuilds));
 
@@ -445,7 +453,7 @@ public sealed class ProcessArtifactJobHandler(IStoreasyRepositoryBase<ArtifactSe
         };
     }
 
-    private async Task DeliverAsync(ArtifactSession session, IStoreJobContext context, CancellationToken cancellationToken)
+    private async Task DeliverAsync(ArtifactSession session, bool freshUpload, IStoreJobContext context, CancellationToken cancellationToken)
     {
         var step = Start(session, ArtifactStepKind.Deliver, session.StatusDescription);
         var store = IntakeRules.StoreOf(session.Platform, session.FileName);
@@ -467,7 +475,7 @@ public sealed class ProcessArtifactJobHandler(IStoreasyRepositoryBase<ArtifactSe
         {
             StoreKind.Google => await DeliverToPlayAsync(session, record, connection, context, cancellationToken),
             StoreKind.Microsoft => await DeliverToFlightAsync(session, record, connection, context, cancellationToken),
-            _ => await DeliverToTestFlightAsync(session, record, connection, context, cancellationToken),
+            _ => await DeliverToTestFlightAsync(session, freshUpload, record, connection, context, cancellationToken),
         };
 
         if (result == null)
@@ -494,7 +502,7 @@ public sealed class ProcessArtifactJobHandler(IStoreasyRepositoryBase<ArtifactSe
 
         var changes = new ContentChangeSet
         {
-            Bundle = new BundleChange { ObjectKey = session.ObjectKey, Size = session.Size, FileName = session.FileName },
+            Bundle = new BundleChange { ObjectKey = session.ObjectKey, Size = session.Size, FileName = session.FileName, Sha256 = session.Sha256, VersionCode = session.Package.VersionCode },
             Release = rule.Target == DeliveryTarget.PlayTrack
                 ? new TrackReleaseChange
                 {
@@ -579,7 +587,7 @@ public sealed class ProcessArtifactJobHandler(IStoreasyRepositoryBase<ArtifactSe
         return $"{string.Join(" ", outcome)} The draft waits for certification: a member submits it (SubmitForReview, typed confirmation).";
     }
 
-    private async Task<string> DeliverToTestFlightAsync(ArtifactSession session, StoreApp record, OpenedStoreConnection connection, IStoreJobContext context, CancellationToken cancellationToken)
+    private async Task<string> DeliverToTestFlightAsync(ArtifactSession session, bool freshUpload, StoreApp record, OpenedStoreConnection connection, IStoreJobContext context, CancellationToken cancellationToken)
     {
         var package = session.Package;
         var secret = connection.SecretJson;
@@ -594,6 +602,10 @@ public sealed class ProcessArtifactJobHandler(IStoreasyRepositoryBase<ArtifactSe
 
         if (buildId == null && _appleUploader.Uploads)
         {
+            // Delivering again: an earlier upload that Apple still processes is waited for, one that failed is made again.
+            if (freshUpload && session.StoreUploadId != null && (await _appleUploader.GetStateAsync(secret, session.StoreUploadId, cancellationToken)).State == "FAILED")
+                session.StoreUploadId = null;
+
             if (session.StoreUploadId == null)
             {
                 session.StoreUploadId = await _appleUploader.UploadAsync(new AppleBuildUploadRequest(secret, record.ExternalId, package, session.ObjectKey, session.Size, session.FileName), context, cancellationToken);
