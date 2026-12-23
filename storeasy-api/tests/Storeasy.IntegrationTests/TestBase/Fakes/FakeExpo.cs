@@ -46,6 +46,15 @@ public sealed class FakeExpo : HttpMessageHandler
     /// <summary>Projects with submit credentials on expo.dev (an App Store Connect API key and a Google service account key).</summary>
     public ConcurrentDictionary<string, bool> SubmitCredentials { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>Build usage of a project's account; without an entry a paid plan with most of its builds left.</summary>
+    public ConcurrentDictionary<string, (double Used, double Limit, double OverageCents)> Usage { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>Projects whose account usage the token may not read.</summary>
+    public ConcurrentDictionary<string, bool> UsageRefused { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>iOS signing files stored for a project, as Expo's <c>iosAppCredentials</c>.</summary>
+    public ConcurrentDictionary<string, JsonObject> IosSigning { get; } = new(StringComparer.Ordinal);
+
     /// <summary>Operation names called.</summary>
     public ConcurrentQueue<string> Operations { get; } = new();
 
@@ -165,6 +174,9 @@ public sealed class FakeExpo : HttpMessageHandler
         if (!Tokens.TryGetValue(token, out var actor))
             return Json(new JsonObject { ["data"] = null, ["errors"] = new JsonArray(new JsonObject { ["message"] = "Unauthorized", ["extensions"] = new JsonObject { ["errorCode"] = "UNAUTHORIZED_ERROR" } }) });
 
+        if (operation is "StoreasyBuildUsage" or "StoreasyBuildCredit" && UsageRefused.ContainsKey(variables["appId"]!.GetValue<string>()))
+            return Json(new JsonObject { ["data"] = null, ["errors"] = new JsonArray(new JsonObject { ["message"] = "Entity not authorized: Account", ["extensions"] = new JsonObject { ["errorCode"] = "UNAUTHORIZED_ERROR" } }) });
+
         lock (_lock)
             return Json(new JsonObject { ["data"] = Answer(operation, variables, token, actor) });
     }
@@ -208,6 +220,12 @@ public sealed class FakeExpo : HttpMessageHandler
                 return new JsonObject { ["app"] = new JsonObject { ["byId"] = new JsonObject { ["id"] = variables["appId"]!.DeepClone(), ["iosAppCredentials"] = SubmitCredentials.ContainsKey(variables["appId"]!.GetValue<string>()) ? new JsonArray(new JsonObject { ["appleAppIdentifier"] = new JsonObject { ["bundleIdentifier"] = "any" }, ["appStoreConnectApiKeyForSubmissions"] = new JsonObject { ["id"] = "asc-key-1" } }) : new JsonArray() } } };
             case "StoreasyAndroidSubmitCredentials":
                 return new JsonObject { ["app"] = new JsonObject { ["byId"] = new JsonObject { ["id"] = variables["appId"]!.DeepClone(), ["androidAppCredentials"] = SubmitCredentials.ContainsKey(variables["appId"]!.GetValue<string>()) ? new JsonArray(new JsonObject { ["applicationIdentifier"] = "any", ["googleServiceAccountKeyForSubmissions"] = new JsonObject { ["id"] = "gsa-key-1" } }) : new JsonArray() } } };
+            case "StoreasyBuildUsage":
+                return ByAccount(projects, variables, UsageMetrics(Usage.GetValueOrDefault(variables["appId"]!.GetValue<string>(), (2, 30, 0))));
+            case "StoreasyBuildCredit":
+                return ByAccount(projects, variables, new JsonObject { ["billingPeriodUsage"] = null });
+            case "StoreasyIosSigning":
+                return new JsonObject { ["app"] = new JsonObject { ["byId"] = new JsonObject { ["id"] = variables["appId"]!.DeepClone(), ["iosAppCredentials"] = IosSigning.TryGetValue(variables["appId"]!.GetValue<string>(), out var signing) ? new JsonArray(signing.DeepClone()) : new JsonArray() } } };
             case "StoreasySubmit":
                 var input = variables["input"]!.AsObject();
                 var field = input["config"]!["track"] == null ? "createIosSubmission" : "createAndroidSubmission";
@@ -232,6 +250,31 @@ public sealed class FakeExpo : HttpMessageHandler
                 return null;
         }
     }
+
+    private static JsonObject ByAccount(List<JsonObject> projects, JsonObject variables, JsonObject fields)
+    {
+        var project = projects.FirstOrDefault(p => p["id"]!.GetValue<string>() == variables["appId"]!.GetValue<string>());
+
+        fields["name"] = project?["ownerAccount"]!["name"]!.DeepClone();
+
+        return new JsonObject { ["app"] = new JsonObject { ["byId"] = project == null ? null : new JsonObject { ["id"] = variables["appId"]!.DeepClone(), ["ownerAccount"] = fields } } };
+    }
+
+    private static JsonObject UsageMetrics((double Used, double Limit, double OverageCents) usage) => new()
+    {
+        ["subscription"] = new JsonObject { ["id"] = "sub", ["name"] = "Starter" },
+        ["usageMetrics"] = new JsonObject
+        {
+            ["byBillingPeriod"] = new JsonObject
+            {
+                ["id"] = "usage",
+                ["totalCost"] = usage.OverageCents,
+                ["planMetrics"] = new JsonArray(new JsonObject { ["serviceMetric"] = "BUILDS", ["metricType"] = "BUILD", ["value"] = usage.Used, ["limit"] = usage.Limit, ["platformBreakdown"] = null }),
+                ["billingPeriod"] = new JsonObject { ["id"] = "period", ["start"] = DateTime.UtcNow.AddDays(-10).ToString("O"), ["end"] = DateTime.UtcNow.AddDays(20).ToString("O") },
+                ["unavailableServiceUsageMetrics"] = new JsonArray(),
+            },
+        },
+    };
 
     private JsonObject RequestBuild(JsonObject input, List<JsonObject> projects)
     {
