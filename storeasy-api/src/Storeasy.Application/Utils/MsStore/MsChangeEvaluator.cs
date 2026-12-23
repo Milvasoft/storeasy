@@ -1,11 +1,12 @@
 ﻿using Storeasy.Application.Dtos.MsStoreDtos;
 using Storeasy.Domain.Assets;
+using Storeasy.Domain.Intake;
 using Storeasy.Domain.MsStore;
 
 namespace Storeasy.Application.Utils.MsStore;
 
 /// <summary>
-/// Repositories <see cref="MsChangeEvaluator"/> reads.
+/// Repositories (and, for re-creating a draft, storeasy's file storage) <see cref="MsChangeEvaluator"/> reads.
 /// </summary>
 public sealed class MsChangeRepositories
 {
@@ -28,6 +29,26 @@ public sealed class MsChangeRepositories
     /// Assets.
     /// </summary>
     public IStoreasyRepositoryBase<Asset> Assets { get; init; }
+
+    /// <summary>
+    /// Intake sessions, read only: the packages storeasy received.
+    /// </summary>
+    public IStoreasyRepositoryBase<ArtifactSession> Sessions { get; init; }
+
+    /// <summary>
+    /// Saved drafts.
+    /// </summary>
+    public IStoreasyRepositoryBase<MsSavedDraft> SavedDrafts { get; init; }
+
+    /// <summary>
+    /// storeasy's storage of uploaded files.
+    /// </summary>
+    public IFileStorage Files { get; init; }
+
+    /// <summary>
+    /// Opens saved drafts.
+    /// </summary>
+    public ISecretProtector SecretProtector { get; init; }
 
     /// <summary>
     /// Listing limits of the rule catalog (<see cref="MsListingLimits.From"/>).
@@ -96,7 +117,7 @@ public static class MsChangeEvaluator
         if (!MsChangePlanner.Supports(product.Kind, change.Kind))
             return new MsChangeEvaluation { ErrorKey = MessageKey.MsWrongProductKind };
 
-        if (!string.IsNullOrEmpty(change.FlightId) && change.Kind is MsChangeKind.Packages or MsChangeKind.Rollout or MsChangeKind.DiscardSubmission)
+        if (!string.IsNullOrEmpty(change.FlightId) && change.Kind is MsChangeKind.Packages or MsChangeKind.Rollout or MsChangeKind.DiscardSubmission or MsChangeKind.RecreateDraft)
         {
             var flight = await repositories.Flights.GetFirstOrDefaultAsync(f => f.StoreAppId == product.StoreAppId && f.FlightId == change.FlightId, projection: f => (int?)f.Id, cancellationToken: cancellationToken);
 
@@ -104,7 +125,7 @@ public static class MsChangeEvaluator
                 return new MsChangeEvaluation { ErrorKey = MessageKey.MsFlightNotFound };
         }
 
-        if (change.Kind == MsChangeKind.AddonContent || (change.Kind == MsChangeKind.DiscardSubmission && !string.IsNullOrEmpty(change.AddonStoreId)))
+        if (change.Kind == MsChangeKind.AddonContent || (change.Kind is MsChangeKind.DiscardSubmission or MsChangeKind.RecreateDraft && !string.IsNullOrEmpty(change.AddonStoreId)))
         {
             var addon = await repositories.Addons.GetFirstOrDefaultAsync(a => a.StoreAppId == product.StoreAppId && a.StoreId == change.AddonStoreId, projection: a => (int?)a.Id, cancellationToken: cancellationToken);
 
@@ -134,6 +155,7 @@ public static class MsChangeEvaluator
                                                           FlightId = change.FlightId,
                                                           AddonStoreId = change.AddonStoreId,
                                                           RolloutSubmissionId = change.Kind == MsChangeKind.Rollout ? change.Rollout.SubmissionId : null,
+                                                          WithPublished = change.Kind == MsChangeKind.RecreateDraft,
                                                       };
         var content = await MsContentReader.ReadAsync(client, secretJson, read, cancellationToken);
 
@@ -147,6 +169,9 @@ public static class MsChangeEvaluator
                                                                            repositories.Limits,
                                                                            cancellationToken);
 
+        if (change.Kind == MsChangeKind.RecreateDraft && !await PrepareRecreationAsync(organizationId, product, target, change, content, context, repositories, cancellationToken))
+            return new MsChangeEvaluation { ErrorKey = MessageKey.MsSavedDraftNotFound };
+
         return new MsChangeEvaluation
         {
             Plan = MsChangePlanner.Plan(product.StoreAppId, content, change, context),
@@ -154,5 +179,51 @@ public static class MsChangeEvaluator
             Context = context,
             Read = read,
         };
+    }
+
+    /// <summary>
+    /// Finds the content a new draft takes over and looks its unpublished files up in storeasy's storage. The saved draft
+    /// that is used is written into the change, so the job takes the same one the plan was made with. False when the change
+    /// names a saved draft that does not exist.
+    /// </summary>
+    private static async Task<bool> PrepareRecreationAsync(int organizationId,
+                                                           MsProductContext product,
+                                                           MsSubmissionTarget target,
+                                                           MsChangeInputDto change,
+                                                           MsContentDto content,
+                                                           MsPlanContext context,
+                                                           MsChangeRepositories repositories,
+                                                           CancellationToken cancellationToken)
+    {
+        change.Recreate ??= new MsRecreateDraftDto();
+
+        var untouched = context.Pending is { CreatedByStoreasy: true, ModifiedOutsideApi: false } && context.Pending.ContentHash == content.ContentHash;
+        var (saved, waitingId) = await repositories.SavedDrafts.FindSourceAsync(organizationId, product.StoreAppId, target, change, content.SubmissionIsPending ? content.SubmissionId : null, untouched, cancellationToken);
+
+        if (saved == null && change.Recreate.SavedDraftId != null)
+            return false;
+
+        if (saved != null)
+        {
+            var stored = MsSavedDrafts.Open(repositories.SecretProtector, saved);
+
+            change.Recreate.SavedDraftId = saved.Id;
+            context.SavedDraft = stored.Source ?? stored.Draft;
+        }
+
+        context.WaitingSavedDraftId = waitingId;
+
+        var draft = context.SavedDraft ?? (content.SubmissionIsPending ? content.Document : null);
+
+        if (draft == null)
+            return true;
+
+        var files = MsDraftCarryOver.UnpublishedFiles(draft, content.PublishedDocument, target, change.Recreate);
+
+        await MsDraftFiles.ResolveAsync(organizationId, product.StoreAppId, files, repositories, cancellationToken);
+
+        context.DraftFiles = files;
+
+        return true;
     }
 }

@@ -66,4 +66,10 @@ public enum MsChangeKind : byte
     /// </summary>
     [Description("Discard draft submission")]
     DiscardSubmission = 10,
+
+    /// <summary>
+    /// Deletes the pending draft submission and creates it again, carrying over what the member chose.
+    /// </summary>
+    [Description("Recreate draft submission")]
+    RecreateDraft = 11,
 }

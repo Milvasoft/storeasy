@@ -116,7 +116,7 @@ public sealed class ApplyMsChangeCommandValidator : AbstractValidator<ApplyMsCha
         MsChangeKind.CreateFlight => change.Flight != null,
         MsChangeKind.CreateAddon => change.Addon != null,
         MsChangeKind.AddonContent => change.AddonContent != null && !string.IsNullOrWhiteSpace(change.AddonStoreId),
-        MsChangeKind.DiscardSubmission => true,
+        MsChangeKind.DiscardSubmission or MsChangeKind.RecreateDraft => true,
         _ => false,
     };
 

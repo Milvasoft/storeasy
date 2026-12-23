@@ -94,6 +94,7 @@ public class StoreasyDbContext(DbContextOptions options) : MilvaBulkDbContext(op
     public DbSet<RuleProposal> RuleProposals { get; set; }
     public DbSet<MsProduct> MsProducts { get; set; }
     public DbSet<MsSubmission> MsSubmissions { get; set; }
+    public DbSet<MsSavedDraft> MsSavedDrafts { get; set; }
     public DbSet<MsFlight> MsFlights { get; set; }
     public DbSet<MsFlightGroup> MsFlightGroups { get; set; }
     public DbSet<MsAddon> MsAddons { get; set; }

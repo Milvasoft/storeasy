@@ -10,4 +10,9 @@ public static class StoreSecretContext
     /// Associated data of a store connection secret.
     /// </summary>
     public static string Connection(int organizationId, StoreKind store) => $"StoreConnection:{organizationId}:{store}";
+
+    /// <summary>
+    /// Associated data of a saved Microsoft Store draft.
+    /// </summary>
+    public static string MsSavedDraft(int organizationId) => $"MsSavedDraft:{organizationId}";
 }

@@ -8,6 +8,7 @@ using Storeasy.Application.Utils.Content;
 using Storeasy.Application.Utils.MsStore;
 using Storeasy.Domain.Apps;
 using Storeasy.Domain.Assets;
+using Storeasy.Domain.Intake;
 using Storeasy.Domain.JsonModels;
 using Storeasy.Domain.MsStore;
 using Storeasy.Domain.Organizations;
@@ -30,8 +31,11 @@ namespace Storeasy.Application.Features.MsStore.ApplyMsChange;
 /// <param name="FlightRepository"></param>
 /// <param name="AddonRepository"></param>
 /// <param name="AssetRepository"></param>
+/// <param name="SessionRepository"></param>
+/// <param name="SavedDraftRepository"></param>
 /// <param name="StepRepository"></param>
 /// <param name="SecretProtector"></param>
+/// <param name="FileStorage"></param>
 /// <param name="MicrosoftStoreClient"></param>
 /// <param name="ContentService"></param>
 /// <param name="ChangePlanService"></param>
@@ -45,8 +49,11 @@ public record ApplyMsChangeCommandHandler(IStoreasyRepositoryBase<MsProduct> Pro
                                           IStoreasyRepositoryBase<MsFlight> FlightRepository,
                                           IStoreasyRepositoryBase<MsAddon> AddonRepository,
                                           IStoreasyRepositoryBase<Asset> AssetRepository,
+                                          IStoreasyRepositoryBase<ArtifactSession> SessionRepository,
+                                          IStoreasyRepositoryBase<MsSavedDraft> SavedDraftRepository,
                                           IStoreasyRepositoryBase<AssistedStep> StepRepository,
                                           ISecretProtector SecretProtector,
+                                          IFileStorage FileStorage,
                                           IMicrosoftStoreClient MicrosoftStoreClient,
                                           IStoreContentService ContentService,
                                           IChangePlanService ChangePlanService,
@@ -65,8 +72,11 @@ public record ApplyMsChangeCommandHandler(IStoreasyRepositoryBase<MsProduct> Pro
     private readonly IStoreasyRepositoryBase<MsFlight> _flightRepository = FlightRepository;
     private readonly IStoreasyRepositoryBase<MsAddon> _addonRepository = AddonRepository;
     private readonly IStoreasyRepositoryBase<Asset> _assetRepository = AssetRepository;
+    private readonly IStoreasyRepositoryBase<ArtifactSession> _sessionRepository = SessionRepository;
+    private readonly IStoreasyRepositoryBase<MsSavedDraft> _savedDraftRepository = SavedDraftRepository;
     private readonly IStoreasyRepositoryBase<AssistedStep> _stepRepository = StepRepository;
     private readonly ISecretProtector _secretProtector = SecretProtector;
+    private readonly IFileStorage _fileStorage = FileStorage;
     private readonly IMicrosoftStoreClient _microsoftStoreClient = MicrosoftStoreClient;
     private readonly IStoreContentService _contentService = ContentService;
     private readonly IChangePlanService _changePlanService = ChangePlanService;
@@ -102,6 +112,10 @@ public record ApplyMsChangeCommandHandler(IStoreasyRepositoryBase<MsProduct> Pro
                                                                    Flights = _flightRepository,
                                                                    Addons = _addonRepository,
                                                                    Assets = _assetRepository,
+                                                                   Sessions = _sessionRepository,
+                                                                   SavedDrafts = _savedDraftRepository,
+                                                                   Files = _fileStorage,
+                                                                   SecretProtector = _secretProtector,
                                                                    Limits = MsListingLimits.From(_rulesCatalog.Current),
                                                                },
                                                                cancellationToken);
@@ -173,7 +187,7 @@ public record ApplyMsChangeCommandHandler(IStoreasyRepositoryBase<MsProduct> Pro
     {
         Kind = ChangePlanKind.MsChange,
         Title = $"Microsoft Store {change.Kind} of {productId}",
-        Changes = new ContentChangeSet { Microsoft = new MsPlannedChange { Change = change, BaseHash = plan.BaseHash } },
+        Changes = new ContentChangeSet { Microsoft = new MsPlannedChange { Change = change, BaseHash = plan.BaseHash, OutcomeHash = MsChangePlanner.OutcomeHash(plan) } },
         Items = [.. plan.Items.Select(i => new PlanItem
         {
             Group = i.Group,

@@ -11,12 +11,12 @@ public class MsChangeInputDto
     public MsChangeKind Kind { get; set; }
 
     /// <summary>
-    /// Package flight for Packages (flight submission) and Rollout of a flight.
+    /// Package flight for Packages (flight submission), Rollout of a flight, and discarding or re-creating a flight draft.
     /// </summary>
     public string FlightId { get; set; }
 
     /// <summary>
-    /// Add-on for AddonContent.
+    /// Add-on for AddonContent, and discarding or re-creating an add-on draft.
     /// </summary>
     public string AddonStoreId { get; set; }
 
@@ -64,4 +64,9 @@ public class MsChangeInputDto
     /// Add-on content.
     /// </summary>
     public MsAddonContentDto AddonContent { get; set; }
+
+    /// <summary>
+    /// What a re-created draft takes over (RecreateDraft); everything when left out.
+    /// </summary>
+    public MsRecreateDraftDto Recreate { get; set; }
 }

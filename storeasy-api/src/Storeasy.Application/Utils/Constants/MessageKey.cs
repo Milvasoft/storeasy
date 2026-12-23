@@ -137,6 +137,7 @@ public static class MessageKey
     public const string StoreKeyIssuerMismatch = nameof(StoreKeyIssuerMismatch);
     public const string StoreKeyRejected = nameof(StoreKeyRejected);
     public const string GlobalStoreApp = "Global.StoreApp";
+    public const string GlobalMsSavedDraft = "Global.MsSavedDraft";
     public const string GlobalStoreConnection = "Global.StoreConnection";
     public const string RegistrationClosed = nameof(RegistrationClosed);
     public const string RegistrationInvitationRequired = nameof(RegistrationInvitationRequired);
@@ -406,6 +407,8 @@ public static class MessageKey
     public const string MsSubmissionModifiedOutsideApi = nameof(MsSubmissionModifiedOutsideApi);
     public const string MsSubmissionNotOurs = nameof(MsSubmissionNotOurs);
     public const string MsNoPendingSubmission = nameof(MsNoPendingSubmission);
+    public const string MsSavedDraftNotFound = nameof(MsSavedDraftNotFound);
+    public const string MsNoPackageLeft = nameof(MsNoPackageLeft);
     public const string MsPlanStale = nameof(MsPlanStale);
     public const string MsPricingAssisted = nameof(MsPricingAssisted);
     public const string MsAddonAssisted = nameof(MsAddonAssisted);
@@ -429,6 +432,11 @@ public static class MessageKey
     public const string MsWarnCreatesSubmission = "Ms.Warn.CreatesSubmission";
     public const string MsWarnSubmitSeparately = "Ms.Warn.SubmitSeparately";
     public const string MsWarnInstallerUnchecked = "Ms.Warn.InstallerUnchecked";
+    public const string MsWarnPackageMissing = "Ms.Warn.PackageMissing";
+    public const string MsWarnImageMissing = "Ms.Warn.ImageMissing";
+    public const string MsWarnPriceNotCarried = "Ms.Warn.PriceNotCarried";
+    public const string MsWarnFromSavedDraft = "Ms.Warn.FromSavedDraft";
+    public const string MsWarnSavedDraftWaiting = "Ms.Warn.SavedDraftWaiting";
     public const string MsStepReserveName = "Ms.Step.ReserveName";
     public const string MsStepFirstSubmission = "Ms.Step.FirstSubmission";
     public const string MsStepAgeRating = "Ms.Step.AgeRating";

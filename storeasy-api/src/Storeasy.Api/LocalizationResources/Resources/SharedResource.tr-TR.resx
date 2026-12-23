@@ -2843,13 +2843,19 @@ Maksimum dosya boyutu:
     <value>Microsoft aynı anda tek aktif gönderime izin veriyor ve sürmekte olan bir gönderim var.</value>
   </data>
   <data name="MsSubmissionModifiedOutsideApi" xml:space="preserve">
-    <value>Bu gönderim Partner Center'da değiştirildi; API onu artık değiştiremez ve gönderemez. Silip yenisini oluştur.</value>
+    <value>Bu gönderim Partner Center'da değiştirildi; API onu artık değiştiremez ve gönderemez. "Taslağı yeniden oluştur" değişikliği onu siler ve içeriğiyle birlikte yeniden oluşturur.</value>
   </data>
   <data name="MsSubmissionNotOurs" xml:space="preserve">
-    <value>Bekleyen gönderim Partner Center'da oluşturuldu. Önce orada tamamla ya da sil.</value>
+    <value>Bekleyen gönderim Partner Center'da oluşturuldu. Orada tamamla ya da sil; içeriğiyle burada devam etmek için "Taslağı yeniden oluştur" değişikliğini planla.</value>
   </data>
   <data name="MsNoPendingSubmission" xml:space="preserve">
-    <value>Gönderilecek bekleyen bir gönderim yok.</value>
+    <value>Bekleyen bir gönderim yok.</value>
+  </data>
+  <data name="MsSavedDraftNotFound" xml:space="preserve">
+    <value>Kaydedilmiş taslak bulunamadı.</value>
+  </data>
+  <data name="MsNoPackageLeft" xml:space="preserve">
+    <value>Yeni taslakta gönderilecek paket kalmıyor. En az bir paketi tut ya da storeasy'ye yükle.</value>
   </data>
   <data name="MsPlanStale" xml:space="preserve">
     <value>Plan hazırlandıktan sonra mağazadaki içerik değişti. Planı yeniden hazırla.</value>
@@ -2926,6 +2932,21 @@ Maksimum dosya boyutu:
   <data name="Ms.Warn.InstallerUnchecked" xml:space="preserve">
     <value>Yükleyicinin Authenticode imzası, uygulama işi hiçbir şey yazmadan önce kontrol edilir.</value>
   </data>
+  <data name="Ms.Warn.PackageMissing" xml:space="preserve">
+    <value>storeasy bu paketin dosyasını bulamadı; yeni taslakta olmayacak. Taslak silinince Partner Center'daki kopyası da silinir.</value>
+  </data>
+  <data name="Ms.Warn.ImageMissing" xml:space="preserve">
+    <value>storeasy bu görselin dosyasını bulamadı; yeni taslakta olmayacak.</value>
+  </data>
+  <data name="Ms.Warn.PriceNotCarried" xml:space="preserve">
+    <value>Fiyat yeni taslağa taşınamıyor (Pricing Version 2); yayımdaki fiyat kalır. Partner Center'da ayarla.</value>
+  </data>
+  <data name="Ms.Warn.FromSavedDraft" xml:space="preserve">
+    <value>İçerik, bekleyen taslaktan değil bu numaralı kaydedilmiş taslaktan alınır.</value>
+  </data>
+  <data name="Ms.Warn.SavedDraftWaiting" xml:space="preserve">
+    <value>Yarım kalmış bir yeniden oluşturmanın içeriği bu numarayla kayıtlı ve bu planda kullanılmıyor.</value>
+  </data>
   <data name="Ms.Step.ReserveName" xml:space="preserve">
     <value>Uygulama adını Partner Center'da ayır (API uygulama oluşturamaz)</value>
   </data>
@@ -2945,7 +2966,7 @@ Maksimum dosya boyutu:
     <value>Uygulama zorunlu güncelleme kullandığı sürece gönderimleri Partner Center'da yönet</value>
   </data>
   <data name="Ms.Step.ManualEdit" xml:space="preserve">
-    <value>Partner Center'da değiştirilen gönderimi sil ve yenisini oluştur</value>
+    <value>Partner Center'da değiştirilen gönderimi içeriğiyle birlikte yeniden oluştur</value>
   </data>
   <data name="Ms.Step.FlightGroups" xml:space="preserve">
     <value>Uçuş gruplarını oluştur ve uçuş sıralarını Partner Center'da değiştir</value>
@@ -2961,6 +2982,9 @@ Maksimum dosya boyutu:
   </data>
   <data name="Global.MsSubmission" xml:space="preserve">
     <value>Microsoft Store gönderimi</value>
+  </data>
+  <data name="Global.MsSavedDraft" xml:space="preserve">
+    <value>Kaydedilmiş taslak</value>
   </data>
   <data name="Global.MsFlight" xml:space="preserve">
     <value>Paket uçuşu</value>
@@ -3180,6 +3204,24 @@ Maksimum dosya boyutu:
   </data>
   <data name="MsPublishMode" xml:space="preserve">
     <value>Yayımlama biçimi</value>
+  </data>
+  <data name="MsSavedDraftState.Saved" xml:space="preserve">
+    <value>Kaydedildi</value>
+  </data>
+  <data name="MsSavedDraftState.Deleted" xml:space="preserve">
+    <value>Eski taslak silindi</value>
+  </data>
+  <data name="MsSavedDraftState.Created" xml:space="preserve">
+    <value>Yeni taslak oluşturuldu</value>
+  </data>
+  <data name="MsSavedDraftState.Updated" xml:space="preserve">
+    <value>İçerik yazıldı</value>
+  </data>
+  <data name="MsSavedDraftState.Completed" xml:space="preserve">
+    <value>Tamamlandı</value>
+  </data>
+  <data name="MsSavedDraftState" xml:space="preserve">
+    <value>Kaydedilmiş taslak durumu</value>
   </data>
   <data name="MsRolloutAction.SetPercentage" xml:space="preserve">
     <value>Yüzdeyi ayarla</value>
