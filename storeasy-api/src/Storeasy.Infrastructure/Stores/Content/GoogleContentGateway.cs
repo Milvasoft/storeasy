@@ -215,7 +215,7 @@ public sealed class GoogleContentGateway(StoreHttp http, IFileStorage fileStorag
             })];
         }
 
-        var production = snapshot.Tracks.FirstOrDefault(t => ChangePlanRules.IsProduction(t.Track))?.Releases.FirstOrDefault();
+        var production = snapshot.Tracks.FirstOrDefault(t => string.Equals(t.Track, ChangePlanRules.ProductionTrack, StringComparison.OrdinalIgnoreCase))?.Releases.FirstOrDefault();
         var newest = snapshot.Tracks.SelectMany(t => t.Releases).SelectMany(r => r.VersionCodes).Select(c => long.TryParse(c, out var n) ? n : 0).DefaultIfEmpty(0).Max();
 
         snapshot.VersionString = production?.Name ?? (newest > 0 ? newest.ToString(System.Globalization.CultureInfo.InvariantCulture) : null);

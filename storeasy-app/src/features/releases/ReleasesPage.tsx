@@ -40,7 +40,8 @@ export const PRODUCTION = 'production'
 export const EDITABLE_STATES = ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY']
 
 export function isProduction(track: string | null | undefined): boolean {
-  return (track ?? '').toLowerCase() === PRODUCTION
+  // tv:production and the other form factor tracks release to users too (ChangePlanRules.IsProduction).
+  return (track ?? '').trim().toLowerCase().split(':').pop() === PRODUCTION
 }
 
 function Reason({ text }: { text: string | null }) {

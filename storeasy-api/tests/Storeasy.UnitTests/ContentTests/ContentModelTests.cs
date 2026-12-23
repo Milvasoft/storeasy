@@ -70,6 +70,8 @@ public class ContentModelTests
     [InlineData(ChangePlanKind.SubmitForReview, StoreKind.Apple, null, OrgPermission.SubmitForReview)]
     [InlineData(ChangePlanKind.TrackRelease, StoreKind.Google, "internal", OrgPermission.ReleaseTest)]
     [InlineData(ChangePlanKind.TrackRelease, StoreKind.Google, "production", OrgPermission.ReleaseProduction)]
+    [InlineData(ChangePlanKind.TrackRelease, StoreKind.Google, "tv:production", OrgPermission.ReleaseProduction)]
+    [InlineData(ChangePlanKind.TrackRelease, StoreKind.Google, "tv:internal", OrgPermission.ReleaseTest)]
     [InlineData(ChangePlanKind.Rollout, StoreKind.Apple, null, OrgPermission.ReleaseProduction)]
     [InlineData(ChangePlanKind.Rollout, StoreKind.Google, "beta", OrgPermission.ReleaseTest)]
     [InlineData(ChangePlanKind.Testers, StoreKind.Google, "alpha", OrgPermission.ReleaseTest)]
@@ -81,6 +83,7 @@ public class ContentModelTests
     {
         ChangePlanRules.NeedsConfirmation(ChangePlanKind.SubmitForReview, null).Should().BeTrue();
         ChangePlanRules.NeedsConfirmation(ChangePlanKind.BundleUpload, "production").Should().BeTrue();
+        ChangePlanRules.NeedsConfirmation(ChangePlanKind.BundleUpload, "tv:production").Should().BeTrue();
         ChangePlanRules.NeedsConfirmation(ChangePlanKind.TrackRelease, "internal").Should().BeFalse();
         ChangePlanRules.ConfirmationText("Kumbara ", "1.0").Should().Be("Kumbara 1.0");
         ChangePlanRules.ConfirmationMatches("Kumbara 1.0", "  Kumbara   1.0 ").Should().BeTrue();

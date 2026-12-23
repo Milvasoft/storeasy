@@ -1,4 +1,5 @@
 ﻿using Storeasy.Domain.Enums;
+using Storeasy.Domain.Intake;
 
 namespace Storeasy.Domain.Content;
 
@@ -101,9 +102,9 @@ public static class ChangePlanRules
     };
 
     /// <summary>
-    /// Whether <paramref name="track"/> is the Play production track.
+    /// Whether <paramref name="track"/> releases to users on Play: production, or the production track of a form factor (<c>tv:production</c>).
     /// </summary>
     /// <param name="track"></param>
     /// <returns></returns>
-    public static bool IsProduction(string track) => string.Equals(track, ProductionTrack, StringComparison.OrdinalIgnoreCase);
+    public static bool IsProduction(string track) => IntakeRules.IsProductionTrack(track);
 }

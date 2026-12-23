@@ -25,7 +25,7 @@ function Testers({ context }: { context: WorkspaceContext }) {
     queryKey: contentKeys.releases(organizationId, record.StoreAppId),
     queryFn: () => releasesApi.overview(organizationId, record.StoreAppId),
   })
-  const tracks = (overview.data?.Tracks ?? []).map((track) => track.Track).filter((track) => track.toLowerCase() !== 'production')
+  const tracks = (overview.data?.Tracks ?? []).map((track) => track.Track).filter((track) => track.toLowerCase().split(':').pop() !== 'production')
   const choices = tracks.length > 0 ? tracks : DEFAULT_TRACKS
   const [track, setTrack] = useState<string | null>(null)
   const current = track ?? choices[0]
