@@ -7,13 +7,25 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Storeasy.Domain.Analytics;
 
 /// <summary>
-/// The organization's RevenueCat secret API key (v2), one per organization. Sealed with the same envelope encryption as
-/// store connection secrets and never returned; only its last characters are shown.
+/// One of the organization's named RevenueCat secret API keys (v2). A key belongs to one RevenueCat project, so apps in
+/// different projects need a key each. Sealed with the same envelope encryption as store connection secrets and never
+/// returned; only its last characters are shown.
 /// </summary>
 [Table(TableNames.RevenueCatConnections)]
-[Index(nameof(OrganizationId), IsUnique = true)]
+[Index(nameof(OrganizationId), nameof(Name), IsUnique = true)]
+[Index(nameof(OrganizationId), nameof(KeyHash), IsUnique = true)]
 public class RevenueCatConnection : AuditableEntity<int>
 {
+    /// <summary>
+    /// Maximum length of <see cref="Name"/>.
+    /// </summary>
+    public const int NameMaxLength = 100;
+
+    /// <summary>
+    /// Maximum length of <see cref="KeyHash"/>.
+    /// </summary>
+    public const int KeyHashMaxLength = 64;
+
     /// <summary>
     /// Maximum length of <see cref="Fingerprint"/>.
     /// </summary>
@@ -28,6 +40,20 @@ public class RevenueCatConnection : AuditableEntity<int>
     /// Owning organization.
     /// </summary>
     public int OrganizationId { get; set; }
+
+    /// <summary>
+    /// Name the organization gave the key, unique in the organization.
+    /// </summary>
+    [Required]
+    [MaxLength(NameMaxLength)]
+    public string Name { get; set; }
+
+    /// <summary>
+    /// SHA-256 of the organization and the key (hex), so the same key is not saved twice. Null for a key saved before
+    /// several keys were possible, until the next key is saved.
+    /// </summary>
+    [MaxLength(KeyHashMaxLength)]
+    public string KeyHash { get; set; }
 
     /// <summary>
     /// The end of the key and how many projects it reaches.

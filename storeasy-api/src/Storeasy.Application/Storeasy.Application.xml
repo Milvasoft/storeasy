@@ -11871,16 +11871,25 @@
         <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueFeedDto.LastError">
             <summary>Why the last read failed or what it needs.</summary>
         </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueFeedDto.SubscriptionLatestDate">
+            <summary>Latest day of the App Store subscription reports; null without subscriptions.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueFeedDto.SubscriptionError">
+            <summary>Why the last read of the subscription reports failed.</summary>
+        </member>
         <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueFeedDto.Supported">
             <summary>Whether the store offers a sales API storeasy reads (false for the Microsoft Store and other channels).</summary>
         </member>
         <member name="T:Storeasy.Application.Dtos.RevenueDtos.RevenueCatConnectionDto">
             <summary>
-            The organization's RevenueCat key: never the key.
+            A RevenueCat key of the organization: never the key.
             </summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatConnectionDto.Id">
             <summary>Id.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatConnectionDto.Name">
+            <summary>Name.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatConnectionDto.Fingerprint">
             <summary>The end of the key and the projects it reaches.</summary>
@@ -11908,6 +11917,12 @@
         <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatProjectDto.AppId">
             <summary>App linked to it.</summary>
         </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatProjectDto.ConnectionId">
+            <summary>RevenueCat connection whose key reaches it.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatProjectDto.ConnectionName">
+            <summary>Name of that connection.</summary>
+        </member>
         <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatProjectDto.SyncedDate">
             <summary>When its metrics were last read.</summary>
         </member>
@@ -11929,7 +11944,10 @@
             <summary>Store connections.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueSourcesDto.RevenueCat">
-            <summary>RevenueCat key, or null.</summary>
+            <summary>First RevenueCat key, or null (all of them are in <see cref="P:Storeasy.Application.Dtos.RevenueDtos.RevenueSourcesDto.RevenueCatConnections"/>).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueSourcesDto.RevenueCatConnections">
+            <summary>RevenueCat keys, by name.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueSourcesDto.RevenueCatLinks">
             <summary>RevenueCat project links of the apps.</summary>
@@ -12003,6 +12021,133 @@
         <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueCatFiguresDto.NewCustomers">
             <summary>New customers of the last 28 days.</summary>
         </member>
+        <member name="T:Storeasy.Application.Dtos.RevenueDtos.SubscriptionProductDto">
+            <summary>
+            One subscription product of the App Store on the figures' day.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionProductDto.Id">
+            <summary>Apple Identifier of the subscription.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionProductDto.Name">
+            <summary>Name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionProductDto.AppId">
+            <summary>App, when it is linked.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionProductDto.Duration">
+            <summary>Standard duration as Apple writes it ("1 Month").</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionProductDto.ActiveSubscriptions">
+            <summary>Paid subscriptions at the standard price.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionProductDto.ActiveTrials">
+            <summary>Free trials.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionProductDto.PaidOffers">
+            <summary>Paid offers.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionProductDto.BillingRetry">
+            <summary>In billing retry.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionProductDto.GracePeriod">
+            <summary>In the billing grace period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionProductDto.MrrProceeds">
+            <summary>Estimated monthly proceeds.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionProductDto.MrrSales">
+            <summary>Estimated monthly customer price.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.RevenueDtos.SubscriptionEventDto">
+            <summary>
+            How often a subscription event happened in the period.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionEventDto.Name">
+            <summary>Event as Apple names it.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionEventDto.Quantity">
+            <summary>Number of events.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto">
+            <summary>
+            App Store subscription figures of an app or the organization, from Apple's Subscription and Subscription Event reports.
+            They describe the same purchases as the sales report and RevenueCat, so they are never added to either.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.Date">
+            <summary>Report day of the counts; null when the last week has no report.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.ActiveSubscriptions">
+            <summary>Paid subscriptions at the standard price.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.PreviousActiveSubscriptions">
+            <summary>The same count right before the period; null without a report.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.ActiveTrials">
+            <summary>Free trials of every offer kind.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.PaidOffers">
+            <summary>Paid offers (pay up front, pay as you go) of every offer kind.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.MarketingOptIns">
+            <summary>Free marketing opt-in bonus periods.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.BillingRetry">
+            <summary>In billing retry.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.GracePeriod">
+            <summary>In the billing grace period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.MrrProceeds">
+            <summary>Estimated monthly recurring proceeds (after Apple's commission) of the standard price subscriptions, in the reporting currency.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.MrrSales">
+            <summary>The same at the price customers pay.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.MrrSubscriptions">
+            <summary>Subscriptions the monthly amounts cover: less than the active ones when a duration or an exchange rate is missing.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.NewSubscriptions">
+            <summary>New subscriptions without an offer in the period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.TrialStarts">
+            <summary>Free trials started in the period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.OfferStarts">
+            <summary>New subscriptions with a paid offer or an opt-in bonus in the period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.TrialConversions">
+            <summary>Free trials that became paid at the standard price in the period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.TrialConversion">
+            <summary>Trial conversions divided by trial starts of the same period (not the same people).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.Renewals">
+            <summary>Renewals, also recovered ones.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.Cancellations">
+            <summary>Subscriptions with a paid period that ended.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.TrialCancellations">
+            <summary>Subscriptions that ended without a paid period (trials, bonus periods).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.Reactivations">
+            <summary>Former subscribers who came back.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.Refunds">
+            <summary>Refunds.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.Churn">
+            <summary>Cancellations divided by the paying subscriptions right before the period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.Events">
+            <summary>Every event of the period by Apple's name (only on the total).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.SubscriptionFiguresDto.Products">
+            <summary>Subscription products (only on the total).</summary>
+        </member>
         <member name="T:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto">
             <summary>
             The revenue report of a period.
@@ -12064,6 +12209,12 @@
         </member>
         <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto.RevenueCatByApp">
             <summary>RevenueCat figures per linked app.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto.Subscriptions">
+            <summary>App Store subscription reports, apart from the proceeds and RevenueCat; null without subscriptions or with a filter they cannot answer (country, another store or product type).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto.SubscriptionsByApp">
+            <summary>App Store subscription figures per app.</summary>
         </member>
         <member name="T:Storeasy.Application.Dtos.RevenueDtos.DashboardFigureDto">
             <summary>
@@ -12133,6 +12284,9 @@
         </member>
         <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardAppDto.RevenueCat">
             <summary>RevenueCat figures, when the app is linked.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardAppDto.Subscriptions">
+            <summary>App Store subscription figures, when the app has subscriptions.</summary>
         </member>
         <member name="T:Storeasy.Application.Dtos.RevenueDtos.DashboardDayDto">
             <summary>
@@ -12223,6 +12377,9 @@
         </member>
         <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDto.RevenueCat">
             <summary>RevenueCat totals of the linked apps, shown apart from the store revenue.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDto.Subscriptions">
+            <summary>App Store subscription reports, apart from the store revenue and RevenueCat; null without subscriptions.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.RevenueDtos.DashboardDto.RevenueEstimated">
             <summary>Whether some proceeds are estimated.</summary>
@@ -20991,11 +21148,16 @@
         </member>
         <member name="T:Storeasy.Application.Features.Dashboard.GetRevenueCatProjects.GetRevenueCatProjectsQuery">
             <summary>
-            The RevenueCat projects the key reaches, with the app each is linked to.
+            The RevenueCat projects the organization's keys reach, with the app each is linked to.
             </summary>
         </member>
         <member name="P:Storeasy.Application.Features.Dashboard.GetRevenueCatProjects.GetRevenueCatProjectsQuery.OrganizationId">
             <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.GetRevenueCatProjects.GetRevenueCatProjectsQuery.ConnectionId">
+            <summary>
+            One connection; empty asks with every key.
+            </summary>
         </member>
         <member name="T:Storeasy.Application.Features.Dashboard.GetRevenueCatProjects.GetRevenueCatProjectsQueryHandler">
             <summary>
@@ -21017,7 +21179,7 @@
         </member>
         <member name="T:Storeasy.Application.Features.Dashboard.GetRevenueSources.GetRevenueSourcesQuery">
             <summary>
-            The organization's revenue sources: each store connection's sales report reading (vendor number, reports bucket, state), the RevenueCat key and project links, the reporting currency.
+            The organization's revenue sources: each store connection's sales report reading (vendor number, reports bucket, state), the RevenueCat keys and project links, the reporting currency.
             </summary>
         </member>
         <member name="P:Storeasy.Application.Features.Dashboard.GetRevenueSources.GetRevenueSourcesQuery.OrganizationId">
@@ -21120,6 +21282,11 @@
             RevenueCat project id; empty unlinks.
             </summary>
         </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.LinkRevenueCatProject.LinkRevenueCatProjectCommand.ConnectionId">
+            <summary>
+            RevenueCat connection that reaches the project; empty looks behind every key.
+            </summary>
+        </member>
         <member name="T:Storeasy.Application.Features.Dashboard.LinkRevenueCatProject.LinkRevenueCatProjectCommandHandler">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Dashboard.LinkRevenueCatProject.LinkRevenueCatProjectCommand"/>.
@@ -21140,11 +21307,16 @@
         </member>
         <member name="T:Storeasy.Application.Features.Dashboard.RemoveRevenueCatConnection.RemoveRevenueCatConnectionCommand">
             <summary>
-            Removes the organization's RevenueCat key and the apps' project links.
+            Removes a RevenueCat key of the organization and the project links that use it.
             </summary>
         </member>
         <member name="P:Storeasy.Application.Features.Dashboard.RemoveRevenueCatConnection.RemoveRevenueCatConnectionCommand.OrganizationId">
             <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.RemoveRevenueCatConnection.RemoveRevenueCatConnectionCommand.ConnectionId">
+            <summary>
+            Connection to remove; may be left out while the organization has only one.
+            </summary>
         </member>
         <member name="T:Storeasy.Application.Features.Dashboard.RemoveRevenueCatConnection.RemoveRevenueCatConnectionCommandHandler">
             <summary>
@@ -21166,15 +21338,25 @@
         </member>
         <member name="T:Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommand">
             <summary>
-            Saves or replaces the organization's RevenueCat secret API key (v2). RevenueCat lists the key's projects first; the key is sealed and never returned.
+            Adds a named RevenueCat secret API key (v2), or replaces the key or the name of an existing one. RevenueCat lists the key's projects first; the key is sealed and never returned.
             </summary>
         </member>
         <member name="P:Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommand.OrganizationId">
             <inheritdoc/>
         </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommand.ConnectionId">
+            <summary>
+            Connection to change; empty adds a new one.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommand.Name">
+            <summary>
+            Name of the connection; empty keeps it, or takes the project's name for a new one.
+            </summary>
+        </member>
         <member name="P:Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommand.Key">
             <summary>
-            The secret API key (v2).
+            The secret API key (v2); may be left out when only the name of an existing connection changes.
             </summary>
         </member>
         <member name="T:Storeasy.Application.Features.Dashboard.SaveRevenueCatConnection.SaveRevenueCatConnectionCommandHandler">
@@ -40668,6 +40850,18 @@
             day as text; null when Apple has no sales for the day (404).
             </summary>
         </member>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueGateway.ReadAppleSubscriptionsAsync(System.String,System.String,System.DateOnly,System.Threading.CancellationToken)">
+            <summary>
+            App Store Connect <c>GET /v1/salesReports</c> (<c>SUBSCRIPTION</c>, <c>SUMMARY</c>, <c>DAILY</c>, version <c>1_3</c>) of
+            one day as text; null when Apple has none for the day (404: no subscriptions, or not ready yet).
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueGateway.ReadAppleSubscriptionEventsAsync(System.String,System.String,System.DateOnly,System.Threading.CancellationToken)">
+            <summary>
+            App Store Connect <c>GET /v1/salesReports</c> (<c>SUBSCRIPTION_EVENT</c>, <c>SUMMARY</c>, <c>DAILY</c>, version
+            <c>1_3</c>) of one day as text; null when Apple has none for the day (404).
+            </summary>
+        </member>
         <member name="M:Storeasy.Application.Interfaces.IRevenueGateway.ReadPlayFileAsync(System.String,System.String,System.String,System.Threading.CancellationToken)">
             <summary>
             A file of the Play reports bucket (<c>sales/salesreport_YYYYMM.zip</c>, <c>earnings/earnings_YYYYMM.zip</c>); null when
@@ -40706,17 +40900,20 @@
         <member name="M:Storeasy.Application.Interfaces.IRevenueService.SetReportingCurrencyAsync(System.Int32,System.String,System.Threading.CancellationToken)">
             <summary>Sets the organization's reporting currency.</summary>
         </member>
-        <member name="M:Storeasy.Application.Interfaces.IRevenueService.SaveRevenueCatAsync(System.Int32,System.String,System.Threading.CancellationToken)">
-            <summary>Seals and saves the RevenueCat key after RevenueCat listed its projects.</summary>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueService.SaveRevenueCatAsync(System.Int32,System.Nullable{System.Int32},System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Seals and adds a RevenueCat key after RevenueCat listed its projects, or replaces the key (when given) and the name of
+            connection <paramref name="connectionId"/>.
+            </summary>
         </member>
-        <member name="M:Storeasy.Application.Interfaces.IRevenueService.RemoveRevenueCatAsync(System.Int32,System.Threading.CancellationToken)">
-            <summary>Removes the RevenueCat key and the project links.</summary>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueService.RemoveRevenueCatAsync(System.Int32,System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>Removes a RevenueCat key and its project links; the id may be left out while there is only one.</summary>
         </member>
-        <member name="M:Storeasy.Application.Interfaces.IRevenueService.ListRevenueCatProjectsAsync(System.Int32,System.Threading.CancellationToken)">
-            <summary>The RevenueCat projects the key reaches, with the app each is linked to.</summary>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueService.ListRevenueCatProjectsAsync(System.Int32,System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>The RevenueCat projects every key (or one connection's) reaches, with the app each is linked to.</summary>
         </member>
-        <member name="M:Storeasy.Application.Interfaces.IRevenueService.LinkRevenueCatProjectAsync(System.Int32,System.Int32,System.String,System.Threading.CancellationToken)">
-            <summary>Links an app to a RevenueCat project, or unlinks it with an empty project.</summary>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueService.LinkRevenueCatProjectAsync(System.Int32,System.Int32,System.String,System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>Links an app to a RevenueCat project through the connection that reaches it, or unlinks it with an empty project.</summary>
         </member>
         <member name="M:Storeasy.Application.Interfaces.IRevenueService.GetRevenueAsync(Storeasy.Application.Dtos.RevenueDtos.RevenueFilter,System.Threading.CancellationToken)">
             <summary>The revenue report of a period, filtered.</summary>
@@ -43328,6 +43525,25 @@
             <param name="cancellationToken"></param>
             <returns></returns>
         </member>
+        <member name="T:Storeasy.Application.Interfaces.ISubscriptionReportService">
+            <summary>
+            App Store subscription reports (docs/dashboard.md): active subscriptions, trials, offers and billing problems per day, and
+            what happened to the subscriptions. Read next to the sales report with the same key, kept apart from its revenue.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.ISubscriptionReportService.SyncAsync(Storeasy.Application.Interfaces.IStoreJobContext,Storeasy.Domain.Stores.StoreConnection,System.String,Storeasy.Domain.Analytics.RevenueFeed,System.Collections.Generic.IReadOnlyCollection{Storeasy.Domain.Apps.StoreApp},System.Threading.CancellationToken)">
+            <summary>
+            Reads and stores the subscription reports of one App Store Connect connection whose sales report was read, and notes how
+            far it got on <paramref name="feed"/> (saved by the caller). An account without subscriptions is not an error; a report
+            that cannot be read is noted on the feed and not thrown, so the sales report keeps working.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.ISubscriptionReportService.GetFiguresAsync(System.Int32,System.Nullable{System.Int32},System.DateOnly,System.DateOnly,System.String,Storeasy.Application.Utils.Revenue.ExchangeRates,System.Threading.CancellationToken)">
+            <summary>
+            The figures of a period: the organization's (or one app's) total with its products and events, null without
+            subscriptions, and each app's.
+            </summary>
+        </member>
         <member name="T:Storeasy.Application.Interfaces.ISystemStatusProbe">
             <summary>
             Checks the instance's dependencies and reads the queue numbers for the platform status screen.
@@ -44911,6 +45127,13 @@
         <member name="M:Storeasy.Application.Utils.Analytics.DelimitedText.ColumnContaining(System.String)">
             <summary>
             Index of the first column whose name contains <paramref name="part"/> (ignoring case, spaces and punctuation), or -1.
+            </summary>
+            <param name="part"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Analytics.DelimitedText.ColumnsContaining(System.String)">
+            <summary>
+            Indexes of every column whose name contains <paramref name="part"/> (ignoring case, spaces and punctuation).
             </summary>
             <param name="part"></param>
             <returns></returns>
@@ -57171,6 +57394,11 @@
             Days of App Store daily reports read again on later runs (Apple completes reports late).
             </summary>
         </member>
+        <member name="F:Storeasy.Application.Utils.Revenue.RevenueRules.SubscriptionProbeDays">
+            <summary>
+            Latest days asked for subscription reports while an account has none: the rest is read once one of them has a report.
+            </summary>
+        </member>
         <member name="F:Storeasy.Application.Utils.Revenue.RevenueRules.PlayBackfillMonths">
             <summary>
             Monthly Play files read the first time.
@@ -57201,6 +57429,11 @@
         <member name="M:Storeasy.Application.Utils.Revenue.RevenueRules.IsReportingCurrency(System.String)">
             <summary>
             Whether <paramref name="currency"/> is a reporting currency.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.RevenueRules.SubscriptionFrom(System.DateOnly,System.DateOnly)">
+            <summary>
+            First day of subscription reports to read again: a week before the last day asked for, at most the backfill.
             </summary>
         </member>
         <member name="M:Storeasy.Application.Utils.Revenue.RevenueRules.Change(System.Nullable{System.Decimal},System.Nullable{System.Decimal})">
@@ -57354,6 +57587,265 @@
         <member name="M:Storeasy.Application.Utils.Revenue.SalesReports.PlayEarningsFile(System.DateOnly)">
             <summary>
             The Play monthly earnings file of a month: <c>earnings/earnings_YYYYMM.zip</c>.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Revenue.SubscriptionEventKind">
+            <summary>
+            What a subscription event counts as on the dashboard.
+            </summary>
+            <param name="New">A first subscription without an offer.</param>
+            <param name="TrialStart">A free trial began, for a new or a returning subscriber.</param>
+            <param name="OfferStart">A first subscription with a paid offer or an opt-in bonus.</param>
+            <param name="TrialConversion">A free trial became a standard price subscription.</param>
+            <param name="Renewal">A renewal, also one recovered from billing retry or the grace period.</param>
+            <param name="Cancellation">A subscription ended.</param>
+            <param name="Reactivation">A former subscriber came back.</param>
+            <param name="Refund">A refund.</param>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.SubscriptionEventKind.#ctor(System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean)">
+            <summary>
+            What a subscription event counts as on the dashboard.
+            </summary>
+            <param name="New">A first subscription without an offer.</param>
+            <param name="TrialStart">A free trial began, for a new or a returning subscriber.</param>
+            <param name="OfferStart">A first subscription with a paid offer or an opt-in bonus.</param>
+            <param name="TrialConversion">A free trial became a standard price subscription.</param>
+            <param name="Renewal">A renewal, also one recovered from billing retry or the grace period.</param>
+            <param name="Cancellation">A subscription ended.</param>
+            <param name="Reactivation">A former subscriber came back.</param>
+            <param name="Refund">A refund.</param>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionEventKind.New">
+            <summary>A first subscription without an offer.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionEventKind.TrialStart">
+            <summary>A free trial began, for a new or a returning subscriber.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionEventKind.OfferStart">
+            <summary>A first subscription with a paid offer or an opt-in bonus.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionEventKind.TrialConversion">
+            <summary>A free trial became a standard price subscription.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionEventKind.Renewal">
+            <summary>A renewal, also one recovered from billing retry or the grace period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionEventKind.Cancellation">
+            <summary>A subscription ended.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionEventKind.Reactivation">
+            <summary>A former subscriber came back.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionEventKind.Refund">
+            <summary>A refund.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Revenue.SubscriptionFigures">
+            <summary>
+            Builds the App Store subscription figures of a period from the stored daily rows (pure, unit tested). Counts are a state:
+            they come from the latest report day of each connection, and are never added up over days. Events are added up over the
+            period.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Revenue.SubscriptionFigures.LookBackDays">
+            <summary>
+            Days a state is looked back for (Apple publishes a day or two late).
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.SubscriptionFigures.Classify(System.String,System.String)">
+            <summary>
+            What an event of the Subscription Event report counts as, from Apple's name of it
+            (developer.apple.com/help/app-store-connect/reference/reporting/subscription-events). Names that count as nothing
+            (upgrades, changes between offers, entering billing retry) are still listed by name.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.SubscriptionFigures.Build(System.Collections.Generic.IReadOnlyCollection{Storeasy.Domain.Analytics.RevenueSubscriptionDay},System.Collections.Generic.IReadOnlyCollection{Storeasy.Domain.Analytics.RevenueSubscriptionEvent},System.Nullable{System.Int32},Storeasy.Application.Utils.Revenue.ExchangeRates,System.String,System.DateOnly,System.DateOnly)">
+            <summary>
+            The figures of a period: the total of every app, or of <paramref name="appId"/>, with its products and events (null
+            without any), and each app's without that detail (rows of an app storeasy does not know are under key 0).
+            </summary>
+            <param name="days">State rows of the <see cref="F:Storeasy.Application.Utils.Revenue.SubscriptionFigures.LookBackDays"/> before the period (to compare with) and at its end, of every app.</param>
+            <param name="events">Events of the period.</param>
+            <param name="appId">One app.</param>
+            <param name="rates">Rates.</param>
+            <param name="currency">Reporting currency.</param>
+            <param name="from">First day.</param>
+            <param name="to">Last day.</param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.SubscriptionFigures.Monthly(System.Collections.Generic.IEnumerable{Storeasy.Domain.Analytics.RevenueSubscriptionDay},Storeasy.Application.Utils.Revenue.ExchangeRates,System.String)">
+            <summary>
+            Monthly proceeds and customer price in the reporting currency and the subscriptions they cover: a row counts only when
+            both of its currencies have a rate, so the two amounts always describe the same subscriptions.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.SubscriptionFigures.Latest(System.Collections.Generic.IEnumerable{Storeasy.Domain.Analytics.RevenueSubscriptionDay},System.DateOnly,System.DateOnly)">
+            <summary>
+            The rows of each connection's latest day in a range.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Revenue.SubscriptionLine">
+            <summary>
+            The subscriptions of one product in one pair of currencies at the end of a day.
+            </summary>
+            <param name="AppExternalId">Apple Identifier of the app.</param>
+            <param name="SubscriptionId">Apple Identifier of the subscription.</param>
+            <param name="SubscriptionName">Name of the subscription.</param>
+            <param name="Duration">Standard duration as written.</param>
+            <param name="CustomerCurrency">Currency of the customer price.</param>
+            <param name="ProceedsCurrency">Currency of the proceeds.</param>
+            <param name="Active">Paid subscriptions at the standard price.</param>
+            <param name="Trials">Free trials of every offer kind.</param>
+            <param name="PaidOffers">Pay up front and pay as you go offers of every offer kind.</param>
+            <param name="MarketingOptIns">Marketing opt-in bonus periods.</param>
+            <param name="BillingRetry">Subscriptions in billing retry.</param>
+            <param name="GracePeriod">Subscriptions in the billing grace period.</param>
+            <param name="Priced">Part of <paramref name="Active"/> the monthly amounts cover.</param>
+            <param name="MonthlyProceeds">Proceeds of the priced subscriptions per month.</param>
+            <param name="MonthlySales">Customer price of the priced subscriptions per month.</param>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.SubscriptionLine.#ctor(System.String,System.String,System.String,System.String,System.String,System.String,System.Int64,System.Int64,System.Int64,System.Int64,System.Int64,System.Int64,System.Int64,System.Decimal,System.Decimal)">
+            <summary>
+            The subscriptions of one product in one pair of currencies at the end of a day.
+            </summary>
+            <param name="AppExternalId">Apple Identifier of the app.</param>
+            <param name="SubscriptionId">Apple Identifier of the subscription.</param>
+            <param name="SubscriptionName">Name of the subscription.</param>
+            <param name="Duration">Standard duration as written.</param>
+            <param name="CustomerCurrency">Currency of the customer price.</param>
+            <param name="ProceedsCurrency">Currency of the proceeds.</param>
+            <param name="Active">Paid subscriptions at the standard price.</param>
+            <param name="Trials">Free trials of every offer kind.</param>
+            <param name="PaidOffers">Pay up front and pay as you go offers of every offer kind.</param>
+            <param name="MarketingOptIns">Marketing opt-in bonus periods.</param>
+            <param name="BillingRetry">Subscriptions in billing retry.</param>
+            <param name="GracePeriod">Subscriptions in the billing grace period.</param>
+            <param name="Priced">Part of <paramref name="Active"/> the monthly amounts cover.</param>
+            <param name="MonthlyProceeds">Proceeds of the priced subscriptions per month.</param>
+            <param name="MonthlySales">Customer price of the priced subscriptions per month.</param>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionLine.AppExternalId">
+            <summary>Apple Identifier of the app.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionLine.SubscriptionId">
+            <summary>Apple Identifier of the subscription.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionLine.SubscriptionName">
+            <summary>Name of the subscription.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionLine.Duration">
+            <summary>Standard duration as written.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionLine.CustomerCurrency">
+            <summary>Currency of the customer price.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionLine.ProceedsCurrency">
+            <summary>Currency of the proceeds.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionLine.Active">
+            <summary>Paid subscriptions at the standard price.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionLine.Trials">
+            <summary>Free trials of every offer kind.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionLine.PaidOffers">
+            <summary>Pay up front and pay as you go offers of every offer kind.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionLine.MarketingOptIns">
+            <summary>Marketing opt-in bonus periods.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionLine.BillingRetry">
+            <summary>Subscriptions in billing retry.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionLine.GracePeriod">
+            <summary>Subscriptions in the billing grace period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionLine.Priced">
+            <summary>Part of <paramref name="Active"/> the monthly amounts cover.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionLine.MonthlyProceeds">
+            <summary>Proceeds of the priced subscriptions per month.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionLine.MonthlySales">
+            <summary>Customer price of the priced subscriptions per month.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Revenue.SubscriptionEventLine">
+            <summary>
+            How often one subscription event happened to one product.
+            </summary>
+            <param name="AppExternalId">Apple Identifier of the app.</param>
+            <param name="SubscriptionId">Apple Identifier of the subscription.</param>
+            <param name="SubscriptionName">Name of the subscription.</param>
+            <param name="Event">Event as Apple names it.</param>
+            <param name="OfferType">Offer pricing, empty without an offer.</param>
+            <param name="Paid">Whether there was a paid period before.</param>
+            <param name="Quantity">Number of events.</param>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.SubscriptionEventLine.#ctor(System.String,System.String,System.String,System.String,System.String,System.Boolean,System.Int64)">
+            <summary>
+            How often one subscription event happened to one product.
+            </summary>
+            <param name="AppExternalId">Apple Identifier of the app.</param>
+            <param name="SubscriptionId">Apple Identifier of the subscription.</param>
+            <param name="SubscriptionName">Name of the subscription.</param>
+            <param name="Event">Event as Apple names it.</param>
+            <param name="OfferType">Offer pricing, empty without an offer.</param>
+            <param name="Paid">Whether there was a paid period before.</param>
+            <param name="Quantity">Number of events.</param>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionEventLine.AppExternalId">
+            <summary>Apple Identifier of the app.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionEventLine.SubscriptionId">
+            <summary>Apple Identifier of the subscription.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionEventLine.SubscriptionName">
+            <summary>Name of the subscription.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionEventLine.Event">
+            <summary>Event as Apple names it.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionEventLine.OfferType">
+            <summary>Offer pricing, empty without an offer.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionEventLine.Paid">
+            <summary>Whether there was a paid period before.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Revenue.SubscriptionEventLine.Quantity">
+            <summary>Number of events.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Revenue.SubscriptionReports">
+            <summary>
+            Parses the App Store Connect Subscription and Subscription Event reports (<c>SUMMARY</c>, <c>DAILY</c>, version 1_3,
+            gzip, tab separated; developer.apple.com/help/app-store-connect/reference/reporting/subscription-report and
+            subscription-event-report). Columns are found by header name. The Subscription report is a state at the end of the day:
+            one row per product, price, country and device, with a column per kind of subscription. Its price and proceeds are those of
+            one subscription for its standard duration, so only standard price subscriptions become a monthly amount; offers have a
+            price of their own the report does not tell the period of.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Revenue.SubscriptionReports.Version">
+            <summary>
+            Current version of both reports (App Store Connect API, <c>GET /v1/salesReports</c>; 1_2 is no longer available).
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Revenue.SubscriptionReports.FreeTrial">
+            <summary>
+            The offer pricing of a free trial.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.SubscriptionReports.ParseSubscriptions(System.String)">
+            <summary>
+            Parses a Subscription report and adds up rows of the same product and currencies.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.SubscriptionReports.ParseEvents(System.String)">
+            <summary>
+            Parses a Subscription Event report and adds up rows of the same product and event.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.SubscriptionReports.Months(System.String)">
+            <summary>
+            A standard duration ("7 Days", "1 Month", "3 Months", "1 Year") in months; null when it is not one.
             </summary>
         </member>
         <member name="T:Storeasy.Application.Utils.Winget.WingetContent">

@@ -68,6 +68,7 @@ public static class DashboardFigures
             AverageRating = Figure(ratingNow, ratingBefore),
             NewReviews = Figure(reviewsNow.Count, reviewsBefore.Count),
             RevenueCat = revenue.RevenueCat,
+            Subscriptions = revenue.Subscriptions,
             RevenueEstimated = revenue.Estimated,
             Unconverted = revenue.Unconverted,
             Daily = [.. revenue.Daily.Select(d =>
@@ -101,6 +102,7 @@ public static class DashboardFigures
                                               .OrderBy(v => v.Store)
                                               .Select(v => new DashboardVersionDto { Store = v.Store, Version = v.VersionString, State = v.State, ChangedDate = v.ChangedDate })],
                     RevenueCat = revenue.RevenueCatByApp.GetValueOrDefault(a.Id),
+                    Subscriptions = revenue.SubscriptionsByApp.GetValueOrDefault(a.Id),
                     LastReleaseDate = appVersions.Where(v => _released.Contains(v.State ?? string.Empty)).Select(v => (DateTime?)v.ChangedDate).DefaultIfEmpty(null).Max(),
                 };
             })],

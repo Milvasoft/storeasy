@@ -21,4 +21,9 @@ public record LinkRevenueCatProjectCommand : ICommand<RevenueCatProjectDto>, IOr
     /// RevenueCat project id; empty unlinks.
     /// </summary>
     public string ProjectId { get; set; }
+
+    /// <summary>
+    /// RevenueCat connection that reaches the project; empty looks behind every key.
+    /// </summary>
+    public int? ConnectionId { get; set; }
 }

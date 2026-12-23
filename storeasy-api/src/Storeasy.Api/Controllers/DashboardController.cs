@@ -88,7 +88,7 @@ public class DashboardController(IMediator mediator) : ControllerBase
     public Task<Response<string>> SetCurrencyAsync(SetReportingCurrencyCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>
-    /// Saves or replaces the RevenueCat key after RevenueCat listed its projects.
+    /// Adds a RevenueCat key after RevenueCat listed its projects, or changes the key or name of an existing connection.
     /// </summary>
     /// <param name="request"></param>
     /// <param name="cancellation"></param>
@@ -98,7 +98,7 @@ public class DashboardController(IMediator mediator) : ControllerBase
     public Task<Response<RevenueCatConnectionDto>> SaveRevenueCatAsync(SaveRevenueCatConnectionCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>
-    /// Removes the RevenueCat key and the project links.
+    /// Removes a RevenueCat key and its project links.
     /// </summary>
     /// <param name="request"></param>
     /// <param name="cancellation"></param>
@@ -107,7 +107,7 @@ public class DashboardController(IMediator mediator) : ControllerBase
     public Task<Response<int>> RemoveRevenueCatAsync(RemoveRevenueCatConnectionCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>
-    /// The RevenueCat projects the key reaches.
+    /// The RevenueCat projects the keys reach.
     /// </summary>
     /// <param name="request"></param>
     /// <param name="cancellation"></param>

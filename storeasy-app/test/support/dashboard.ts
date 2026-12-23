@@ -5,10 +5,12 @@ import { MetricFeedStatus } from '@/features/store-metrics/types'
 import type {
   DashboardDto,
   DashboardFigureDto,
+  RevenueCatConnectionDto,
   RevenueCatFiguresDto,
   RevenueCatProjectDto,
   RevenueReportDto,
   RevenueSourcesDto,
+  SubscriptionFiguresDto,
 } from '@/features/dashboard/types'
 import { errorResponse, endpoint, envelope } from './handlers'
 import { server } from './server'
@@ -34,6 +36,53 @@ export function revenueCatFigures(overrides: Partial<RevenueCatFiguresDto> = {})
   }
 }
 
+export function subscriptionFigures(overrides: Partial<SubscriptionFiguresDto> = {}): SubscriptionFiguresDto {
+  return {
+    Date: '2026-11-29',
+    ActiveSubscriptions: 220,
+    PreviousActiveSubscriptions: 200,
+    ActiveTrials: 31,
+    PaidOffers: 14,
+    MarketingOptIns: 0,
+    BillingRetry: 6,
+    GracePeriod: 2,
+    MrrProceeds: 910.5,
+    MrrSales: 1300.75,
+    MrrSubscriptions: 215,
+    NewSubscriptions: 25,
+    TrialStarts: 40,
+    OfferStarts: 5,
+    TrialConversions: 18,
+    TrialConversion: 0.45,
+    Renewals: 160,
+    Cancellations: 21,
+    TrialCancellations: 9,
+    Reactivations: 3,
+    Refunds: 1,
+    Churn: 0.098,
+    Events: [],
+    Products: [],
+    ...overrides,
+  }
+}
+
+export function revenueCatConnection(overrides: Partial<RevenueCatConnectionDto> = {}): RevenueCatConnectionDto {
+  return {
+    Id: 31,
+    Name: 'Pusula',
+    Fingerprint: 'a1b2c3d4',
+    Status: ConnectionStatus.Verified,
+    LastVerifiedDate: '2026-12-01T09:00:00Z',
+    LastVerifyError: null,
+    ...overrides,
+  }
+}
+
+/** The sources' RevenueCat part for these keys. */
+export function revenueCatKeys(...connections: RevenueCatConnectionDto[]): Pick<RevenueSourcesDto, 'RevenueCat' | 'RevenueCatConnections'> {
+  return { RevenueCat: connections[0] ?? null, RevenueCatConnections: connections }
+}
+
 export function dashboardSummary(overrides: Partial<DashboardDto> = {}): DashboardDto {
   return {
     From: '2026-11-01',
@@ -49,6 +98,7 @@ export function dashboardSummary(overrides: Partial<DashboardDto> = {}): Dashboa
     AverageRating: figure(4.6, 4.5, 0.022),
     NewReviews: figure(38, 30, 0.2667),
     RevenueCat: revenueCatFigures(),
+    Subscriptions: null,
     RevenueEstimated: true,
     Unconverted: [],
     HasRevenueSource: true,
@@ -73,6 +123,7 @@ export function dashboardSummary(overrides: Partial<DashboardDto> = {}): Dashboa
         OpenRejections: 1,
         LastReleaseDate: '2026-11-20T10:00:00Z',
         RevenueCat: revenueCatFigures(),
+        Subscriptions: null,
       },
       {
         AppId: 102,
@@ -86,6 +137,7 @@ export function dashboardSummary(overrides: Partial<DashboardDto> = {}): Dashboa
         OpenRejections: 0,
         LastReleaseDate: null,
         RevenueCat: null,
+        Subscriptions: null,
       },
     ],
     Attention: [
@@ -152,6 +204,8 @@ export function revenueReport(overrides: Partial<RevenueReportDto> = {}): Revenu
     PreviousUnits: 480,
     RevenueCat: null,
     RevenueCatByApp: { '101': revenueCatFigures() },
+    Subscriptions: null,
+    SubscriptionsByApp: {},
     ...overrides,
   }
 }
@@ -171,6 +225,8 @@ export function revenueSources(overrides: Partial<RevenueSourcesDto> = {}): Reve
         LastSucceededDate: null,
         LatestDataDate: null,
         LastError: null,
+        SubscriptionLatestDate: null,
+        SubscriptionError: null,
         Supported: true,
       },
       {
@@ -183,6 +239,8 @@ export function revenueSources(overrides: Partial<RevenueSourcesDto> = {}): Reve
         LastSucceededDate: '2026-11-30T05:31:00Z',
         LatestDataDate: '2026-11-29',
         LastError: null,
+        SubscriptionLatestDate: null,
+        SubscriptionError: null,
         Supported: true,
       },
       {
@@ -195,10 +253,13 @@ export function revenueSources(overrides: Partial<RevenueSourcesDto> = {}): Reve
         LastSucceededDate: null,
         LatestDataDate: null,
         LastError: null,
+        SubscriptionLatestDate: null,
+        SubscriptionError: null,
         Supported: false,
       },
     ],
     RevenueCat: null,
+    RevenueCatConnections: [],
     RevenueCatLinks: [],
     RatesDate: '2026-11-30',
     ...overrides,
@@ -238,23 +299,32 @@ export const dashboardHandlers: HttpHandler[] = [
     return Response.json(envelope(request.Currency))
   }),
   endpoint('post', '/dashboard/revenuecat/connection', ({ body }) => {
-    const request = body as { Key: string }
-    if (!request.Key.startsWith('sk_')) {
+    const request = body as { ConnectionId?: number; Name?: string; Key?: string }
+    const connections = dashboardState.sources.RevenueCatConnections
+    const existing = connections.find((item) => item.Id === request.ConnectionId)
+    if (request.Key ? !request.Key.startsWith('sk_') : !existing) {
       return errorResponse('RevenueCatKeyInvalid', 'Gizli bir RevenueCat API anahtarı (v2) gir.')
     }
-    const connection = {
-      Id: 31,
-      Fingerprint: 'a1b2c3d4',
-      Status: ConnectionStatus.Verified,
-      LastVerifiedDate: '2026-12-01T09:00:00Z',
-      LastVerifyError: null,
+    if (request.Name && connections.some((item) => item !== existing && item.Name === request.Name)) {
+      return errorResponse('RevenueCatNameTaken', 'Bu adla bir RevenueCat bağlantısı zaten var.', 409)
     }
-    dashboardState.sources = { ...dashboardState.sources, RevenueCat: connection }
+    const connection = existing
+      ? { ...existing, Name: request.Name ?? existing.Name }
+      : revenueCatConnection({ Id: 31 + connections.length, Name: request.Name ?? 'RevenueCat' })
+    dashboardState.sources = {
+      ...dashboardState.sources,
+      ...revenueCatKeys(...(existing ? connections.map((item) => (item === existing ? connection : item)) : [...connections, connection])),
+    }
     return Response.json(envelope(connection))
   }),
-  endpoint('delete', '/dashboard/revenuecat/connection', () => {
-    dashboardState.sources = { ...dashboardState.sources, RevenueCat: null, RevenueCatLinks: [] }
-    return Response.json(envelope(31))
+  endpoint('delete', '/dashboard/revenuecat/connection', ({ body }) => {
+    const { ConnectionId: id } = body as { ConnectionId: number }
+    dashboardState.sources = {
+      ...dashboardState.sources,
+      ...revenueCatKeys(...dashboardState.sources.RevenueCatConnections.filter((item) => item.Id !== id)),
+      RevenueCatLinks: dashboardState.sources.RevenueCatLinks.filter((link) => link.ConnectionId !== id),
+    }
+    return Response.json(envelope(1))
   }),
   endpoint('get', '/dashboard/revenuecat/projects', () => Response.json(envelope(dashboardState.projects))),
   endpoint('put', '/dashboard/revenuecat/project', ({ body }) => {

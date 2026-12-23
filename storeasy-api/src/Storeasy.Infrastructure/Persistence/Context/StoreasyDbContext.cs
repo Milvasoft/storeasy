@@ -164,6 +164,16 @@ public class StoreasyDbContext(DbContextOptions options) : MilvaBulkDbContext(op
     public DbSet<RevenueFeed> RevenueFeeds { get; set; }
 
     /// <summary>
+    /// Daily App Store subscription counts.
+    /// </summary>
+    public DbSet<RevenueSubscriptionDay> RevenueSubscriptionDays { get; set; }
+
+    /// <summary>
+    /// Daily App Store subscription events.
+    /// </summary>
+    public DbSet<RevenueSubscriptionEvent> RevenueSubscriptionEvents { get; set; }
+
+    /// <summary>
     /// ECB euro reference rates.
     /// </summary>
     public DbSet<ExchangeRate> ExchangeRates { get; set; }

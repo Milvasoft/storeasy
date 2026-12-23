@@ -6292,6 +6292,21 @@ Maximum file size:
   <data name="RevenueCatConnectionMissing" xml:space="preserve">
     <value>Add a RevenueCat key first.</value>
   </data>
+  <data name="RevenueCatConnectionNotFound" xml:space="preserve">
+    <value>The RevenueCat connection was not found.</value>
+  </data>
+  <data name="RevenueCatConnectionRequired" xml:space="preserve">
+    <value>There are several RevenueCat keys. Choose which one to remove.</value>
+  </data>
+  <data name="RevenueCatNameInvalid" xml:space="preserve">
+    <value>The name of a RevenueCat connection can have at most 100 characters.</value>
+  </data>
+  <data name="RevenueCatNameTaken" xml:space="preserve">
+    <value>A RevenueCat connection with this name already exists.</value>
+  </data>
+  <data name="RevenueCatKeyExists" xml:space="preserve">
+    <value>This RevenueCat key is already saved.</value>
+  </data>
   <data name="RevenueCatProjectNotFound" xml:space="preserve">
     <value>The RevenueCat project was not found for this key.</value>
   </data>
@@ -6348,6 +6363,12 @@ Maximum file size:
   </data>
   <data name="Global.RevenueDay" xml:space="preserve">
     <value>Revenue day</value>
+  </data>
+  <data name="Global.RevenueSubscriptionDay" xml:space="preserve">
+    <value>Daily subscription counts</value>
+  </data>
+  <data name="Global.RevenueSubscriptionEvent" xml:space="preserve">
+    <value>Daily subscription events</value>
   </data>
   <data name="Global.ExchangeRate" xml:space="preserve">
     <value>Exchange rate</value>

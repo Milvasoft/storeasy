@@ -16,10 +16,10 @@ import { MetricFeedStatus } from '@/features/store-metrics/types'
 import { dashboardApi, dashboardKeys, useRevenueSources } from './api'
 import { useDashboardText, type DashboardDictionary } from './i18n'
 import { revenueFeedStatusView } from './labels'
-import type { RevenueFeedDto, RevenueSourcesDto } from './types'
+import type { RevenueCatConnectionDto, RevenueCatProjectDto, RevenueFeedDto, RevenueSourcesDto } from './types'
 
 // Where the dashboard's revenue comes from: the reporting currency, each store connection's sales reports (the App Store
-// vendor number, the Play reports bucket, Microsoft's missing revenue API) and the optional RevenueCat key. Every change
+// vendor number, the Play reports bucket, Microsoft's missing revenue API) and the optional RevenueCat keys. Every change
 // here is a storeasy setting; nothing is written to a store or to RevenueCat.
 
 function VendorNumberForm({ feed, organizationId, canManage }: { feed: RevenueFeedDto; organizationId: number; canManage: boolean }) {
@@ -122,6 +122,16 @@ function FeedRow({ feed, organizationId, canManage }: { feed: RevenueFeedDto; or
       ) : feed.LastError ? (
         <span className="mono text-xs text-fg3">{feed.LastError}</span>
       ) : null}
+      {feed.SubscriptionError ? (
+        <Callout tone="warning">
+          {t.sources.subscriptionsFailed}
+          <span className="mono mt-1 block text-xs text-fg3">{feed.SubscriptionError}</span>
+        </Callout>
+      ) : feed.SubscriptionLatestDate ? (
+        <span className="text-xs text-fg3">
+          {interpolate(t.sources.subscriptionsRead, { date: format.date(feed.SubscriptionLatestDate) })}
+        </span>
+      ) : null}
       {feed.Store === StoreKind.Apple ? <VendorNumberForm feed={feed} organizationId={organizationId} canManage={canManage} /> : null}
     </li>
   )
@@ -170,6 +180,194 @@ function CurrencyPicker({
   )
 }
 
+/** Adds a RevenueCat key, or changes the name or the key of an existing one (an empty key keeps it). */
+function RevenueCatKeyForm({
+  organizationId,
+  connection,
+  onDone,
+  onCancel,
+}: {
+  organizationId: number
+  connection?: RevenueCatConnectionDto
+  onDone: () => void
+  onCancel?: () => void
+}) {
+  const t = useDashboardText()
+  const { t: base } = useI18n()
+  const queryClient = useQueryClient()
+  const [name, setName] = useState(connection?.Name ?? '')
+  const [key, setKey] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const renamed = connection != null && name.trim() !== '' && name.trim() !== connection.Name
+  const save = useMutation({
+    mutationFn: () => dashboardApi.saveRevenueCat(organizationId, { connectionId: connection?.Id, name: name.trim(), key: key.trim() }),
+    meta: { silentError: true },
+    onSuccess: () => {
+      showToast(key.trim() ? t.revenueCatSource.saved : t.revenueCatSource.renamed, 'success')
+      setName('')
+      setKey('')
+      setError(null)
+      onDone()
+      void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
+    },
+    onError: (failure) => setError(apiErrorMessage(failure, base.common.error)),
+  })
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    save.mutate()
+  }
+
+  return (
+    <form className="grid gap-3" onSubmit={submit}>
+      <div className="grid gap-3 md:grid-cols-2">
+        <Field label={t.revenueCatSource.name} optional={!connection}>
+          <Input
+            maxLength={100}
+            value={name}
+            placeholder={t.revenueCatSource.namePlaceholder}
+            data-tour="dashboard-revenuecat-name"
+            onChange={(event) => setName(event.target.value)}
+          />
+        </Field>
+        <Field label={t.revenueCatSource.key}>
+          <Input
+            mono
+            type="password"
+            autoComplete="off"
+            value={key}
+            placeholder={connection ? t.revenueCatSource.keyKept : t.revenueCatSource.keyPlaceholder}
+            data-tour="dashboard-revenuecat-key"
+            onChange={(event) => setKey(event.target.value)}
+          />
+        </Field>
+      </div>
+      {error ? (
+        <span role="alert" className="text-xs text-danger">
+          {error}
+        </span>
+      ) : null}
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" loading={save.isPending} disabled={!key.trim() && !renamed} data-tour="dashboard-revenuecat-save">
+          {key.trim() || !connection ? t.revenueCatSource.save : t.sources.save}
+        </Button>
+        {onCancel ? (
+          <Button variant="ghost" onClick={onCancel}>
+            {base.common.cancel}
+          </Button>
+        ) : null}
+      </div>
+    </form>
+  )
+}
+
+function RevenueCatConnectionRow({
+  connection,
+  links,
+  organizationId,
+  canManage,
+  appName,
+  editing,
+  onEdit,
+  onDone,
+}: {
+  connection: RevenueCatConnectionDto
+  links: RevenueCatProjectDto[]
+  organizationId: number
+  canManage: boolean
+  appName: (appId: number | null) => string
+  editing: boolean
+  onEdit: () => void
+  onDone: () => void
+}) {
+  const t = useDashboardText()
+  const { t: base } = useI18n()
+  const format = useFormat()
+  const confirm = useConfirm()
+  const queryClient = useQueryClient()
+  const remove = useMutation({
+    mutationFn: () => dashboardApi.removeRevenueCat(organizationId, connection.Id),
+    meta: { silentError: true },
+    onSuccess: () => {
+      showToast(t.revenueCatSource.removed, 'success')
+      void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
+    },
+    onError: (failure) => showToast(apiErrorMessage(failure, base.common.error), 'error'),
+  })
+
+  const askRemove = async () => {
+    const ok = await confirm({
+      title: t.revenueCatSource.removeTitle,
+      message: interpolate(t.revenueCatSource.removeBody, { name: connection.Name }),
+      confirmLabel: t.revenueCatSource.remove,
+      danger: true,
+    })
+    if (ok) {
+      remove.mutate()
+    }
+  }
+
+  return (
+    <li className="grid gap-2 border-b border-border py-3 last:border-b-0" aria-label={connection.Name}>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-[13px] font-medium">{connection.Name}</span>
+        <span className="mono text-xs text-fg2">
+          {interpolate(t.revenueCatSource.fingerprint, { fingerprint: connection.Fingerprint })}
+        </span>
+        <Badge small tone={connection.Status === ConnectionStatus.Verified ? 'success' : 'warning'}>
+          {connectionStatusLabel(connection.Status, base)}
+        </Badge>
+        {connection.LastVerifiedDate ? (
+          <span className="text-xs text-fg3">
+            {interpolate(t.revenueCatSource.verified, { time: format.relative(connection.LastVerifiedDate) })}
+          </span>
+        ) : null}
+        {canManage ? (
+          <span className="ml-auto flex gap-1">
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-label={interpolate(t.revenueCatSource.changeLabel, { name: connection.Name })}
+              aria-expanded={editing}
+              onClick={onEdit}
+            >
+              {t.revenueCatSource.change}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-label={interpolate(t.revenueCatSource.removeLabel, { name: connection.Name })}
+              loading={remove.isPending}
+              onClick={() => void askRemove()}
+            >
+              {t.revenueCatSource.remove}
+            </Button>
+          </span>
+        ) : null}
+      </div>
+      {connection.LastVerifyError ? (
+        <Callout tone="warning">
+          {t.revenueCatSource.failing}
+          <span className="mono mt-1 block text-xs text-fg3">{connection.LastVerifyError}</span>
+        </Callout>
+      ) : null}
+      {links.length === 0 ? (
+        <span className="text-xs text-fg3">{t.revenueCatSource.noLinks}</span>
+      ) : (
+        <ul className="m-0 grid list-none gap-1 p-0" aria-label={t.revenueCatSource.links}>
+          {links.map((link) => (
+            <li key={`${link.AppId}-${link.Id}`} className="text-xs text-fg2">
+              {interpolate(t.revenueCatSource.linkedTo, { project: link.Name || link.Id, app: appName(link.AppId) })}
+              {link.SyncError ? <span className="mono ml-2 text-danger">{link.SyncError}</span> : null}
+            </li>
+          ))}
+        </ul>
+      )}
+      {editing ? <RevenueCatKeyForm organizationId={organizationId} connection={connection} onDone={onDone} onCancel={onDone} /> : null}
+    </li>
+  )
+}
+
 function RevenueCatSource({
   sources,
   organizationId,
@@ -182,115 +380,48 @@ function RevenueCatSource({
   appName: (appId: number | null) => string
 }) {
   const t = useDashboardText()
-  const { t: base } = useI18n()
-  const format = useFormat()
-  const confirm = useConfirm()
-  const queryClient = useQueryClient()
-  const [key, setKey] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const connection = sources.RevenueCat
-  const save = useMutation({
-    mutationFn: () => dashboardApi.saveRevenueCat(organizationId, key.trim()),
-    meta: { silentError: true },
-    onSuccess: () => {
-      setKey('')
-      setError(null)
-      showToast(t.revenueCatSource.saved, 'success')
-      void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
-    },
-    onError: (failure) => setError(apiErrorMessage(failure, base.common.error)),
-  })
-  const remove = useMutation({
-    mutationFn: () => dashboardApi.removeRevenueCat(organizationId),
-    meta: { silentError: true },
-    onSuccess: () => {
-      showToast(t.revenueCatSource.removed, 'success')
-      void queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
-    },
-    onError: (failure) => showToast(apiErrorMessage(failure, base.common.error), 'error'),
-  })
-
-  const askRemove = async () => {
-    const ok = await confirm({
-      title: t.revenueCatSource.removeTitle,
-      message: t.revenueCatSource.removeBody,
-      confirmLabel: t.revenueCatSource.remove,
-      danger: true,
-    })
-    if (ok) {
-      remove.mutate()
-    }
-  }
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
-    save.mutate()
-  }
+  // The one open form: a new key, or the connection being changed.
+  const [open, setOpen] = useState<number | 'new' | null>(null)
+  const connections = sources.RevenueCatConnections
 
   return (
     <div className="grid gap-3 border-t border-border pt-3">
-      <div className="grid gap-1">
-        <h3 className="h3 m-0">{t.revenueCatSource.title}</h3>
-        <p className="m-0 text-xs text-fg2">{t.revenueCatSource.hint}</p>
+      <div className="flex flex-wrap items-start gap-2">
+        <div className="grid min-w-0 flex-1 gap-1">
+          <h3 className="h3 m-0">{t.revenueCatSource.title}</h3>
+          <p className="m-0 text-xs text-fg2">{t.revenueCatSource.hint}</p>
+        </div>
+        {canManage && connections.length > 0 && open !== 'new' ? (
+          <Button size="sm" data-tour="dashboard-revenuecat-add" onClick={() => setOpen('new')}>
+            {t.revenueCatSource.add}
+          </Button>
+        ) : null}
       </div>
-      {connection ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="mono text-xs">{interpolate(t.revenueCatSource.fingerprint, { fingerprint: connection.Fingerprint })}</span>
-          <Badge small tone={connection.Status === ConnectionStatus.Verified ? 'success' : 'warning'}>
-            {connectionStatusLabel(connection.Status, base)}
-          </Badge>
-          {connection.LastVerifiedDate ? (
-            <span className="text-xs text-fg3">
-              {interpolate(t.revenueCatSource.verified, { time: format.relative(connection.LastVerifiedDate) })}
-            </span>
-          ) : null}
-          {canManage ? (
-            <Button size="sm" variant="ghost" className="ml-auto" loading={remove.isPending} onClick={() => void askRemove()}>
-              {t.revenueCatSource.remove}
-            </Button>
-          ) : null}
-        </div>
+      {connections.length > 0 ? (
+        <ul className="m-0 grid list-none p-0">
+          {connections.map((connection) => (
+            <RevenueCatConnectionRow
+              key={connection.Id}
+              connection={connection}
+              links={sources.RevenueCatLinks.filter((link) => link.ConnectionId === connection.Id)}
+              organizationId={organizationId}
+              canManage={canManage}
+              appName={appName}
+              editing={open === connection.Id}
+              onEdit={() => setOpen(open === connection.Id ? null : connection.Id)}
+              onDone={() => setOpen(null)}
+            />
+          ))}
+        </ul>
       ) : null}
-      {connection?.LastVerifyError ? <span className="mono text-xs text-fg3">{connection.LastVerifyError}</span> : null}
-      {canManage ? (
-        <form className="grid gap-2" onSubmit={submit}>
-          <Field label={t.revenueCatSource.key} error={error ?? undefined}>
-            <div className="flex flex-wrap gap-2">
-              <Input
-                mono
-                type="password"
-                autoComplete="off"
-                className="min-w-[240px] flex-1"
-                value={key}
-                placeholder={t.revenueCatSource.keyPlaceholder}
-                aria-label={t.revenueCatSource.key}
-                onChange={(event) => setKey(event.target.value)}
-              />
-              <Button type="submit" loading={save.isPending} disabled={!key.trim()}>
-                {t.revenueCatSource.save}
-              </Button>
-            </div>
-          </Field>
-        </form>
-      ) : (
+      {!canManage ? (
         <span className="text-xs text-fg3">{t.revenueCatSource.noPermission}</span>
-      )}
-      {connection ? (
-        <div className="grid gap-1">
-          <span className="text-[13px] font-medium">{t.revenueCatSource.links}</span>
-          {sources.RevenueCatLinks.length === 0 ? (
-            <span className="text-xs text-fg3">{t.revenueCatSource.noLinks}</span>
-          ) : (
-            <ul className="m-0 grid list-none gap-1 p-0">
-              {sources.RevenueCatLinks.map((link) => (
-                <li key={`${link.AppId}-${link.Id}`} className="text-xs text-fg2">
-                  {interpolate(t.revenueCatSource.linkedTo, { project: link.Name || link.Id, app: appName(link.AppId) })}
-                  {link.SyncError ? <span className="mono ml-2 text-danger">{link.SyncError}</span> : null}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+      ) : connections.length === 0 || open === 'new' ? (
+        <RevenueCatKeyForm
+          organizationId={organizationId}
+          onDone={() => setOpen(null)}
+          onCancel={connections.length > 0 ? () => setOpen(null) : undefined}
+        />
       ) : null}
     </div>
   )

@@ -34,12 +34,16 @@ export interface RevenueFeedDto {
   LastSucceededDate: IsoDateTime | null
   LatestDataDate: DateOnly | null
   LastError: string | null
+  // App Store: the latest day of the subscription reports (null without subscriptions) and why they could not be read.
+  SubscriptionLatestDate: DateOnly | null
+  SubscriptionError: string | null
   // False for a store without an official revenue API (Microsoft Store).
   Supported: boolean
 }
 
 export interface RevenueCatConnectionDto {
   Id: number
+  Name: string
   Fingerprint: string
   Status: ConnectionStatus
   LastVerifiedDate: IsoDateTime | null
@@ -51,6 +55,9 @@ export interface RevenueCatProjectDto {
   Name: string
   // The storeasy app the project is linked to, if any.
   AppId: number | null
+  // The RevenueCat key that reaches the project.
+  ConnectionId: number
+  ConnectionName: string | null
   SyncedDate: IsoDateTime | null
   SyncError: string | null
 }
@@ -59,7 +66,9 @@ export interface RevenueSourcesDto {
   ReportingCurrency: string
   ReportingCurrencies: string[]
   Feeds: RevenueFeedDto[]
+  // The first key, kept for older clients; RevenueCatConnections has every one.
   RevenueCat: RevenueCatConnectionDto | null
+  RevenueCatConnections: RevenueCatConnectionDto[]
   RevenueCatLinks: RevenueCatProjectDto[]
   // The latest ECB rate day storeasy holds.
   RatesDate: DateOnly | null
@@ -92,6 +101,58 @@ export interface RevenueCatFiguresDto {
   NewCustomers: number | null
 }
 
+export interface SubscriptionEventDto {
+  // As Apple names it, in English.
+  Name: string
+  Quantity: number
+}
+
+export interface SubscriptionProductDto {
+  Id: string
+  Name: string | null
+  AppId: number | null
+  // The standard duration as Apple writes it ("1 Month").
+  Duration: string | null
+  ActiveSubscriptions: number
+  ActiveTrials: number
+  PaidOffers: number
+  BillingRetry: number
+  GracePeriod: number
+  MrrProceeds: number | null
+  MrrSales: number | null
+}
+
+// The App Store subscription reports, apart from the store revenue and RevenueCat: the same purchases seen another way.
+// The counts are of Date, the rest is of the period.
+export interface SubscriptionFiguresDto {
+  Date: DateOnly | null
+  ActiveSubscriptions: number
+  PreviousActiveSubscriptions: number | null
+  ActiveTrials: number
+  PaidOffers: number
+  MarketingOptIns: number
+  BillingRetry: number
+  GracePeriod: number
+  // Estimates for the standard price subscriptions MrrSubscriptions counts: after Apple's commission, and at the customer price.
+  MrrProceeds: number | null
+  MrrSales: number | null
+  MrrSubscriptions: number
+  NewSubscriptions: number
+  TrialStarts: number
+  OfferStarts: number
+  TrialConversions: number
+  TrialConversion: number | null
+  Renewals: number
+  Cancellations: number
+  TrialCancellations: number
+  Reactivations: number
+  Refunds: number
+  Churn: number | null
+  // Only on a total, empty per app.
+  Events: SubscriptionEventDto[]
+  Products: SubscriptionProductDto[]
+}
+
 export interface RevenueReportDto {
   From: DateOnly
   To: DateOnly
@@ -114,6 +175,9 @@ export interface RevenueReportDto {
   PreviousUnits: number
   RevenueCat: RevenueCatFiguresDto | null
   RevenueCatByApp: Record<string, RevenueCatFiguresDto>
+  // null without subscriptions, or with a filter the reports cannot answer (country, another store or product type).
+  Subscriptions: SubscriptionFiguresDto | null
+  SubscriptionsByApp: Record<string, SubscriptionFiguresDto>
 }
 
 export interface DashboardFigureDto {
@@ -142,6 +206,7 @@ export interface DashboardAppDto {
   OpenRejections: number
   LastReleaseDate: IsoDateTime | null
   RevenueCat: RevenueCatFiguresDto | null
+  Subscriptions: SubscriptionFiguresDto | null
 }
 
 export interface DashboardDayDto {
@@ -178,6 +243,7 @@ export interface DashboardDto {
   AverageRating: DashboardFigureDto
   NewReviews: DashboardFigureDto
   RevenueCat: RevenueCatFiguresDto | null
+  Subscriptions: SubscriptionFiguresDto | null
   RevenueEstimated: boolean
   Unconverted: string[]
   // A store report feed is active, so a zero revenue is a real zero.

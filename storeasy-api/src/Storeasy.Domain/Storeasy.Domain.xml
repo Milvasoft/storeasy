@@ -111,8 +111,19 @@
         </member>
         <member name="T:Storeasy.Domain.Analytics.RevenueCatConnection">
             <summary>
-            The organization's RevenueCat secret API key (v2), one per organization. Sealed with the same envelope encryption as
-            store connection secrets and never returned; only its last characters are shown.
+            One of the organization's named RevenueCat secret API keys (v2). A key belongs to one RevenueCat project, so apps in
+            different projects need a key each. Sealed with the same envelope encryption as store connection secrets and never
+            returned; only its last characters are shown.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.RevenueCatConnection.NameMaxLength">
+            <summary>
+            Maximum length of <see cref="P:Storeasy.Domain.Analytics.RevenueCatConnection.Name"/>.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.RevenueCatConnection.KeyHashMaxLength">
+            <summary>
+            Maximum length of <see cref="P:Storeasy.Domain.Analytics.RevenueCatConnection.KeyHash"/>.
             </summary>
         </member>
         <member name="F:Storeasy.Domain.Analytics.RevenueCatConnection.FingerprintMaxLength">
@@ -128,6 +139,17 @@
         <member name="P:Storeasy.Domain.Analytics.RevenueCatConnection.OrganizationId">
             <summary>
             Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatConnection.Name">
+            <summary>
+            Name the organization gave the key, unique in the organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatConnection.KeyHash">
+            <summary>
+            SHA-256 of the organization and the key (hex), so the same key is not saved twice. Null for a key saved before
+            several keys were possible, until the next key is saved.
             </summary>
         </member>
         <member name="P:Storeasy.Domain.Analytics.RevenueCatConnection.Fingerprint">
@@ -183,6 +205,11 @@
         <member name="P:Storeasy.Domain.Analytics.RevenueCatProjectLink.AppId">
             <summary>
             storeasy app.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueCatProjectLink.ConnectionId">
+            <summary>
+            RevenueCat connection whose key reaches the project.
             </summary>
         </member>
         <member name="P:Storeasy.Domain.Analytics.RevenueCatProjectLink.ProjectId">
@@ -419,9 +446,213 @@
             Why the last read failed or what it needs.
             </summary>
         </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueFeed.SubscriptionReadDate">
+            <summary>
+            Last day the App Store subscription reports were asked for; null before their first read. Kept apart from the sales
+            report, so an account without subscriptions stays quiet and a connection read before gets its own backfill.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueFeed.SubscriptionLatestDate">
+            <summary>
+            Latest day with an App Store subscription report; null when the account has none.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueFeed.SubscriptionError">
+            <summary>
+            Why the last read of the subscription reports failed; the sales report is not affected.
+            </summary>
+        </member>
         <member name="P:Storeasy.Domain.Analytics.RevenueFeed.LastJobId">
             <summary>
             Job of the last read.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Analytics.RevenueSubscriptionDay">
+            <summary>
+            The subscriptions of one product on one day in one pair of currencies, from the App Store Connect Subscription report: a
+            state at the end of the day, never added up over days. Kept apart from <see cref="T:Storeasy.Domain.Analytics.RevenueDay"/> and from
+            <see cref="T:Storeasy.Domain.Analytics.RevenueCatSnapshot"/>, which describe the same purchases.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.RevenueSubscriptionDay.DurationMaxLength">
+            <summary>
+            Maximum length of <see cref="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.Duration"/>.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.OrganizationId">
+            <summary>
+            Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.StoreConnectionId">
+            <summary>
+            Store connection whose report it came from.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.AppId">
+            <summary>
+            storeasy app, when the app is a linked store record.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.StoreAppId">
+            <summary>
+            Store record, when linked.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.AppExternalId">
+            <summary>
+            Apple Identifier of the app.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.SubscriptionId">
+            <summary>
+            Apple Identifier of the subscription.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.SubscriptionName">
+            <summary>
+            Name of the subscription.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.Date">
+            <summary>
+            Report day.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.Duration">
+            <summary>
+            Standard duration as Apple writes it ("7 Days", "1 Month", "1 Year").
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.CustomerCurrency">
+            <summary>
+            Currency of the customer price.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.ProceedsCurrency">
+            <summary>
+            Currency of the proceeds.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.ActiveSubscriptions">
+            <summary>
+            Paid subscriptions at the standard price.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.ActiveTrials">
+            <summary>
+            Free trials: introductory, promotional, offer code and win-back offers.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.PaidOffers">
+            <summary>
+            Paid offers (pay up front, pay as you go): introductory, promotional, offer code and win-back offers.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.MarketingOptIns">
+            <summary>
+            Marketing opt-in bonus periods (free).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.BillingRetry">
+            <summary>
+            Subscriptions whose renewal payment the App Store keeps retrying.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.GracePeriod">
+            <summary>
+            Subscriptions in the billing grace period.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.PricedSubscriptions">
+            <summary>
+            Part of <see cref="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.ActiveSubscriptions"/> whose price and duration are known, so <see cref="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.MonthlyProceeds"/> covers them.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.MonthlyProceeds">
+            <summary>
+            Proceeds of the priced subscriptions per month, in <see cref="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.ProceedsCurrency"/>.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.MonthlySales">
+            <summary>
+            Customer price of the priced subscriptions per month, in <see cref="P:Storeasy.Domain.Analytics.RevenueSubscriptionDay.CustomerCurrency"/>.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Analytics.RevenueSubscriptionEvent">
+            <summary>
+            How often one subscription event happened to one product on one day, from the App Store Connect Subscription Event
+            report. The event keeps Apple's name; what it counts as is decided when it is shown.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.EventMaxLength">
+            <summary>
+            Maximum length of <see cref="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.Event"/>.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.OfferTypeMaxLength">
+            <summary>
+            Maximum length of <see cref="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.OfferType"/>.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.OrganizationId">
+            <summary>
+            Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.StoreConnectionId">
+            <summary>
+            Store connection whose report it came from.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.AppId">
+            <summary>
+            storeasy app, when the app is a linked store record.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.StoreAppId">
+            <summary>
+            Store record, when linked.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.AppExternalId">
+            <summary>
+            Apple Identifier of the app.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.SubscriptionId">
+            <summary>
+            Apple Identifier of the subscription.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.SubscriptionName">
+            <summary>
+            Name of the subscription.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.Date">
+            <summary>
+            Report day.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.Event">
+            <summary>
+            Event as Apple names it ("Subscribe", "Renew", "Cancel").
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.OfferType">
+            <summary>
+            Offer pricing of the event ("Free Trial", "Pay Up Front", "Pay As You Go"); empty without an offer.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.Paid">
+            <summary>
+            Whether the subscription had at least one paid period (Consecutive Paid Periods above zero).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.Quantity">
+            <summary>
+            Number of events.
             </summary>
         </member>
         <member name="T:Storeasy.Domain.Analytics.StoreMetric">

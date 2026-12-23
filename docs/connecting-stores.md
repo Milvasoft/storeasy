@@ -404,6 +404,7 @@ only. Set the sources in **Dashboard > Revenue sources**.
 | Store | Source | What the owner sets up |
 |---|---|---|
 | App Store | Sales and Trends: `GET /v1/salesReports`, report type SALES, sub type SUMMARY, frequency DAILY, version 1_0 (one gzip file per day: units, developer proceeds per unit, customer price, currencies, country, product type) | Enter the **vendor number** on the App Store connection (App Store Connect, **Payments and Financial Reports**, the number at the top left; it is not a secret). The connection's API key needs the **Sales**, **Finance** or **Admin** role. A key without it answers 403; storeasy then shows "No access" with what to change. Reads go back 90 days on the first run, then repeat the last 7 days. |
+| App Store subscriptions | The same endpoint, key and vendor number: report types SUBSCRIPTION and SUBSCRIPTION_EVENT, sub type SUMMARY, frequency DAILY, version 1_3 (active subscriptions, trials, offers and billing problems per product, and what happened to them) | Nothing new to enter. Apple makes these reports only for accounts that sell auto-renewable subscriptions; an account without them stays quiet. |
 | Google Play | The same Cloud Storage reports bucket as store performance: `sales/salesreport_<yyyyMM>.zip` (estimated sales, daily) and `earnings/earnings_<yyyyMM>.zip` (actual earnings, monthly) | Nothing new to enter. The service account needs **View financial data** set for the whole account (global) in Play Console, next to the bulk reports permission. Without it Google refuses the `sales/` and `earnings/` files and the source shows "No access". The first read takes the last 3 months. |
 | Microsoft Store | None | Partner Center's analytics API has acquisitions, installs, usage, ratings and reviews but no revenue endpoint, so Microsoft Store revenue is not shown. |
 
@@ -417,14 +418,17 @@ revenue, never added to it.
 
 1. In the RevenueCat dashboard open the project, **API keys**, **+ New secret API key**, choose API version 2 and give it
    read only access to **Charts & metrics** and **Project configuration**. Grant nothing else: storeasy never writes.
-2. Paste the key in **Dashboard > Revenue sources > RevenueCat** (Manage connections permission). storeasy reads the
+2. Give the key a name (the project's name when left empty) and paste it in **Dashboard > Revenue sources > RevenueCat**
+   (Manage connections permission). storeasy reads the
    project list with it to check it, seals it like store credentials and shows only a fingerprint. MCP never handles it.
 3. On each app's **Store performance** tab, pick its RevenueCat project (Edit content permission).
 
-RevenueCat secret keys belong to one project. storeasy keeps one key per organization, so apps in different RevenueCat
-projects cannot all be linked yet. RevenueCat allows 25 charts and metrics requests a minute; storeasy reads each linked
+RevenueCat secret keys belong to one project. For apps in different RevenueCat projects repeat these steps and add one key
+per project (**Add a key**); the same key is refused twice, and a key that stops working does not affect the others.
+RevenueCat allows 25 charts and metrics requests a minute; storeasy reads each linked
 project once a day and on **Fetch now**, in USD (`Storeasy:Revenue:RevenueCatCurrency`), and converts like the store
-reports. Remove the key in storeasy and revoke it in RevenueCat to cut storeasy off.
+reports. Remove a key in storeasy and revoke it in RevenueCat to cut storeasy off; the other keys and
+their links stay.
 
 ## Package registries
 

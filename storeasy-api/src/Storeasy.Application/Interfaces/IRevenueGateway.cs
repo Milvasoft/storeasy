@@ -13,6 +13,18 @@ public interface IRevenueGateway
     Task<string> ReadAppleSalesAsync(string secretJson, string vendorNumber, DateOnly day, CancellationToken cancellationToken);
 
     /// <summary>
+    /// App Store Connect <c>GET /v1/salesReports</c> (<c>SUBSCRIPTION</c>, <c>SUMMARY</c>, <c>DAILY</c>, version <c>1_3</c>) of
+    /// one day as text; null when Apple has none for the day (404: no subscriptions, or not ready yet).
+    /// </summary>
+    Task<string> ReadAppleSubscriptionsAsync(string secretJson, string vendorNumber, DateOnly day, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// App Store Connect <c>GET /v1/salesReports</c> (<c>SUBSCRIPTION_EVENT</c>, <c>SUMMARY</c>, <c>DAILY</c>, version
+    /// <c>1_3</c>) of one day as text; null when Apple has none for the day (404).
+    /// </summary>
+    Task<string> ReadAppleSubscriptionEventsAsync(string secretJson, string vendorNumber, DateOnly day, CancellationToken cancellationToken);
+
+    /// <summary>
     /// A file of the Play reports bucket (<c>sales/salesreport_YYYYMM.zip</c>, <c>earnings/earnings_YYYYMM.zip</c>); null when
     /// it does not exist.
     /// </summary>

@@ -324,12 +324,15 @@ tahminlerinin yerine geçer). Microsoft Store'un resmi gelir API'si yok, arayüz
 kurlarıyla kuruluşun raporlama para birimine çevrilir (varsayılan USD, TRY seçilebilir). Her sabah 05:30 UTC ve "Şimdi
 çek" ile adımları denetlenen işler; ilk okumada App Store 90 gün, Play 3 ay geriye gider. İsteğe bağlı RevenueCat: kuruluş
 başına şifreli gizli API anahtarı (v2, yalnız parmak izi, MCP'de yok), uygulama başına proje bağlantısı, MRR, aktif
-abonelik ve deneme gibi ölçümler; mağaza gelirinin yanında ayrı gösterilir, asla toplanmaz. MCP: `dashboard_get`,
+abonelik ve deneme gibi ölçümler; mağaza gelirinin yanında ayrı gösterilir, asla toplanmaz. Bir anahtar tek projeye ait
+olduğundan kuruluş birden fazla adlı anahtar ekler; her anahtar ayrı okunur, birinin hatası diğerlerini durdurmaz. App Store
+abonelik raporları (SUBSCRIPTION ve SUBSCRIPTION_EVENT, sürüm 1_3) satış raporuyla aynı anahtarla okunur: aktif abonelik,
+deneme, teklif, ödeme denemesi ve ek süre, deneme dönüşümü, kayıp oranı, standart fiyatlı abonelikler için tahmini MRR (net
+ve müşteri fiyatı ayrı); gelire ve RevenueCat'e eklenmez, aboneliği olmayan hesapta görünmez. MCP: `dashboard_get`,
 `revenue_get` ve kaynak araçları. Ayrıntı [dashboard.md](dashboard.md).
 
-Kalan: RevenueCat anahtarı tek projeye bağlı olduğundan farklı RevenueCat projelerindeki uygulamalar için kuruluş başına
-birden fazla anahtar; App Store abonelik raporları (SUBSCRIPTION, SUBSCRIPTION_EVENT) henüz okunmuyor; canlı doğrulama
-(Buğra satıcı numarasını yayından sonra girecek).
+Kalan: canlı doğrulama (Buğra satıcı numarasını yayından sonra girecek; abonelik raporlarının gerçek başlıkları ve aboneliği
+olmayan hesaba Apple'ın cevabı da o zaman görülecek).
 
 ## 8. Güvenlik
 

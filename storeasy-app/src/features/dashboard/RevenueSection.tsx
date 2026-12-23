@@ -19,10 +19,11 @@ import { dashboardApi, dashboardKeys, useRevenue, useRevenueCatProjects, useReve
 import { useDashboardText } from './i18n'
 import { formatCount, formatMoney, productTypeLabel } from './labels'
 import { RevenueCatFigures } from './RevenueCatFigures'
-import type { DashboardRange, RevenueSliceDto } from './types'
+import { SubscriptionsCard } from './SubscriptionFigures'
+import type { DashboardRange, RevenueCatProjectDto, RevenueSliceDto } from './types'
 
 // The Revenue section of an app's store performance tab: proceeds from the store sales reports (daily, by country, by
-// product type) and, apart from them, the app's RevenueCat figures with the project link. Read only; the link is
+// product type) and, apart from them, the app's App Store subscriptions and its RevenueCat figures with the project link. Read only; the link is
 // storeasy's own setting.
 
 function SliceTable({
@@ -81,18 +82,29 @@ function SliceTable({
   )
 }
 
+// Two keys can reach the same project, so a project is picked together with its key.
+const projectValue = (project: RevenueCatProjectDto) => `${project.ConnectionId}:${project.Id}`
+
+const projectLabel = (project: RevenueCatProjectDto, withConnection: boolean) =>
+  withConnection && project.ConnectionName ? `${project.Name || project.Id} (${project.ConnectionName})` : project.Name || project.Id
+
 function ProjectLink({ context }: { context: WorkspaceContext }) {
   const t = useDashboardText()
   const { t: base } = useI18n()
   const queryClient = useQueryClient()
   const { app, organizationId, can } = context
   const sources = useRevenueSources(organizationId)
-  const connected = sources.data?.RevenueCat != null
+  const connections = sources.data?.RevenueCatConnections ?? []
+  const connected = connections.length > 0
   const projects = useRevenueCatProjects(organizationId, connected)
   const canLink = can(OrgPermission.EditContent)
-  const current = (sources.data?.RevenueCatLinks ?? []).find((link) => link.AppId === app.Id)?.Id ?? ''
+  const linked = (sources.data?.RevenueCatLinks ?? []).find((item) => item.AppId === app.Id)
+  const current = linked ? projectValue(linked) : ''
   const link = useMutation({
-    mutationFn: (projectId: string) => dashboardApi.linkProject(organizationId, app.Id, projectId),
+    mutationFn: (value: string) => {
+      const project = projects.data?.find((item) => projectValue(item) === value)
+      return dashboardApi.linkProject(organizationId, app.Id, project?.Id ?? '', project?.ConnectionId)
+    },
     meta: { silentError: true },
     onSuccess: (project) => {
       showToast(project ? t.project.saved : t.project.cleared, 'success')
@@ -109,10 +121,10 @@ function ProjectLink({ context }: { context: WorkspaceContext }) {
   }
   const options = [
     { value: '', label: t.project.none },
-    ...(projects.data ?? []).map((project) => ({ value: project.Id, label: project.Name || project.Id })),
+    ...(projects.data ?? []).map((project) => ({ value: projectValue(project), label: projectLabel(project, connections.length > 1) })),
   ]
-  if (current && !options.some((option) => option.value === current)) {
-    options.push({ value: current, label: current })
+  if (linked && !options.some((option) => option.value === current)) {
+    options.push({ value: current, label: projectLabel(linked, connections.length > 1) })
   }
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -224,6 +236,7 @@ export function RevenueSection({ context, range, store }: { context: WorkspaceCo
               </div>
             </>
           )}
+          {data.Subscriptions ? <SubscriptionsCard figures={data.Subscriptions} currency={currency} heading="h3" /> : null}
           <section className="card" aria-label={t.revenueCat.title}>
             <div className="card-h flex flex-wrap items-center gap-2">
               <h3 className="h3">{t.revenueCat.title}</h3>

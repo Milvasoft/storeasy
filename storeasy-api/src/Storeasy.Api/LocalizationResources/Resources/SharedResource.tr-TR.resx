@@ -6292,6 +6292,21 @@ Maksimum dosya boyutu:
   <data name="RevenueCatConnectionMissing" xml:space="preserve">
     <value>Önce bir RevenueCat anahtarı ekleyin.</value>
   </data>
+  <data name="RevenueCatConnectionNotFound" xml:space="preserve">
+    <value>RevenueCat bağlantısı bulunamadı.</value>
+  </data>
+  <data name="RevenueCatConnectionRequired" xml:space="preserve">
+    <value>Birden fazla RevenueCat anahtarı var. Hangisinin kaldırılacağını seçin.</value>
+  </data>
+  <data name="RevenueCatNameInvalid" xml:space="preserve">
+    <value>RevenueCat bağlantısının adı en çok 100 karakter olabilir.</value>
+  </data>
+  <data name="RevenueCatNameTaken" xml:space="preserve">
+    <value>Bu adla bir RevenueCat bağlantısı zaten var.</value>
+  </data>
+  <data name="RevenueCatKeyExists" xml:space="preserve">
+    <value>Bu RevenueCat anahtarı zaten kayıtlı.</value>
+  </data>
   <data name="RevenueCatProjectNotFound" xml:space="preserve">
     <value>RevenueCat projesi bu anahtarla bulunamadı.</value>
   </data>
@@ -6348,6 +6363,12 @@ Maksimum dosya boyutu:
   </data>
   <data name="Global.RevenueDay" xml:space="preserve">
     <value>Gelir günü</value>
+  </data>
+  <data name="Global.RevenueSubscriptionDay" xml:space="preserve">
+    <value>Günlük abonelik sayıları</value>
+  </data>
+  <data name="Global.RevenueSubscriptionEvent" xml:space="preserve">
+    <value>Günlük abonelik olayları</value>
   </data>
   <data name="Global.ExchangeRate" xml:space="preserve">
     <value>Döviz kuru</value>

@@ -27,6 +27,7 @@ public static class RevenueServiceCollectionExtensions
         services.AddHttpClient(RevenueCatClient.HttpClientName, client => client.Timeout = TimeSpan.FromMinutes(2));
         services.AddSingleton<IRevenueCatApi, RevenueCatClient>();
         services.AddScoped<IRevenueGateway, RevenueGateway>();
+        services.AddScoped<ISubscriptionReportService, SubscriptionReportService>();
         services.AddScoped<IRevenueService, RevenueService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IStoreJobHandler, SyncRevenueJobHandler>();

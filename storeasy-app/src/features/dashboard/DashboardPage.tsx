@@ -24,6 +24,7 @@ import { useDashboardText, type DashboardDictionary } from './i18n'
 import { formatCount, formatMoney, formatRating, formatShare } from './labels'
 import { RevenueCatFigures } from './RevenueCatFigures'
 import { RevenueSources } from './RevenueSources'
+import { SubscriptionsCard } from './SubscriptionFigures'
 import type { AttentionItemDto, DashboardAppDto, DashboardDto, DashboardFigureDto } from './types'
 
 // The organization dashboard, the home screen: revenue from the store sales reports, downloads and conversion from store
@@ -107,8 +108,8 @@ function KpiTiles({ data }: { data: DashboardDto }) {
       />
       <KpiTile
         label={t.kpi.activeSubscriptions}
-        value={data.RevenueCat?.ActiveSubscriptions != null ? formatCount(data.RevenueCat.ActiveSubscriptions, lang) : '-'}
-        source={data.RevenueCat ? t.source.revenueCat : t.revenueCat.none}
+        value={formatCount(data.RevenueCat ? data.RevenueCat.ActiveSubscriptions : data.Subscriptions?.ActiveSubscriptions, lang)}
+        source={data.RevenueCat ? t.source.revenueCat : data.Subscriptions ? t.source.subscriptions : t.revenueCat.none}
       />
     </div>
   )
@@ -436,6 +437,14 @@ export function DashboardPage() {
                 <RevenueCatFigures figures={data.RevenueCat} currency={data.Currency} />
               </div>
             </section>
+          ) : null}
+          {data.Subscriptions ? (
+            <SubscriptionsCard
+              figures={data.Subscriptions}
+              currency={data.Currency}
+              heading="h2"
+              apps={data.Apps.flatMap((app) => (app.Subscriptions ? [{ id: app.AppId, name: app.Name, figures: app.Subscriptions }] : []))}
+            />
           ) : null}
           <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <DailyChart data={data} />

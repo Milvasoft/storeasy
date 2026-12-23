@@ -11,6 +11,7 @@ namespace Storeasy.Domain.Analytics;
 [Table(TableNames.RevenueCatProjectLinks)]
 [Index(nameof(AppId), IsUnique = true)]
 [Index(nameof(OrganizationId))]
+[Index(nameof(ConnectionId))]
 public class RevenueCatProjectLink : AuditableEntity<int>
 {
     /// <summary>
@@ -27,6 +28,11 @@ public class RevenueCatProjectLink : AuditableEntity<int>
     /// storeasy app.
     /// </summary>
     public int AppId { get; set; }
+
+    /// <summary>
+    /// RevenueCat connection whose key reaches the project.
+    /// </summary>
+    public int ConnectionId { get; set; }
 
     /// <summary>
     /// RevenueCat project id.

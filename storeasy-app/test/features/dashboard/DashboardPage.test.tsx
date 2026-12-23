@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { OrgRole } from '@/lib/api/types'
+import { ConnectionStatus, OrgRole } from '@/lib/api/types'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
 import { formatMoney, productTypeLabel, revenueFeedStatusView } from '@/features/dashboard/labels'
 import { dashboardTr } from '@/features/dashboard/i18n'
@@ -9,7 +9,15 @@ import { MetricFeedStatus } from '@/features/store-metrics/types'
 import { organization } from '../../support/factories'
 import { renderWithProviders } from '../../support/render'
 import { lastRequestTo, requestsTo, testState } from '../../support/state'
-import { dashboardState, dashboardSummary, revenueSources, setupDashboardApi } from '../../support/dashboard'
+import {
+  dashboardState,
+  dashboardSummary,
+  revenueCatConnection,
+  revenueCatKeys,
+  revenueSources,
+  setupDashboardApi,
+  subscriptionFigures,
+} from '../../support/dashboard'
 
 setupDashboardApi()
 
@@ -42,6 +50,65 @@ describe('DashboardPage', () => {
     expect(within(revenueCat).getByText('$1.250,00')).toBeInTheDocument()
     expect(within(revenueCat).getByText('37')).toBeInTheDocument()
     expect(within(screen.getByRole('region', { name: 'Gelir (net)' })).queryByText('$1.250,00')).not.toBeInTheDocument()
+  })
+
+  it('shows the App Store subscriptions apart, in total, by app and by product', async () => {
+    const summary = dashboardSummary({ RevenueCat: null })
+    dashboardState.summary = {
+      ...summary,
+      Subscriptions: subscriptionFigures({
+        Events: [{ Name: 'Renew', Quantity: 160 }],
+        Products: [
+          {
+            Id: '6600000001',
+            Name: 'Pro Monthly',
+            AppId: 101,
+            Duration: '1 Month',
+            ActiveSubscriptions: 190,
+            ActiveTrials: 31,
+            PaidOffers: 14,
+            BillingRetry: 6,
+            GracePeriod: 2,
+            MrrProceeds: 800,
+            MrrSales: 1100,
+          },
+        ],
+      }),
+      Apps: [
+        { ...summary.Apps[0], Subscriptions: subscriptionFigures({ ActiveSubscriptions: 170, TrialConversion: 0.5, MrrProceeds: 700 }) },
+        {
+          ...summary.Apps[1],
+          Subscriptions: subscriptionFigures({ ActiveSubscriptions: 50, TrialConversion: null, Churn: null, MrrProceeds: null }),
+        },
+      ],
+    }
+    render()
+
+    const card = await screen.findByRole('region', { name: 'App Store abonelikleri' })
+    expect(within(card).getByText(/Onlara eklenmez/)).toBeInTheDocument()
+    expect(within(card).getByText('$910,50')).toBeInTheDocument()
+    expect(within(card).getByText('$1.300,75')).toBeInTheDocument()
+    expect(within(card).getByText('%45')).toBeInTheDocument()
+    expect(within(card).getByText('6 / 2')).toBeInTheDocument()
+    expect(within(card).getByText(/5 abonelik MRR tahmininde yok/)).toBeInTheDocument()
+    const byApp = within(card).getByRole('table', { name: 'Uygulamaya göre abonelikler' })
+    expect(
+      within(within(byApp).getByRole('rowheader', { name: 'Pusula' }).closest('tr') as HTMLElement).getByText('170'),
+    ).toBeInTheDocument()
+    const products = within(card).getByRole('table', { name: 'Abonelik ürünleri' })
+    expect(within(products).getByRole('rowheader', { name: 'Pro Monthly' })).toBeInTheDocument()
+    expect(within(card).getByText('Renew')).toBeInTheDocument()
+    const tile = screen.getByRole('region', { name: 'Aktif abonelik' })
+    expect(within(tile).getByText('220')).toBeInTheDocument()
+    expect(within(tile).getByText('Kaynak: App Store abonelik raporları')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Gelir (net)' })).getByText('$2.450,50')).toBeInTheDocument()
+  })
+
+  it('shows no subscriptions card for an organization without subscriptions', async () => {
+    render()
+
+    expect(await screen.findByRole('region', { name: 'Gelir (net)' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'App Store abonelikleri' })).not.toBeInTheDocument()
   })
 
   it('lists every app with its revenue, change, version state and rejections', async () => {
@@ -153,6 +220,24 @@ describe('DashboardPage revenue sources', () => {
     expect(screen.getByText('403 FORBIDDEN')).toBeInTheDocument()
   })
 
+  it('notes subscription reports that could not be read without calling the feed broken', async () => {
+    dashboardState.sources = revenueSources({
+      Feeds: [
+        {
+          ...revenueSources().Feeds[0],
+          Status: MetricFeedStatus.Active,
+          VendorNumber: '85012345',
+          SubscriptionError: '400 The version parameter is invalid.',
+        },
+      ],
+    })
+    render()
+
+    expect(await screen.findByText(/Abonelik raporları okunamadı/)).toBeInTheDocument()
+    expect(screen.getByText('400 The version parameter is invalid.')).toBeInTheDocument()
+    expect(screen.getByText('Etkin')).toBeInTheDocument()
+  })
+
   it('changes the reporting currency', async () => {
     const { user } = render()
 
@@ -176,12 +261,10 @@ describe('DashboardPage revenue sources', () => {
   })
 
   it('removes the RevenueCat key only after the confirmation', async () => {
-    dashboardState.sources = revenueSources({
-      RevenueCat: { Id: 31, Fingerprint: 'a1b2c3d4', Status: 2, LastVerifiedDate: '2026-12-01T09:00:00Z', LastVerifyError: null },
-    })
+    dashboardState.sources = revenueSources(revenueCatKeys(revenueCatConnection(), revenueCatConnection({ Id: 32, Name: 'Defter' })))
     const { user } = render()
 
-    await user.click(await screen.findByRole('button', { name: 'Kaldır' }))
+    await user.click(await screen.findByRole('button', { name: 'Defter anahtarını kaldır' }))
     const dialog = await screen.findByRole('alertdialog', { name: 'RevenueCat anahtarı kaldırılsın mı?' })
     expect(requestsTo('/dashboard/revenuecat/connection').find((request) => request.method === 'DELETE')).toBeUndefined()
     await user.click(within(dialog).getByRole('button', { name: 'Kaldır' }))
@@ -189,8 +272,69 @@ describe('DashboardPage revenue sources', () => {
     await waitFor(() =>
       expect(requestsTo('/dashboard/revenuecat/connection').find((request) => request.method === 'DELETE')?.body).toEqual({
         OrganizationId: 7,
+        ConnectionId: 32,
       }),
     )
+    await waitFor(() => expect(screen.queryByRole('listitem', { name: 'Defter' })).not.toBeInTheDocument())
+    expect(screen.getByRole('listitem', { name: 'Pusula' })).toBeInTheDocument()
+  })
+
+  it('adds a second named RevenueCat key next to the first', async () => {
+    dashboardState.sources = revenueSources(revenueCatKeys(revenueCatConnection()))
+    const { user } = render()
+
+    await user.click(await screen.findByRole('button', { name: 'Anahtar ekle' }))
+    await user.type(screen.getByLabelText('Ad'), 'Defter')
+    await user.type(screen.getByLabelText('Gizli API anahtarı (v2)'), 'sk_other_secret')
+    await user.click(screen.getByRole('button', { name: 'Doğrula ve kaydet' }))
+
+    await waitFor(() =>
+      expect(lastRequestTo('/dashboard/revenuecat/connection')?.body).toEqual({
+        OrganizationId: 7,
+        Name: 'Defter',
+        Key: 'sk_other_secret',
+      }),
+    )
+    expect(await screen.findByRole('listitem', { name: 'Defter' })).toBeInTheDocument()
+    expect(screen.getByRole('listitem', { name: 'Pusula' })).toBeInTheDocument()
+  })
+
+  it('renames a RevenueCat key without asking for it again, and shows a taken name', async () => {
+    dashboardState.sources = revenueSources(revenueCatKeys(revenueCatConnection(), revenueCatConnection({ Id: 32, Name: 'Defter' })))
+    const { user } = render()
+
+    await user.click(await screen.findByRole('button', { name: 'Pusula anahtarını değiştir' }))
+    const row = screen.getByRole('listitem', { name: 'Pusula' })
+    await user.clear(within(row).getByLabelText('Ad'))
+    await user.type(within(row).getByLabelText('Ad'), 'Defter')
+    await user.click(within(row).getByRole('button', { name: 'Kaydet' }))
+    expect(await screen.findByText('Bu adla bir RevenueCat bağlantısı zaten var.')).toBeInTheDocument()
+    await user.type(within(row).getByLabelText('Ad'), ' 2')
+    await user.click(within(row).getByRole('button', { name: 'Kaydet' }))
+
+    await waitFor(() =>
+      expect(lastRequestTo('/dashboard/revenuecat/connection')?.body).toEqual({ OrganizationId: 7, ConnectionId: 31, Name: 'Defter 2' }),
+    )
+    expect(await screen.findByRole('listitem', { name: 'Defter 2' })).toBeInTheDocument()
+  })
+
+  it('shows which RevenueCat key fails and the apps each one feeds', async () => {
+    dashboardState.sources = revenueSources({
+      ...revenueCatKeys(
+        revenueCatConnection({ Status: ConnectionStatus.Rejected, LastVerifyError: 'RevenueCat answered 401' }),
+        revenueCatConnection({ Id: 32, Name: 'Defter' }),
+      ),
+      RevenueCatLinks: [
+        { Id: 'proj2', Name: 'Defter app', AppId: 102, ConnectionId: 32, ConnectionName: 'Defter', SyncedDate: null, SyncError: null },
+      ],
+    })
+    render()
+
+    const failing = await screen.findByRole('listitem', { name: 'Pusula' })
+    expect(within(failing).getByText('RevenueCat answered 401')).toBeInTheDocument()
+    const working = screen.getByRole('listitem', { name: 'Defter' })
+    expect(within(working).queryByText(/okunamadı/)).not.toBeInTheDocument()
+    expect(await within(working).findByText('Defter için Defter app')).toBeInTheDocument()
   })
 
   it('leaves fetching and the sources to the roles that may change them', async () => {
