@@ -100,6 +100,8 @@ public static class TableNames
     public const string EasSubmissions = nameof(EasSubmissions);
     public const string RevenueDays = nameof(RevenueDays);
     public const string RevenueFeeds = nameof(RevenueFeeds);
+    public const string RevenueSubscriptionDays = nameof(RevenueSubscriptionDays);
+    public const string RevenueSubscriptionEvents = nameof(RevenueSubscriptionEvents);
     public const string ExchangeRates = nameof(ExchangeRates);
     public const string RevenueCatConnections = nameof(RevenueCatConnections);
     public const string RevenueCatProjectLinks = nameof(RevenueCatProjectLinks);

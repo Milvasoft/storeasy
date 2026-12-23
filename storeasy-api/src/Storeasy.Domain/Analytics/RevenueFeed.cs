@@ -66,6 +66,23 @@ public class RevenueFeed : BaseEntity<int>
     public string LastError { get; set; }
 
     /// <summary>
+    /// Last day the App Store subscription reports were asked for; null before their first read. Kept apart from the sales
+    /// report, so an account without subscriptions stays quiet and a connection read before gets its own backfill.
+    /// </summary>
+    public DateOnly? SubscriptionReadDate { get; set; }
+
+    /// <summary>
+    /// Latest day with an App Store subscription report; null when the account has none.
+    /// </summary>
+    public DateOnly? SubscriptionLatestDate { get; set; }
+
+    /// <summary>
+    /// Why the last read of the subscription reports failed; the sales report is not affected.
+    /// </summary>
+    [MaxLength(ErrorMaxLength)]
+    public string SubscriptionError { get; set; }
+
+    /// <summary>
     /// Job of the last read.
     /// </summary>
     public long? LastJobId { get; set; }
