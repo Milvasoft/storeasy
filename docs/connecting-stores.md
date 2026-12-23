@@ -154,6 +154,21 @@ committed through the API. Store-managed consumable add-ons and products with ma
 price of a product on Pricing Version 2 cannot be read or written through the API. storeasy shows each of these as an
 assisted step with a Partner Center link instead of failing silently.
 
+**Re-creating a draft.** A draft that was changed (or made) in Partner Center can only be deleted through the API. The
+**Recreate the draft** change (`RecreateDraft`, on the Partner Center notice and the Submissions screen, and in
+`ms_change_plan`) does the rest in one plan: storeasy saves the draft's content, deletes the draft, creates a new one as a
+copy of the last published submission and writes the chosen parts back (texts and release notes, images, price and
+visibility, other settings, packages). Partner Center drops the files of a deleted draft that were never published, so
+storeasy uploads them again from its own storage; when it does not have a file, the plan names it before approval and
+the new draft goes on without it. Packages to remove, such as the previous version, can be marked in the same plan. The
+diff says per item what is kept, uploaded again, removed or lost. Trailers and the publish mode are not taken over: new
+drafts publish as soon as they are certified. Nothing is sent to certification. App, flight and add-on drafts are covered; a
+submission already in certification is refused.
+
+The saved content is sealed like store secrets (`ms/saved-drafts` lists it, `ms/saved-draft` opens one with the
+**Edit content** permission). When a re-creation stops half way, its job goes on from the last finished step on a retry,
+and a new re-creation plan takes the saved content.
+
 Writes go through change plans like the other stores (`ms/change`), and sending a submission to certification needs the
 **Submit for review** permission and the product's Store id typed as confirmation.
 

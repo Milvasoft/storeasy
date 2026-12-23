@@ -98,7 +98,8 @@ and MCP do not care which store they talk to:
   deleted.
 - **Microsoft Store**: an Entra client credentials token for two APIs (MSIX submissions with flights and add-ons, and
   the MSI/EXE API); writes go into storeasy's own draft submission, and a content fingerprint detects drafts edited in
-  Partner Center.
+  Partner Center. Such a draft is re-created in one plan: its content is sealed into `MsSavedDrafts` before the delete, and
+  the row records each finished step so a retried job goes on from there.
 - **winget**: the GitHub REST API with the owner's token. Manifests are read from microsoft/winget-pkgs; the approved
   write pushes a branch with generated manifests to the owner's fork and opens a pull request, whose labels and checks
   are the review state and whose merge is the publication.
