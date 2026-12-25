@@ -424,8 +424,10 @@ public static partial class StartupExtensions
                                           .AddAspNetCoreInstrumentation(options =>
                                           {
                                               options.RecordException = true;
+                                              options.Filter = RequestSteps.IsTraced;
                                           })
                                           .AddHttpClientInstrumentation()
+                                          .AddRequestSteps()
                                           .AddOtlpExporter(exporterOptions =>
                                           {
                                               exporterOptions.Endpoint = new Uri(collectorUrl);
