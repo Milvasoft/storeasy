@@ -334,6 +334,41 @@ ve müşteri fiyatı ayrı); gelire ve RevenueCat'e eklenmez, aboneliği olmayan
 Kalan: canlı doğrulama (Buğra satıcı numarasını yayından sonra girecek; abonelik raporlarının gerçek başlıkları ve aboneliği
 olmayan hesaba Apple'ın cevabı da o zaman görülecek).
 
+### 7.5 Satış ve pazarlama modülü (planlandı, kapsamı konuşulacak)
+
+İstek (Buğra, 27 Aralık 2026): projelerin satış ve pazarlamasına odaklanan bir modül. Bütün projelerin durumu tek bakışta
+görülür: indirmeler, web sitesi ziyaretleri, Google aramalarındaki durum ve benzerleri. Geliştirmeye Buğra ile kapsam
+konuşulduktan sonra başlanır.
+
+İstenenler:
+
+- **Tek bakış sayfası:** her proje için indirme, gelir, site ziyareti ve Google araması yan yana, önceki dönemle
+  karşılaştırmalı.
+- **Web sitesi ziyaretleri:** projenin sitesine kaç kişi geldiği.
+- **Google aramaları:** projenin sitesinin aramalarda ne durumda olduğu.
+
+Bugün var olan: Pano (7.4) indirme, sayfa görüntüleme, dönüşüm, gelir, puan ve sürüm durumunu uygulama başına gösterir; ASO
+ekranları mağaza içi anahtar kelimeleri izler. Eksik olan web tarafıdır: storeasy'de site kaydı, ziyaret ve arama verisi
+yok.
+
+Öneri (karar değil, konuşulacak):
+
+- Proje kaydı bir veya daha çok web sitesi alır; mağazada uygulaması olmayan, yalnız sitesi olan ürün de proje olabilir.
+- Ziyaretler Google Analytics Data API'den: ziyaretçi, oturum, trafik kaynağı, ülke, en çok açılan sayfalar.
+- Aramalar Search Console API'den: tıklama, gösterim, tıklama oranı, ortalama sıra, sorgular ve sayfalar.
+- İkisi de yalnız okur, günde bir kez çekilir ve storeasy'nin kendi günlük satırlarına yazılır; sayfa açılınca Google'a
+  gidilmez (Pano ile aynı ilke).
+- Site ziyareti, mağaza sayfası ve indirme aynı grafikte görünür; MCP'den de okunur.
+
+Konuşulacaklar:
+
+| Soru | Öneri |
+|---|---|
+| Pano genişlesin mi, ayrı "Pazarlama" bölümü mü açılsın | Ayrı bölüm; Pano'da yalnız özet |
+| Sosyal medya, reklam harcaması ve kampanyalar kapsama girsin mi | İlk sürümde hayır, sonraki adım |
+| Yalnız gösterge mi, haftalık özet ve düşüş uyarısı da olsun mu | Gösterge ile başla, haftalık özet ikinci adım |
+| Google hesabı nasıl bağlansın | Salt okuma yetkili hizmet hesabı |
+
 ## 8. Güvenlik
 
 - Mağaza gizli değerleri: zarf şifreleme (K6), yalnız `StoreJobRunner` ve doğrulama komutu çözer, bellekte kısa süre.
