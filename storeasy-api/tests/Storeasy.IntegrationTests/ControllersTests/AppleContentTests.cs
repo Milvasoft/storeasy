@@ -376,6 +376,51 @@ public class AppleContentTests(StoreasyApiFactory factory) : ContentTestBase(fac
     }
 
     [Theory]
+    [InlineData("TUR", "TUR", "pp-new", "pricePoint")]
+    [InlineData(null, "TUR", "pp-new", "pricePoint")]
+    [InlineData(" ", "TUR", "pp-new", "pricePoint")]
+    [InlineData("DEU", "DEU", "pp-old", "baseTerritory")]
+    [InlineData("DEU", "DEU", "pp-new", "pricePoint,baseTerritory")]
+    public async Task Pricing_ShouldSendTheBaseTerritoryAndThePricePointEvenWhenOneIsUnchanged(string requested, string expectedTerritory, string pricePoint, string changedFields)
+    {
+        // Arrange: the price of the app is set with TUR as its base territory.
+        var org = await NewOrgAsync();
+        var appleId = $"a{org.Suffix}";
+        Apple.AddApp(appleId);
+        Apple.PriceSchedules[appleId] = "pp-old";
+        Apple.PriceBaseTerritories[appleId] = "TUR";
+        var (record, _) = await NewAppAsync(org, appleId);
+
+        // Act
+        var (http, plan) = await org.Owner.Client.PutAsync<ChangePlanDto>("pricing", new { organizationId = org.OrganizationId, storeAppId = record.StoreAppId, baseTerritory = requested, pricePointId = pricePoint });
+        var applied = await ApproveAndWaitAsync(org.Owner, org.OrganizationId, plan.Data.PlanId);
+
+        // Assert
+        http.StatusCode.Should().Be(HttpStatusCode.OK);
+        plan.Data.Items.Select(i => i.Field).Should().BeEquivalentTo(changedFields.Split(','), "the diff shows only what changes");
+        applied.Status.Should().Be(ChangePlanStatus.Applied);
+        Apple.CreatedPriceSchedules.Where(s => s.AppId == appleId).Should().ContainSingle().Which.Should().Be((appleId, expectedTerritory, pricePoint));
+    }
+
+    [Fact]
+    public async Task Pricing_WhenOnlyTheAvailabilityChanges_ShouldNotWriteAPriceSchedule()
+    {
+        var org = await NewOrgAsync();
+        var appleId = $"a{org.Suffix}";
+        Apple.AddApp(appleId);
+        Apple.PriceSchedules[appleId] = "pp-old";
+        Apple.PriceBaseTerritories[appleId] = "TUR";
+        var (record, _) = await NewAppAsync(org, appleId);
+
+        var (_, plan) = await org.Owner.Client.PutAsync<ChangePlanDto>("pricing", new { organizationId = org.OrganizationId, storeAppId = record.StoreAppId, baseTerritory = "TUR", pricePointId = "pp-old", territories = new[] { new { code = "CHN", available = true } } });
+        var applied = await ApproveAndWaitAsync(org.Owner, org.OrganizationId, plan.Data.PlanId);
+
+        applied.Status.Should().Be(ChangePlanStatus.Applied);
+        Apple.CreatedPriceSchedules.Should().NotContain(s => s.AppId == appleId);
+        ((bool)Apple.Territories[appleId + ":CHN"]["available"]).Should().BeTrue();
+    }
+
+    [Theory]
     [InlineData("/v1/appPriceSchedules/{0}/manualPrices", HttpStatusCode.Forbidden)]
     [InlineData("/v2/appAvailabilities/avail-{0}/territoryAvailabilities", HttpStatusCode.NotFound)]
     public async Task Pricing_WhenAnotherReadFails_ShouldStillAnswerTheStoreError(string path, HttpStatusCode status)

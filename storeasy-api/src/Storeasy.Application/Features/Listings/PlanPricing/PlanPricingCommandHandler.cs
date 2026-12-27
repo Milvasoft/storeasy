@@ -32,7 +32,7 @@ public record PlanPricingCommandHandler(IStoreContentService ContentService,
         if (request.PricePointId != null)
         {
             desired[Storeasy.Domain.Content.ContentKey.Of(Storeasy.Domain.Content.ContentGroups.Pricing, null, "pricePoint")] = request.PricePointId;
-            desired[Storeasy.Domain.Content.ContentKey.Of(Storeasy.Domain.Content.ContentGroups.Pricing, null, "baseTerritory")] = request.BaseTerritory?.Trim().ToUpperInvariant()
+            desired[Storeasy.Domain.Content.ContentKey.Of(Storeasy.Domain.Content.ContentGroups.Pricing, null, "baseTerritory")] = (string.IsNullOrWhiteSpace(request.BaseTerritory) ? null : request.BaseTerritory.Trim().ToUpperInvariant())
                 ?? read.Snapshot.Get(Storeasy.Domain.Content.ContentKey.Of(Storeasy.Domain.Content.ContentGroups.Pricing, null, "baseTerritory")) ?? "USA";
         }
 
@@ -52,6 +52,18 @@ public record PlanPricingCommandHandler(IStoreContentService ContentService,
             Path = g.Key.Group == Storeasy.Domain.Content.ContentGroups.Pricing ? "/v1/appPriceSchedules" : "/v1/territoryAvailabilities",
             Target = $"{g.Count()} values",
         });
+
+        // A price schedule is created as a whole, so the store call needs both values even when only one of them differs.
+        if (draft.Changes.Fields.RemoveAll(f => f.Group == Storeasy.Domain.Content.ContentGroups.Pricing) > 0)
+        {
+            foreach (var (key, value) in desired)
+            {
+                var (group, locale, field) = Storeasy.Domain.Content.ContentKey.Parse(key);
+
+                if (group == Storeasy.Domain.Content.ContentGroups.Pricing)
+                    draft.Changes.Fields.Add(new FieldChange(group, locale, field, value));
+            }
+        }
 
         return await _changePlanService.SaveAsync(read.App, read.Snapshot, draft, request.DryRun, null, cancellationToken);
     }

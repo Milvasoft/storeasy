@@ -336,7 +336,7 @@ public sealed partial class AppleContentGateway
     private static async Task<string> WritePriceAsync(AppStoreConnectApi api, string externalId, List<FieldChange> changes, CancellationToken cancellationToken)
     {
         var pricePoint = changes.FirstOrDefault(c => c.Field == "pricePoint")?.Value ?? throw new StoreCallException("A price change needs a price point.", null, false);
-        var baseTerritory = changes.FirstOrDefault(c => c.Field == "baseTerritory")?.Value ?? "USA";
+        var baseTerritory = changes.FirstOrDefault(c => c.Field == "baseTerritory")?.Value ?? throw new StoreCallException("A price change needs a base territory. Plan the price again.", null, false);
 
         using var _ = await api.PostAsync("/v1/appPriceSchedules", new JsonObject
         {

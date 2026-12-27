@@ -51,10 +51,20 @@ public sealed partial class FakeAppStoreConnect
     public Dictionary<string, JsonObject> Territories { get; } = [];
 
     /// <summary>
-    /// Price schedules by app id: the price point of the base territory (USA), or null for an app whose price was never set.
+    /// Price schedules by app id: the price point of the base territory, or null for an app whose price was never set.
     /// Apple answers the schedule of such an app with 200 but its manual prices with 404. Apps not listed have no schedule.
     /// </summary>
     public Dictionary<string, string> PriceSchedules { get; } = [];
+
+    /// <summary>
+    /// Base territories of <see cref="PriceSchedules"/> by app id; an app not listed has USA.
+    /// </summary>
+    public Dictionary<string, string> PriceBaseTerritories { get; } = [];
+
+    /// <summary>
+    /// Price schedules created with POST /v1/appPriceSchedules, in order.
+    /// </summary>
+    public List<(string AppId, string BaseTerritory, string PricePoint)> CreatedPriceSchedules { get; } = [];
 
     public List<string> SubmittedVersions { get; } = [];
 
@@ -245,7 +255,7 @@ public sealed partial class FakeAppStoreConnect
 
         if (method == "GET" && (m = Path("^/v1/apps/([^/]+)/appPriceSchedule$", path)).Success)
             return PriceSchedules.ContainsKey(m.Groups[1].Value)
-                ? Ok(new JsonObject { ["data"] = Resource("appPriceSchedules", m.Groups[1].Value, [], new JsonObject { ["baseTerritory"] = Rel("territories", "USA") }) })
+                ? Ok(new JsonObject { ["data"] = Resource("appPriceSchedules", m.Groups[1].Value, [], new JsonObject { ["baseTerritory"] = Rel("territories", PriceBaseTerritories.GetValueOrDefault(m.Groups[1].Value, "USA")) }) })
                 : NotFound();
 
         if (method == "GET" && (m = Path("^/v1/appPriceSchedules/([^/]+)/manualPrices$", path)).Success)
@@ -258,11 +268,27 @@ public sealed partial class FakeAppStoreConnect
                     ["data"] = new JsonArray(Resource("appPrices", "price-" + scheduleId, new JsonObject { ["startDate"] = null, ["endDate"] = null }, new JsonObject
                     {
                         ["appPricePoint"] = Rel("appPricePoints", pricePoint),
-                        ["territory"] = Rel("territories", "USA"),
+                        ["territory"] = Rel("territories", PriceBaseTerritories.GetValueOrDefault(scheduleId, "USA")),
                     })),
                     ["included"] = new JsonArray(Resource("appPricePoints", pricePoint, new JsonObject { ["customerPrice"] = "0.0" })),
                 })
                 : NotFound($"There is no resource of type 'null' with id '{scheduleId}'");
+        }
+
+        if (method == "POST" && Path("^/v1/appPriceSchedules$", path).Success)
+        {
+            var relationships = body["data"]["relationships"];
+            var appId = (string)relationships["app"]["data"]["id"];
+            var baseTerritory = (string)relationships["baseTerritory"]["data"]["id"];
+            var priceId = (string)relationships["manualPrices"]["data"].AsArray().Single()["id"];
+            var price = body["included"].AsArray().Single(i => (string)i["type"] == "appPrices" && (string)i["id"] == priceId);
+            var pricePoint = (string)price["relationships"]["appPricePoint"]["data"]["id"];
+
+            CreatedPriceSchedules.Add((appId, baseTerritory, pricePoint));
+            PriceSchedules[appId] = pricePoint;
+            PriceBaseTerritories[appId] = baseTerritory;
+
+            return Ok(new JsonObject { ["data"] = Resource("appPriceSchedules", appId, []) }, HttpStatusCode.Created);
         }
 
         if (method == "GET" && (m = Path("^/v1/apps/([^/]+)/appAvailabilityV2$", path)).Success)
