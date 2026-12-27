@@ -331,6 +331,70 @@ public class AppleContentTests(StoreasyApiFactory factory) : ContentTestBase(fac
     }
 
     [Fact]
+    public async Task Readiness_WhenThePriceWasNeverSet_ShouldReportThePriceMissing()
+    {
+        // Arrange: Apple has a price schedule for the app but answers its manual prices with 404.
+        var org = await NewOrgAsync();
+        var appleId = $"a{org.Suffix}";
+        Apple.AddApp(appleId);
+        Apple.PriceSchedules[appleId] = null;
+        var (record, _) = await NewAppAsync(org, appleId);
+        var url = $"apps/readiness?organizationId={org.OrganizationId}&appId={record.AppId}&store={StoreKind.Apple}";
+
+        // Act
+        var (http, report) = await org.Owner.Client.GetAsync<ReadinessReportDto>(url);
+        Apple.PriceSchedules[appleId] = "pp-free";
+        var (_, priced) = await org.Owner.Client.GetAsync<ReadinessReportDto>(url);
+
+        // Assert
+        http.StatusCode.Should().Be(HttpStatusCode.OK);
+        report.Data.CanSubmit.Should().BeFalse();
+        report.Data.Items.Single(i => i.Key == "pricing").Status.Should().Be(ReadinessStatus.Missing);
+        report.Data.Items.Should().Contain(i => i.Key == "build" && i.Status == ReadinessStatus.Ok, "the other checks still run");
+        priced.Data.Items.Single(i => i.Key == "pricing").Status.Should().Be(ReadinessStatus.Ok);
+    }
+
+    [Fact]
+    public async Task Pricing_WhenThePriceWasNeverSet_ShouldBeReadAsEmptyAndPlanned()
+    {
+        var org = await NewOrgAsync();
+        var appleId = $"a{org.Suffix}";
+        Apple.AddApp(appleId);
+        Apple.PriceSchedules[appleId] = null;
+        var (record, _) = await NewAppAsync(org, appleId);
+
+        var (http, pricing) = await org.Owner.Client.GetAsync<PricingDto>($"pricing?organizationId={org.OrganizationId}&storeAppId={record.StoreAppId}");
+        var (planHttp, plan) = await org.Owner.Client.PutAsync<ChangePlanDto>("pricing", new { organizationId = org.OrganizationId, storeAppId = record.StoreAppId, baseTerritory = "USA", pricePointId = "pp-free" });
+
+        http.StatusCode.Should().Be(HttpStatusCode.OK);
+        pricing.Data.PricePointId.Should().BeNull();
+        pricing.Data.Schedule.Should().BeEmpty();
+        pricing.Data.Territories.Should().Contain(t => t.Code == "TUR" && t.Available, "the availability is still read");
+
+        planHttp.StatusCode.Should().Be(HttpStatusCode.OK);
+        plan.Data.Items.Should().ContainSingle(i => i.Field == "pricePoint" && i.Before == null && i.After == "pp-free");
+    }
+
+    [Theory]
+    [InlineData("/v1/appPriceSchedules/{0}/manualPrices", HttpStatusCode.Forbidden)]
+    [InlineData("/v2/appAvailabilities/avail-{0}/territoryAvailabilities", HttpStatusCode.NotFound)]
+    public async Task Pricing_WhenAnotherReadFails_ShouldStillAnswerTheStoreError(string path, HttpStatusCode status)
+    {
+        var org = await NewOrgAsync();
+        var appleId = $"a{org.Suffix}";
+        Apple.AddApp(appleId);
+        Apple.PriceSchedules[appleId] = "pp-free";
+        var (record, _) = await NewAppAsync(org, appleId);
+
+        Apple.Failures[string.Format(path, appleId)] = new([status]);
+
+        var (http, body) = await org.Owner.Client.GetAsync<PricingDto>($"pricing?organizationId={org.OrganizationId}&storeAppId={record.StoreAppId}");
+
+        http.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+        body.Messages.Should().Contain(m => m.Key == "Store.Rejected");
+    }
+
+    [Fact]
     public async Task VersionCreate_ShouldRefuseAnOpenOrLowerVersionAndCreateTheNextOne()
     {
         var org = await NewOrgAsync();

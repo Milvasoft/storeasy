@@ -287,7 +287,8 @@ public sealed partial class AppleContentGateway(StoreHttp http, IFileStorage fil
 
                 snapshot.Values[ContentKey.Of(ContentGroups.Pricing, null, "baseTerritory")] = baseTerritory;
 
-                var (prices, included) = await api.GetAllAsync($"/v1/appPriceSchedules/{scheduleId}/manualPrices?include=appPricePoint,territory&limit=200", cancellationToken);
+                // An app whose price was never set has a schedule document, but its manual prices answer 404: no price yet.
+                var (prices, included) = await api.GetAllAsync($"/v1/appPriceSchedules/{scheduleId}/manualPrices?include=appPricePoint,territory&limit=200", cancellationToken, missingAsEmpty: true);
 
                 snapshot.Prices = [.. prices.Select(p =>
                 {

@@ -8146,12 +8146,13 @@
             <param name="cancellationToken"></param>
             <returns></returns>
         </member>
-        <member name="M:Storeasy.Infrastructure.Stores.Content.AppStoreConnectApi.GetAllAsync(System.String,System.Threading.CancellationToken)">
+        <member name="M:Storeasy.Infrastructure.Stores.Content.AppStoreConnectApi.GetAllAsync(System.String,System.Threading.CancellationToken,System.Boolean)">
             <summary>
             GET of a list, following <c>links.next</c>; returns the data and included resources (cloned).
             </summary>
             <param name="path"></param>
             <param name="cancellationToken"></param>
+            <param name="missingAsEmpty">Read a 404 of the list itself (its first page) as an empty list; other errors still throw.</param>
             <returns></returns>
         </member>
         <member name="M:Storeasy.Infrastructure.Stores.Content.AppStoreConnectApi.PostAsync(System.String,System.Object,System.Threading.CancellationToken,System.Boolean)">

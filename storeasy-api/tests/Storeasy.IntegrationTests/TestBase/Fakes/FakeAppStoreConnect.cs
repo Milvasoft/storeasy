@@ -50,6 +50,12 @@ public sealed partial class FakeAppStoreConnect
 
     public Dictionary<string, JsonObject> Territories { get; } = [];
 
+    /// <summary>
+    /// Price schedules by app id: the price point of the base territory (USA), or null for an app whose price was never set.
+    /// Apple answers the schedule of such an app with 200 but its manual prices with 404. Apps not listed have no schedule.
+    /// </summary>
+    public Dictionary<string, string> PriceSchedules { get; } = [];
+
     public List<string> SubmittedVersions { get; } = [];
 
     public Dictionary<string, byte[]> Uploads { get; } = [];
@@ -237,8 +243,27 @@ public sealed partial class FakeAppStoreConnect
         if (method == "GET" && Path("^/v1/appCategories$", path).Success)
             return Ok(new JsonObject { ["data"] = new JsonArray([.. new[] { "PRODUCTIVITY", "NAVIGATION", "TRAVEL", "UTILITIES" }.Select(id => (JsonNode)Resource("appCategories", id, new JsonObject { ["platforms"] = new JsonArray("IOS") }))]) });
 
-        if (method == "GET" && Path("^/v1/apps/[^/]+/appPriceSchedule$", path).Success)
-            return NotFound();
+        if (method == "GET" && (m = Path("^/v1/apps/([^/]+)/appPriceSchedule$", path)).Success)
+            return PriceSchedules.ContainsKey(m.Groups[1].Value)
+                ? Ok(new JsonObject { ["data"] = Resource("appPriceSchedules", m.Groups[1].Value, [], new JsonObject { ["baseTerritory"] = Rel("territories", "USA") }) })
+                : NotFound();
+
+        if (method == "GET" && (m = Path("^/v1/appPriceSchedules/([^/]+)/manualPrices$", path)).Success)
+        {
+            var scheduleId = m.Groups[1].Value;
+
+            return PriceSchedules.GetValueOrDefault(scheduleId) is { } pricePoint
+                ? Ok(new JsonObject
+                {
+                    ["data"] = new JsonArray(Resource("appPrices", "price-" + scheduleId, new JsonObject { ["startDate"] = null, ["endDate"] = null }, new JsonObject
+                    {
+                        ["appPricePoint"] = Rel("appPricePoints", pricePoint),
+                        ["territory"] = Rel("territories", "USA"),
+                    })),
+                    ["included"] = new JsonArray(Resource("appPricePoints", pricePoint, new JsonObject { ["customerPrice"] = "0.0" })),
+                })
+                : NotFound($"There is no resource of type 'null' with id '{scheduleId}'");
+        }
 
         if (method == "GET" && (m = Path("^/v1/apps/([^/]+)/appAvailabilityV2$", path)).Success)
             return Ok(new JsonObject { ["data"] = Resource("appAvailabilities", "avail-" + m.Groups[1].Value, new JsonObject { ["availableInNewTerritories"] = true }) });
@@ -289,7 +314,7 @@ public sealed partial class FakeAppStoreConnect
     private static HttpResponseMessage Ok(JsonNode body, HttpStatusCode status = HttpStatusCode.OK)
         => new(status) { Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json") };
 
-    private static HttpResponseMessage NotFound() => new(HttpStatusCode.NotFound) { Content = new StringContent("""{"errors":[{"detail":"not found"}]}""") };
+    private static HttpResponseMessage NotFound(string detail = "not found") => new(HttpStatusCode.NotFound) { Content = new StringContent(JsonSerializer.Serialize(new { errors = new[] { new { detail } } })) };
 
     private static HttpResponseMessage Conflict(string detail) => new(HttpStatusCode.Conflict) { Content = new StringContent(JsonSerializer.Serialize(new { errors = new[] { new { detail } } })) };
 

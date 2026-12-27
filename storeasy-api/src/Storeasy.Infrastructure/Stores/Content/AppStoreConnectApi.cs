@@ -64,8 +64,9 @@ public sealed class AppStoreConnectApi(StoreHttp http, AppleCredentials credenti
     /// </summary>
     /// <param name="path"></param>
     /// <param name="cancellationToken"></param>
+    /// <param name="missingAsEmpty">Read a 404 of the list itself (its first page) as an empty list; other errors still throw.</param>
     /// <returns></returns>
-    public async Task<(List<JsonElement> Data, List<JsonElement> Included)> GetAllAsync(string path, CancellationToken cancellationToken)
+    public async Task<(List<JsonElement> Data, List<JsonElement> Included)> GetAllAsync(string path, CancellationToken cancellationToken, bool missingAsEmpty = false)
     {
         var data = new List<JsonElement>();
         var included = new List<JsonElement>();
@@ -73,7 +74,10 @@ public sealed class AppStoreConnectApi(StoreHttp http, AppleCredentials credenti
 
         for (var page = 0; url != null && page < MaxPages; page++)
         {
-            using var document = await GetAsync(url, cancellationToken);
+            using var document = missingAsEmpty && page == 0 ? await GetOrNullAsync(url, cancellationToken) : await GetAsync(url, cancellationToken);
+
+            if (document == null)
+                break;
 
             data.AddRange(JsonRead.Items(document.RootElement, "data").Select(e => e.Clone()));
             included.AddRange(JsonRead.Items(document.RootElement, "included").Select(e => e.Clone()));
