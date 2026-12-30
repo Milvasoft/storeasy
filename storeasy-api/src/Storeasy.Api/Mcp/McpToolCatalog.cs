@@ -116,6 +116,13 @@ using Storeasy.Application.Features.Listings.PlanPricing;
 using Storeasy.Application.Features.Listings.PlanReviewInfo;
 using Storeasy.Application.Features.Listings.SuggestCategories;
 using Storeasy.Application.Features.Listings.SuggestListingField;
+using Storeasy.Application.Features.Marketing.GetMarketingOverview;
+using Storeasy.Application.Features.Marketing.GetMarketingProject;
+using Storeasy.Application.Features.Marketing.GetMarketingSources;
+using Storeasy.Application.Features.Marketing.GetOpenPanelProjects;
+using Storeasy.Application.Features.Marketing.RemoveMarketingSite;
+using Storeasy.Application.Features.Marketing.SaveMarketingSite;
+using Storeasy.Application.Features.Marketing.SyncMarketing;
 using Storeasy.Application.Features.Media.GetMediaSets;
 using Storeasy.Application.Features.Media.PlanMediaSet;
 using Storeasy.Application.Features.Mockups.CreateMockupTemplate;
@@ -266,6 +273,15 @@ public static class McpToolCatalog
         Read<GetRevenueCatProjectsQuery>("revenuecat_projects_list", "The RevenueCat projects the organization's keys reach, with the connection of each (connectionId, connectionName), the app it is linked to and when its metrics were last read. A key RevenueCat refuses leaves out its own projects only; revenue_sources_get says why. connectionId asks one key."),
         Write<LinkRevenueCatProjectCommand>("revenuecat_project_link", "Links an app (appId) to a RevenueCat project (projectId, and optionally connectionId, from revenuecat_projects_list), or unlinks it with an empty projectId, and queues a read of its metrics. EditContent permission."),
         Write<SyncRevenueCommand>("revenue_sync", "Queues a read of the sales reports (sales and App Store subscriptions, and RevenueCat with every key saved) now; the schedule reads them daily. Returns the job ids."),
+
+        // Marketing
+        Read<GetMarketingOverviewQuery>("marketing_get", "How every project of the organization does in a period (days 7, 30, 90, or from and to), side by side and compared with the previous period of the same length: website visits and Google Search clicks, impressions and average position (from the organization's OpenPanel, read once a day), store page views, downloads and revenue. One row per project: an app with its sites, or a site without an app; plus totals and daily figures. visits are sessions. A null value means the project has no such source, not zero. searchThrough is the latest day with Google Search data (it arrives two or three days late): the search figures end there and are compared with as many days of the previous period. A lower searchPosition is better. Totals count hidden apps too, as the dashboard does."),
+        Read<GetMarketingProjectQuery>("marketing_project_get", "One project of marketing_get in detail: appId, or siteId for a site without an app. Its figures and days for the period, and per site the visits and Google Search figures, pages per visit, bounce rate, visit length, and the largest visit sources (a null name is a direct visit), Google searches and search landing pages of the 28 days before the last read (highlights.from and to), not of the period asked for."),
+        Read<GetMarketingSourcesQuery>("marketing_sources_get", "The OpenPanel connection (address, client id, state; never the secret) and the marketing sites: app, OpenPanel project, when each was last read, why a read failed, and the latest day with Google Search data (null: Search Console is not connected to the project in OpenPanel). The connection itself is saved in the web app only."),
+        Read<GetOpenPanelProjectsQuery>("marketing_openpanel_projects_list", "The projects the organization's OpenPanel client reaches, with the address of each and the marketing site that already uses it (siteId)."),
+        Write<SaveMarketingSiteCommand>("marketing_site_save", "Adds a marketing site (name, projectId from marketing_openpanel_projects_list, optionally url and appId), or changes one (siteId; send every field, a field left out is cleared). Without appId the site is a project of its own. Another projectId deletes the days read for the old one. A new project is read right away. EditContent permission."),
+        Write<RemoveMarketingSiteCommand>("marketing_site_remove", "Removes a marketing site (siteId) and the daily figures storeasy keeps for it. Nothing changes in OpenPanel. EditContent permission."),
+        Write<SyncMarketingCommand>("marketing_sync", "Queues a read of every marketing site from OpenPanel now; the schedule reads them daily. Returns the job ids. EditContent permission."),
 
         Read<GetAppsOverviewQuery>("apps_summary", "One call summary of every app in both stores: state, version, readiness and what is missing."),
         Read<GetAppListQuery>("apps_list", "Lists the organization's apps with their store records (App Store Connect app id, Play package)."),

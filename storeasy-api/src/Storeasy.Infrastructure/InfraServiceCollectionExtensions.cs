@@ -28,6 +28,7 @@ using Storeasy.Infrastructure.Stores.Experiments;
 using Storeasy.Infrastructure.Jobs;
 using Storeasy.Infrastructure.LazyImpl;
 using Storeasy.Infrastructure.Logging;
+using Storeasy.Infrastructure.Marketing;
 using Storeasy.Infrastructure.Notifications;
 using Storeasy.Infrastructure.Notifications.WebPush;
 using Storeasy.Infrastructure.Persistence.Context;
@@ -146,6 +147,7 @@ public static class InfraServiceCollectionExtensions
         services.AddRegistryServices(configurationManager);
         services.AddEasServices(configurationManager);
         services.AddRevenueServices(configurationManager);
+        services.AddMarketingServices(configurationManager);
 
         // Private bucket, presigned URLs only (Storage:S3). Without a bucket the upload endpoints answer 503.
         var storageOptions = configurationManager.GetSection(StorageOptions.SectionName).Get<StorageOptions>() ?? new StorageOptions();

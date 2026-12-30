@@ -752,4 +752,20 @@ public enum AuditAction : short
     /// <summary>An app was linked to a RevenueCat project, or unlinked.</summary>
     [Description("RevenueCat project linked")]
     RevenueCatProjectLinked = 554,
+
+    /// <summary>The organization's OpenPanel connection was saved (address and client id only).</summary>
+    [Description("OpenPanel connection saved")]
+    OpenPanelConnectionSaved = 555,
+
+    /// <summary>The organization's OpenPanel connection was removed.</summary>
+    [Description("OpenPanel connection removed")]
+    OpenPanelConnectionRemoved = 556,
+
+    /// <summary>A marketing site was added or changed.</summary>
+    [Description("Marketing site saved")]
+    MarketingSiteSaved = 557,
+
+    /// <summary>A marketing site and its daily figures were removed.</summary>
+    [Description("Marketing site removed")]
+    MarketingSiteRemoved = 558,
 }

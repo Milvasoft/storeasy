@@ -342,6 +342,7 @@ export const en = {
     activity: 'Live activity',
     reviews: 'Reviews',
     storePerformance: 'Store performance',
+    marketing: 'Marketing',
     compliance: 'Compliance calendar',
     studio: 'Studio',
     intake: 'Package intake',
@@ -1098,6 +1099,7 @@ export const en = {
       easSync: 'Sync EAS builds',
       syncRevenue: 'Read sales reports',
       syncRevenueCat: 'Read RevenueCat metrics',
+      syncMarketing: 'Read site visits',
     },
     state: {
       queued: 'Queued',
@@ -1382,6 +1384,10 @@ export const en = {
       revenueCatConnectionSaved: 'RevenueCat key saved',
       revenueCatConnectionRemoved: 'RevenueCat key removed',
       revenueCatProjectLinked: 'RevenueCat project linked',
+      openPanelConnectionSaved: 'OpenPanel connection saved',
+      openPanelConnectionRemoved: 'OpenPanel connection removed',
+      marketingSiteSaved: 'Marketing site saved',
+      marketingSiteRemoved: 'Marketing site removed',
     },
   },
 }

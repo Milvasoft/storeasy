@@ -3133,6 +3133,27 @@
         <member name="M:Storeasy.Infrastructure.Jobs.IntakeCleanupJob.ExecuteAsync(System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
+        <member name="T:Storeasy.Infrastructure.Jobs.MarketingSyncJob">
+            <summary>
+            Daily: queues the site read of every organization with an OpenPanel and a marketing site
+            (<see cref="M:Storeasy.Application.Interfaces.IMarketingService.QueueScheduledAsync(System.Threading.CancellationToken)"/>).
+            </summary>
+            <param name="scheduleConfig"></param>
+            <param name="scopeFactory"></param>
+            <param name="options"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Jobs.MarketingSyncJob.#ctor(Milvasoft.JobScheduling.IScheduleConfig,Microsoft.Extensions.DependencyInjection.IServiceScopeFactory,Storeasy.Application.Utils.Models.EventScheduleOptions)">
+            <summary>
+            Daily: queues the site read of every organization with an OpenPanel and a marketing site
+            (<see cref="M:Storeasy.Application.Interfaces.IMarketingService.QueueScheduledAsync(System.Threading.CancellationToken)"/>).
+            </summary>
+            <param name="scheduleConfig"></param>
+            <param name="scopeFactory"></param>
+            <param name="options"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Jobs.MarketingSyncJob.RunAsync(System.IServiceProvider,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
         <member name="T:Storeasy.Infrastructure.Jobs.MsSyncJob">
             <summary>
             Every 15 minutes: queues the Microsoft Store syncs of connections with a pending submission.
@@ -3584,6 +3605,201 @@
             sends an entry without the method name, arguments and result; such an entry carries nothing worth a log line.
             </summary>
             <param name="logEntry"></param>
+        </member>
+        <member name="T:Storeasy.Infrastructure.Marketing.MarketingService">
+            <summary>
+            <see cref="T:Storeasy.Application.Interfaces.IMarketingService"/> (docs/marketing.md). The visits and the Google Search results of every site are read from
+            the organization's OpenPanel and kept as one row per site and day; the days of the last week are read again on every sync
+            because the search data arrives late. Downloads and store page views come from the store page metrics, revenue from the
+            store sales reports.
+            </summary>
+            <param name="connectionRepository"></param>
+            <param name="siteRepository"></param>
+            <param name="dayRepository"></param>
+            <param name="appRepository"></param>
+            <param name="metricRepository"></param>
+            <param name="feedRepository"></param>
+            <param name="revenueService"></param>
+            <param name="openPanel"></param>
+            <param name="urlGuard"></param>
+            <param name="secretProtector"></param>
+            <param name="storeJobQueue"></param>
+            <param name="auditTrail"></param>
+            <param name="options"></param>
+            <param name="timeProvider"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.OpenPanelConnection},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.MarketingSite},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.SiteTrafficDay},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.StoreMetric},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueFeed},Storeasy.Application.Interfaces.IRevenueService,Storeasy.Application.Interfaces.IOpenPanelApi,Storeasy.Application.Interfaces.IWebhookUrlGuard,Storeasy.Application.Interfaces.ISecretProtector,Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Utils.Models.MarketingOptions,System.TimeProvider)">
+            <summary>
+            <see cref="T:Storeasy.Application.Interfaces.IMarketingService"/> (docs/marketing.md). The visits and the Google Search results of every site are read from
+            the organization's OpenPanel and kept as one row per site and day; the days of the last week are read again on every sync
+            because the search data arrives late. Downloads and store page views come from the store page metrics, revenue from the
+            store sales reports.
+            </summary>
+            <param name="connectionRepository"></param>
+            <param name="siteRepository"></param>
+            <param name="dayRepository"></param>
+            <param name="appRepository"></param>
+            <param name="metricRepository"></param>
+            <param name="feedRepository"></param>
+            <param name="revenueService"></param>
+            <param name="openPanel"></param>
+            <param name="urlGuard"></param>
+            <param name="secretProtector"></param>
+            <param name="storeJobQueue"></param>
+            <param name="auditTrail"></param>
+            <param name="options"></param>
+            <param name="timeProvider"></param>
+        </member>
+        <member name="T:Storeasy.Infrastructure.Marketing.MarketingService.DayBook">
+            <summary>
+            The stored days of the sites being read, and which of them the read wrote.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.DayBook.#ctor(System.Collections.Generic.IEnumerable{Storeasy.Domain.Analytics.SiteTrafficDay})">
+            <summary>
+            The stored days of the sites being read, and which of them the read wrote.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.SyncAsync(Storeasy.Application.Interfaces.IStoreJobContext,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.ReadSiteAsync(Storeasy.Application.Interfaces.IStoreJobContext,Storeasy.Domain.Analytics.OpenPanelConnection,Storeasy.Domain.Analytics.MarketingSite,Storeasy.Infrastructure.Marketing.MarketingService.DayBook,System.DateOnly,System.Threading.CancellationToken)">
+            <summary>
+            Reads one site into <paramref name="days"/> and notes the result on it; returns the failure of the visits, or null. The
+            Google Search data and the lists are extras: without them the visits are still kept.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.ReadExtrasAsync(Storeasy.Application.Utils.Marketing.OpenPanelAccess,Storeasy.Domain.Analytics.MarketingSite,Storeasy.Infrastructure.Marketing.MarketingService.DayBook,System.DateOnly,System.Threading.CancellationToken)">
+            <summary>
+            Reads the Google Search days and the lists of a site; returns why they are missing, or null.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.FirstDay(System.DateOnly,Storeasy.Domain.Analytics.MarketingSite)">
+            <summary>
+            The earliest day a read of <paramref name="site"/> may write.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.QueueAsync(System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.QueueScheduledAsync(System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.GetSourcesAsync(System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.SaveConnectionAsync(System.Int32,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.RemoveConnectionAsync(System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.ListProjectsAsync(System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.SaveSiteAsync(System.Int32,System.Nullable{System.Int32},System.Nullable{System.Int32},System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.RemoveSiteAsync(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.GetOverviewAsync(System.Int32,System.Nullable{System.DateOnly},System.Nullable{System.DateOnly},System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.GetProjectAsync(System.Int32,System.Nullable{System.Int32},System.Nullable{System.Int32},System.Nullable{System.DateOnly},System.Nullable{System.DateOnly},System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.ProjectsAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            The projects the saved client reaches, or the message key of why they cannot be listed; the answer is noted on the
+            connection.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.Answered(Storeasy.Domain.Analytics.OpenPanelConnection,Storeasy.Application.Interfaces.StoreCallException)">
+            <summary>
+            Notes on the connection what OpenPanel answered to its client.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.SaveAnswerAsync(Storeasy.Domain.Analytics.OpenPanelConnection,System.Threading.CancellationToken)">
+            <summary>
+            Saves what OpenPanel answered, and only that: the client itself may have been replaced in the meantime.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.OpenSecret(Storeasy.Domain.Analytics.OpenPanelConnection)">
+            <summary>
+            The client secret of a connection. One this server cannot open is reported like a refused client.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Infrastructure.Marketing.MarketingServiceCollectionExtensions">
+            <summary>
+            Registers the marketing screen (docs/marketing.md): the OpenPanel client, the service, the sync job and the daily
+            schedule.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.MarketingServiceCollectionExtensions.AddMarketingServices(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfigurationManager)">
+            <summary>
+            Adds the marketing services.
+            </summary>
+            <param name="services"></param>
+            <param name="configurationManager"></param>
+            <returns></returns>
+        </member>
+        <member name="T:Storeasy.Infrastructure.Marketing.OpenPanelClient">
+            <summary>
+            <see cref="T:Storeasy.Application.Interfaces.IOpenPanelApi"/> over HTTP (named client <see cref="F:Storeasy.Infrastructure.Marketing.OpenPanelClient.HttpClientName"/>). The address is the organization's own
+            entry, so the client connects to public addresses only and follows no redirects.
+            </summary>
+            <param name="httpClientFactory"></param>
+            <param name="options"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.OpenPanelClient.#ctor(System.Net.Http.IHttpClientFactory,Storeasy.Application.Utils.Models.MarketingOptions)">
+            <summary>
+            <see cref="T:Storeasy.Application.Interfaces.IOpenPanelApi"/> over HTTP (named client <see cref="F:Storeasy.Infrastructure.Marketing.OpenPanelClient.HttpClientName"/>). The address is the organization's own
+            entry, so the client connects to public addresses only and follows no redirects.
+            </summary>
+            <param name="httpClientFactory"></param>
+            <param name="options"></param>
+        </member>
+        <member name="F:Storeasy.Infrastructure.Marketing.OpenPanelClient.HttpClientName">
+            <summary>
+            Name of the HTTP client.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.OpenPanelClient.ListProjectsAsync(Storeasy.Application.Utils.Marketing.OpenPanelAccess,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.OpenPanelClient.GetTrafficAsync(Storeasy.Application.Utils.Marketing.OpenPanelAccess,System.String,System.DateOnly,System.DateOnly,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.OpenPanelClient.GetSearchAsync(Storeasy.Application.Utils.Marketing.OpenPanelAccess,System.String,System.DateOnly,System.DateOnly,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.OpenPanelClient.GetReferrersAsync(Storeasy.Application.Utils.Marketing.OpenPanelAccess,System.String,System.DateOnly,System.DateOnly,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.OpenPanelClient.GetSearchQueriesAsync(Storeasy.Application.Utils.Marketing.OpenPanelAccess,System.String,System.DateOnly,System.DateOnly,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.OpenPanelClient.GetSearchPagesAsync(Storeasy.Application.Utils.Marketing.OpenPanelAccess,System.String,System.DateOnly,System.DateOnly,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Infrastructure.Marketing.SyncMarketingJobHandler">
+            <summary>
+            <see cref="F:Storeasy.Domain.Enums.StoreJobKind.SyncMarketing"/>: reads the visits and Google Search results of the organization's sites.
+            </summary>
+            <param name="marketingService"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.SyncMarketingJobHandler.#ctor(Storeasy.Application.Interfaces.IMarketingService)">
+            <summary>
+            <see cref="F:Storeasy.Domain.Enums.StoreJobKind.SyncMarketing"/>: reads the visits and Google Search results of the organization's sites.
+            </summary>
+            <param name="marketingService"></param>
+        </member>
+        <member name="P:Storeasy.Infrastructure.Marketing.SyncMarketingJobHandler.Kind">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Marketing.SyncMarketingJobHandler.ExecuteAsync(Storeasy.Application.Interfaces.IStoreJobContext,System.Threading.CancellationToken)">
+            <inheritdoc/>
         </member>
         <member name="T:Storeasy.Infrastructure.Notifications.DeadlineNotifier">
             <summary>
@@ -4078,6 +4294,21 @@
         <member name="P:Storeasy.Infrastructure.Persistence.Context.StoreasyDbContext.RevenueCatSnapshots">
             <summary>
             RevenueCat metrics per app and day.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Infrastructure.Persistence.Context.StoreasyDbContext.OpenPanelConnections">
+            <summary>
+            OpenPanel connections of the organizations.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Infrastructure.Persistence.Context.StoreasyDbContext.MarketingSites">
+            <summary>
+            Websites followed on the marketing screen.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Infrastructure.Persistence.Context.StoreasyDbContext.SiteTrafficDays">
+            <summary>
+            Visits and Google Search results per site and day.
             </summary>
         </member>
         <member name="M:Storeasy.Infrastructure.Persistence.Context.StoreasyDbContext.OnModelCreating(Microsoft.EntityFrameworkCore.ModelBuilder)">

@@ -108,5 +108,8 @@ public static class TableNames
     public const string RevenueCatConnections = nameof(RevenueCatConnections);
     public const string RevenueCatProjectLinks = nameof(RevenueCatProjectLinks);
     public const string RevenueCatSnapshots = nameof(RevenueCatSnapshots);
+    public const string OpenPanelConnections = nameof(OpenPanelConnections);
+    public const string MarketingSites = nameof(MarketingSites);
+    public const string SiteTrafficDays = nameof(SiteTrafficDays);
 }
 #pragma warning restore CS1591 // Missing XML comment for publicly visible type or member

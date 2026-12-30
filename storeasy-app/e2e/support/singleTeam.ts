@@ -8,6 +8,8 @@ export const SIDEBAR_TR: Array<{ path: string; label: string; heading: string }>
   { path: '/apps', label: 'Uygulamalar', heading: 'Uygulamalar' },
   { path: '/activity', label: 'Canlı akış', heading: 'Canlı akış' },
   { path: '/reviews', label: 'Yorumlar', heading: 'Yorumlar' },
+  { path: '/store-performance', label: 'Mağaza performansı', heading: 'Mağaza performansı' },
+  { path: '/marketing', label: 'Pazarlama', heading: 'Pazarlama' },
   { path: '/compliance', label: 'Uyum takvimi', heading: 'Uyum takvimi' },
   { path: '/studio', label: 'Stüdyo', heading: 'Stüdyo' },
   { path: '/intake', label: 'Paket alma', heading: 'Paket alma' },

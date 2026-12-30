@@ -448,6 +448,11 @@ project once a day and on **Fetch now**, in USD (`Storeasy:Revenue:RevenueCatCur
 reports. Remove a key in storeasy and revoke it in RevenueCat to cut storeasy off; the other keys and
 their links stay.
 
+## Site visits and Google searches
+
+The [marketing screen](marketing.md) reads site visits and Google searches from your own OpenPanel. Connect it in
+**Marketing > Connect OpenPanel**; the steps are in [marketing.md](marketing.md#connecting-openpanel).
+
 ## Package registries
 
 Releases and registry operations of the [package registries module](package-registries.md) use one GitHub token and one

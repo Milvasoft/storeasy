@@ -207,11 +207,20 @@ public static class DashboardFigures
         return [.. items.OrderBy(i => i.Severity == "danger" ? 0 : 1).ThenByDescending(i => i.Date ?? DateTime.MinValue)];
     }
 
-    private static DashboardFigureDto Figure(decimal? value, decimal? previous) => new() { Value = value, Previous = previous, Change = RevenueRules.Change(value, previous) };
+    /// <summary>
+    /// A figure with its change against the previous period.
+    /// </summary>
+    public static DashboardFigureDto Figure(decimal? value, decimal? previous) => new() { Value = value, Previous = previous, Change = RevenueRules.Change(value, previous) };
 
-    private static DashboardFigureDto Figure(long? value, long? previous) => Figure((decimal?)value, (decimal?)previous);
+    /// <summary>
+    /// A count with its change against the previous period.
+    /// </summary>
+    public static DashboardFigureDto Figure(long? value, long? previous) => Figure((decimal?)value, (decimal?)previous);
 
-    private static long? SumOf(IEnumerable<long?> values)
+    /// <summary>
+    /// The sum of the values that are there; null when none is.
+    /// </summary>
+    public static long? SumOf(IEnumerable<long?> values)
     {
         var present = values.Where(v => v.HasValue).ToList();
 

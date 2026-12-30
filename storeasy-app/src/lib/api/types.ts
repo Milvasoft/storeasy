@@ -245,6 +245,10 @@ export const AuditAction = {
   RevenueCatConnectionSaved: 552,
   RevenueCatConnectionRemoved: 553,
   RevenueCatProjectLinked: 554,
+  OpenPanelConnectionSaved: 555,
+  OpenPanelConnectionRemoved: 556,
+  MarketingSiteSaved: 557,
+  MarketingSiteRemoved: 558,
 } as const
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction]
 
@@ -265,6 +269,7 @@ export const StoreJobKind = {
   EnableAppleAnalytics: 121,
   SyncRevenue: 125,
   SyncRevenueCat: 126,
+  SyncMarketing: 127,
   WingetSync: 130,
   ChromeSync: 140,
   FirefoxSync: 150,

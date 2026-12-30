@@ -52,6 +52,7 @@ const AppReviewsPage = lazyPage(() => import('@/features/reviews/ReviewsPage'), 
 const SavedRepliesPage = lazyPage(() => import('@/features/reviews/SavedRepliesPage'), 'SavedRepliesPage')
 // ASO conversion analytics: store page performance per app and for the organization.
 const DashboardPage = lazyPage(() => import('@/features/dashboard/DashboardPage'), 'DashboardPage')
+const MarketingPage = lazyPage(() => import('@/features/marketing/MarketingPage'), 'MarketingPage')
 const StoreMetricsPage = lazyPage(() => import('@/features/store-metrics/StoreMetricsPage'), 'StoreMetricsPage')
 const OrgStoreMetricsPage = lazyPage(() => import('@/features/store-metrics/StoreMetricsPage'), 'OrgStoreMetricsPage')
 const AsoImpactPage = lazyPage(() => import('@/features/aso-impact/AsoImpactPage'), 'AsoImpactPage')
@@ -163,6 +164,7 @@ export function contentRoutes() {
       <Route path="/apps/:appId/store-performance/impact" element={<AsoImpactPage />} />
       <Route path="/store-performance" element={<OrgStoreMetricsPage />} />
       <Route path="/dashboard" element={<DashboardPage />} />
+      <Route path="/marketing" element={<MarketingPage />} />
       <Route path="/apps/:appId/rejections" element={<RejectionsPage />} />
       <Route path="/apps/:appId/rejections/:caseId" element={<RejectionCasePage />} />
       <Route path="/apps/:appId/release/testflight" element={<TestFlightPage />} />

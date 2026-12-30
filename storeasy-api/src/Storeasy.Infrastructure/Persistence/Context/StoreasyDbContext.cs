@@ -198,6 +198,21 @@ public class StoreasyDbContext(DbContextOptions options) : MilvaBulkDbContext(op
     /// RevenueCat metrics per app and day.
     /// </summary>
     public DbSet<RevenueCatSnapshot> RevenueCatSnapshots { get; set; }
+
+    /// <summary>
+    /// OpenPanel connections of the organizations.
+    /// </summary>
+    public DbSet<OpenPanelConnection> OpenPanelConnections { get; set; }
+
+    /// <summary>
+    /// Websites followed on the marketing screen.
+    /// </summary>
+    public DbSet<MarketingSite> MarketingSites { get; set; }
+
+    /// <summary>
+    /// Visits and Google Search results per site and day.
+    /// </summary>
+    public DbSet<SiteTrafficDay> SiteTrafficDays { get; set; }
 #pragma warning restore CS1591 // Missing XML comment for publicly visible type or member
 
     /// <summary>

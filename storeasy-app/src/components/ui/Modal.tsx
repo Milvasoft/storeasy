@@ -72,8 +72,10 @@ export function Modal({
     const previousOverflow = document.body.style.overflow
     openStack.push(id)
     document.body.style.overflow = 'hidden'
-    // The first control of the body (or the footer), not the close button in the header.
-    const inContent = ['.mdl-b', '.mdl-f'].flatMap((area) => FOCUSABLE.split(', ').map((selector) => `${area} ${selector}`)).join(', ')
+    // The first control of the body (or the footer), not the close button in the header nor a label's info sign.
+    const inContent = ['.mdl-b', '.mdl-f']
+      .flatMap((area) => FOCUSABLE.split(', ').map((selector) => `${area} ${selector}:not([data-info-tip])`))
+      .join(', ')
     const target = initialFocus?.current ?? panelRef.current?.querySelector<HTMLElement>(inContent) ?? panelRef.current
     target?.focus()
 

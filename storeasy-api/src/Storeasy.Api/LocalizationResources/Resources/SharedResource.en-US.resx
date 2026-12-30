@@ -6583,4 +6583,67 @@ Maximum file size:
   <data name="Global.RevenueFeed" xml:space="preserve">
     <value>Sales report reading</value>
   </data>
+  <data name="OpenPanelConnectionMissing" xml:space="preserve">
+    <value>Connect OpenPanel first.</value>
+  </data>
+  <data name="OpenPanelAddressInvalid" xml:space="preserve">
+    <value>No OpenPanel API was found at this address. Enter a public https address; on a self hosted OpenPanel it usually ends in /api.</value>
+  </data>
+  <data name="OpenPanelClientInvalid" xml:space="preserve">
+    <value>Paste the OpenPanel client id and client secret themselves, without spaces.</value>
+  </data>
+  <data name="OpenPanelSecretRequired" xml:space="preserve">
+    <value>Enter the client secret too when the address or the client id changes.</value>
+  </data>
+  <data name="OpenPanelClientRejected" xml:space="preserve">
+    <value>OpenPanel refused this client. Use a client of type "root", which can read every project.</value>
+  </data>
+  <data name="OpenPanelUnreachable" xml:space="preserve">
+    <value>OpenPanel could not be reached. Try again later.</value>
+  </data>
+  <data name="OpenPanelProjectNotFound" xml:space="preserve">
+    <value>The OpenPanel project was not found with this client.</value>
+  </data>
+  <data name="MarketingSiteNotFound" xml:space="preserve">
+    <value>The site was not found.</value>
+  </data>
+  <data name="MarketingSiteExists" xml:space="preserve">
+    <value>This OpenPanel project already belongs to another site.</value>
+  </data>
+  <data name="MarketingSiteNameInvalid" xml:space="preserve">
+    <value>Give the site a name of at most 200 characters.</value>
+  </data>
+  <data name="MarketingSiteUrlInvalid" xml:space="preserve">
+    <value>Enter a valid site address (at most 500 characters).</value>
+  </data>
+  <data name="MarketingSiteProjectRequired" xml:space="preserve">
+    <value>Pick an OpenPanel project.</value>
+  </data>
+  <data name="MarketingProjectRequired" xml:space="preserve">
+    <value>Pick either an app or a site, not both.</value>
+  </data>
+  <data name="AuditAction.OpenPanelConnectionSaved" xml:space="preserve">
+    <value>OpenPanel connection saved</value>
+  </data>
+  <data name="AuditAction.OpenPanelConnectionRemoved" xml:space="preserve">
+    <value>OpenPanel connection removed</value>
+  </data>
+  <data name="AuditAction.MarketingSiteSaved" xml:space="preserve">
+    <value>Marketing site saved</value>
+  </data>
+  <data name="AuditAction.MarketingSiteRemoved" xml:space="preserve">
+    <value>Marketing site removed</value>
+  </data>
+  <data name="StoreJobKind.SyncMarketing" xml:space="preserve">
+    <value>Sync OpenPanel</value>
+  </data>
+  <data name="Global.OpenPanelConnection" xml:space="preserve">
+    <value>OpenPanel connection</value>
+  </data>
+  <data name="Global.MarketingSite" xml:space="preserve">
+    <value>Marketing site</value>
+  </data>
+  <data name="Global.SiteTrafficDay" xml:space="preserve">
+    <value>Daily site visits</value>
+  </data>
 </root>

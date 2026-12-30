@@ -109,6 +109,149 @@
             Units of <see cref="P:Storeasy.Domain.Analytics.ExchangeRate.Currency"/> per euro.
             </summary>
         </member>
+        <member name="T:Storeasy.Domain.Analytics.MarketingSite">
+            <summary>
+            A website the organization follows on the marketing screen, measured by one OpenPanel project. It belongs to an app, or
+            stands as a project of its own when it has none; an app may have several sites.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.MarketingSite.ShortMaxLength">
+            <summary>
+            Maximum length of <see cref="P:Storeasy.Domain.Analytics.MarketingSite.Name"/> and of the OpenPanel names and ids.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.MarketingSite.LongMaxLength">
+            <summary>
+            Maximum length of <see cref="P:Storeasy.Domain.Analytics.MarketingSite.Url"/> and <see cref="P:Storeasy.Domain.Analytics.MarketingSite.SyncError"/>.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.MarketingSite.OrganizationId">
+            <summary>
+            Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.MarketingSite.AppId">
+            <summary>
+            App the site belongs to; null for a site without a store app.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.MarketingSite.Name">
+            <summary>
+            Name shown on the marketing screen.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.MarketingSite.Url">
+            <summary>
+            Address of the site; optional.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.MarketingSite.ProjectId">
+            <summary>
+            OpenPanel project id.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.MarketingSite.ProjectName">
+            <summary>
+            Project name in OpenPanel.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.MarketingSite.ProjectOrganizationId">
+            <summary>
+            Id of the OpenPanel organization that owns the project (part of its dashboard address).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.MarketingSite.SearchLatestDate">
+            <summary>
+            Latest day with Google Search data; null while the project has none (Search Console not connected in OpenPanel).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.MarketingSite.SyncedDate">
+            <summary>
+            When the visits were last read.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.MarketingSite.SyncError">
+            <summary>
+            Why the last read failed, in whole or in part.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.MarketingSite.Highlights">
+            <summary>
+            Where the visitors came from and what they searched for in the last 28 days.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.MarketingSite.App">
+            <summary>
+            The app.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Analytics.OpenPanelConnection">
+            <summary>
+            The organization's OpenPanel (at most one): the address of its API and a root client that reads every project of the
+            OpenPanel organization. The client secret is sealed with the same envelope encryption as store connection secrets and
+            never returned.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.OpenPanelConnection.BaseUrlMaxLength">
+            <summary>
+            Maximum length of <see cref="P:Storeasy.Domain.Analytics.OpenPanelConnection.BaseUrl"/>.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.OpenPanelConnection.ClientIdMaxLength">
+            <summary>
+            Maximum length of <see cref="P:Storeasy.Domain.Analytics.OpenPanelConnection.ClientId"/>.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.OpenPanelConnection.ErrorMaxLength">
+            <summary>
+            Maximum length of <see cref="P:Storeasy.Domain.Analytics.OpenPanelConnection.LastVerifyError"/>.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.OpenPanelConnection.OrganizationId">
+            <summary>
+            Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.OpenPanelConnection.BaseUrl">
+            <summary>
+            Address of the OpenPanel API, without a slash at the end (for example <c>https://openpanel.example.com/api</c>).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.OpenPanelConnection.ClientId">
+            <summary>
+            Client id; not a secret.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.OpenPanelConnection.EncryptedSecret">
+            <summary>
+            Client secret sealed with the data key.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.OpenPanelConnection.EncryptedDataKey">
+            <summary>
+            Data key sealed with the master key.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.OpenPanelConnection.KeyVersion">
+            <summary>
+            Master key version.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.OpenPanelConnection.Status">
+            <summary>
+            Result of the last check.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.OpenPanelConnection.LastVerifiedDate">
+            <summary>
+            When OpenPanel last accepted the client.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.OpenPanelConnection.LastVerifyError">
+            <summary>
+            Why the last check or read failed.
+            </summary>
+        </member>
         <member name="T:Storeasy.Domain.Analytics.RevenueCatConnection">
             <summary>
             One of the organization's named RevenueCat secret API keys (v2). A key belongs to one RevenueCat project, so apps in
@@ -653,6 +796,66 @@
         <member name="P:Storeasy.Domain.Analytics.RevenueSubscriptionEvent.Quantity">
             <summary>
             Number of events.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Analytics.SiteTrafficDay">
+            <summary>
+            Visits and Google Search results of a marketing site on one day, read from OpenPanel.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.SiteTrafficDay.OrganizationId">
+            <summary>
+            Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.SiteTrafficDay.SiteId">
+            <summary>
+            Marketing site.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.SiteTrafficDay.Date">
+            <summary>
+            Day.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.SiteTrafficDay.Visits">
+            <summary>
+            Visits (sessions). Unlike unique visitors they can be added up over days.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.SiteTrafficDay.PageViews">
+            <summary>
+            Pages viewed.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.SiteTrafficDay.BounceRate">
+            <summary>
+            Share of the visits that left after one page (0 to 1).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.SiteTrafficDay.VisitSeconds">
+            <summary>
+            Average length of a visit in seconds.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.SiteTrafficDay.SearchClicks">
+            <summary>
+            Clicks on Google Search results; null when Search Console gave nothing for the day.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.SiteTrafficDay.SearchImpressions">
+            <summary>
+            Times the site was shown in Google Search results.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.SiteTrafficDay.SearchPosition">
+            <summary>
+            Average position in Google Search results (1 is the top).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.SiteTrafficDay.Site">
+            <summary>
+            The site.
             </summary>
         </member>
         <member name="T:Storeasy.Domain.Analytics.StoreMetric">
@@ -4235,6 +4438,18 @@
         <member name="F:Storeasy.Domain.Enums.AuditAction.RevenueCatProjectLinked">
             <summary>An app was linked to a RevenueCat project, or unlinked.</summary>
         </member>
+        <member name="F:Storeasy.Domain.Enums.AuditAction.OpenPanelConnectionSaved">
+            <summary>The organization's OpenPanel connection was saved (address and client id only).</summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.AuditAction.OpenPanelConnectionRemoved">
+            <summary>The organization's OpenPanel connection was removed.</summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.AuditAction.MarketingSiteSaved">
+            <summary>A marketing site was added or changed.</summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.AuditAction.MarketingSiteRemoved">
+            <summary>A marketing site and its daily figures were removed.</summary>
+        </member>
         <member name="T:Storeasy.Domain.Enums.BetaInviteType">
             <summary>
             How a TestFlight tester joined. Values are explicit and never reused.
@@ -7277,6 +7492,11 @@
         <member name="F:Storeasy.Domain.Enums.StoreJobKind.SyncRevenueCat">
             <summary>
             Reads RevenueCat's overview metrics and daily revenue of the organization's linked apps. Read only.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.StoreJobKind.SyncMarketing">
+            <summary>
+            Reads the visits and Google Search results of the organization's marketing sites from its OpenPanel. Read only.
             </summary>
         </member>
         <member name="F:Storeasy.Domain.Enums.StoreJobKind.AsoKeywordResearch">
@@ -11924,6 +12144,62 @@
         <member name="P:Storeasy.Domain.JsonModels.RevenueCatMetric.Value">
             <summary>
             Value.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.JsonModels.SiteHighlight">
+            <summary>
+            One line of <see cref="T:Storeasy.Domain.JsonModels.SiteHighlights"/>.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.JsonModels.SiteHighlight.Name">
+            <summary>
+            Source, search or page address.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.JsonModels.SiteHighlight.Count">
+            <summary>
+            Visits of a source, clicks of a search or page.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.JsonModels.SiteHighlight.Impressions">
+            <summary>
+            Times shown in Google Search results; null for a source.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.JsonModels.SiteHighlight.Position">
+            <summary>
+            Average position in Google Search results; null for a source.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.JsonModels.SiteHighlights">
+            <summary>
+            The largest visit sources, Google searches and search landing pages of a marketing site over the days before its last
+            read.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.JsonModels.SiteHighlights.From">
+            <summary>
+            First day covered.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.JsonModels.SiteHighlights.To">
+            <summary>
+            Last day covered.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.JsonModels.SiteHighlights.Referrers">
+            <summary>
+            Sites and services the visits came from, most visits first; a null name is a direct visit.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.JsonModels.SiteHighlights.Queries">
+            <summary>
+            Google searches, most clicks first.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.JsonModels.SiteHighlights.Pages">
+            <summary>
+            Pages opened from Google Search, most clicks first.
             </summary>
         </member>
         <member name="T:Storeasy.Domain.JsonModels.WingetStateChange">

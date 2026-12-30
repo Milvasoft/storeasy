@@ -342,6 +342,40 @@
             <param name="folderPath">.resx dosyalarının bulunduğu klasör.</param>
             <returns>Dosya adı (klasöre göre göreli yol) ve o dosyadaki anahtarlardan oluşan bir sözlük.</returns>
         </member>
+        <member name="T:Storeasy.Api.AppStartup.RequestSteps">
+            <summary>
+            Makes every place a request goes to visible as a step of its trace: database commands, Redis, messages and outgoing HTTP calls (object storage and gRPC included).
+            </summary>
+        </member>
+        <member name="M:Storeasy.Api.AppStartup.RequestSteps.AddRequestSteps(OpenTelemetry.Trace.TracerProviderBuilder)">
+            <summary>
+            Adds the sources of the steps. Parameter values are never recorded: the database command is the parameterized text, Redis writes only the command name.
+            Call it before the exporter, so that addresses are masked before they leave.
+            </summary>
+            <param name="tracing"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.AppStartup.RequestSteps.IsTraced(Microsoft.AspNetCore.Http.HttpContext)">
+            <summary>
+            False for probes and polling endpoints: they would fill the traces without telling anything.
+            </summary>
+            <param name="context"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.AppStartup.RequestSteps.Mask(System.String)">
+            <summary>
+            Hides what may be a credential or a personal identifier in an address: the user info, the query values and long path segments
+            (incoming webhook tokens, push device tokens).
+            </summary>
+            <param name="address"></param>
+            <returns></returns>
+        </member>
+        <member name="T:Storeasy.Api.AppStartup.RequestSteps.RootSampler">
+            <summary>
+            Database and cache commands that belong to no request or job come from polling loops; they are not recorded.
+            Outgoing HTTP calls of background work are kept.
+            </summary>
+        </member>
         <member name="T:Storeasy.Api.Controllers.AccountController">
             <summary>
             Account endpoints.
@@ -2134,6 +2168,92 @@
         <member name="M:Storeasy.Api.Controllers.ListingsController.ApplyListingAsync(Storeasy.Application.Features.ChangePlans.ApplyChangePlan.ApplyChangePlanCommand,System.Threading.CancellationToken)">
             <summary>
             Approves a listing plan and queues its apply job.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="T:Storeasy.Api.Controllers.MarketingController">
+            <summary>
+            The marketing screen (docs/marketing.md): site visits and Google Search results from OpenPanel next to store page views,
+            downloads and revenue, per project. Read only towards OpenPanel; the writes are storeasy's own settings.
+            </summary>
+            <param name="mediator"></param>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.MarketingController.#ctor(MediatR.IMediator)">
+            <summary>
+            The marketing screen (docs/marketing.md): site visits and Google Search results from OpenPanel next to store page views,
+            downloads and revenue, per project. Read only towards OpenPanel; the writes are storeasy's own settings.
+            </summary>
+            <param name="mediator"></param>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.MarketingController.GetOverviewAsync(Storeasy.Application.Features.Marketing.GetMarketingOverview.GetMarketingOverviewQuery,System.Threading.CancellationToken)">
+            <summary>
+            The marketing figures of a period, every project side by side.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.MarketingController.GetProjectAsync(Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery,System.Threading.CancellationToken)">
+            <summary>
+            One project of the marketing screen in detail.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.MarketingController.GetSourcesAsync(Storeasy.Application.Features.Marketing.GetMarketingSources.GetMarketingSourcesQuery,System.Threading.CancellationToken)">
+            <summary>
+            The OpenPanel connection and the marketing sites with their state.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.MarketingController.SyncAsync(Storeasy.Application.Features.Marketing.SyncMarketing.SyncMarketingCommand,System.Threading.CancellationToken)">
+            <summary>
+            Queues a read of the sites from OpenPanel now.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.MarketingController.SaveConnectionAsync(Storeasy.Application.Features.Marketing.SaveOpenPanelConnection.SaveOpenPanelConnectionCommand,System.Threading.CancellationToken)">
+            <summary>
+            Saves the OpenPanel connection after OpenPanel listed its projects.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.MarketingController.RemoveConnectionAsync(Storeasy.Application.Features.Marketing.RemoveOpenPanelConnection.RemoveOpenPanelConnectionCommand,System.Threading.CancellationToken)">
+            <summary>
+            Removes the OpenPanel connection.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.MarketingController.GetProjectsAsync(Storeasy.Application.Features.Marketing.GetOpenPanelProjects.GetOpenPanelProjectsQuery,System.Threading.CancellationToken)">
+            <summary>
+            The projects the OpenPanel client reaches.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.MarketingController.SaveSiteAsync(Storeasy.Application.Features.Marketing.SaveMarketingSite.SaveMarketingSiteCommand,System.Threading.CancellationToken)">
+            <summary>
+            Adds or changes a marketing site.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.MarketingController.RemoveSiteAsync(Storeasy.Application.Features.Marketing.RemoveMarketingSite.RemoveMarketingSiteCommand,System.Threading.CancellationToken)">
+            <summary>
+            Removes a marketing site and its daily figures.
             </summary>
             <param name="request"></param>
             <param name="cancellation"></param>
@@ -5283,6 +5403,18 @@
             <inheritdoc />
         </member>
         <member name="M:Storeasy.Api.Migrations._20261223160943_StoreGaps.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Storeasy.Api.Migrations._20261230221413_MarketingSites">
+            <inheritdoc />
+        </member>
+        <member name="M:Storeasy.Api.Migrations._20261230221413_MarketingSites.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Storeasy.Api.Migrations._20261230221413_MarketingSites.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Storeasy.Api.Migrations._20261230221413_MarketingSites.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
             <inheritdoc />
         </member>
         <member name="T:Storeasy.Api.Migrations.MigrationHostedService">

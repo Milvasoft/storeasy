@@ -6667,6 +6667,278 @@
             Projection expression for mapping Language entity to LanguageDto.
             </summary>
         </member>
+        <member name="T:Storeasy.Application.Dtos.MarketingDtos.MarketingSyncSummary">
+            <summary>
+            Result of a marketing read job.
+            </summary>
+            <param name="Sites">Sites read.</param>
+            <param name="Rows">Days written.</param>
+            <param name="Failed">Sites not read, in whole or in part, with the reason.</param>
+        </member>
+        <member name="M:Storeasy.Application.Dtos.MarketingDtos.MarketingSyncSummary.#ctor(System.Int32,System.Int32,System.Collections.Generic.List{System.String})">
+            <summary>
+            Result of a marketing read job.
+            </summary>
+            <param name="Sites">Sites read.</param>
+            <param name="Rows">Days written.</param>
+            <param name="Failed">Sites not read, in whole or in part, with the reason.</param>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingSyncSummary.Sites">
+            <summary>Sites read.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingSyncSummary.Rows">
+            <summary>Days written.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingSyncSummary.Failed">
+            <summary>Sites not read, in whole or in part, with the reason.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.MarketingDtos.OpenPanelConnectionDto">
+            <summary>
+            The organization's OpenPanel: never the client secret.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.OpenPanelConnectionDto.BaseUrl">
+            <summary>Address of the API.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.OpenPanelConnectionDto.ClientId">
+            <summary>Client id.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.OpenPanelConnectionDto.Status">
+            <summary>Result of the last check.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.OpenPanelConnectionDto.LastVerifiedDate">
+            <summary>When OpenPanel last accepted the client.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.OpenPanelConnectionDto.LastVerifyError">
+            <summary>Why the last check or read failed.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.MarketingDtos.OpenPanelProjectDto">
+            <summary>
+            An OpenPanel project the client reaches.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.OpenPanelProjectDto.Id">
+            <summary>Project id.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.OpenPanelProjectDto.Name">
+            <summary>Name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.OpenPanelProjectDto.Url">
+            <summary>Address of its site, when OpenPanel has one.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.OpenPanelProjectDto.SiteId">
+            <summary>Marketing site that uses it.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDto">
+            <summary>
+            A website followed on the marketing screen.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDto.Id">
+            <summary>Id.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDto.AppId">
+            <summary>App it belongs to; null for a site without a store app.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDto.Name">
+            <summary>Name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDto.Url">
+            <summary>Address.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDto.ProjectId">
+            <summary>OpenPanel project id.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDto.ProjectName">
+            <summary>OpenPanel project name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDto.DashboardUrl">
+            <summary>The project in OpenPanel's own dashboard; null when the address is not known.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDto.SearchLatestDate">
+            <summary>Latest day with Google Search data; null while OpenPanel has none for the project.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDto.SyncedDate">
+            <summary>When its visits were last read.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDto.SyncError">
+            <summary>Why the last read failed, in whole or in part.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.MarketingDtos.MarketingSourcesDto">
+            <summary>
+            Where the marketing screen's site figures come from.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingSourcesDto.Connection">
+            <summary>The OpenPanel connection; null while there is none.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingSourcesDto.Sites">
+            <summary>Sites.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.MarketingDtos.MarketingFiguresDto">
+            <summary>
+            The marketing figures of a period for one project or for all of them. A figure without a value has no source.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingFiguresDto.Visits">
+            <summary>Visits (sessions) of the sites.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingFiguresDto.SearchClicks">
+            <summary>Clicks on Google Search results.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingFiguresDto.SearchImpressions">
+            <summary>Times shown in Google Search results.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingFiguresDto.SearchPosition">
+            <summary>Average position in Google Search results, weighted by impressions. Lower is better, so no change is given.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingFiguresDto.StorePageViews">
+            <summary>Store page views.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingFiguresDto.Downloads">
+            <summary>Downloads.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingFiguresDto.Revenue">
+            <summary>Proceeds from the store sales reports, in the reporting currency.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.MarketingDtos.MarketingDayDto">
+            <summary>
+            One day of the marketing figures; null where there is no source or the day has not arrived yet.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingDayDto.Date">
+            <summary>Day.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingDayDto.Visits">
+            <summary>Visits.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingDayDto.SearchClicks">
+            <summary>Clicks on Google Search results.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingDayDto.Downloads">
+            <summary>Downloads.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingDayDto.Revenue">
+            <summary>Proceeds.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto">
+            <summary>
+            One project of the marketing screen: an app with its sites, or a site without an app.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.AppId">
+            <summary>App; null for a site without one.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.SiteId">
+            <summary>The site, for a site without an app.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.Name">
+            <summary>Name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.IconUrl">
+            <summary>Icon of the app.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.Sites">
+            <summary>Its sites.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.Figures">
+            <summary>Figures.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.MarketingDtos.MarketingOverviewDto">
+            <summary>
+            Every project of the organization side by side.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingOverviewDto.From">
+            <summary>First day.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingOverviewDto.To">
+            <summary>Last day.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingOverviewDto.PreviousFrom">
+            <summary>First day of the previous period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingOverviewDto.PreviousTo">
+            <summary>Last day of the previous period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingOverviewDto.Currency">
+            <summary>Reporting currency.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingOverviewDto.HasConnection">
+            <summary>Whether an OpenPanel is connected.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingOverviewDto.HasRevenueSource">
+            <summary>Whether a store connection delivers sales reports.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingOverviewDto.SearchThrough">
+            <summary>Latest day with Google Search data in the period: the search figures end here and are compared with as many days of the previous period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingOverviewDto.Totals">
+            <summary>Totals of every project.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingOverviewDto.Daily">
+            <summary>Totals by day.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingOverviewDto.Projects">
+            <summary>Projects: apps in their order, then the sites without an app.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.MarketingDtos.SiteEngagementDto">
+            <summary>
+            How the visits of a period went.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.SiteEngagementDto.PagesPerVisit">
+            <summary>Pages per visit.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.SiteEngagementDto.BounceRate">
+            <summary>Share of the visits that left after one page (0 to 1).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.SiteEngagementDto.VisitSeconds">
+            <summary>Average length of a visit in seconds.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDetailDto">
+            <summary>
+            A site of a project with its own figures.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDetailDto.Site">
+            <summary>The site.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDetailDto.Figures">
+            <summary>Its visits and Google Search figures; the store figures are left out.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDetailDto.Engagement">
+            <summary>How its visits went; null without a visit in the period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDetailDto.Highlights">
+            <summary>Largest visit sources, Google searches and search landing pages of the 28 days before the last read (not of the period asked for).</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDetailDto">
+            <summary>
+            One project of the marketing screen in detail.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDetailDto.From">
+            <summary>First day.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDetailDto.To">
+            <summary>Last day.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDetailDto.Currency">
+            <summary>Reporting currency.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDetailDto.SearchThrough">
+            <summary>Latest day with Google Search data in the period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDetailDto.Project">
+            <summary>The project and its figures.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDetailDto.Daily">
+            <summary>By day.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDetailDto.Sites">
+            <summary>Its sites, each with its own figures.</summary>
+        </member>
         <member name="T:Storeasy.Application.Dtos.MockupDtos.MockupCaptionDto">
             <summary>
             Title and subtitle of one slot in one locale.
@@ -24383,6 +24655,364 @@
         <member name="M:Storeasy.Application.Features.Listings.SuggestListingField.SuggestListingFieldCommandValidator.#ctor(Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer)">
             <inheritdoc cref="T:Storeasy.Application.Features.Listings.SuggestListingField.SuggestListingFieldCommandValidator"/>
         </member>
+        <member name="T:Storeasy.Application.Features.Marketing.GetMarketingOverview.GetMarketingOverviewQuery">
+            <summary>
+            Every project of the organization side by side for a period, compared with the previous period of the same length: site
+            visits and Google Search results from OpenPanel, store page views, downloads and revenue; totals, daily figures and one
+            row per project (an app with its sites, or a site without an app).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.GetMarketingOverview.GetMarketingOverviewQuery.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.GetMarketingOverview.GetMarketingOverviewQuery.From">
+            <summary>
+            First day.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.GetMarketingOverview.GetMarketingOverviewQuery.To">
+            <summary>
+            Last day.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.GetMarketingOverview.GetMarketingOverviewQuery.Days">
+            <summary>
+            Last days ending yesterday, when no dates are given (default 30).
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.GetMarketingOverview.GetMarketingOverviewQueryHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.GetMarketingOverview.GetMarketingOverviewQuery"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.GetMarketingOverview.GetMarketingOverviewQueryHandler.#ctor(Storeasy.Application.Interfaces.IMarketingService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.GetMarketingOverview.GetMarketingOverviewQuery"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.GetMarketingOverview.GetMarketingOverviewQueryHandler.MarketingService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.GetMarketingOverview.GetMarketingOverviewQueryHandler.Handle(Storeasy.Application.Features.Marketing.GetMarketingOverview.GetMarketingOverviewQuery,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery">
+            <summary>
+            One project of the marketing screen in detail: its figures and days for a period, and per site the visits, Google Search
+            results, largest visit sources, searches and search landing pages.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery.AppId">
+            <summary>
+            App of the project; leave out for a site without an app.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery.SiteId">
+            <summary>
+            Site of the project, for a site without an app.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery.From">
+            <summary>
+            First day.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery.To">
+            <summary>
+            Last day.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery.Days">
+            <summary>
+            Last days ending yesterday, when no dates are given (default 30).
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQueryHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQueryHandler.#ctor(Storeasy.Application.Interfaces.IMarketingService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQueryHandler.MarketingService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQueryHandler.Handle(Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQueryValidator">
+            <summary>
+            Validations of <see cref="T:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery"/>.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQueryValidator.#ctor(Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer)">
+            <inheritdoc cref="T:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQueryValidator"/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.GetMarketingSources.GetMarketingSourcesQuery">
+            <summary>
+            The organization's OpenPanel connection (never its secret) and the marketing sites with the state of their last read.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.GetMarketingSources.GetMarketingSourcesQuery.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.GetMarketingSources.GetMarketingSourcesQueryHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.GetMarketingSources.GetMarketingSourcesQuery"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.GetMarketingSources.GetMarketingSourcesQueryHandler.#ctor(Storeasy.Application.Interfaces.IMarketingService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.GetMarketingSources.GetMarketingSourcesQuery"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.GetMarketingSources.GetMarketingSourcesQueryHandler.MarketingService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.GetMarketingSources.GetMarketingSourcesQueryHandler.Handle(Storeasy.Application.Features.Marketing.GetMarketingSources.GetMarketingSourcesQuery,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.GetOpenPanelProjects.GetOpenPanelProjectsQuery">
+            <summary>
+            The projects the organization's OpenPanel client reaches, with the marketing site that uses each. Asks OpenPanel.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.GetOpenPanelProjects.GetOpenPanelProjectsQuery.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.GetOpenPanelProjects.GetOpenPanelProjectsQueryHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.GetOpenPanelProjects.GetOpenPanelProjectsQuery"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.GetOpenPanelProjects.GetOpenPanelProjectsQueryHandler.#ctor(Storeasy.Application.Interfaces.IMarketingService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.GetOpenPanelProjects.GetOpenPanelProjectsQuery"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.GetOpenPanelProjects.GetOpenPanelProjectsQueryHandler.MarketingService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.GetOpenPanelProjects.GetOpenPanelProjectsQueryHandler.Handle(Storeasy.Application.Features.Marketing.GetOpenPanelProjects.GetOpenPanelProjectsQuery,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.RemoveMarketingSite.RemoveMarketingSiteCommand">
+            <summary>
+            Removes a marketing site and its daily figures from storeasy. Nothing changes in OpenPanel.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.RemoveMarketingSite.RemoveMarketingSiteCommand.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.RemoveMarketingSite.RemoveMarketingSiteCommand.SiteId">
+            <summary>
+            Site to remove.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.RemoveMarketingSite.RemoveMarketingSiteCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.RemoveMarketingSite.RemoveMarketingSiteCommand"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.RemoveMarketingSite.RemoveMarketingSiteCommandHandler.#ctor(Storeasy.Application.Interfaces.IMarketingService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.RemoveMarketingSite.RemoveMarketingSiteCommand"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.RemoveMarketingSite.RemoveMarketingSiteCommandHandler.MarketingService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.RemoveMarketingSite.RemoveMarketingSiteCommandHandler.Handle(Storeasy.Application.Features.Marketing.RemoveMarketingSite.RemoveMarketingSiteCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.RemoveOpenPanelConnection.RemoveOpenPanelConnectionCommand">
+            <summary>
+            Removes the organization's OpenPanel connection. The sites and the days already read stay.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.RemoveOpenPanelConnection.RemoveOpenPanelConnectionCommand.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.RemoveOpenPanelConnection.RemoveOpenPanelConnectionCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.RemoveOpenPanelConnection.RemoveOpenPanelConnectionCommand"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.RemoveOpenPanelConnection.RemoveOpenPanelConnectionCommandHandler.#ctor(Storeasy.Application.Interfaces.IMarketingService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.RemoveOpenPanelConnection.RemoveOpenPanelConnectionCommand"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.RemoveOpenPanelConnection.RemoveOpenPanelConnectionCommandHandler.MarketingService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.RemoveOpenPanelConnection.RemoveOpenPanelConnectionCommandHandler.Handle(Storeasy.Application.Features.Marketing.RemoveOpenPanelConnection.RemoveOpenPanelConnectionCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.SaveMarketingSite.SaveMarketingSiteCommand">
+            <summary>
+            Adds a marketing site measured by an OpenPanel project, or changes one. A site belongs to an app or stands on its own.
+            Another OpenPanel project starts the site's history again. Queues a read when the project is new.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.SaveMarketingSite.SaveMarketingSiteCommand.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.SaveMarketingSite.SaveMarketingSiteCommand.SiteId">
+            <summary>
+            Site to change; empty adds one.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.SaveMarketingSite.SaveMarketingSiteCommand.AppId">
+            <summary>
+            App the site belongs to; empty for a site without a store app.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.SaveMarketingSite.SaveMarketingSiteCommand.Name">
+            <summary>
+            Name shown on the marketing screen.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.SaveMarketingSite.SaveMarketingSiteCommand.Url">
+            <summary>
+            Address of the site; optional.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.SaveMarketingSite.SaveMarketingSiteCommand.ProjectId">
+            <summary>
+            OpenPanel project that measures it.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.SaveMarketingSite.SaveMarketingSiteCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.SaveMarketingSite.SaveMarketingSiteCommand"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.SaveMarketingSite.SaveMarketingSiteCommandHandler.#ctor(Storeasy.Application.Interfaces.IMarketingService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.SaveMarketingSite.SaveMarketingSiteCommand"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.SaveMarketingSite.SaveMarketingSiteCommandHandler.MarketingService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.SaveMarketingSite.SaveMarketingSiteCommandHandler.Handle(Storeasy.Application.Features.Marketing.SaveMarketingSite.SaveMarketingSiteCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.SaveMarketingSite.SaveMarketingSiteCommandValidator">
+            <summary>
+            Validations of <see cref="T:Storeasy.Application.Features.Marketing.SaveMarketingSite.SaveMarketingSiteCommand"/>.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.SaveMarketingSite.SaveMarketingSiteCommandValidator.#ctor(Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer)">
+            <inheritdoc cref="T:Storeasy.Application.Features.Marketing.SaveMarketingSite.SaveMarketingSiteCommandValidator"/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.SaveOpenPanelConnection.SaveOpenPanelConnectionCommand">
+            <summary>
+            Saves the organization's OpenPanel: the address of its API and a root client. OpenPanel lists its projects first; the
+            client secret is sealed and never returned.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.SaveOpenPanelConnection.SaveOpenPanelConnectionCommand.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.SaveOpenPanelConnection.SaveOpenPanelConnectionCommand.BaseUrl">
+            <summary>
+            Address of the OpenPanel API: <c>https://api.openpanel.dev</c>, or the address of a self hosted one, usually ending in <c>/api</c>.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.SaveOpenPanelConnection.SaveOpenPanelConnectionCommand.ClientId">
+            <summary>
+            Client id.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.SaveOpenPanelConnection.SaveOpenPanelConnectionCommand.ClientSecret">
+            <summary>
+            Client secret; may be left out while neither the address nor the client id changes.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.SaveOpenPanelConnection.SaveOpenPanelConnectionCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.SaveOpenPanelConnection.SaveOpenPanelConnectionCommand"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.SaveOpenPanelConnection.SaveOpenPanelConnectionCommandHandler.#ctor(Storeasy.Application.Interfaces.IMarketingService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.SaveOpenPanelConnection.SaveOpenPanelConnectionCommand"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.SaveOpenPanelConnection.SaveOpenPanelConnectionCommandHandler.MarketingService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.SaveOpenPanelConnection.SaveOpenPanelConnectionCommandHandler.Handle(Storeasy.Application.Features.Marketing.SaveOpenPanelConnection.SaveOpenPanelConnectionCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.SaveOpenPanelConnection.SaveOpenPanelConnectionCommandValidator">
+            <summary>
+            Validations of <see cref="T:Storeasy.Application.Features.Marketing.SaveOpenPanelConnection.SaveOpenPanelConnectionCommand"/>.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Features.Marketing.SaveOpenPanelConnection.SaveOpenPanelConnectionCommandValidator.SecretMaxLength">
+            <summary>
+            Longest client secret accepted.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.SaveOpenPanelConnection.SaveOpenPanelConnectionCommandValidator.#ctor(Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer)">
+            <inheritdoc cref="T:Storeasy.Application.Features.Marketing.SaveOpenPanelConnection.SaveOpenPanelConnectionCommandValidator"/>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.SaveOpenPanelConnection.SaveOpenPanelConnectionCommandValidator.IsHeaderValue(System.String,System.Int32)">
+            <summary>
+            Both values travel as HTTP headers: printable ASCII without spaces.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.SyncMarketing.SyncMarketingCommand">
+            <summary>
+            Queues a read of the organization's sites from OpenPanel now. Returns the job ids.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.SyncMarketing.SyncMarketingCommand.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.SyncMarketing.SyncMarketingCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.SyncMarketing.SyncMarketingCommand"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.SyncMarketing.SyncMarketingCommandHandler.#ctor(Storeasy.Application.Interfaces.IMarketingService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.SyncMarketing.SyncMarketingCommand"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.SyncMarketing.SyncMarketingCommandHandler.MarketingService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.SyncMarketing.SyncMarketingCommandHandler.Handle(Storeasy.Application.Features.Marketing.SyncMarketing.SyncMarketingCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
         <member name="T:Storeasy.Application.Features.Media.GetMediaSets.GetMediaSetsQuery">
             <summary>
             Reads the screenshot (or preview) classes of one locale of a store record live, with the catalog requirement of each class: required, filled by its own items, filled by a fallback class, or missing (iPad classes only when the app supports iPad).
@@ -40237,6 +40867,49 @@
             <param name="data"></param>
             <returns></returns>
         </member>
+        <member name="T:Storeasy.Application.Interfaces.IMarketingService">
+            <summary>
+            The marketing screen (docs/marketing.md): site visits and Google Search results read once a day from the organization's
+            OpenPanel into storeasy's own daily rows, next to the store page views, downloads and revenue storeasy already has. Opening
+            the screen never asks OpenPanel. Read only towards OpenPanel.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IMarketingService.SyncAsync(Storeasy.Application.Interfaces.IStoreJobContext,System.Threading.CancellationToken)">
+            <summary>Reads every site of the job's organization from OpenPanel (the sync job).</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IMarketingService.QueueAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>Queues a read of the organization's sites ("sync now").</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IMarketingService.QueueScheduledAsync(System.Threading.CancellationToken)">
+            <summary>Queues the daily read of every organization with an OpenPanel and a site (the schedule).</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IMarketingService.GetSourcesAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>The OpenPanel connection and the sites with their state.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IMarketingService.SaveConnectionAsync(System.Int32,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Saves the organization's OpenPanel after it listed its projects with the client. An empty secret keeps the saved one,
+            as long as neither the address nor the client changes.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IMarketingService.RemoveConnectionAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>Removes the OpenPanel connection. The sites and their days stay.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IMarketingService.ListProjectsAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>The projects the OpenPanel client reaches, with the site that uses each.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IMarketingService.SaveSiteAsync(System.Int32,System.Nullable{System.Int32},System.Nullable{System.Int32},System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>Adds a site, or changes site <paramref name="siteId"/>. Another OpenPanel project starts its history again.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IMarketingService.RemoveSiteAsync(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Removes a site and its days from storeasy; nothing changes in OpenPanel.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IMarketingService.GetOverviewAsync(System.Int32,System.Nullable{System.DateOnly},System.Nullable{System.DateOnly},System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>Every project of the organization side by side for a period.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IMarketingService.GetProjectAsync(System.Int32,System.Nullable{System.Int32},System.Nullable{System.Int32},System.Nullable{System.DateOnly},System.Nullable{System.DateOnly},System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>One project in detail: an app, or a site without an app.</summary>
+        </member>
         <member name="T:Storeasy.Application.Interfaces.IMicrosoftStoreClient">
             <summary>
             Typed client of the two Microsoft Store APIs: the MSIX submission API (<c>manage.devcenter.microsoft.com</c>: apps,
@@ -40959,6 +41632,30 @@
             <summary>
             A failed validation.
             </summary>
+        </member>
+        <member name="T:Storeasy.Application.Interfaces.IOpenPanelApi">
+            <summary>
+            The OpenPanel API (openpanel.dev/docs/api), read only, with a root client (<c>openpanel-client-id</c> and
+            <c>openpanel-client-secret</c>). Failures throw <c>StoreCallException</c>.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IOpenPanelApi.ListProjectsAsync(Storeasy.Application.Utils.Marketing.OpenPanelAccess,System.Threading.CancellationToken)">
+            <summary><c>GET /manage/projects</c>: the projects of the client's OpenPanel organization.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IOpenPanelApi.GetTrafficAsync(Storeasy.Application.Utils.Marketing.OpenPanelAccess,System.String,System.DateOnly,System.DateOnly,System.Threading.CancellationToken)">
+            <summary><c>GET /insights/{projectId}/overview</c> by day, both days included.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IOpenPanelApi.GetSearchAsync(Storeasy.Application.Utils.Marketing.OpenPanelAccess,System.String,System.DateOnly,System.DateOnly,System.Threading.CancellationToken)">
+            <summary><c>GET /insights/{projectId}/gsc/overview</c> by day, both days included; empty without Search Console.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IOpenPanelApi.GetReferrersAsync(Storeasy.Application.Utils.Marketing.OpenPanelAccess,System.String,System.DateOnly,System.DateOnly,System.Int32,System.Threading.CancellationToken)">
+            <summary><c>GET /insights/{projectId}/traffic/referrers</c>: visits by the name of their source.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IOpenPanelApi.GetSearchQueriesAsync(Storeasy.Application.Utils.Marketing.OpenPanelAccess,System.String,System.DateOnly,System.DateOnly,System.Int32,System.Threading.CancellationToken)">
+            <summary><c>GET /insights/{projectId}/gsc/queries</c>: Google searches by clicks.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IOpenPanelApi.GetSearchPagesAsync(Storeasy.Application.Utils.Marketing.OpenPanelAccess,System.String,System.DateOnly,System.DateOnly,System.Int32,System.Threading.CancellationToken)">
+            <summary><c>GET /insights/{projectId}/gsc/pages</c>: pages opened from Google Search by clicks.</summary>
         </member>
         <member name="T:Storeasy.Application.Interfaces.IOrganizationAccess">
             <summary>
@@ -53267,6 +53964,300 @@
         <member name="M:Storeasy.Application.Utils.LinkedWithFormatters.YesNoFormatter.Format(System.Object)">
             <inheritdoc/>
         </member>
+        <member name="T:Storeasy.Application.Utils.Marketing.MarketingRows">
+            <summary>
+            The rows the marketing screen is built from, for the period and the one before it.
+            </summary>
+            <param name="From">First day.</param>
+            <param name="To">Last day.</param>
+            <param name="PreviousFrom">First day of the previous period.</param>
+            <param name="PreviousTo">Last day of the previous period.</param>
+            <param name="Revenue">Revenue report of the period.</param>
+            <param name="HasRevenueSource">Whether a store connection delivers sales reports.</param>
+            <param name="Sites">Sites.</param>
+            <param name="Traffic">Daily rows of the sites.</param>
+            <param name="Metrics">Store page metrics, each with its app.</param>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.MarketingRows.#ctor(System.DateOnly,System.DateOnly,System.DateOnly,System.DateOnly,Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto,System.Boolean,System.Collections.Generic.IReadOnlyList{Storeasy.Domain.Analytics.MarketingSite},System.Collections.Generic.IReadOnlyList{Storeasy.Domain.Analytics.SiteTrafficDay},System.Collections.Generic.IReadOnlyList{Storeasy.Domain.Analytics.StoreMetric})">
+            <summary>
+            The rows the marketing screen is built from, for the period and the one before it.
+            </summary>
+            <param name="From">First day.</param>
+            <param name="To">Last day.</param>
+            <param name="PreviousFrom">First day of the previous period.</param>
+            <param name="PreviousTo">Last day of the previous period.</param>
+            <param name="Revenue">Revenue report of the period.</param>
+            <param name="HasRevenueSource">Whether a store connection delivers sales reports.</param>
+            <param name="Sites">Sites.</param>
+            <param name="Traffic">Daily rows of the sites.</param>
+            <param name="Metrics">Store page metrics, each with its app.</param>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.From">
+            <summary>First day.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.To">
+            <summary>Last day.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.PreviousFrom">
+            <summary>First day of the previous period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.PreviousTo">
+            <summary>Last day of the previous period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.Revenue">
+            <summary>Revenue report of the period.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.HasRevenueSource">
+            <summary>Whether a store connection delivers sales reports.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.Sites">
+            <summary>Sites.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.Traffic">
+            <summary>Daily rows of the sites.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.Metrics">
+            <summary>Store page metrics, each with its app.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Marketing.MarketingFigures">
+            <summary>
+            Builds the marketing screen from rows already read (pure, unit tested).
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.MarketingFigures.SearchThrough(Storeasy.Application.Utils.Marketing.MarketingRows)">
+            <summary>
+            Latest day of the period with Google Search data, over every site: Search Console is two or three days behind, and a
+            site without a single impression on a day has no row for it.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.MarketingFigures.Overview(Storeasy.Application.Utils.Marketing.MarketingRows,System.Collections.Generic.IEnumerable{Storeasy.Domain.Apps.App},System.Func{Storeasy.Domain.Analytics.MarketingSite,Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDto})">
+            <summary>
+            Totals of the organization and one row per project: <paramref name="apps"/> in the order given, then the sites without
+            an app by name.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.MarketingFigures.AppDetail(Storeasy.Application.Utils.Marketing.MarketingRows,Storeasy.Domain.Apps.App,System.Func{Storeasy.Domain.Analytics.MarketingSite,Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDto})">
+            <summary>
+            An app with its sites in detail.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.MarketingFigures.SiteDetail(Storeasy.Application.Utils.Marketing.MarketingRows,Storeasy.Domain.Analytics.MarketingSite,System.Func{Storeasy.Domain.Analytics.MarketingSite,Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDto})">
+            <summary>
+            A site without an app in detail.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Marketing.OpenPanelAccess">
+            <summary>
+            How an OpenPanel is reached.
+            </summary>
+            <param name="BaseUrl">Address of its API, without a slash at the end.</param>
+            <param name="ClientId">Client id.</param>
+            <param name="ClientSecret">Client secret.</param>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.OpenPanelAccess.#ctor(System.String,System.String,System.String)">
+            <summary>
+            How an OpenPanel is reached.
+            </summary>
+            <param name="BaseUrl">Address of its API, without a slash at the end.</param>
+            <param name="ClientId">Client id.</param>
+            <param name="ClientSecret">Client secret.</param>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.OpenPanelAccess.BaseUrl">
+            <summary>Address of its API, without a slash at the end.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.OpenPanelAccess.ClientId">
+            <summary>Client id.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.OpenPanelAccess.ClientSecret">
+            <summary>Client secret.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Marketing.OpenPanelProject">
+            <summary>
+            An OpenPanel project.
+            </summary>
+            <param name="Id">Project id.</param>
+            <param name="Name">Name.</param>
+            <param name="OrganizationId">OpenPanel organization that owns it.</param>
+            <param name="Domain">Address of its site, when set.</param>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.OpenPanelProject.#ctor(System.String,System.String,System.String,System.String)">
+            <summary>
+            An OpenPanel project.
+            </summary>
+            <param name="Id">Project id.</param>
+            <param name="Name">Name.</param>
+            <param name="OrganizationId">OpenPanel organization that owns it.</param>
+            <param name="Domain">Address of its site, when set.</param>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.OpenPanelProject.Id">
+            <summary>Project id.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.OpenPanelProject.Name">
+            <summary>Name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.OpenPanelProject.OrganizationId">
+            <summary>OpenPanel organization that owns it.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.OpenPanelProject.Domain">
+            <summary>Address of its site, when set.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Marketing.OpenPanelTrafficDay">
+            <summary>
+            The visits of a project on one day.
+            </summary>
+            <param name="Date">Day.</param>
+            <param name="Visits">Sessions.</param>
+            <param name="PageViews">Screen views.</param>
+            <param name="BounceRate">Share of the visits that bounced (0 to 1).</param>
+            <param name="VisitSeconds">Average session length in seconds.</param>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.OpenPanelTrafficDay.#ctor(System.DateOnly,System.Int64,System.Int64,System.Double,System.Double)">
+            <summary>
+            The visits of a project on one day.
+            </summary>
+            <param name="Date">Day.</param>
+            <param name="Visits">Sessions.</param>
+            <param name="PageViews">Screen views.</param>
+            <param name="BounceRate">Share of the visits that bounced (0 to 1).</param>
+            <param name="VisitSeconds">Average session length in seconds.</param>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.OpenPanelTrafficDay.Date">
+            <summary>Day.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.OpenPanelTrafficDay.Visits">
+            <summary>Sessions.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.OpenPanelTrafficDay.PageViews">
+            <summary>Screen views.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.OpenPanelTrafficDay.BounceRate">
+            <summary>Share of the visits that bounced (0 to 1).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.OpenPanelTrafficDay.VisitSeconds">
+            <summary>Average session length in seconds.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Marketing.OpenPanelSearchDay">
+            <summary>
+            The Google Search results of a project on one day.
+            </summary>
+            <param name="Date">Day.</param>
+            <param name="Clicks">Clicks.</param>
+            <param name="Impressions">Impressions.</param>
+            <param name="Position">Average position.</param>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.OpenPanelSearchDay.#ctor(System.DateOnly,System.Int64,System.Int64,System.Double)">
+            <summary>
+            The Google Search results of a project on one day.
+            </summary>
+            <param name="Date">Day.</param>
+            <param name="Clicks">Clicks.</param>
+            <param name="Impressions">Impressions.</param>
+            <param name="Position">Average position.</param>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.OpenPanelSearchDay.Date">
+            <summary>Day.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.OpenPanelSearchDay.Clicks">
+            <summary>Clicks.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.OpenPanelSearchDay.Impressions">
+            <summary>Impressions.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.OpenPanelSearchDay.Position">
+            <summary>Average position.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Marketing.OpenPanelResponses">
+            <summary>
+            Reads OpenPanel API answers. Numbers may arrive as JSON strings (ClickHouse writes 64 bit integers that way), so both
+            forms are read. An answer without the expected list throws a <see cref="T:System.Text.Json.JsonException"/>: the address is not an
+            OpenPanel API.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.OpenPanelResponses.Projects(System.String)">
+            <summary>
+            The projects of <c>GET /manage/projects</c> (<c>data[]</c>), by name.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.OpenPanelResponses.Traffic(System.String)">
+            <summary>
+            The days of <c>GET /insights/{projectId}/overview</c> (<c>series[]</c>).
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.OpenPanelResponses.Search(System.String)">
+            <summary>
+            The days of <c>GET /insights/{projectId}/gsc/overview</c> (<c>data[]</c>).
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.OpenPanelResponses.Referrers(System.String,System.Int32)">
+            <summary>
+            The rows of <c>GET /insights/{projectId}/traffic/referrers</c>, most visits first; a source without a name is a direct
+            visit.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.OpenPanelResponses.SearchRows(System.String,System.String,System.Int32)">
+            <summary>
+            The rows of <c>GET /insights/{projectId}/gsc/queries</c> or <c>/gsc/pages</c>, most clicks first; <paramref name="name"/>
+            is the property that names a row (<c>query</c>, <c>page</c>).
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.OpenPanelResponses.List(System.Text.Json.JsonElement,System.String)">
+            <summary>
+            The list <paramref name="name"/> of an answer, or the answer itself without a name.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.OpenPanelResponses.Day(System.Text.Json.JsonElement)">
+            <summary>
+            The day of a row: a date, or the instant its day starts. OpenPanel cuts days in the project's time zone and may write
+            that midnight in UTC, so the instant is taken to the nearest midnight.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Marketing.OpenPanelRules">
+            <summary>
+            Rules of the OpenPanel connection and the marketing sites: addresses and how far back a read goes.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Marketing.OpenPanelRules.RefreshDays">
+            <summary>
+            Days before the last read that are read again: Google Search data arrives two or three days late and is corrected.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Marketing.OpenPanelRules.HighlightDays">
+            <summary>
+            Days the sources, searches and pages of a site cover.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Marketing.OpenPanelRules.HighlightRows">
+            <summary>
+            Rows kept per list of sources, searches and pages.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.OpenPanelRules.NormalizeBaseUrl(System.String)">
+            <summary>
+            The API address as stored (absolute, no query, no slash at the end), or null when it is not one.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.OpenPanelRules.NormalizeSiteUrl(System.String)">
+            <summary>
+            The address of a site as stored: absolute http(s), <c>https://</c> added when left out. An empty string clears it, null
+            means it is not an address.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.OpenPanelRules.DashboardUrl(System.String,System.String,System.String)">
+            <summary>
+            The page of a project in OpenPanel's own dashboard: next to the API of a self hosted OpenPanel, or the cloud's. Null when
+            the API address does not tell.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.OpenPanelRules.ReadFrom(System.DateOnly,System.Nullable{System.DateOnly},System.Int32)">
+            <summary>
+            First day to read: the whole backfill without an earlier read, otherwise a week before the last day read.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.OpenPanelRules.DayOf(System.Nullable{System.DateTime})">
+            <summary>
+            The UTC day of an instant.
+            </summary>
+        </member>
         <member name="T:Storeasy.Application.Utils.Models.AiModelCatalog">
             <summary>
             The models an organization can choose for its AI features, with Anthropic's list prices in US dollars per million
@@ -54162,6 +55153,26 @@
         <member name="P:Storeasy.Application.Utils.Models.IntakeOptions.MaxRedirects">
             <summary>
             Most redirects followed when downloading a pulled package.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Models.MarketingOptions">
+            <summary>
+            Settings of the marketing screen (<c>Storeasy:Marketing</c>).
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Models.MarketingOptions.SectionName">
+            <summary>
+            Configuration section.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Models.MarketingOptions.BackfillDays">
+            <summary>
+            Days of visits and Google searches read from OpenPanel the first time; later reads repeat the last week.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Models.MarketingOptions.RequestTimeoutSeconds">
+            <summary>
+            Seconds one OpenPanel request may take.
             </summary>
         </member>
         <member name="T:Storeasy.Application.Utils.Models.MicrosoftStoreOptions">
@@ -59024,6 +60035,21 @@
         <member name="M:Storeasy.Application.Utils.Revenue.DashboardFigures.Attention(System.Collections.Generic.IReadOnlyDictionary{System.Int32,System.String},System.Collections.Generic.IEnumerable{Storeasy.Domain.Feedback.RejectionCase},System.Collections.Generic.IEnumerable{Storeasy.Domain.Content.ChangePlan},System.Collections.Generic.IEnumerable{Storeasy.Domain.Stores.StoreConnection},System.Collections.Generic.IEnumerable{Storeasy.Domain.Stores.StoreJob},System.Collections.Generic.IReadOnlyCollection{Storeasy.Domain.Registries.PackageAlert},System.Collections.Generic.IEnumerable{Storeasy.Domain.Eas.EasBuild},System.DateTime)">
             <summary>
             What needs attention, most urgent first: refused credentials and open rejections, then failures, then what waits.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.DashboardFigures.Figure(System.Nullable{System.Decimal},System.Nullable{System.Decimal})">
+            <summary>
+            A figure with its change against the previous period.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.DashboardFigures.Figure(System.Nullable{System.Int64},System.Nullable{System.Int64})">
+            <summary>
+            A count with its change against the previous period.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Revenue.DashboardFigures.SumOf(System.Collections.Generic.IEnumerable{System.Nullable{System.Int64}})">
+            <summary>
+            The sum of the values that are there; null when none is.
             </summary>
         </member>
         <member name="T:Storeasy.Application.Utils.Revenue.EuroRate">

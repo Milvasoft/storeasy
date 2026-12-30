@@ -6583,4 +6583,67 @@ Maksimum dosya boyutu:
   <data name="Global.RevenueFeed" xml:space="preserve">
     <value>Satış raporu okuma</value>
   </data>
+  <data name="OpenPanelConnectionMissing" xml:space="preserve">
+    <value>Önce OpenPanel'i bağlayın.</value>
+  </data>
+  <data name="OpenPanelAddressInvalid" xml:space="preserve">
+    <value>Bu adreste bir OpenPanel API'si bulunamadı. İnternetten açılan https adresini girin; kendi sunucunuzdaki OpenPanel'de adres genellikle /api ile biter.</value>
+  </data>
+  <data name="OpenPanelClientInvalid" xml:space="preserve">
+    <value>OpenPanel istemci kimliğini (client id) ve gizli anahtarını (client secret) boşluksuz yapıştırın.</value>
+  </data>
+  <data name="OpenPanelSecretRequired" xml:space="preserve">
+    <value>Adres veya istemci kimliği değiştiğinde gizli anahtarı da girin.</value>
+  </data>
+  <data name="OpenPanelClientRejected" xml:space="preserve">
+    <value>OpenPanel bu istemciyi reddetti. Bütün projeleri okuyabilen "root" türünde bir istemci kullanın.</value>
+  </data>
+  <data name="OpenPanelUnreachable" xml:space="preserve">
+    <value>OpenPanel'e ulaşılamadı. Daha sonra tekrar deneyin.</value>
+  </data>
+  <data name="OpenPanelProjectNotFound" xml:space="preserve">
+    <value>OpenPanel projesi bu istemciyle bulunamadı.</value>
+  </data>
+  <data name="MarketingSiteNotFound" xml:space="preserve">
+    <value>Site bulunamadı.</value>
+  </data>
+  <data name="MarketingSiteExists" xml:space="preserve">
+    <value>Bu OpenPanel projesi başka bir siteye bağlı.</value>
+  </data>
+  <data name="MarketingSiteNameInvalid" xml:space="preserve">
+    <value>Siteye en çok 200 karakterlik bir ad verin.</value>
+  </data>
+  <data name="MarketingSiteUrlInvalid" xml:space="preserve">
+    <value>Geçerli bir site adresi girin (en çok 500 karakter).</value>
+  </data>
+  <data name="MarketingSiteProjectRequired" xml:space="preserve">
+    <value>Bir OpenPanel projesi seçin.</value>
+  </data>
+  <data name="MarketingProjectRequired" xml:space="preserve">
+    <value>Bir uygulama veya site seçin, ikisi birden olmaz.</value>
+  </data>
+  <data name="AuditAction.OpenPanelConnectionSaved" xml:space="preserve">
+    <value>OpenPanel bağlantısı kaydedildi</value>
+  </data>
+  <data name="AuditAction.OpenPanelConnectionRemoved" xml:space="preserve">
+    <value>OpenPanel bağlantısı kaldırıldı</value>
+  </data>
+  <data name="AuditAction.MarketingSiteSaved" xml:space="preserve">
+    <value>Pazarlama sitesi kaydedildi</value>
+  </data>
+  <data name="AuditAction.MarketingSiteRemoved" xml:space="preserve">
+    <value>Pazarlama sitesi kaldırıldı</value>
+  </data>
+  <data name="StoreJobKind.SyncMarketing" xml:space="preserve">
+    <value>OpenPanel'i eşitle</value>
+  </data>
+  <data name="Global.OpenPanelConnection" xml:space="preserve">
+    <value>OpenPanel bağlantısı</value>
+  </data>
+  <data name="Global.MarketingSite" xml:space="preserve">
+    <value>Pazarlama sitesi</value>
+  </data>
+  <data name="Global.SiteTrafficDay" xml:space="preserve">
+    <value>Günlük site ziyareti</value>
+  </data>
 </root>

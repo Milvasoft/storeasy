@@ -116,6 +116,7 @@ store. The full list with input schemas comes from the server (`tools/list`); th
 | Reviews | 9 | `reviews_list`, `reviews_sync`, `reviews_reply_draft`, `reviews_reply`, `reviews_saved_replies` |
 | Store page performance | 5 | `aso_metrics_get`, `aso_metrics_summary`, `aso_metrics_feeds`, `aso_metrics_sync`, `aso_analytics_enable` |
 | Dashboard and revenue | 6 | `dashboard_get`, `revenue_get`, `revenue_sources_get`, `revenuecat_projects_list`, `revenuecat_project_link`, `revenue_sync` (the same permissions as the web; revenue comes from the store sales reports, RevenueCat figures and the App Store subscription reports are returned apart and never added to it; RevenueCat keys are never handled by MCP, [dashboard.md](dashboard.md)) |
+| Marketing | 7 | `marketing_get`, `marketing_project_get`, `marketing_sources_get`, `marketing_openpanel_projects_list`, `marketing_site_save`, `marketing_site_remove`, `marketing_sync` (the same permissions as the web; a figure without a value has no source, it is not zero; the OpenPanel connection and its secret are never handled by MCP, [marketing.md](marketing.md)) |
 | Impact of changes (before and after) | 3 | `aso_impact_events`, `aso_impact_get`, `aso_impact_recent` |
 | Rejections | 9 | `rejections_list`, `rejections_get`, `rejections_paste_text`, `rejections_checklist_update`, `rejections_reply_draft`, `rejections_close` |
 | TestFlight | 12 | `testflight_groups`, `testflight_testers_update`, `testflight_add_build`, `testflight_what_to_test`, `testflight_beta_review` |

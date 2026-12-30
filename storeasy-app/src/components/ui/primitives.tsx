@@ -12,6 +12,7 @@ import {
 import { Eye, EyeOff } from 'lucide-react'
 import { useT } from '@/lib/i18n/I18nContext'
 import { cn } from '@/lib/utils/cn'
+import { InfoTip } from './InfoTip'
 
 // ---- Buttons -------------------------------------------------------------------------------------------------------
 // Kit .btn (design 19 section 5): outline is the default secondary; primary at most once per screen; inverse for strong
@@ -104,6 +105,8 @@ export const PasswordInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HT
 
 interface FieldProps {
   label: string
+  // What the field means, in the "i" before the label.
+  info?: string
   hint?: ReactNode
   error?: string | null
   optional?: boolean
@@ -114,7 +117,7 @@ interface FieldProps {
 
 // Wraps one input with its label, hint and error. The label element makes getByLabelText work; the error is tied to the
 // input through aria-describedby so a screen reader reads it.
-export function Field({ label, hint, error, optional, counter, children }: FieldProps) {
+export function Field({ label, info, hint, error, optional, counter, children }: FieldProps) {
   const t = useT()
   const inputId = useId()
   const messageId = useId()
@@ -130,6 +133,7 @@ export function Field({ label, hint, error, optional, counter, children }: Field
   return (
     <div className="fld">
       <span className="lbl">
+        {info ? <InfoTip text={info} /> : null}
         <label htmlFor={id}>{label}</label>
         {optional ? <span className="opt">{t.common.optional}</span> : null}
         {counter ? (

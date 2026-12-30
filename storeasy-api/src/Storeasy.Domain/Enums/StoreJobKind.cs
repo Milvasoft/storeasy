@@ -185,6 +185,12 @@ public enum StoreJobKind : short
     SyncRevenueCat = 126,
 
     /// <summary>
+    /// Reads the visits and Google Search results of the organization's marketing sites from its OpenPanel. Read only.
+    /// </summary>
+    [Description("Sync OpenPanel")]
+    SyncMarketing = 127,
+
+    /// <summary>
     /// Measures up to 20 search keywords of one store record from the stores' public data (ASO keyword research) and keeps
     /// the measurements as the job's result. Store requests are paced, so it runs as a job. Numbered in the ASO keywords band.
     /// </summary>

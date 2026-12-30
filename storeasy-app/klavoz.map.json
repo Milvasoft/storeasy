@@ -1,0 +1,49 @@
+{
+  "places": [
+    {
+      "tour": "nav-marketing",
+      "label": "Pazarlama",
+      "does": "Bütün projelerin site ziyareti, Google araması, indirme ve gelir sayıları yan yana; reklam, tanıtım, trafik, ziyaretçi, analytics, SEO"
+    },
+    {
+      "tour": "marketing-connect",
+      "label": "OpenPanel'i bağla",
+      "route": "/marketing",
+      "open": ["nav-marketing"],
+      "does": "Site ziyaretlerini ve Google aramalarını getirmek için OpenPanel hesabını veya sunucusunu bağlar",
+      "needs": "Bağlantıları yönetme yetkisi; OpenPanel henüz bağlı değilken görünür"
+    },
+    {
+      "tour": "marketing-add-site",
+      "label": "Site ekle",
+      "route": "/marketing",
+      "open": ["nav-marketing"],
+      "does": "Yeni bir web sitesi ekler ve onu bir uygulamaya bağlar; site bağlama, alan adı, tanıtım sitesi",
+      "needs": "Editör veya üstü rol; OpenPanel bağlı olmalı"
+    },
+    {
+      "tour": "marketing-fetch",
+      "label": "Şimdi oku",
+      "route": "/marketing",
+      "open": ["nav-marketing"],
+      "does": "Site ziyaretlerini ve aramaları hemen okutur, günlük okumayı beklemez; yenile, güncelle",
+      "needs": "Editör veya üstü rol; OpenPanel bağlı olmalı"
+    },
+    {
+      "tour": "marketing-connection-change",
+      "label": "Değiştir",
+      "route": "/marketing",
+      "open": ["nav-marketing"],
+      "does": "OpenPanel bağlantısının adresini, istemci kimliğini veya gizli anahtarını değiştirir",
+      "needs": "Bağlantıları yönetme yetkisi; OpenPanel bağlı olmalı"
+    },
+    {
+      "tour": "marketing-connection-remove",
+      "label": "Kaldır",
+      "route": "/marketing",
+      "open": ["nav-marketing"],
+      "does": "OpenPanel bağlantısını siler; siteler ve okunmuş sayılar kalır",
+      "needs": "Bağlantıları yönetme yetkisi; OpenPanel bağlı olmalı"
+    }
+  ]
+}

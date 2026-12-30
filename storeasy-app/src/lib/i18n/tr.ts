@@ -343,6 +343,7 @@ export const tr: Dictionary = {
     activity: 'Canlı akış',
     reviews: 'Yorumlar',
     storePerformance: 'Mağaza performansı',
+    marketing: 'Pazarlama',
     compliance: 'Uyum takvimi',
     studio: 'Stüdyo',
     intake: 'Paket alma',
@@ -1098,6 +1099,7 @@ export const tr: Dictionary = {
       easSync: 'EAS derlemelerini eşitle',
       syncRevenue: 'Satış raporlarını oku',
       syncRevenueCat: 'RevenueCat ölçümlerini oku',
+      syncMarketing: 'Site ziyaretlerini oku',
     },
     state: {
       queued: 'Kuyrukta',
@@ -1382,6 +1384,10 @@ export const tr: Dictionary = {
       revenueCatConnectionSaved: 'RevenueCat anahtarı kaydedildi',
       revenueCatConnectionRemoved: 'RevenueCat anahtarı kaldırıldı',
       revenueCatProjectLinked: 'RevenueCat projesi bağlandı',
+      openPanelConnectionSaved: 'OpenPanel bağlantısı kaydedildi',
+      openPanelConnectionRemoved: 'OpenPanel bağlantısı kaldırıldı',
+      marketingSiteSaved: 'Pazarlama sitesi kaydedildi',
+      marketingSiteRemoved: 'Pazarlama sitesi kaldırıldı',
     },
   },
 }

@@ -21,6 +21,7 @@ const KIND_KEY: Record<StoreJobKind, keyof Dictionary['jobs']['kind']> = {
   [StoreJobKind.EnableAppleAnalytics]: 'enableAppleAnalytics',
   [StoreJobKind.SyncRevenue]: 'syncRevenue',
   [StoreJobKind.SyncRevenueCat]: 'syncRevenueCat',
+  [StoreJobKind.SyncMarketing]: 'syncMarketing',
   [StoreJobKind.WingetSync]: 'wingetSync',
   [StoreJobKind.ChromeSync]: 'chromeSync',
   [StoreJobKind.FirefoxSync]: 'firefoxSync',

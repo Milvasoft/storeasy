@@ -133,6 +133,11 @@ public class StoreasyApiFactory : WebApplicationFactory<IApiMarker>, IAsyncLifet
     public FakeRevenueCat RevenueCat { get; } = new();
 
     /// <summary>
+    /// OpenPanel as the marketing screen reads it.
+    /// </summary>
+    public FakeOpenPanel OpenPanel { get; } = new();
+
+    /// <summary>
     /// The official pages the rule watcher reads.
     /// </summary>
     public FakeRuleSourceFetcher RulePages { get; } = new();
@@ -331,6 +336,8 @@ public class StoreasyApiFactory : WebApplicationFactory<IApiMarker>, IAsyncLifet
             services.AddSingleton<IRevenueGateway>(Revenue);
             services.RemoveAll<IRevenueCatApi>();
             services.AddSingleton<IRevenueCatApi>(RevenueCat);
+            services.RemoveAll<IOpenPanelApi>();
+            services.AddSingleton<IOpenPanelApi>(OpenPanel);
             services.RemoveAll<IRuleSourceFetcher>();
             services.AddSingleton<IRuleSourceFetcher>(RulePages);
             services.RemoveAll<IHostResolver>();
