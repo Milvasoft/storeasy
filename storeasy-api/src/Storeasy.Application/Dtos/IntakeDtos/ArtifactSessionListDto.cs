@@ -1,4 +1,5 @@
-﻿using Storeasy.Domain.Intake;
+﻿using Milvasoft.Attributes.Annotations;
+using Storeasy.Domain.Intake;
 using System.Linq.Expressions;
 
 namespace Storeasy.Application.Dtos.IntakeDtos;
@@ -66,6 +67,7 @@ public class ArtifactSessionListDto
     /// <summary>
     /// UTC start.
     /// </summary>
+    [Filterable]
     public DateTime StartDate { get; set; }
 
     /// <summary>

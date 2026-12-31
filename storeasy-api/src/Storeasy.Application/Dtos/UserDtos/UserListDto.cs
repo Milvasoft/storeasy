@@ -25,6 +25,7 @@ public class UserListDto : StoreasyBaseDto<int>
     /// <summary>
     /// Name of user.
     /// </summary>
+    [Filterable]
     public string Name { get; set; }
 
     /// <summary>
@@ -36,11 +37,13 @@ public class UserListDto : StoreasyBaseDto<int>
     /// <summary>
     /// Type of the user.
     /// </summary>
+    [Filterable]
     public UserType UserType { get; set; }
 
     /// <summary>
     /// End of the user's lockout (UTC). Null when the user was never locked or the lock was removed.
     /// </summary>
+    [Filterable]
     public DateTimeOffset? LockoutEnd { get; set; }
 
     /// <summary>

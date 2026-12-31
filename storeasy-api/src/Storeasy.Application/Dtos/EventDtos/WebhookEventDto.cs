@@ -1,4 +1,5 @@
-﻿using Storeasy.Domain.Events;
+﻿using Milvasoft.Attributes.Annotations;
+using Storeasy.Domain.Events;
 using System.Linq.Expressions;
 using System.Text.Json.Serialization;
 
@@ -34,6 +35,7 @@ public class WebhookEventDto
     public bool SignatureValid { get; set; }
 
     /// <summary>UTC instant received.</summary>
+    [Filterable]
     public DateTime ReceivedDate { get; set; }
 
     /// <summary>UTC instant processed.</summary>

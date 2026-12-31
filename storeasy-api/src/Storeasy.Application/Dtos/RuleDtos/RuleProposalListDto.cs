@@ -1,4 +1,5 @@
-﻿using Storeasy.Domain.Rules;
+﻿using Milvasoft.Attributes.Annotations;
+using Storeasy.Domain.Rules;
 using System.Linq.Expressions;
 using System.Text.Json.Serialization;
 
@@ -25,6 +26,7 @@ public class RuleProposalListDto
     public int? RuleSourceId { get; set; }
 
     /// <summary>State.</summary>
+    [Filterable]
     public RuleProposalStatus Status { get; set; }
 
     /// <summary>Who prepared it.</summary>
@@ -40,6 +42,7 @@ public class RuleProposalListDto
     public string CatalogVersionTo { get; set; }
 
     /// <summary>UTC instant opened.</summary>
+    [Filterable]
     public DateTime CreationDate { get; set; }
 
     /// <summary>

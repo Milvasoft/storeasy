@@ -1,4 +1,5 @@
-﻿using Storeasy.Domain.Notifications;
+﻿using Milvasoft.Attributes.Annotations;
+using Storeasy.Domain.Notifications;
 using System.Linq.Expressions;
 using System.Text.Json.Serialization;
 
@@ -49,6 +50,7 @@ public class WebhookDeliveryDto
     public bool IsTest { get; set; }
 
     /// <summary>UTC instant queued.</summary>
+    [Filterable]
     public DateTime CreationDate { get; set; }
 
     /// <summary>UTC instant of the last attempt.</summary>

@@ -20,6 +20,7 @@ public class AccountNotificationDto : StoreasyBaseDto<long>
     /// <summary>
     /// Notification type.
     /// </summary>
+    [Filterable]
     public NotificationType Type { get; set; }
 
     /// <summary>
@@ -80,6 +81,7 @@ public class AccountNotificationDto : StoreasyBaseDto<long>
     /// Date when the user marked this notification as seen. Null if unseen.
     /// </summary>
     [ClientDefaultValue(MessageConstant.Hypen)]
+    [Filterable]
     public DateTime? CreationDate { get; set; }
 
     /// <summary>

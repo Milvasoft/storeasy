@@ -1,4 +1,5 @@
-﻿using Storeasy.Application.Utils.Helpers;
+﻿using Milvasoft.Attributes.Annotations;
+using Storeasy.Application.Utils.Helpers;
 using Storeasy.Domain.Feedback;
 using System.Linq.Expressions;
 using System.Text.Json.Serialization;
@@ -47,6 +48,7 @@ public class RejectionCaseListDto
     public RejectionSource OpenedVia { get; set; }
 
     /// <summary>UTC instant opened.</summary>
+    [Filterable]
     public DateTime OpenedDate { get; set; }
 
     /// <summary>UTC instant closed.</summary>

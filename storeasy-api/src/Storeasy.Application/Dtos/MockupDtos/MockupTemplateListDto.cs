@@ -63,6 +63,7 @@ public class MockupTemplateListDto
     /// <summary>
     /// UTC instant of the last change.
     /// </summary>
+    [Filterable]
     public DateTime? LastModificationDate { get; set; }
 
     /// <summary>

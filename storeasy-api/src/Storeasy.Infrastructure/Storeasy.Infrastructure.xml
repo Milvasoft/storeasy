@@ -5103,6 +5103,28 @@
         <member name="M:Storeasy.Infrastructure.Revenue.DashboardService.GetAsync(System.Int32,System.Nullable{System.DateOnly},System.Nullable{System.DateOnly},System.Nullable{System.Int32},System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
+        <member name="T:Storeasy.Infrastructure.Revenue.ExchangeRateWriter">
+            <summary>
+            Adds exchange rates with <c>INSERT ... ON CONFLICT DO NOTHING</c>. The rates are shared by every organization and each
+            one's sync refreshes them, so two syncs at the same time bring the same days: the second one skips them.
+            </summary>
+            <param name="dbContext"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.ExchangeRateWriter.#ctor(Storeasy.Infrastructure.Persistence.Context.StoreasyDbContext)">
+            <summary>
+            Adds exchange rates with <c>INSERT ... ON CONFLICT DO NOTHING</c>. The rates are shared by every organization and each
+            one's sync refreshes them, so two syncs at the same time bring the same days: the second one skips them.
+            </summary>
+            <param name="dbContext"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.ExchangeRateWriter.AddMissingAsync(System.Collections.Generic.IReadOnlyList{Storeasy.Domain.Analytics.ExchangeRate},System.Threading.CancellationToken)">
+            <summary>
+            Adds the rates that are not stored yet and returns how many were added.
+            </summary>
+            <param name="rates"></param>
+            <param name="cancellationToken"></param>
+            <returns></returns>
+        </member>
         <member name="T:Storeasy.Infrastructure.Revenue.RevenueCatClient">
             <summary>
             <see cref="T:Storeasy.Application.Interfaces.IRevenueCatApi"/> over RevenueCat API v2 (named HTTP client <see cref="F:Storeasy.Infrastructure.Revenue.RevenueCatClient.HttpClientName"/>,
@@ -5225,6 +5247,7 @@
             <param name="dayRepository"></param>
             <param name="feedRepository"></param>
             <param name="rateRepository"></param>
+            <param name="rateWriter"></param>
             <param name="connectionRepository"></param>
             <param name="storeAppRepository"></param>
             <param name="appRepository"></param>
@@ -5241,7 +5264,7 @@
             <param name="options"></param>
             <param name="timeProvider"></param>
         </member>
-        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueDay},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueFeed},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.ExchangeRate},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Stores.StoreConnection},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.Organization},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueCatConnection},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueCatProjectLink},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueCatSnapshot},Storeasy.Application.Interfaces.IRevenueGateway,Storeasy.Application.Interfaces.ISubscriptionReportService,Storeasy.Application.Interfaces.IRevenueCatApi,Storeasy.Application.Interfaces.ISecretProtector,Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Utils.Models.RevenueOptions,System.TimeProvider)">
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueDay},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueFeed},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.ExchangeRate},Storeasy.Infrastructure.Revenue.ExchangeRateWriter,Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Stores.StoreConnection},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.Organization},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueCatConnection},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueCatProjectLink},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueCatSnapshot},Storeasy.Application.Interfaces.IRevenueGateway,Storeasy.Application.Interfaces.ISubscriptionReportService,Storeasy.Application.Interfaces.IRevenueCatApi,Storeasy.Application.Interfaces.ISecretProtector,Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Utils.Models.RevenueOptions,System.TimeProvider)">
             <summary>
             <see cref="T:Storeasy.Application.Interfaces.IRevenueService"/> (docs/dashboard.md). Sales reports are read with the store connections' existing
             credentials: the App Store daily summary sales report needs the connection's vendor number and a key with the Sales,
@@ -5253,6 +5276,7 @@
             <param name="dayRepository"></param>
             <param name="feedRepository"></param>
             <param name="rateRepository"></param>
+            <param name="rateWriter"></param>
             <param name="connectionRepository"></param>
             <param name="storeAppRepository"></param>
             <param name="appRepository"></param>

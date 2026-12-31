@@ -24,21 +24,25 @@ public class StoreAuditLogDto
     /// <summary>
     /// Actor user name ("system" for system actions).
     /// </summary>
+    [Filterable]
     public string UserName { get; set; }
 
     /// <summary>
     /// Channel.
     /// </summary>
+    [Filterable]
     public ActionChannel Channel { get; set; }
 
     /// <summary>
     /// Action.
     /// </summary>
+    [Filterable]
     public AuditAction Action { get; set; }
 
     /// <summary>
     /// Store, when the action touched one.
     /// </summary>
+    [Filterable]
     public StoreKind? Store { get; set; }
 
     /// <summary>

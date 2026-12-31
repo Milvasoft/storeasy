@@ -18,16 +18,19 @@ public class StoreJobListDto
     /// <summary>
     /// What the job does.
     /// </summary>
+    [Filterable]
     public StoreJobKind Kind { get; set; }
 
     /// <summary>
     /// Current state.
     /// </summary>
+    [Filterable]
     public StoreJobStatus Status { get; set; }
 
     /// <summary>
     /// Store the job talks to.
     /// </summary>
+    [Filterable]
     public StoreKind? Store { get; set; }
 
     /// <summary>
@@ -38,6 +41,7 @@ public class StoreJobListDto
     /// <summary>
     /// Where the request came from.
     /// </summary>
+    [Filterable]
     public ActionChannel Channel { get; set; }
 
     /// <summary>

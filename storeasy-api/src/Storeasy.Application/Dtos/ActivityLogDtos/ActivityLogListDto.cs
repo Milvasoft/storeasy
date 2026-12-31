@@ -15,12 +15,14 @@ public class ActivityLogListDto : StoreasyBaseDto<int>
     /// <summary>
     /// The username who performed the activity.
     /// </summary>
+    [Filterable]
     public string UserName { get; set; }
 
     /// <summary>
     /// Activity type.
     /// </summary>
     [DisplayFormat("{activityDescription}")]
+    [Filterable]
     public UserActivity Activity { get; set; }
 
     /// <summary>
@@ -40,6 +42,7 @@ public class ActivityLogListDto : StoreasyBaseDto<int>
     /// <summary>
     /// Id of the record the activity acted on. Null when not applicable.
     /// </summary>
+    [Filterable]
     public string RelatedId { get; set; }
 
     /// <summary>
