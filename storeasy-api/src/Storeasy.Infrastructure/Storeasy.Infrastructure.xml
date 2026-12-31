@@ -3703,16 +3703,13 @@
             <see cref="T:Storeasy.Application.Interfaces.IMarketingService"/> (docs/marketing.md). The visits and the Google Search results of every site are read from
             the organization's OpenPanel and kept as one row per site and day; the days of the last week are read again on every sync
             because the search data arrives late. Downloads and store page views come from the store page metrics
-            the organization's own store and the package registries, revenue from the store sales reports.
+            and the organization's own store, revenue from the store sales reports.
             </summary>
             <param name="connectionRepository"></param>
             <param name="siteRepository"></param>
             <param name="dayRepository"></param>
             <param name="projectRepository"></param>
             <param name="appRepository"></param>
-            <param name="packageRepository"></param>
-            <param name="groupRepository"></param>
-            <param name="packageDayRepository"></param>
             <param name="metricRepository"></param>
             <param name="feedRepository"></param>
             <param name="storefrontDownloadRepository"></param>
@@ -3725,21 +3722,18 @@
             <param name="options"></param>
             <param name="timeProvider"></param>
         </member>
-        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.OpenPanelConnection},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.MarketingSite},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.SiteTrafficDay},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.MarketingProject},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Registries.TrackedPackage},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Registries.PackageGroup},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Registries.PackageDownloadDay},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.StoreMetric},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueFeed},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Storefronts.StorefrontDownloadDay},Storeasy.Application.Interfaces.IRevenueService,Storeasy.Application.Interfaces.IOpenPanelApi,Storeasy.Application.Interfaces.IWebhookUrlGuard,Storeasy.Application.Interfaces.ISecretProtector,Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Utils.Models.MarketingOptions,System.TimeProvider)">
+        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.OpenPanelConnection},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.MarketingSite},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.SiteTrafficDay},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.MarketingProject},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.StoreMetric},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueFeed},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Storefronts.StorefrontDownloadDay},Storeasy.Application.Interfaces.IRevenueService,Storeasy.Application.Interfaces.IOpenPanelApi,Storeasy.Application.Interfaces.IWebhookUrlGuard,Storeasy.Application.Interfaces.ISecretProtector,Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Utils.Models.MarketingOptions,System.TimeProvider)">
             <summary>
             <see cref="T:Storeasy.Application.Interfaces.IMarketingService"/> (docs/marketing.md). The visits and the Google Search results of every site are read from
             the organization's OpenPanel and kept as one row per site and day; the days of the last week are read again on every sync
             because the search data arrives late. Downloads and store page views come from the store page metrics
-            the organization's own store and the package registries, revenue from the store sales reports.
+            and the organization's own store, revenue from the store sales reports.
             </summary>
             <param name="connectionRepository"></param>
             <param name="siteRepository"></param>
             <param name="dayRepository"></param>
             <param name="projectRepository"></param>
             <param name="appRepository"></param>
-            <param name="packageRepository"></param>
-            <param name="groupRepository"></param>
-            <param name="packageDayRepository"></param>
             <param name="metricRepository"></param>
             <param name="feedRepository"></param>
             <param name="storefrontDownloadRepository"></param>
@@ -3840,11 +3834,6 @@
         <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.PartsAsync(System.Int32,System.Threading.CancellationToken)">
             <summary>
             The projects of an organization and everything they can be made of, without figures.
-            </summary>
-        </member>
-        <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.PackageDaysAsync(System.Int32,System.DateOnly,System.DateOnly,System.Threading.CancellationToken)">
-            <summary>
-            The daily downloads of the packages: the registry's count, or the growth of the all time total where it gives no other.
             </summary>
         </member>
         <member name="M:Storeasy.Infrastructure.Marketing.MarketingService.ProjectsAsync(System.Int32,System.Threading.CancellationToken)">

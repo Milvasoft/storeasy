@@ -320,7 +320,7 @@ public class MarketingTests(StoreasyApiFactory factory) : IntakeTestBase(factory
     }
 
     [Fact]
-    public async Task Projects_ShouldBringAppsSitesAndPackagesTogether()
+    public async Task Projects_ShouldBringAppsAndSitesTogether_AndLeavePackagesOut()
     {
         // Arrange
         var (org, app, _, first, second) = await SetupAsync();
@@ -329,7 +329,8 @@ public class MarketingTests(StoreasyApiFactory factory) : IntakeTestBase(factory
         var (_, site) = await SaveSiteAsync(org.Owner, org, first, "Mola site");
         var (_, blog) = await SaveSiteAsync(org.Owner, org, second, "Mola blog");
         await SyncAsync(org);
-        var (group, package) = await _factory.DbAsync(async db =>
+        // A followed package and a project saved while packages could still be a part of one.
+        var old = await _factory.DbAsync(async db =>
         {
             var newGroup = new PackageGroup { OrganizationId = org.OrganizationId, Name = "Mola SDK" };
             db.Add(newGroup);
@@ -337,19 +338,20 @@ public class MarketingTests(StoreasyApiFactory factory) : IntakeTestBase(factory
             var grouped = new TrackedPackage { OrganizationId = org.OrganizationId, Registry = PackageRegistry.NuGet, Name = $"Mola.Client.{TestApi.Unique()}", PackageGroupId = newGroup.Id, TotalDownloads = 500 };
             db.Add(grouped);
             await db.SaveChangesAsync();
-            // Totals only, as NuGet gives them: five more every day.
-            db.AddRange(Enumerable.Range(0, 20).Select(i => new PackageDownloadDay { OrganizationId = org.OrganizationId, TrackedPackageId = grouped.Id, Day = _yesterday.AddDays(-i).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), TotalDownloads = 500 - (i * 5) }));
+            var project = new MarketingProject { OrganizationId = org.OrganizationId, Name = "Mola", Parts = [new() { Kind = (MarketingPartKind)3, Id = newGroup.Id }, new() { Kind = MarketingPartKind.App, Id = app.AppId }] };
+            db.Add(project);
             await db.SaveChangesAsync();
 
-            return (newGroup.Id, grouped.Id);
+            return project.Id;
         });
 
         // Act
         var before = await OverviewAsync(org);
-        var (savedHttp, saved) = await SaveAsync(org.Owner, org, "Mola", [(MarketingPartKind.App, app.AppId), (MarketingPartKind.Site, site.Data.Id), (MarketingPartKind.PackageGroup, group)]);
+        var (savedHttp, saved) = await SaveAsync(org.Owner, org, "Mola", [(MarketingPartKind.App, app.AppId), (MarketingPartKind.Site, site.Data.Id)], old);
+        var (packagePart, _) = await SaveAsync(org.Owner, org, "Old kind", [((MarketingPartKind)3, 1)]);
         var together = await OverviewAsync(org);
         var (_, parts) = await org.Owner.Client.GetAsync<MarketingProjectsDto>($"marketing/projects?organizationId={org.OrganizationId}");
-        var (_, detail) = await org.Owner.Client.GetAsync<MarketingProjectDetailDto>($"marketing/project?organizationId={org.OrganizationId}&packageId={package}&days=7");
+        var (_, detail) = await org.Owner.Client.GetAsync<MarketingProjectDetailDto>($"marketing/project?organizationId={org.OrganizationId}&appId={app.AppId}&days=7");
         var (sameName, _) = await SaveAsync(org.Owner, org, "mola", [(MarketingPartKind.Site, blog.Data.Id)]);
         var (noParts, _) = await SaveAsync(org.Owner, org, "Nothing", []);
         var (viewerHttp, _) = await SaveAsync(viewer, org, "Mine", [(MarketingPartKind.Site, blog.Data.Id)]);
@@ -364,18 +366,17 @@ public class MarketingTests(StoreasyApiFactory factory) : IntakeTestBase(factory
         var last = await OverviewAsync(org);
 
         // Assert
-        before.Projects.Should().HaveCount(4);
+        before.Projects.Select(p => p.Name).Should().Equal(["Mola", "Mola blog", "Mola site"], "packages are no part of marketing");
+        packagePart.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         savedHttp.StatusCode.Should().Be(HttpStatusCode.OK, saved.MessagesToString());
         together.Projects.Select(p => p.Name).Should().Equal("Mola", "Mola blog");
         together.Projects[0].Figures.Visits.Value.Should().Be(70);
-        together.Projects[0].Figures.PackageDownloads.Should().BeEquivalentTo(new { Value = 35m, Previous = 35m }, o => o.ExcludingMissingMembers());
         together.Totals.Should().BeEquivalentTo(before.Totals, "putting parts together changes no total");
         parts.Data.Projects.Should().ContainSingle(p => p.Name == "Mola");
-        parts.Data.Parts.Should().HaveCount(4);
+        parts.Data.Parts.Should().HaveCount(3);
         parts.Data.Parts.Single(p => p.Kind == MarketingPartKind.Site && p.Id == blog.Data.Id).ProjectId.Should().BeNull();
-        parts.Data.Parts.Single(p => p.Kind == MarketingPartKind.PackageGroup).ProjectId.Should().Be(saved.Data.Id);
+        parts.Data.Parts.Single(p => p.Kind == MarketingPartKind.App).ProjectId.Should().Be(saved.Data.Id);
         detail.Data.Project.ProjectId.Should().Be(saved.Data.Id);
-        detail.Data.Packages.Single().TotalDownloads.Should().Be(500);
         detail.Data.Sites.Should().ContainSingle();
         sameName.StatusCode.Should().Be(HttpStatusCode.Conflict);
         noParts.StatusCode.Should().Be(HttpStatusCode.BadRequest);

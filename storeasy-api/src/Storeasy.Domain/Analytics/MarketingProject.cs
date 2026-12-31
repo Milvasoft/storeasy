@@ -7,8 +7,8 @@ using System.ComponentModel.DataAnnotations;
 namespace Storeasy.Domain.Analytics;
 
 /// <summary>
-/// One product shown as one row on the marketing screen, put together from whatever it consists of: apps, sites, package
-/// groups and packages. What belongs to no project has a row of its own, so a project is only needed to bring several
+/// One product shown as one row on the marketing screen, put together from whatever it consists of: apps and
+/// sites. What belongs to no project has a row of its own, so a project is only needed to bring several
 /// parts together or to give them another name.
 /// </summary>
 [Table(TableNames.MarketingProjects)]
@@ -38,7 +38,7 @@ public class MarketingProject : AuditableEntity<int>
     public string Name { get; set; }
 
     /// <summary>
-    /// Its parts. One that was deleted since is ignored; a part belongs to one project.
+    /// Its parts. One that was deleted since, or is of a kind no longer known, is ignored; a part belongs to one project.
     /// </summary>
     [Column(TypeName = "jsonb")]
     public List<MarketingPart> Parts { get; set; } = [];
@@ -55,7 +55,7 @@ public class MarketingPart
     public MarketingPartKind Kind { get; set; }
 
     /// <summary>
-    /// Id of the app, site, package group or package.
+    /// Id of the app or site.
     /// </summary>
     public int Id { get; set; }
 }

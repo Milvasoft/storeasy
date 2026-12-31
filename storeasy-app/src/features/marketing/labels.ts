@@ -3,7 +3,7 @@ import { formatCount, formatMoney } from '@/features/dashboard/labels'
 import type { MarketingDayDto, MarketingFiguresDto, MarketingProjectDto, ProjectKey } from './types'
 
 // The figures with a value per day, in the order of the tiles and the chart choices.
-export const DAILY_METRICS = ['Visits', 'SearchClicks', 'Downloads', 'PackageDownloads', 'Revenue'] as const
+export const DAILY_METRICS = ['Visits', 'SearchClicks', 'Downloads', 'Revenue'] as const
 
 export type DailyMetric = (typeof DAILY_METRICS)[number]
 
@@ -12,17 +12,11 @@ export function formatDaily(metric: DailyMetric, value: number | null | undefine
   return metric === 'Revenue' ? formatMoney(value, currency, lang) : formatCount(value, lang)
 }
 
-type Contents = Pick<MarketingProjectDto, 'Apps' | 'Sites' | 'Packages'>
+type Contents = Pick<MarketingProjectDto, 'Apps' | 'Sites'>
 
-/** The metrics that mean something for these contents: a website has no store downloads, a package no visits. */
-export function metricsOf({ Apps, Sites, Packages }: Contents): DailyMetric[] {
-  return DAILY_METRICS.filter((metric) =>
-    metric === 'Visits' || metric === 'SearchClicks'
-      ? Sites.length > 0
-      : metric === 'PackageDownloads'
-        ? Packages.length > 0
-        : Apps.length > 0,
-  )
+/** The metrics that mean something for these contents: a website has no store downloads, an app without one no visits. */
+export function metricsOf({ Apps, Sites }: Contents): DailyMetric[] {
+  return DAILY_METRICS.filter((metric) => (metric === 'Visits' || metric === 'SearchClicks' ? Sites.length > 0 : Apps.length > 0))
 }
 
 /** The metrics of the whole screen. Visits and searches are always there: every project can have a site. */
@@ -62,11 +56,7 @@ export function keyOf(project: MarketingProjectDto): ProjectKey {
     ? { Kind: 'project', Id: project.ProjectId }
     : project.AppId != null
       ? { Kind: 'app', Id: project.AppId }
-      : project.SiteId != null
-        ? { Kind: 'site', Id: project.SiteId }
-        : project.PackageGroupId != null
-          ? { Kind: 'group', Id: project.PackageGroupId }
-          : { Kind: 'package', Id: project.PackageId as number }
+      : { Kind: 'site', Id: project.SiteId as number }
 }
 
 /** The query of a project in the page's address, so an open detail can be linked to. */
@@ -75,6 +65,6 @@ export function projectParam(project: ProjectKey): string {
 }
 
 export function parseProjectParam(value: string | null): ProjectKey | null {
-  const match = /^(project|app|site|group|package)-(\d+)$/.exec(value ?? '')
+  const match = /^(project|app|site)-(\d+)$/.exec(value ?? '')
   return match ? { Kind: match[1] as ProjectKey['Kind'], Id: Number(match[2]) } : null
 }

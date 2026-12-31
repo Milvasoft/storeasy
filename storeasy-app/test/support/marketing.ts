@@ -30,7 +30,6 @@ export function marketingFigures(overrides: Partial<MarketingFiguresDto> = {}): 
     SearchPosition: figure(null),
     StorePageViews: figure(null),
     Downloads: figure(null),
-    PackageDownloads: figure(null),
     Revenue: figure(null),
     ...overrides,
   }
@@ -80,28 +79,21 @@ export function marketingProject(overrides: Partial<MarketingProjectDto>): Marke
     ProjectId: null,
     AppId: null,
     SiteId: null,
-    PackageGroupId: null,
-    PackageId: null,
     Name: 'Rota',
     IconUrl: null,
     Apps: [],
     Sites: [],
-    Packages: [],
     Figures: marketingFigures(),
     ...overrides,
   }
 }
 
-/** A web product put together from a site and two packages. */
+/** A web product put together from its site. */
 export const rota = () =>
   marketingProject({
     ProjectId: 5,
     Sites: [marketingSite({ Id: 14, AppId: null, Name: 'Rota web', Url: 'https://rota.example', ProjectId: 'rota-web' })],
-    Packages: [
-      { Id: 31, Name: 'rota-cli', Registry: 1 },
-      { Id: 32, Name: 'Rota.Client', Registry: 2 },
-    ],
-    Figures: marketingFigures({ Visits: figure(700, 500, 0.4), PackageDownloads: figure(2600, 2000, 0.3) }),
+    Figures: marketingFigures({ Visits: figure(700, 500, 0.4) }),
   })
 
 const pusulaFigures = () =>
@@ -127,8 +119,8 @@ export function marketingOverview(overrides: Partial<MarketingOverviewDto> = {})
     SearchThrough: '2026-11-28',
     Totals: { ...pusulaFigures(), Visits: figure(1500, 1250, 0.2) },
     Daily: [
-      { Date: '2026-11-29', Visits: 48, SearchClicks: null, Downloads: 14, PackageDownloads: null, Revenue: 70 },
-      { Date: '2026-11-30', Visits: 52, SearchClicks: null, Downloads: 11, PackageDownloads: null, Revenue: 65 },
+      { Date: '2026-11-29', Visits: 48, SearchClicks: null, Downloads: 14, Revenue: 70 },
+      { Date: '2026-11-30', Visits: 52, SearchClicks: null, Downloads: 11, Revenue: 65 },
     ],
     Projects: [
       marketingProject({
@@ -181,7 +173,6 @@ export function marketingDetail(overrides: Partial<MarketingProjectDetailDto> = 
         },
       },
     ],
-    Packages: [],
     ...overrides,
   }
 }
@@ -190,11 +181,10 @@ export function marketingParts(): MarketingProjectsDto {
   return {
     Projects: [{ Id: 5, Name: 'Rota' }],
     Parts: [
-      { Kind: MarketingPartKind.App, Id: 101, Name: 'Pusula', Url: null, Registry: null, ProjectId: null },
-      { Kind: MarketingPartKind.App, Id: 103, Name: 'Mola', Url: null, Registry: null, ProjectId: null },
-      { Kind: MarketingPartKind.Site, Id: 12, Name: 'Studio blog', Url: 'https://blog.example', Registry: null, ProjectId: null },
-      { Kind: MarketingPartKind.Site, Id: 14, Name: 'Rota web', Url: 'https://rota.example', Registry: null, ProjectId: 5 },
-      { Kind: MarketingPartKind.Package, Id: 31, Name: 'rota-cli', Url: null, Registry: 1, ProjectId: 5 },
+      { Kind: MarketingPartKind.App, Id: 101, Name: 'Pusula', Url: null, ProjectId: null },
+      { Kind: MarketingPartKind.App, Id: 103, Name: 'Mola', Url: null, ProjectId: null },
+      { Kind: MarketingPartKind.Site, Id: 12, Name: 'Studio blog', Url: 'https://blog.example', ProjectId: null },
+      { Kind: MarketingPartKind.Site, Id: 14, Name: 'Rota web', Url: 'https://rota.example', ProjectId: 5 },
     ],
   }
 }

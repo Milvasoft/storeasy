@@ -125,9 +125,6 @@ public class MarketingFiguresDto
     /// <summary>Downloads of the apps: the stores and the organization's own store.</summary>
     public DashboardFigureDto Downloads { get; set; }
 
-    /// <summary>Downloads of the packages as their registries count them, automated ones included; kept apart from the apps.</summary>
-    public DashboardFigureDto PackageDownloads { get; set; }
-
     /// <summary>Proceeds from the store sales reports, in the reporting currency.</summary>
     public DashboardFigureDto Revenue { get; set; }
 }
@@ -149,9 +146,6 @@ public class MarketingDayDto
     /// <summary>Downloads of the apps.</summary>
     public long? Downloads { get; set; }
 
-    /// <summary>Downloads of the packages.</summary>
-    public long? PackageDownloads { get; set; }
-
     /// <summary>Proceeds.</summary>
     public decimal? Revenue { get; set; }
 }
@@ -165,33 +159,19 @@ public class MarketingDayDto
 public sealed record MarketingAppDto(int Id, string Name, string IconUrl);
 
 /// <summary>
-/// A package of a marketing project.
-/// </summary>
-/// <param name="Id">Tracked package id.</param>
-/// <param name="Name">Name on its registry.</param>
-/// <param name="Registry">Registry.</param>
-public sealed record MarketingPackageDto(int Id, string Name, PackageRegistry Registry);
-
-/// <summary>
-/// One row of the marketing screen. Exactly one of the ids is set: a project the organization put together, or an app, a
-/// site, a package group or a package that belongs to none.
+/// One row of the marketing screen. Exactly one of the ids is set: a project the organization put together, or an app or
+/// a site that belongs to none.
 /// </summary>
 public class MarketingProjectDto
 {
     /// <summary>Marketing project.</summary>
     public int? ProjectId { get; set; }
 
-    /// <summary>App, with its sites and packages.</summary>
+    /// <summary>App, with its sites.</summary>
     public int? AppId { get; set; }
 
     /// <summary>Site without an app.</summary>
     public int? SiteId { get; set; }
-
-    /// <summary>Package group.</summary>
-    public int? PackageGroupId { get; set; }
-
-    /// <summary>Package without an app and a group.</summary>
-    public int? PackageId { get; set; }
 
     /// <summary>Name.</summary>
     public string Name { get; set; }
@@ -201,9 +181,6 @@ public class MarketingProjectDto
 
     /// <summary>Its apps.</summary>
     public List<MarketingAppDto> Apps { get; set; } = [];
-
-    /// <summary>Its packages.</summary>
-    public List<MarketingPackageDto> Packages { get; set; } = [];
 
     /// <summary>Its sites.</summary>
     public List<MarketingSiteDto> Sites { get; set; } = [];
@@ -247,7 +224,7 @@ public class MarketingOverviewDto
     /// <summary>Totals by day.</summary>
     public List<MarketingDayDto> Daily { get; set; } = [];
 
-    /// <summary>Every project: the ones put together, then the apps in their order, the sites, the package groups and the packages that belong to none.</summary>
+    /// <summary>Every project: the ones put together, then the apps in their order and the sites that belong to none.</summary>
     public List<MarketingProjectDto> Projects { get; set; } = [];
 }
 
@@ -309,24 +286,6 @@ public class MarketingProjectDetailDto
 
     /// <summary>Its sites, each with its own figures.</summary>
     public List<MarketingSiteDetailDto> Sites { get; set; } = [];
-
-    /// <summary>Its packages, each with its own downloads.</summary>
-    public List<MarketingPackageDetailDto> Packages { get; set; } = [];
-}
-
-/// <summary>
-/// A package of a project with its own downloads.
-/// </summary>
-public class MarketingPackageDetailDto
-{
-    /// <summary>The package.</summary>
-    public MarketingPackageDto Package { get; set; }
-
-    /// <summary>Its downloads in the period; without a value the registry gives no daily count yet.</summary>
-    public DashboardFigureDto Downloads { get; set; }
-
-    /// <summary>All time downloads; null where the registry gives none.</summary>
-    public long? TotalDownloads { get; set; }
 }
 
 /// <summary>
@@ -337,14 +296,14 @@ public class MarketingPackageDetailDto
 public sealed record MarketingProjectNameDto(int Id, string Name);
 
 /// <summary>
-/// Something a project can be made of: an app, a site without an app, a package group, or a package without either.
+/// Something a project can be made of: an app, or a site without an app.
 /// </summary>
 public class MarketingPartDto
 {
     /// <summary>What it is.</summary>
     public MarketingPartKind Kind { get; set; }
 
-    /// <summary>Id of the app, site, package group or package.</summary>
+    /// <summary>Id of the app or site.</summary>
     public int Id { get; set; }
 
     /// <summary>Name.</summary>
@@ -352,9 +311,6 @@ public class MarketingPartDto
 
     /// <summary>Address of a site.</summary>
     public string Url { get; set; }
-
-    /// <summary>Registry of a package.</summary>
-    public PackageRegistry? Registry { get; set; }
 
     /// <summary>Project it belongs to; null for one with a row of its own.</summary>
     public int? ProjectId { get; set; }
@@ -368,6 +324,6 @@ public class MarketingProjectsDto
     /// <summary>Projects by name.</summary>
     public List<MarketingProjectNameDto> Projects { get; set; } = [];
 
-    /// <summary>Parts: apps, sites, package groups, packages.</summary>
+    /// <summary>Parts: apps, sites.</summary>
     public List<MarketingPartDto> Parts { get; set; } = [];
 }

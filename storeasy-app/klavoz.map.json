@@ -34,7 +34,7 @@
       "label": "Birleştir",
       "route": "/marketing",
       "open": ["nav-marketing"],
-      "does": "Birkaç site, uygulama veya paketi tek pazarlama projesi olarak tek satırda toplar; proje oluştur, grupla, web projesi ekle",
+      "does": "Birkaç site veya uygulamayı tek pazarlama projesi olarak tek satırda toplar; proje oluştur, grupla, web projesi ekle",
       "needs": "Editör veya üstü rol; en az iki proje olmalı"
     },
     {

@@ -194,16 +194,16 @@ describe('MarketingPage', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Studio blog sitesini kaldır' })).not.toBeInTheDocument())
   })
 
-  it('shows websites and packages next to the apps, and only the picked kind', async () => {
+  it('shows websites next to the apps, and only the picked kind', async () => {
     marketingState.overview.Projects = [rota(), ...marketingState.overview.Projects]
     const { user } = render()
 
     await screen.findByRole('link', { name: 'Rota ayrıntılarını aç' })
-    expect(within(row('Rota')).getByText('rota.example, 2 paket (npm, NuGet)')).toBeInTheDocument()
-    expect(within(row('Rota')).getByText('2.600')).toBeInTheDocument()
-    expect(screen.getByRole('columnheader', { name: 'Paket indirmesi' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Paketler 1' }))
-    expect(screen.getAllByRole('link', { name: /ayrıntılarını aç/ })).toHaveLength(1)
+    expect(within(row('Rota')).getByText('rota.example')).toBeInTheDocument()
+    expect(within(row('Rota')).getByText('700')).toBeInTheDocument()
+    expect(screen.queryByText(/paket/i)).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Uygulamalar 2' }))
+    expect(screen.getAllByRole('link', { name: /ayrıntılarını aç/ })).toHaveLength(2)
     await user.click(screen.getByRole('button', { name: 'Tümü 4' }))
     expect(screen.getAllByRole('link', { name: /ayrıntılarını aç/ })).toHaveLength(4)
   })
@@ -212,20 +212,12 @@ describe('MarketingPage', () => {
     marketingState.detail = marketingDetail({
       Project: rota(),
       Sites: [],
-      Packages: [
-        {
-          Package: { Id: 31, Name: 'rota-cli', Registry: 1 },
-          Downloads: { Value: 2600, Previous: 2000, Change: 0.3 },
-          TotalDownloads: 20480,
-        },
-      ],
     })
     render('/marketing?project=project-5')
 
     const drawer = await screen.findByRole('dialog', { name: 'Rota' })
-    expect(await within(drawer).findByRole('button', { name: 'Paket indirmesi: 2.600' })).toBeInTheDocument()
+    expect(await within(drawer).findByRole('button', { name: 'Site ziyareti: 700' })).toBeInTheDocument()
     expect(within(drawer).queryByRole('button', { name: /^Gelir/ })).not.toBeInTheDocument()
-    expect(within(within(drawer).getByRole('table', { name: 'Paketler' })).getByText('20.480')).toBeInTheDocument()
     expect(lastRequestTo('/marketing/project')?.query).toMatchObject({ ProjectId: '5' })
   })
 
@@ -236,7 +228,7 @@ describe('MarketingPage', () => {
     const form = screen.getByRole('dialog', { name: 'Tek projede birleştir' })
     expect(await within(form).findByText('rota.example · şu an Rota içinde')).toBeInTheDocument()
     await user.click(within(form).getByRole('button', { name: 'Projeyi kaydet' }))
-    expect(within(form).getByRole('alert')).toHaveTextContent('En az bir uygulama, site veya paket seç.')
+    expect(within(form).getByRole('alert')).toHaveTextContent('En az bir uygulama veya site seç.')
     expect(requestsTo('/marketing/project')).toHaveLength(0)
 
     await user.click(within(form).getByRole('checkbox', { name: /^Mola/ }))
@@ -270,13 +262,14 @@ describe('MarketingPage', () => {
     expect(await within(form).findByRole('checkbox', { name: /^Rota web/ })).toBeChecked()
     expect(within(form).getByRole('checkbox', { name: /^Mola/ })).not.toBeChecked()
     await user.click(within(form).getByRole('checkbox', { name: /^Rota web/ }))
+    await user.click(within(form).getByRole('checkbox', { name: /^Mola/ }))
     await user.click(within(form).getByRole('button', { name: 'Projeyi kaydet' }))
     await waitFor(() =>
       expect(lastRequestTo('/marketing/project')?.body).toEqual({
         OrganizationId: 7,
         ProjectId: 5,
         Name: 'Rota',
-        Parts: [{ Kind: 4, Id: 31 }],
+        Parts: [{ Kind: 1, Id: 103 }],
       }),
     )
   })
@@ -324,16 +317,17 @@ describe('MarketingPage', () => {
 
 describe('marketing labels', () => {
   it('writes a project into the address and reads it back', () => {
-    for (const kind of ['project', 'app', 'site', 'group', 'package'] as const) {
+    for (const kind of ['project', 'app', 'site'] as const) {
       expect(parseProjectParam(projectParam({ Kind: kind, Id: 12 }))).toEqual({ Kind: kind, Id: 12 })
     }
     expect(parseProjectParam('app-')).toBeNull()
+    expect(parseProjectParam('package-12')).toBeNull()
     expect(parseProjectParam(null)).toBeNull()
   })
 
-  it('asks a website for no store figure and a package for no visits', () => {
-    expect(metricsOf(rota())).toEqual(['Visits', 'SearchClicks', 'PackageDownloads'])
-    expect(metricsOf({ Apps: [], Sites: [], Packages: rota().Packages })).toEqual(['PackageDownloads'])
+  it('asks a website for no store figure and an app without a site for no visits', () => {
+    expect(metricsOf(rota())).toEqual(['Visits', 'SearchClicks'])
+    expect(metricsOf({ Apps: [{ Id: 1, Name: 'Mola', IconUrl: null }], Sites: [] })).toEqual(['Downloads', 'Revenue'])
   })
 
   it('writes a visit length and an address as people read them', () => {

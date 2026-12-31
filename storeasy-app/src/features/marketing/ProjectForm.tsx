@@ -9,19 +9,16 @@ import { apiErrorMessage } from '@/lib/api/http'
 import { useI18n } from '@/lib/i18n/I18nContext'
 import { interpolate } from '@/lib/i18n/interpolate'
 import { showToast } from '@/lib/toast/toast'
-import { registryLabel } from '@/features/registries/rules'
 import { marketingApi, marketingKeys, useMarketingParts } from './api'
 import { useMarketingText } from './i18n'
 import { siteHost } from './labels'
 import { MarketingPartKind, type MarketingPart, type MarketingPartDto } from './types'
 
-// Puts apps, sites and packages together as one project, in a drawer.
+// Puts apps and sites together as one project, in a drawer.
 
 const GROUPS = [
   ['Apps', MarketingPartKind.App],
   ['Sites', MarketingPartKind.Site],
-  ['PackageGroups', MarketingPartKind.PackageGroup],
-  ['Packages', MarketingPartKind.Package],
 ] as const
 
 const SEARCH_FROM = 9
@@ -54,7 +51,7 @@ export function ProjectForm({
   const selected = picked ?? new Set(project ? all.filter((part) => part.ProjectId === project.id).map(idOf) : [])
   const chosen = all.filter((part) => selected.has(idOf(part)))
   const query = search.trim().toLocaleLowerCase(lang)
-  const describe = (part: MarketingPartDto) => (part.Url ? siteHost(part.Url) : part.Registry != null ? registryLabel(part.Registry) : '')
+  const describe = (part: MarketingPartDto) => (part.Url ? siteHost(part.Url) : '')
   const matches = (part: MarketingPartDto) => `${part.Name} ${describe(part)}`.toLocaleLowerCase(lang).includes(query)
   const otherProject = (part: MarketingPartDto) =>
     part.ProjectId != null && part.ProjectId !== project?.id

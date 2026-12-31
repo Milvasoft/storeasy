@@ -3,7 +3,7 @@
 namespace Storeasy.Application.Features.Marketing.RemoveMarketingProject;
 
 /// <summary>
-/// Takes a marketing project apart. Its apps, sites and packages stay, each with a row of its own again.
+/// Takes a marketing project apart. Its apps and sites stay, each with a row of its own again.
 /// </summary>
 [OrgAuth(OrgPermission.EditContent)]
 public record RemoveMarketingProjectCommand : ICommand<int>, IOrganizationRequest

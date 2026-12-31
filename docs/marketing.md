@@ -1,7 +1,7 @@
 # Marketing
 
 The **Marketing** screen shows how people find every project, side by side over one period: site visits, Google
-searches, app downloads, package downloads and revenue. Everything on it is read from storeasy's own daily rows; opening
+searches, app downloads and revenue. Everything on it is read from storeasy's own daily rows; opening
 it asks neither OpenPanel nor a store.
 
 ## Projects
@@ -9,15 +9,17 @@ it asks neither OpenPanel nor a store.
 It is not only for mobile apps. Everything the organization has gets a row by itself:
 
 - a site read from OpenPanel (a web product, a landing page, a blog, documentation),
-- an app with its sites,
-- a [package group](package-registries.md), or a followed package that is in no group.
+- an app with its sites.
+
+Packages on npm, NuGet and the other registries are not part of marketing: their downloads, which also count build servers
+and mirrors, are on the [package registries](package-registries.md) screen.
 
 **Combine** (Edit content permission) puts what belongs together into one project with a name of its own, for example a
-web product with its documentation site and its command line package. The numbers are added up on the project's row and
-shown one by one in its details. Each app, site, group and package belongs to one project at most. Taking a project apart
+web product with its documentation site and its app. The numbers are added up on the project's row and
+shown one by one in its details. Each app and site belongs to one project at most. Taking a project apart
 deletes only the grouping: its parts get their own rows back.
 
-Hidden apps have no row, but the totals include them. The chips above the table show only sites, apps or packages.
+Hidden apps have no row, but the totals include them. The chips above the table show only sites or apps.
 
 ## Figures and their sources
 
@@ -26,12 +28,9 @@ Hidden apps have no row, but the totals include them. The chips above the table 
 | Site visits | Sessions counted by [OpenPanel](https://openpanel.dev) |
 | Google clicks, impressions, average position | Google Search Console, through the same OpenPanel project |
 | App downloads, store page views | [Store page performance](connecting-stores.md#store-page-performance), plus the downloads of your [own store](own-store.md) |
-| Package downloads | The public counters of the [package registries](package-registries.md) (npm, NuGet, PyPI...) |
 | Revenue (proceeds) | The [store sales reports](dashboard.md#figures-and-their-sources), in the reporting currency |
 
 - A dash means the figure has no source yet. It is never shown as zero.
-- Package downloads are never added to app downloads: registries also count build servers and mirrors. A package followed
-  for less than the previous period has no comparison.
 - A period (7, 30 or 90 days, or any up to 366 days) ends yesterday at the latest and is compared with the period of the
   same length right before it.
 - Google delivers search data two or three days late. The search figures end on the latest day Google has given and are

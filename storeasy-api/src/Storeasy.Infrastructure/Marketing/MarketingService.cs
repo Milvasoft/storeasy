@@ -7,13 +7,11 @@ using Storeasy.Application.Utils.Constants;
 using Storeasy.Application.Utils.Helpers;
 using Storeasy.Application.Utils.Marketing;
 using Storeasy.Application.Utils.Models;
-using Storeasy.Application.Utils.Registries;
 using Storeasy.Application.Utils.Revenue;
 using Storeasy.Domain.Analytics;
 using Storeasy.Domain.Apps;
 using Storeasy.Domain.Enums;
 using Storeasy.Domain.JsonModels;
-using Storeasy.Domain.Registries;
 using Storeasy.Domain.Storefronts;
 using System.Globalization;
 using System.Security.Cryptography;
@@ -25,16 +23,13 @@ namespace Storeasy.Infrastructure.Marketing;
 /// <see cref="IMarketingService"/> (docs/marketing.md). The visits and the Google Search results of every site are read from
 /// the organization's OpenPanel and kept as one row per site and day; the days of the last week are read again on every sync
 /// because the search data arrives late. Downloads and store page views come from the store page metrics
-/// the organization's own store and the package registries, revenue from the store sales reports.
+/// and the organization's own store, revenue from the store sales reports.
 /// </summary>
 /// <param name="connectionRepository"></param>
 /// <param name="siteRepository"></param>
 /// <param name="dayRepository"></param>
 /// <param name="projectRepository"></param>
 /// <param name="appRepository"></param>
-/// <param name="packageRepository"></param>
-/// <param name="groupRepository"></param>
-/// <param name="packageDayRepository"></param>
 /// <param name="metricRepository"></param>
 /// <param name="feedRepository"></param>
 /// <param name="storefrontDownloadRepository"></param>
@@ -51,9 +46,6 @@ public sealed class MarketingService(IStoreasyRepositoryBase<OpenPanelConnection
                                      IStoreasyRepositoryBase<SiteTrafficDay> dayRepository,
                                      IStoreasyRepositoryBase<MarketingProject> projectRepository,
                                      IStoreasyRepositoryBase<App> appRepository,
-                                     IStoreasyRepositoryBase<TrackedPackage> packageRepository,
-                                     IStoreasyRepositoryBase<PackageGroup> groupRepository,
-                                     IStoreasyRepositoryBase<PackageDownloadDay> packageDayRepository,
                                      IStoreasyRepositoryBase<StoreMetric> metricRepository,
                                      IStoreasyRepositoryBase<RevenueFeed> feedRepository,
                                      IStoreasyRepositoryBase<StorefrontDownloadDay> storefrontDownloadRepository,
@@ -71,9 +63,6 @@ public sealed class MarketingService(IStoreasyRepositoryBase<OpenPanelConnection
     private readonly IStoreasyRepositoryBase<SiteTrafficDay> _dayRepository = dayRepository;
     private readonly IStoreasyRepositoryBase<MarketingProject> _projectRepository = projectRepository;
     private readonly IStoreasyRepositoryBase<App> _appRepository = appRepository;
-    private readonly IStoreasyRepositoryBase<TrackedPackage> _packageRepository = packageRepository;
-    private readonly IStoreasyRepositoryBase<PackageGroup> _groupRepository = groupRepository;
-    private readonly IStoreasyRepositoryBase<PackageDownloadDay> _packageDayRepository = packageDayRepository;
     private readonly IStoreasyRepositoryBase<StoreMetric> _metricRepository = metricRepository;
     private readonly IStoreasyRepositoryBase<RevenueFeed> _feedRepository = feedRepository;
     private readonly IStoreasyRepositoryBase<StorefrontDownloadDay> _storefrontDownloadRepository = storefrontDownloadRepository;
@@ -608,8 +597,6 @@ public sealed class MarketingService(IStoreasyRepositoryBase<OpenPanelConnection
 
         var known = rows.Apps.Select(a => (MarketingPartKind.App, a.Id))
                              .Concat(rows.Sites.Select(s => (MarketingPartKind.Site, s.Id)))
-                             .Concat(rows.PackageGroups.Select(g => (MarketingPartKind.PackageGroup, g.Id)))
-                             .Concat(rows.Packages.Select(p => (MarketingPartKind.Package, p.Id)))
                              .ToHashSet();
         var wanted = parts.Select(p => (p.Kind, p.Id)).ToHashSet();
 
@@ -694,9 +681,7 @@ public sealed class MarketingService(IStoreasyRepositoryBase<OpenPanelConnection
             {
                 null => MessageKey.MarketingProjectNotFound,
                 MarketingPartKind.App => MessageKey.AppNotFound,
-                MarketingPartKind.Site => MessageKey.MarketingSiteNotFound,
-                MarketingPartKind.PackageGroup => MessageKey.PackageGroupNotFound,
-                _ => MessageKey.TrackedPackageNotFound,
+                _ => MessageKey.MarketingSiteNotFound,
             });
     }
 
@@ -709,18 +694,12 @@ public sealed class MarketingService(IStoreasyRepositoryBase<OpenPanelConnection
         var apps = await _appRepository.GetAllAsync(a => a.OrganizationId == organizationId,
                                                     projection: a => new App { Id = a.Id, Name = a.Name, IconUrl = a.IconUrl, DisplayOrder = a.DisplayOrder, HiddenDate = a.HiddenDate },
                                                     cancellationToken: cancellationToken);
-        var groups = await _groupRepository.GetAllAsync(g => g.OrganizationId == organizationId, projection: g => new PackageGroup { Id = g.Id, Name = g.Name }, cancellationToken: cancellationToken);
-        var packages = await _packageRepository.GetAllAsync(p => p.OrganizationId == organizationId,
-                                                            projection: p => new TrackedPackage { Id = p.Id, Name = p.Name, Registry = p.Registry, AppId = p.AppId, PackageGroupId = p.PackageGroupId, TotalDownloads = p.TotalDownloads },
-                                                            cancellationToken: cancellationToken);
 
         return new MarketingRows
         {
             Projects = [.. projects],
             Apps = [.. apps.OrderBy(a => a.DisplayOrder ?? int.MaxValue).ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase)],
             Sites = await SitesAsync(organizationId, cancellationToken),
-            PackageGroups = [.. groups],
-            Packages = [.. packages],
         };
     }
 
@@ -765,23 +744,7 @@ public sealed class MarketingService(IStoreasyRepositoryBase<OpenPanelConnection
             HasRevenueSource = hasSource,
             Traffic = [.. traffic],
             Metrics = [.. metrics, .. downloads],
-            PackageDays = await PackageDaysAsync(organizationId, previousStart, end, cancellationToken),
         };
-    }
-
-    /// <summary>
-    /// The daily downloads of the packages: the registry's count, or the growth of the all time total where it gives no other.
-    /// </summary>
-    private async Task<List<PackageDay>> PackageDaysAsync(int organizationId, DateOnly from, DateOnly to, CancellationToken cancellationToken)
-    {
-        // One day earlier, so the growth on the first day can be told.
-        var since = from.AddDays(-1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-        var until = to.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-        var days = await _packageDayRepository.GetAllAsync(d => d.OrganizationId == organizationId && d.Day >= since && d.Day <= until,
-                                                           projection: d => new PackageDownloadDay { TrackedPackageId = d.TrackedPackageId, Day = d.Day, Downloads = d.Downloads, TotalDownloads = d.TotalDownloads },
-                                                           cancellationToken: cancellationToken);
-
-        return [.. days.GroupBy(d => d.TrackedPackageId).SelectMany(g => RegistryDownloads.Series(g).Select(d => new PackageDay(g.Key, DateOnly.FromDateTime(d.Day), d.Downloads)))];
     }
 
     #endregion

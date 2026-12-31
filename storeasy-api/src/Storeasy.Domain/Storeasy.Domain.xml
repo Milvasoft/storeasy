@@ -111,8 +111,8 @@
         </member>
         <member name="T:Storeasy.Domain.Analytics.MarketingProject">
             <summary>
-            One product shown as one row on the marketing screen, put together from whatever it consists of: apps, sites, package
-            groups and packages. What belongs to no project has a row of its own, so a project is only needed to bring several
+            One product shown as one row on the marketing screen, put together from whatever it consists of: apps and
+            sites. What belongs to no project has a row of its own, so a project is only needed to bring several
             parts together or to give them another name.
             </summary>
         </member>
@@ -138,7 +138,7 @@
         </member>
         <member name="P:Storeasy.Domain.Analytics.MarketingProject.Parts">
             <summary>
-            Its parts. One that was deleted since is ignored; a part belongs to one project.
+            Its parts. One that was deleted since, or is of a kind no longer known, is ignored; a part belongs to one project.
             </summary>
         </member>
         <member name="T:Storeasy.Domain.Analytics.MarketingPart">
@@ -153,7 +153,7 @@
         </member>
         <member name="P:Storeasy.Domain.Analytics.MarketingPart.Id">
             <summary>
-            Id of the app, site, package group or package.
+            Id of the app or site.
             </summary>
         </member>
         <member name="T:Storeasy.Domain.Analytics.MarketingSite">
@@ -5654,20 +5654,15 @@
         </member>
         <member name="T:Storeasy.Domain.Enums.MarketingPartKind">
             <summary>
-            What a marketing project is made of.
+            What a marketing project is made of. 3 and 4 were package groups and packages: projects saved back then may still hold
+            them, they are ignored, and the numbers must not be used again.
             </summary>
         </member>
         <member name="F:Storeasy.Domain.Enums.MarketingPartKind.App">
-            <summary>An app of the organization, with its sites and packages.</summary>
+            <summary>An app of the organization, with its sites.</summary>
         </member>
         <member name="F:Storeasy.Domain.Enums.MarketingPartKind.Site">
             <summary>A website followed through OpenPanel.</summary>
-        </member>
-        <member name="F:Storeasy.Domain.Enums.MarketingPartKind.PackageGroup">
-            <summary>A group of packages released together.</summary>
-        </member>
-        <member name="F:Storeasy.Domain.Enums.MarketingPartKind.Package">
-            <summary>A package on a registry.</summary>
         </member>
         <member name="T:Storeasy.Domain.Enums.MediaKind">
             <summary>

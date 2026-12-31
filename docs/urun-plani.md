@@ -343,10 +343,10 @@ Kararlar (31 Aralık 2026):
 
 - **Ölçümü OpenPanel yapar.** Hem ziyaret hem Google araması (Search Console) OpenPanel'den gelir; storeasy yalnız onun
   API'sini okur, kendi izleme kodunu ve Google bağlantısını yazmaz.
-- Menüde ayrı "Pazarlama" bölümü. Yalnız mobil uygulamalar için değildir: site, uygulama, paket grubu ve paket kendi başına
+- Menüde ayrı "Pazarlama" bölümü. Yalnız mobil uygulamalar için değildir: site ve uygulama kendi başına
   birer projedir. Birbirine ait olanlar tek projede birleştirilir; sayıları toplanır, ayrıntıda ayrı ayrı görünür.
 - OpenPanel'deki bütün projeler kendiliğinden eklenir; elle kaldırılan bir daha eklenmez.
-- Paket indirmesi (npm, NuGet, PyPI...) uygulama indirmesinden ayrı bir sayıdır, toplanmaz.
+- Paketler (npm, NuGet, PyPI...) kapsam dışıdır: pazarlamayla ilgileri yok, indirmeleri Paket depoları ekranındadır.
 - Günde bir kez okunur ve storeasy'nin kendi günlük satırlarına yazılır; sayfa açılınca OpenPanel'e gidilmez.
 - Aynı veri MCP'den de okunur.
 - İlk sürümde yok: sosyal medya, reklam harcaması, kampanyalar, haftalık özet ve düşüş uyarısı.
