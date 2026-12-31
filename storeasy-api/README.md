@@ -374,7 +374,6 @@ src
  |
  ├── Storeasy.Infrastructure
  |    ├── Jobs
- |    ├── LazyImpl
  |    ├── Logging
  |    ├── Persistence
  |    ├── Services

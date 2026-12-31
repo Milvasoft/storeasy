@@ -55002,26 +55002,6 @@
         <member name="M:Storeasy.Application.Utils.LinkedWithFormatters.ByteArrayToBase64Formatter.Format(System.Object)">
             <inheritdoc/>
         </member>
-        <member name="T:Storeasy.Application.Utils.LinkedWithFormatters.EnumFormatter`1">
-            <summary>
-            Converts enum value to its localized display name.
-            </summary>
-            <typeparam name="TEnum"></typeparam>
-            <param name="milvaLocalizer"></param>
-        </member>
-        <member name="M:Storeasy.Application.Utils.LinkedWithFormatters.EnumFormatter`1.#ctor(Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer)">
-            <summary>
-            Converts enum value to its localized display name.
-            </summary>
-            <typeparam name="TEnum"></typeparam>
-            <param name="milvaLocalizer"></param>
-        </member>
-        <member name="F:Storeasy.Application.Utils.LinkedWithFormatters.EnumFormatter`1.FormatterName">
-            <inheritdoc/>
-        </member>
-        <member name="M:Storeasy.Application.Utils.LinkedWithFormatters.EnumFormatter`1.Format(System.Object)">
-            <inheritdoc/>
-        </member>
         <member name="T:Storeasy.Application.Utils.LinkedWithFormatters.ExistsNotFormatter">
             <summary>
             Converts boolean value to Exists or NotExists.
@@ -55060,14 +55040,6 @@
             <param name="services"></param>
             <returns></returns>
         </member>
-        <member name="M:Storeasy.Application.Utils.LinkedWithFormatters.FormatterServiceCollectionExtensions.AddEnumFormatters(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Reflection.Assembly[])">
-            <summary>
-            Finds enums in assemblies and adds their enum formatters to the service collection.
-            </summary>
-            <param name="services"></param>
-            <param name="assemblies"></param>
-            <returns></returns>
-        </member>
         <member name="T:Storeasy.Application.Utils.LinkedWithFormatters.LanguageIdNameFormatter">
             <summary>
             Gets language name by language id from static language list via multi language manager.
@@ -55077,24 +55049,6 @@
             <inheritdoc/>
         </member>
         <member name="M:Storeasy.Application.Utils.LinkedWithFormatters.LanguageIdNameFormatter.Format(System.Object)">
-            <inheritdoc/>
-        </member>
-        <member name="T:Storeasy.Application.Utils.LinkedWithFormatters.YesNoFormatter">
-            <summary>
-            Converts boolean value to Yes or No.
-            </summary>
-            <param name="milvaLocalizer"></param>
-        </member>
-        <member name="M:Storeasy.Application.Utils.LinkedWithFormatters.YesNoFormatter.#ctor(Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer)">
-            <summary>
-            Converts boolean value to Yes or No.
-            </summary>
-            <param name="milvaLocalizer"></param>
-        </member>
-        <member name="F:Storeasy.Application.Utils.LinkedWithFormatters.YesNoFormatter.FormatterName">
-            <inheritdoc/>
-        </member>
-        <member name="M:Storeasy.Application.Utils.LinkedWithFormatters.YesNoFormatter.Format(System.Object)">
             <inheritdoc/>
         </member>
         <member name="T:Storeasy.Application.Utils.Marketing.MarketingKey">

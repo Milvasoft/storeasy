@@ -1,10 +1,14 @@
 ﻿using FluentAssertions;
+using Microsoft.Extensions.DependencyInjection;
+using Milvasoft.Attributes.Annotations;
+using Milvasoft.Components.Rest.LinkedWithFormatters;
 using Milvasoft.Core.Abstractions.Localization;
 using Milvasoft.Core.MultiLanguage.Manager;
 using Milvasoft.Types.Classes;
 using Storeasy.Application.Utils.Constants;
 using Storeasy.Application.Utils.LinkedWithFormatters;
 using Storeasy.Domain;
+using Storeasy.Domain.Enums;
 using Moq;
 
 namespace Storeasy.UnitTests.UtilsTests;
@@ -18,6 +22,32 @@ public enum TestEnumFixture
 [Trait("Utils Unit Tests", "LinkedWithFormatter unit tests.")]
 public class LinkedWithFormatterTests
 {
+    [Theory]
+    [InlineData("Enum.UserType", UserType.Manager, "Manager name")]
+    [InlineData("YesNo", true, "Yes text")]
+    [InlineData("YesNo", false, "No text")]
+    [InlineData("ExistsNot", true, "Exists text")]
+    public void AddLinkedWithFormatters_ShouldRegisterTheFormattersWithTheKeysOfTheDtos(string formatterKey, object value, string expected)
+    {
+        // Arrange
+        var mockLocalizer = new Mock<IMilvaLocalizer>();
+        mockLocalizer.Setup(l => l["UserType.Manager"]).Returns(new LocalizedValue("UserType.Manager", "Manager name"));
+        mockLocalizer.Setup(l => l["Yes"]).Returns(new LocalizedValue("Yes", "Yes text"));
+        mockLocalizer.Setup(l => l["No"]).Returns(new LocalizedValue("No", "No text"));
+        mockLocalizer.Setup(l => l["Exists"]).Returns(new LocalizedValue("Exists", "Exists text"));
+
+        using var serviceProvider = new ServiceCollection().AddSingleton(mockLocalizer.Object)
+                                                           .AddLinkedWithFormatters(DomainAssembly.Assembly)
+                                                           .BuildServiceProvider();
+        using var scope = serviceProvider.CreateScope();
+
+        // Act
+        var result = scope.ServiceProvider.GetRequiredKeyedService<ILinkedWithFormatter>(formatterKey).Format(value);
+
+        // Assert
+        result.Should().Be(expected);
+    }
+
     [Fact]
     public void Format_ByteArrayIsProvided_ShouldReturnBase64String()
     {

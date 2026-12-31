@@ -3560,26 +3560,6 @@
         <member name="M:Storeasy.Infrastructure.Jobs.WingetSyncJob.RunAsync(System.IServiceProvider,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
-        <member name="T:Storeasy.Infrastructure.LazyImpl.StoreasyLazy`1">
-            <summary>
-            Custom <see cref="T:System.Lazy`1"/> class.
-            </summary>
-            <typeparam name="T"></typeparam>
-            <remarks>
-            Constructor of <see cref="T:Storeasy.Infrastructure.LazyImpl.StoreasyLazy`1"/>.
-            </remarks>
-            <param name="serviceProvider"></param>
-        </member>
-        <member name="M:Storeasy.Infrastructure.LazyImpl.StoreasyLazy`1.#ctor(System.IServiceProvider)">
-            <summary>
-            Custom <see cref="T:System.Lazy`1"/> class.
-            </summary>
-            <typeparam name="T"></typeparam>
-            <remarks>
-            Constructor of <see cref="T:Storeasy.Infrastructure.LazyImpl.StoreasyLazy`1"/>.
-            </remarks>
-            <param name="serviceProvider"></param>
-        </member>
         <member name="T:Storeasy.Infrastructure.Logging.RemoveTypeTagEnricher">
             <summary>
             Removes _typeTag from Serilog's output.

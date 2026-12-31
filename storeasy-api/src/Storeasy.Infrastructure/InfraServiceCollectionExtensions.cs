@@ -9,6 +9,7 @@ using Milvasoft.Caching.Builder;
 using Milvasoft.Caching.Redis;
 using Milvasoft.Caching.Redis.Accessor;
 using Milvasoft.Components.Excel;
+using Milvasoft.Core;
 using Milvasoft.Core.Abstractions;
 using Milvasoft.DataAccess.EfCore;
 using Milvasoft.Identity.Builder;
@@ -32,7 +33,6 @@ using Storeasy.Infrastructure.Email;
 using Storeasy.Infrastructure.Events;
 using Storeasy.Infrastructure.Stores.Experiments;
 using Storeasy.Infrastructure.Jobs;
-using Storeasy.Infrastructure.LazyImpl;
 using Storeasy.Infrastructure.Logging;
 using Storeasy.Infrastructure.Marketing;
 using Storeasy.Infrastructure.Storefronts;
@@ -192,7 +192,7 @@ public static class InfraServiceCollectionExtensions
         // implementations registered up to that call, and the transaction comes from that decoration.
         services.AddScoped<ITransactionRunner, TransactionRunner>();
 
-        services.AddTransient(typeof(Lazy<>), typeof(StoreasyLazy<>));
+        services.AddMilvaLazy();
 
         services.AddInternalJobs();
 
