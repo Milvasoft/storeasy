@@ -390,7 +390,7 @@ public class MarketingTests(StoreasyApiFactory factory) : IntakeTestBase(factory
         apart.Projects.Single(p => p.Name == "Web").Figures.Visits.Value.Should().Be(98);
         renamedHttp.StatusCode.Should().Be(HttpStatusCode.OK, renamed.MessagesToString());
         removeHttp.StatusCode.Should().Be(HttpStatusCode.OK);
-        last.Projects.Should().HaveCount(4);
+        last.Projects.Select(p => p.Name).Should().BeEquivalentTo("Webs", "Pusula", "Mola site");
         last.Totals.Should().BeEquivalentTo(before.Totals);
 
         static Task<(HttpResponseMessage Http, Response<MarketingProjectNameDto> Body)> SaveAsync(TestUser user, Org org, string name, (MarketingPartKind Kind, int Id)[] parts, int? projectId = null)
