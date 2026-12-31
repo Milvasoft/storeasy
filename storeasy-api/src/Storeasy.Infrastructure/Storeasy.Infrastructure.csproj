@@ -26,9 +26,9 @@
 		<PackageReference Include="Anthropic" Version="13.24.0" />
 		<PackageReference Include="AWSSDK.S3" Version="4.1.100.2" />
 		<PackageReference Include="Bogus" Version="35.6.5" />
-		<PackageReference Include="ClosedXML" Version="0.105.1" />
 		<PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="14.4.0.202" />
 		<PackageReference Include="Milvasoft.Caching.Redis" Version="12.2.0" />
+		<PackageReference Include="Milvasoft.Components.Excel" Version="12.2.0" />
 		<PackageReference Include="Milvasoft.JobScheduling" Version="12.2.0" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.1" />

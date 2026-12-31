@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Milvasoft.Caching.Builder;
 using Milvasoft.Caching.Redis;
 using Milvasoft.Caching.Redis.Accessor;
+using Milvasoft.Components.Excel;
 using Milvasoft.Core.Abstractions;
 using Milvasoft.DataAccess.EfCore;
 using Milvasoft.Identity.Builder;
@@ -92,6 +93,7 @@ public static class InfraServiceCollectionExtensions
         services.AddScoped<IPermissionManager, PermissionManager>();
         services.AddScoped<IAccountManager, AccountManager>();
         services.AddScoped<IDeveloperService, DeveloperService>();
+        services.AddMilvaExcelExporter();
         services.AddScoped<IExportService, ExportService>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IFeatureFlagService, FeatureFlagService>();
