@@ -2,7 +2,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Milvasoft.Components.Rest.MilvaResponse;
-using Storeasy.Api.Utils;
+using Milvasoft.Middlewares.Idempotency;
 using Storeasy.Application.Dtos.ContentDtos;
 using Storeasy.Application.Features.ChangePlans.ApplyChangePlan;
 using Storeasy.Application.Features.ChangePlans.DiscardChangePlan;
@@ -49,7 +49,7 @@ public class ChangePlansController(IMediator mediator) : ControllerBase
     /// <param name="cancellation"></param>
     /// <returns></returns>
     [HttpPost("approve")]
-    [Idempotent]
+    [MilvaIdempotent]
     public Task<Response<ChangePlanDto>> ApprovePlanAsync(ApplyChangePlanCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>

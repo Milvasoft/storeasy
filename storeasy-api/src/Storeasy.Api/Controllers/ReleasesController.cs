@@ -2,6 +2,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Milvasoft.Components.Rest.MilvaResponse;
+using Milvasoft.Middlewares.Idempotency;
 using Storeasy.Api.Utils;
 using Storeasy.Application.Dtos.ContentDtos;
 using Storeasy.Application.Features.ChangePlans.ApplyChangePlan;
@@ -53,7 +54,7 @@ public class ReleasesController(IMediator mediator) : ControllerBase
     /// <param name="cancellation"></param>
     /// <returns></returns>
     [HttpPost("apply")]
-    [Idempotent]
+    [MilvaIdempotent]
     public Task<Response<ChangePlanDto>> ApplyReleaseAsync(ApplyChangePlanCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>
@@ -73,7 +74,7 @@ public class ReleasesController(IMediator mediator) : ControllerBase
     /// <param name="cancellation"></param>
     /// <returns></returns>
     [HttpPost("versions")]
-    [Idempotent]
+    [MilvaIdempotent]
     [RateLimit(240, 3600, "content-plan")]
     public Task<Response<ChangePlanDto>> PlanVersionCreateAsync(PlanVersionCreateCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
@@ -84,7 +85,7 @@ public class ReleasesController(IMediator mediator) : ControllerBase
     /// <param name="cancellation"></param>
     /// <returns></returns>
     [HttpPost("submit-for-review")]
-    [Idempotent]
+    [MilvaIdempotent]
     [RateLimit(30, 3600, "submit-for-review")]
     public Task<Response<ChangePlanDto>> SubmitForReviewAsync(SubmitForReviewCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 

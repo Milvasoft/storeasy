@@ -2,6 +2,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Milvasoft.Components.Rest.MilvaResponse;
+using Milvasoft.Middlewares.Idempotency;
 using Storeasy.Api.Utils;
 using Storeasy.Application.Dtos.TokenDtos;
 using Storeasy.Application.Features.Tokens.CreatePersonalAccessToken;
@@ -40,7 +41,7 @@ public class TokensController(IMediator mediator) : ControllerBase
     /// <param name="cancellation"></param>
     /// <returns></returns>
     [HttpPost("token")]
-    [Idempotent]
+    [MilvaIdempotent]
     [WebSessionOnly]
     [RateLimit(30, 3600, "token-create")]
     public Task<Response<PersonalAccessTokenCreatedDto>> CreateTokenAsync(CreatePersonalAccessTokenCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);

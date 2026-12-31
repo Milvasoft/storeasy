@@ -2,6 +2,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Milvasoft.Components.Rest.MilvaResponse;
+using Milvasoft.Middlewares.Idempotency;
 using Storeasy.Api.Utils;
 using Storeasy.Application.Dtos.IntakeDtos;
 using Storeasy.Application.Features.Artifacts.CompleteArtifactSession;
@@ -161,7 +162,7 @@ public class ArtifactsController(IMediator mediator) : ControllerBase
     /// <param name="cancellation"></param>
     /// <returns></returns>
     [HttpPost("ci-token")]
-    [Idempotent]
+    [MilvaIdempotent]
     [WebSessionOnly]
     public Task<Response<CiTokenCreatedDto>> CreateCiTokenAsync(CreateCiTokenCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
@@ -199,7 +200,7 @@ public class ArtifactsController(IMediator mediator) : ControllerBase
     /// <param name="cancellation"></param>
     /// <returns></returns>
     [HttpPost("trusted-publisher")]
-    [Idempotent]
+    [MilvaIdempotent]
     public Task<Response<int>> CreateTrustedPublisherAsync(CreateTrustedPublisherCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>

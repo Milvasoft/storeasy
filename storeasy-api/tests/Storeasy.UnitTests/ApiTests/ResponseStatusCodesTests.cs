@@ -45,6 +45,7 @@ public class ResponseStatusCodesTests
     [InlineData(MessageKey.DefaultValueCannotModify, 409)]
     [InlineData(MessageKey.IdempotencyKeyReused, 409)]
     [InlineData(MessageKey.RequestInProgress, 409)]
+    [InlineData(MessageKey.IdempotencyStoreUnavailable, 503)]
     [InlineData(MessageKey.TooManyRequests, 429)]
     [InlineData(MessageKey.UnhandledException, 500)]
     [InlineData(MessageKey.PostgreBasedException, 500)]

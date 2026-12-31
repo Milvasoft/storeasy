@@ -139,6 +139,7 @@ public static partial class StartupExtensions
         {
             options.ContextExceptionResolver = ExceptionHandlingRules.Resolve;
             options.LogWriter = ExceptionHandlingRules.WriteLog;
+            options.ResponseWriter = ExceptionHandlingRules.WriteResponseAsync;
 
             options.UnhandledExceptionFallbackMessage = options.UnhandledExceptionMessageKey;
             options.ResponseCacheControl = null;

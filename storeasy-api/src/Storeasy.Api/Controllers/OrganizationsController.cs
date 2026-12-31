@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Milvasoft.Components.Rest.MilvaResponse;
+using Milvasoft.Middlewares.Idempotency;
 using Storeasy.Api.Utils;
 using Storeasy.Application.Dtos.AssetDtos;
 using Storeasy.Application.Dtos.OrganizationDtos;
@@ -62,7 +63,7 @@ public class OrganizationsController(IMediator mediator) : ControllerBase
     /// <param name="cancellation"></param>
     /// <returns></returns>
     [HttpPost("organization")]
-    [Idempotent]
+    [MilvaIdempotent]
     public Task<Response<int>> CreateOrganizationAsync(CreateOrganizationCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>
@@ -120,7 +121,7 @@ public class OrganizationsController(IMediator mediator) : ControllerBase
     /// <param name="cancellation"></param>
     /// <returns></returns>
     [HttpPost("invitation")]
-    [Idempotent]
+    [MilvaIdempotent]
     [RateLimit(30, 3600, "org-invite")]
     public Task<Response<InvitationCreatedDto>> InviteMemberAsync(InviteMemberCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 

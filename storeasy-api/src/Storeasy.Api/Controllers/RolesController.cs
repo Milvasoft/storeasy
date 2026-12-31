@@ -2,6 +2,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Milvasoft.Components.Rest.MilvaResponse;
+using Milvasoft.Middlewares.Idempotency;
 using Storeasy.Api.Utils;
 using Storeasy.Application.Dtos.RoleDtos;
 using Storeasy.Application.Features.Roles.CreateRole;
@@ -57,7 +58,7 @@ public class RolesController(IMediator mediator) : ControllerBase
     /// <returns></returns>
     [Auth(PermissionCatalog.RoleManagement.Create)]
     [HttpPost("role")]
-    [Idempotent]
+    [MilvaIdempotent]
     public Task<Response<int>> AddRoleAsync(CreateRoleCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>

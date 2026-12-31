@@ -1,5 +1,4 @@
-﻿using Storeasy.Application.Interfaces;
-using Storeasy.Application.Utils.Models;
+﻿using Milvasoft.Middlewares.Idempotency;
 
 namespace Storeasy.IntegrationTests.TestBase.Fakes;
 
@@ -39,17 +38,17 @@ public sealed class GatedIdempotencyStore(IIdempotencyStore inner, GatedIdempote
     }
 
     /// <inheritdoc/>
-    public Task<IdempotencyClaim> ClaimAsync(int userId, string key, string endpoint, byte[] requestHash, CancellationToken cancellationToken)
-        => _inner.ClaimAsync(userId, key, endpoint, requestHash, cancellationToken);
+    public Task<IdempotencyReservation> ReserveAsync(string key, string fingerprint, TimeSpan duration, CancellationToken cancellationToken)
+        => _inner.ReserveAsync(key, fingerprint, duration, cancellationToken);
 
     /// <inheritdoc/>
-    public async Task CompleteAsync(int userId, string key, string responseData, CancellationToken cancellationToken)
+    public async Task<bool> CompleteAsync(IdempotencyReservation reservation, IdempotentResponse response, TimeSpan retentionPeriod, CancellationToken cancellationToken)
     {
         await _gate.WaitAsync();
 
-        await _inner.CompleteAsync(userId, key, responseData, cancellationToken);
+        return await _inner.CompleteAsync(reservation, response, retentionPeriod, cancellationToken);
     }
 
     /// <inheritdoc/>
-    public Task ReleaseAsync(int userId, string key, CancellationToken cancellationToken) => _inner.ReleaseAsync(userId, key, cancellationToken);
+    public Task<bool> ReleaseAsync(IdempotencyReservation reservation, CancellationToken cancellationToken) => _inner.ReleaseAsync(reservation, cancellationToken);
 }

@@ -6,7 +6,6 @@ using Milvasoft.Core.Helpers;
 using Milvasoft.Identity.Abstract;
 using Milvasoft.Identity.Concrete;
 using Storeasy.Api.AppStartup;
-using Storeasy.Api.Utils;
 using Storeasy.Application.Dtos.AccountDtos;
 using Storeasy.Application.Features.Account.Login;
 using Storeasy.Application.Utils.Constants;
@@ -280,7 +279,7 @@ public static class TestApi
             Content = JsonContent.Create(body, options: Json)
         };
 
-        request.Headers.TryAddWithoutValidation(IdempotentAttribute.HeaderName, idempotencyKey);
+        request.Headers.TryAddWithoutValidation("Idempotency-Key", idempotencyKey);
 
         var http = await client.SendAsync(request);
 

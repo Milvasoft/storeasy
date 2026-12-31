@@ -2,7 +2,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Milvasoft.Components.Rest.MilvaResponse;
-using Storeasy.Api.Utils;
+using Milvasoft.Middlewares.Idempotency;
 using Storeasy.Application.Dtos.FeedbackDtos;
 using Storeasy.Application.Features.Rejections.CloseRejectionCase;
 using Storeasy.Application.Features.Rejections.GetRejectionCaseDetail;
@@ -54,7 +54,7 @@ public class RejectionsController(IMediator mediator) : ControllerBase
     /// <param name="cancellation"></param>
     /// <returns></returns>
     [HttpPost("case")]
-    [Idempotent]
+    [MilvaIdempotent]
     public Task<Response<int>> OpenCaseAsync(OpenRejectionCaseCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>

@@ -1,4 +1,5 @@
 using Milvasoft.Components.Rest.Enums;
+using Milvasoft.Components.Rest.MilvaResponse;
 using Milvasoft.Core.Exceptions;
 using Milvasoft.Interception.Interceptors.ActivityScope;
 using Milvasoft.Middlewares.ExceptionHandling;
@@ -17,6 +18,9 @@ public static class ExceptionHandlingRules
 {
     private static readonly string _emptyExceptionMessage = new MilvaUserFriendlyException().Message;
 
+    // The answers of the endpoints marked [MilvaIdempotent] about their key carry only the translated text, not its message key.
+    private static readonly string[] _keylessMessages = [MessageKey.InvalidIdempotencyKey, MessageKey.IdempotencyKeyReused, MessageKey.RequestInProgress];
+
     /// <summary>
     /// Resolves the status code and the message key <paramref name="exception"/> is answered with.
     /// </summary>
@@ -34,6 +38,20 @@ public static class ExceptionHandlingRules
         return FindPostgresException(exception) is { } postgresException
             ? ResolvePostgres(postgresException)
             : new ExceptionMapping(StatusCodes.Status500InternalServerError);
+    }
+
+    /// <summary>
+    /// Writes the envelope of a failed request.
+    /// </summary>
+    /// <param name="context"></param>
+    /// <param name="response"></param>
+    /// <returns></returns>
+    public static Task WriteResponseAsync(HttpContext context, Response response)
+    {
+        foreach (var message in response.Messages.Where(m => _keylessMessages.Contains(m.Key)))
+            message.Key = string.Empty;
+
+        return context.Response.WriteAsJsonAsync(response);
     }
 
     /// <summary>

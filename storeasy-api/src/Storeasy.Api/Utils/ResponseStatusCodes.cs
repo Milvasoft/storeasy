@@ -211,6 +211,7 @@ public static class ResponseStatusCodes
         [MessageKey.StorageNotConfigured] = StatusCodes.Status503ServiceUnavailable,
         [MessageKey.StorageUnavailable] = StatusCodes.Status503ServiceUnavailable,
         [MessageKey.RulesCatalogUnavailable] = StatusCodes.Status503ServiceUnavailable,
+        [MessageKey.IdempotencyStoreUnavailable] = StatusCodes.Status503ServiceUnavailable,
 
         // Mockup studio (phase 6).
         [MessageKey.MockupTemplateNotFound] = StatusCodes.Status404NotFound,

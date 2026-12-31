@@ -724,6 +724,9 @@ Maximum file size:
   <data name="RequestInProgress" xml:space="preserve">
     <value>The same request is still being processed. Please try again in a moment.</value>
   </data>
+  <data name="IdempotencyStoreUnavailable" xml:space="preserve">
+    <value>The request could not be processed right now. Please try again in a moment.</value>
+  </data>
   <data name="FeatureDisabled" xml:space="preserve">
     <value>This feature is currently unavailable. Please try again later.</value>
   </data>

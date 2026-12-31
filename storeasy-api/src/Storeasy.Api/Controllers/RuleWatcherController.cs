@@ -2,6 +2,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Milvasoft.Components.Rest.MilvaResponse;
+using Milvasoft.Middlewares.Idempotency;
 using Storeasy.Api.Utils;
 using Storeasy.Application.Dtos.RuleDtos;
 using Storeasy.Application.Features.RuleWatcher.ApproveRuleProposal;
@@ -89,7 +90,7 @@ public class RuleWatcherController(IMediator mediator) : ControllerBase
     /// <returns></returns>
     [HttpPut("proposal/approve")]
     [Auth(PermissionCatalog.RuleCatalogManagement.Approve)]
-    [Idempotent]
+    [MilvaIdempotent]
     public Task<Response<RuleProposalDecisionDto>> ApproveProposalAsync(ApproveRuleProposalCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>

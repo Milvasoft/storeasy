@@ -2055,6 +2055,14 @@
             <param name="configurationManager"></param>
             <returns></returns>
         </member>
+        <member name="M:Storeasy.Infrastructure.InfraServiceCollectionExtensions.AddIdempotency(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds the retry safety of the create endpoints marked [MilvaIdempotent]; see <see cref="T:Storeasy.Infrastructure.Services.IdempotencyStore"/>. Expired keys are deleted by
+            <see cref="T:Storeasy.Infrastructure.Jobs.IdempotencyKeyCleanerJob"/>.
+            </summary>
+            <param name="services"></param>
+            <returns></returns>
+        </member>
         <member name="M:Storeasy.Infrastructure.InfraServiceCollectionExtensions.AddAccountServices(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfigurationManager)">
             <summary>
             Adds registration, e-mail and account mail services. The sender is chosen by <c>Storeasy:Email:Provider</c>; the
@@ -6268,45 +6276,43 @@
         </member>
         <member name="T:Storeasy.Infrastructure.Services.IdempotencyStore">
             <summary>
-            Table-backed idempotency keys (see <see cref="T:Storeasy.Application.Interfaces.IIdempotencyStore"/>). The claim is a single
+            Table-backed idempotency keys of the endpoints marked <see cref="T:Milvasoft.Middlewares.Idempotency.MilvaIdempotentAttribute"/>. The claim is a single
             <c>INSERT ... ON CONFLICT DO NOTHING</c>, so the happy path of a create endpoint costs one extra
             statement; only a retry pays for the read that follows.
             </summary>
             <remarks>
             A claim whose request never finished (the process died between the claim and the response) is taken over
-            after <see cref="F:Storeasy.Infrastructure.Services.IdempotencyStore.PendingTimeout"/>, otherwise that key would stay blocked until the cleanup job runs. The
+            after the reservation duration, otherwise that key would stay blocked until the cleanup job runs. The
             window is far longer than any of the guarded endpoints takes, so a still-running request is never taken over.
+            Completed keys are deleted by <c>IdempotencyKeyCleanerJob</c>, not by the retention period of the options.
             </remarks>
             <param name="dbContextAccessor"></param>
+            <param name="httpContextAccessor"></param>
             <param name="logger"></param>
         </member>
-        <member name="M:Storeasy.Infrastructure.Services.IdempotencyStore.#ctor(Storeasy.Application.Interfaces.IStoreasyDbContextAccessor,Microsoft.Extensions.Logging.ILogger{Storeasy.Infrastructure.Services.IdempotencyStore})">
+        <member name="M:Storeasy.Infrastructure.Services.IdempotencyStore.#ctor(Storeasy.Application.Interfaces.IStoreasyDbContextAccessor,Microsoft.AspNetCore.Http.IHttpContextAccessor,Microsoft.Extensions.Logging.ILogger{Storeasy.Infrastructure.Services.IdempotencyStore})">
             <summary>
-            Table-backed idempotency keys (see <see cref="T:Storeasy.Application.Interfaces.IIdempotencyStore"/>). The claim is a single
+            Table-backed idempotency keys of the endpoints marked <see cref="T:Milvasoft.Middlewares.Idempotency.MilvaIdempotentAttribute"/>. The claim is a single
             <c>INSERT ... ON CONFLICT DO NOTHING</c>, so the happy path of a create endpoint costs one extra
             statement; only a retry pays for the read that follows.
             </summary>
             <remarks>
             A claim whose request never finished (the process died between the claim and the response) is taken over
-            after <see cref="F:Storeasy.Infrastructure.Services.IdempotencyStore.PendingTimeout"/>, otherwise that key would stay blocked until the cleanup job runs. The
+            after the reservation duration, otherwise that key would stay blocked until the cleanup job runs. The
             window is far longer than any of the guarded endpoints takes, so a still-running request is never taken over.
+            Completed keys are deleted by <c>IdempotencyKeyCleanerJob</c>, not by the retention period of the options.
             </remarks>
             <param name="dbContextAccessor"></param>
+            <param name="httpContextAccessor"></param>
             <param name="logger"></param>
         </member>
-        <member name="F:Storeasy.Infrastructure.Services.IdempotencyStore.PendingTimeout">
-            <summary>A claim older than this with no response is considered abandoned and can be taken over.</summary>
-        </member>
-        <member name="F:Storeasy.Infrastructure.Services.IdempotencyStore.MaxResponseBytes">
-            <summary>Responses larger than this are not stored; a retry of such a request is answered with "in progress".</summary>
-        </member>
-        <member name="M:Storeasy.Infrastructure.Services.IdempotencyStore.ClaimAsync(System.Int32,System.String,System.String,System.Byte[],System.Threading.CancellationToken)">
+        <member name="M:Storeasy.Infrastructure.Services.IdempotencyStore.ReserveAsync(System.String,System.String,System.TimeSpan,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
-        <member name="M:Storeasy.Infrastructure.Services.IdempotencyStore.CompleteAsync(System.Int32,System.String,System.String,System.Threading.CancellationToken)">
+        <member name="M:Storeasy.Infrastructure.Services.IdempotencyStore.CompleteAsync(Milvasoft.Middlewares.Idempotency.IdempotencyReservation,Milvasoft.Middlewares.Idempotency.IdempotentResponse,System.TimeSpan,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
-        <member name="M:Storeasy.Infrastructure.Services.IdempotencyStore.ReleaseAsync(System.Int32,System.String,System.Threading.CancellationToken)">
+        <member name="M:Storeasy.Infrastructure.Services.IdempotencyStore.ReleaseAsync(Milvasoft.Middlewares.Idempotency.IdempotencyReservation,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
         <member name="T:Storeasy.Infrastructure.Services.MonetizationReadiness">
@@ -12545,6 +12551,54 @@
         </member>
         <member name="M:Storeasy.Infrastructure.TestFlight.UpdateTestFlightJobHandler.ExecuteAsync(Storeasy.Application.Interfaces.IStoreJobContext,System.Threading.CancellationToken)">
             <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Infrastructure.Utils.IdempotentRequest">
+            <summary>
+            How a request with an <c>Idempotency-Key</c> header is identified in the <c>IdempotencyKeys</c> table. The formats are part of the
+            stored rows: a change makes the keys that were claimed before a deployment unknown, so their retries would create a second record.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Infrastructure.Utils.IdempotentRequest.MaxHashedBodyBytes">
+            <summary>Bytes of the request body that go into the fingerprint; the guarded endpoints send far less.</summary>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Utils.IdempotentRequest.IsWellFormed(System.String)">
+            <summary>
+            Keys are opaque to the server; only the shape is checked so a stray header cannot become a huge column value.
+            </summary>
+            <param name="clientKey"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Utils.IdempotentRequest.CreateKey(Milvasoft.Middlewares.Idempotency.IdempotencyRequestContext)">
+            <summary>
+            Creates the key of the store, <c>{user id}:{client key}</c>. Keys belong to the caller, so one user's key can never replay another's
+            response. Null (the request runs without protection) when the caller has no user id, as CI and upload tokens.
+            </summary>
+            <param name="context"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Utils.IdempotentRequest.SplitKey(System.String)">
+            <summary>
+            Splits a key created by <see cref="M:Storeasy.Infrastructure.Utils.IdempotentRequest.CreateKey(Milvasoft.Middlewares.Idempotency.IdempotencyRequestContext)"/> into the columns of the primary key.
+            </summary>
+            <param name="key"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Utils.IdempotentRequest.CreateFingerprintAsync(Milvasoft.Middlewares.Idempotency.IdempotencyRequestContext,System.Threading.CancellationToken)">
+            <summary>
+            Creates the fingerprint, the hex SHA-256 of the endpoint and the body. It pins the key to its request: the same key with a different
+            body is a client bug, not a retry.
+            </summary>
+            <param name="context"></param>
+            <param name="cancellationToken"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Utils.IdempotentRequest.GetEndpointName(System.String,Microsoft.AspNetCore.Mvc.Abstractions.ActionDescriptor)">
+            <summary>
+            Name of the endpoint the key was used on, the method and the route template.
+            </summary>
+            <param name="method"></param>
+            <param name="actionDescriptor"></param>
+            <returns></returns>
         </member>
         <member name="T:System.Text.RegularExpressions.Generated.PlayDetailsLink_0">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the PlayDetailsLink method.</summary>

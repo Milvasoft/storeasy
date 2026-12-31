@@ -2,6 +2,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Milvasoft.Components.Rest.MilvaResponse;
+using Milvasoft.Middlewares.Idempotency;
 using Storeasy.Api.Utils;
 using Storeasy.Application.Dtos.EventDtos;
 using Storeasy.Application.Features.Webhooks.CreateOrgWebhook;
@@ -51,7 +52,7 @@ public class WebhooksController(IMediator mediator) : ControllerBase
     /// <param name="cancellation"></param>
     /// <returns></returns>
     [HttpPost("endpoint")]
-    [Idempotent]
+    [MilvaIdempotent]
     public Task<Response<WebhookSecretDto>> CreateEndpointAsync(CreateWebhookEndpointCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>
@@ -128,7 +129,7 @@ public class WebhooksController(IMediator mediator) : ControllerBase
     /// <param name="cancellation"></param>
     /// <returns></returns>
     [HttpPost("subscription")]
-    [Idempotent]
+    [MilvaIdempotent]
     public Task<Response<WebhookSecretDto>> CreateSubscriptionAsync(CreateOrgWebhookCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>

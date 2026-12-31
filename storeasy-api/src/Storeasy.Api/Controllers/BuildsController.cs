@@ -2,6 +2,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Milvasoft.Components.Rest.MilvaResponse;
+using Milvasoft.Middlewares.Idempotency;
 using Storeasy.Api.Utils;
 using Storeasy.Application.Dtos.AppDtos;
 using Storeasy.Application.Dtos.ContentDtos;
@@ -53,7 +54,7 @@ public class BuildsController(IMediator mediator) : ControllerBase
     /// <returns></returns>
     [HttpPost("link")]
     [RateLimit(240, 3600, "content-plan")]
-    [Idempotent]
+    [MilvaIdempotent]
     public Task<Response<ChangePlanDto>> PlanBuildLinkAsync(PlanBuildLinkCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>
@@ -74,6 +75,6 @@ public class BuildsController(IMediator mediator) : ControllerBase
     /// <returns></returns>
     [HttpPost("bundle")]
     [RateLimit(240, 3600, "content-plan")]
-    [Idempotent]
+    [MilvaIdempotent]
     public Task<Response<ChangePlanDto>> PlanBundleAsync(PlanBundleUploadCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 }

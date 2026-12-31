@@ -724,6 +724,9 @@ Maksimum dosya boyutu:
   <data name="RequestInProgress" xml:space="preserve">
     <value>Aynı istek hâlâ işleniyor. Lütfen birazdan tekrar deneyin.</value>
   </data>
+  <data name="IdempotencyStoreUnavailable" xml:space="preserve">
+    <value>İstek şu anda işlenemedi. Lütfen birazdan tekrar deneyin.</value>
+  </data>
   <data name="FeatureDisabled" xml:space="preserve">
     <value>Bu özellik şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.</value>
   </data>

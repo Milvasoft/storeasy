@@ -2,6 +2,7 @@ using Asp.Versioning;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Milvasoft.Components.Rest.MilvaResponse;
+using Milvasoft.Middlewares.Idempotency;
 using Storeasy.Api.Utils;
 using Storeasy.Application.Dtos.AssetDtos;
 using Storeasy.Application.Dtos.MockupDtos;
@@ -65,7 +66,7 @@ public class MockupsController(IMediator mediator) : ControllerBase
     /// <param name="cancellation"></param>
     /// <returns></returns>
     [HttpPost("template")]
-    [Idempotent]
+    [MilvaIdempotent]
     public Task<Response<int>> CreateTemplateAsync(CreateMockupTemplateCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>
@@ -154,7 +155,7 @@ public class MockupsController(IMediator mediator) : ControllerBase
     /// <param name="cancellation"></param>
     /// <returns></returns>
     [HttpPost("export")]
-    [Idempotent]
+    [MilvaIdempotent]
     [RateLimit(60, 3600, "mockup-export")]
     public Task<Response<long>> ExportAsync(ExportMockupsCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 

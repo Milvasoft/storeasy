@@ -2,6 +2,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Milvasoft.Components.Rest.MilvaResponse;
+using Milvasoft.Middlewares.Idempotency;
 using Storeasy.Api.Utils;
 using Storeasy.Application.Dtos.TestFlightDtos;
 using Storeasy.Application.Features.TestFlight.CreateBetaGroup;
@@ -85,7 +86,7 @@ public class TestFlightController(IMediator mediator) : ControllerBase
     /// <param name="cancellation"></param>
     /// <returns></returns>
     [HttpPost("group")]
-    [Idempotent]
+    [MilvaIdempotent]
     public Task<Response<long>> CreateGroupAsync(CreateBetaGroupCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>
@@ -140,7 +141,7 @@ public class TestFlightController(IMediator mediator) : ControllerBase
     /// <param name="cancellation"></param>
     /// <returns></returns>
     [HttpPost("build/beta-review")]
-    [Idempotent]
+    [MilvaIdempotent]
     [RateLimit(20, 3600, "testflight-beta-review")]
     public Task<Response<long>> SubmitBetaReviewAsync(SubmitBetaReviewCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 }

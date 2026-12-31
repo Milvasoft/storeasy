@@ -2,6 +2,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Milvasoft.Components.Rest.MilvaResponse;
+using Milvasoft.Middlewares.Idempotency;
 using Storeasy.Api.Utils;
 using Storeasy.Application.Dtos.StoreDtos;
 using Storeasy.Application.Features.StoreConnections.AddStoreConnection;
@@ -42,7 +43,7 @@ public class StoreConnectionsController(IMediator mediator) : ControllerBase
     /// <param name="cancellation"></param>
     /// <returns></returns>
     [HttpPost("connection")]
-    [Idempotent]
+    [MilvaIdempotent]
     public Task<Response<int>> AddConnectionAsync(AddStoreConnectionCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>

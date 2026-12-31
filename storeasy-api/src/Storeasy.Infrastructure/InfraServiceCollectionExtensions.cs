@@ -1,4 +1,5 @@
 ﻿using Cronos;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
@@ -13,6 +14,7 @@ using Milvasoft.Identity.Builder;
 using Milvasoft.Interception.Decorator;
 using Milvasoft.Interception.Ef;
 using Milvasoft.JobScheduling;
+using Milvasoft.Middlewares.Idempotency;
 using Storeasy.Application;
 using Storeasy.Application.Interfaces;
 using Storeasy.Application.Utils.Aspects.UserActivityLogAspect;
@@ -52,6 +54,7 @@ using Storeasy.Infrastructure.Eas;
 using Storeasy.Infrastructure.Registries;
 using Storeasy.Infrastructure.Revenue;
 using Storeasy.Infrastructure.Stores.Microsoft;
+using Storeasy.Infrastructure.Utils;
 using Npgsql;
 
 namespace Storeasy.Infrastructure;
@@ -168,8 +171,7 @@ public static class InfraServiceCollectionExtensions
         // Personal access, CI and upload tokens; package intake (OIDC exchange, upload sessions, processing, cleanup).
         services.AddIntakeServices(configurationManager, storageOptions);
 
-        // Retry safety for the create endpoints marked [Idempotent]; see IdempotencyStore. Expired keys are deleted by IdempotencyKeyCleanerJob.
-        services.AddScoped<IIdempotencyStore, IdempotencyStore>();
+        services.AddIdempotency();
 
         // Must be registered before AddMilvaInterception: interception decorates only the IInterceptable
         // implementations registered up to that call, and the transaction comes from that decoration.
@@ -215,6 +217,29 @@ public static class InfraServiceCollectionExtensions
                 });
 
         return services;
+    }
+
+    /// <summary>
+    /// Adds the retry safety of the create endpoints marked [MilvaIdempotent]; see <see cref="IdempotencyStore"/>. Expired keys are deleted by
+    /// <see cref="IdempotencyKeyCleanerJob"/>.
+    /// </summary>
+    /// <param name="services"></param>
+    /// <returns></returns>
+    public static IServiceCollection AddIdempotency(this IServiceCollection services)
+    {
+        services.AddMilvaIdempotency(options =>
+        {
+            options.MaxKeyLength = 64;
+            options.ClientKeyValidator = IdempotentRequest.IsWellFormed;
+            options.KeyFactory = IdempotentRequest.CreateKey;
+            options.FingerprintFactory = IdempotentRequest.CreateFingerprintAsync;
+            options.MaxResponseBodySize = 16 * 1024;
+            options.ReservationDuration = TimeSpan.FromSeconds(60);
+            options.KeyReusedStatusCode = StatusCodes.Status409Conflict;
+            options.InProgressMessageKey = MessageKey.RequestInProgress;
+        });
+
+        return services.AddScoped<IIdempotencyStore, IdempotencyStore>();
     }
 
     /// <summary>

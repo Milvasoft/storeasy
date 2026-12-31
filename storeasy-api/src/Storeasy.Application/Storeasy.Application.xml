@@ -41242,45 +41242,6 @@
             <param name="cancellationToken"></param>
             <returns></returns>
         </member>
-        <member name="T:Storeasy.Application.Interfaces.IIdempotencyStore">
-            <summary>
-            Stores the client-supplied idempotency keys of create endpoints so a retried request returns the first
-            attempt's response instead of creating a second row. Backed by a table (not the cache) because losing a
-            key means a duplicate: the window must survive a restart and an eviction.
-            </summary>
-        </member>
-        <member name="M:Storeasy.Application.Interfaces.IIdempotencyStore.ClaimAsync(System.Int32,System.String,System.String,System.Byte[],System.Threading.CancellationToken)">
-            <summary>
-            Claims <paramref name="key"/> for <paramref name="userId"/> in a single statement. Returns a claim when
-            this request owns the key (nothing stored yet, or the previous claim was abandoned), otherwise the state
-            of the stored key: its response when the first attempt finished, or neither when it is still running.
-            </summary>
-            <param name="userId"></param>
-            <param name="key"></param>
-            <param name="endpoint"></param>
-            <param name="requestHash"></param>
-            <param name="cancellationToken"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Storeasy.Application.Interfaces.IIdempotencyStore.CompleteAsync(System.Int32,System.String,System.String,System.Threading.CancellationToken)">
-            <summary>
-            Stores the successful response of a claimed key, so every later retry replays it.
-            </summary>
-            <param name="userId"></param>
-            <param name="key"></param>
-            <param name="responseData"></param>
-            <param name="cancellationToken"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Storeasy.Application.Interfaces.IIdempotencyStore.ReleaseAsync(System.Int32,System.String,System.Threading.CancellationToken)">
-            <summary>
-            Releases a claimed key whose request failed, so the caller can retry the action right away.
-            </summary>
-            <param name="userId"></param>
-            <param name="key"></param>
-            <param name="cancellationToken"></param>
-            <returns></returns>
-        </member>
         <member name="T:Storeasy.Application.Interfaces.IImpactEventSource">
             <summary>
             One source of change events for the before and after impact report (applied change plans, released versions, and any
@@ -56313,21 +56274,6 @@
             <summary>
             Whether sign in with Google is configured.
             </summary>
-        </member>
-        <member name="T:Storeasy.Application.Utils.Models.IdempotencyClaim">
-            <summary>
-            Outcome of claiming an idempotency key: either this request owns the key and may run, or the key already
-            exists and the caller is a retry.
-            </summary>
-        </member>
-        <member name="P:Storeasy.Application.Utils.Models.IdempotencyClaim.Claimed">
-            <summary>True when this request claimed the key and must do the work.</summary>
-        </member>
-        <member name="P:Storeasy.Application.Utils.Models.IdempotencyClaim.RequestMismatch">
-            <summary>True when the stored key was first used with a different request (same key, other body).</summary>
-        </member>
-        <member name="P:Storeasy.Application.Utils.Models.IdempotencyClaim.ResponseData">
-            <summary>The first attempt's stored response envelope (JSON) when it already finished; null otherwise.</summary>
         </member>
         <member name="T:Storeasy.Application.Utils.Models.IntakeOptions">
             <summary>

@@ -5552,6 +5552,14 @@
             <param name="exception"></param>
             <returns></returns>
         </member>
+        <member name="M:Storeasy.Api.Utils.ExceptionHandlingRules.WriteResponseAsync(Microsoft.AspNetCore.Http.HttpContext,Milvasoft.Components.Rest.MilvaResponse.Response)">
+            <summary>
+            Writes the envelope of a failed request.
+            </summary>
+            <param name="context"></param>
+            <param name="response"></param>
+            <returns></returns>
+        </member>
         <member name="M:Storeasy.Api.Utils.ExceptionHandlingRules.WriteLog(Milvasoft.Middlewares.ExceptionHandling.ExceptionLogContext)">
             <summary>
             Logs the exceptions that are not the caller's fault (500) with the request. Business failures and constraint violations are not logged.
@@ -5577,36 +5585,6 @@
             <param name="key">One of <see cref="T:Storeasy.Domain.FeatureFlagKeys"/>.</param>
         </member>
         <member name="M:Storeasy.Api.Utils.FeatureFlagAttribute.OnActionExecutionAsync(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext,Microsoft.AspNetCore.Mvc.Filters.ActionExecutionDelegate)">
-            <inheritdoc/>
-        </member>
-        <member name="T:Storeasy.Api.Utils.IdempotentAttribute">
-            <summary>
-            Makes a create endpoint safe to retry. The client sends the same <c>Idempotency-Key</c> header for every
-            attempt at one user action (a double tap, a request the network lost, the single retry the HTTP layer does
-            after a token refresh); the first attempt claims the key and does the work, later attempts get that
-            attempt's response back instead of creating a second record.
-            </summary>
-            <remarks>
-            <para> Only endpoints that create a row with no natural uniqueness need this (e.g. a role: two roles may share a
-                   name). Upserts, conditional writes and creates guarded by a unique index are idempotent on their own. </para>
-            <para> Requests without the header run untouched, so an older client keeps working. </para>
-            <para> This is a resource filter, not an action filter, so the raw body is still readable: the key is pinned
-                   to a hash of the route and the body it was first used with, and the same key with a different body is
-                   rejected instead of replaying the wrong response. </para>
-            <para> Cost: one extra INSERT on the first attempt; a retry pays one read and answers without doing the work.
-                   Keys are stored per caller, so one user's key can never replay another's response. </para>
-            </remarks>
-        </member>
-        <member name="F:Storeasy.Api.Utils.IdempotentAttribute.HeaderName">
-            <summary>Header carrying the client-generated key.</summary>
-        </member>
-        <member name="F:Storeasy.Api.Utils.IdempotentAttribute.MaxKeyLength">
-            <summary>Longest accepted key (a UUID is 36 characters).</summary>
-        </member>
-        <member name="F:Storeasy.Api.Utils.IdempotentAttribute.MaxHashedBodyBytes">
-            <summary>Bytes of the request body that go into the hash; the guarded endpoints send far less.</summary>
-        </member>
-        <member name="M:Storeasy.Api.Utils.IdempotentAttribute.OnResourceExecutionAsync(Microsoft.AspNetCore.Mvc.Filters.ResourceExecutingContext,Microsoft.AspNetCore.Mvc.Filters.ResourceExecutionDelegate)">
             <inheritdoc/>
         </member>
         <member name="T:Storeasy.Api.Utils.LenientDateOnlyJsonConverter">

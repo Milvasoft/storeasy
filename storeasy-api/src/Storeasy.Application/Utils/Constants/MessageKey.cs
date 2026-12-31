@@ -62,6 +62,7 @@ public static class MessageKey
     public const string InvalidIdempotencyKey = nameof(InvalidIdempotencyKey);
     public const string IdempotencyKeyReused = nameof(IdempotencyKeyReused);
     public const string RequestInProgress = nameof(RequestInProgress);
+    public const string IdempotencyStoreUnavailable = nameof(IdempotencyStoreUnavailable);
     public const string FeatureDisabled = nameof(FeatureDisabled);
     public const string FeatureFlagNotFound = nameof(FeatureFlagNotFound);
     public const string FeatureFlag = "Global.FeatureFlag";

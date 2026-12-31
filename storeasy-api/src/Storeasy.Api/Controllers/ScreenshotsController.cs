@@ -2,6 +2,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Milvasoft.Components.Rest.MilvaResponse;
+using Milvasoft.Middlewares.Idempotency;
 using Storeasy.Api.Utils;
 using Storeasy.Application.Dtos.ContentDtos;
 using Storeasy.Application.Features.ChangePlans.ApplyChangePlan;
@@ -49,6 +50,6 @@ public class ScreenshotsController(IMediator mediator) : ControllerBase
     /// <param name="cancellation"></param>
     /// <returns></returns>
     [HttpPost("apply")]
-    [Idempotent]
+    [MilvaIdempotent]
     public Task<Response<ChangePlanDto>> ApplySetAsync(ApplyChangePlanCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 }

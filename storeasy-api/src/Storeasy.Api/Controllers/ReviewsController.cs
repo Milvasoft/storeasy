@@ -2,6 +2,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Milvasoft.Components.Rest.MilvaResponse;
+using Milvasoft.Middlewares.Idempotency;
 using Storeasy.Api.Utils;
 using Storeasy.Application.Dtos.FeedbackDtos;
 using Storeasy.Application.Features.Reviews.CreateSavedReply;
@@ -45,7 +46,7 @@ public class ReviewsController(IMediator mediator) : ControllerBase
     /// <param name="cancellation"></param>
     /// <returns></returns>
     [HttpPost("reply")]
-    [Idempotent]
+    [MilvaIdempotent]
     [RateLimit(300, 3600, "reviews-reply")]
     public Task<Response<long>> ReplyAsync(ReplyToReviewCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
@@ -104,7 +105,7 @@ public class ReviewsController(IMediator mediator) : ControllerBase
     /// <param name="cancellation"></param>
     /// <returns></returns>
     [HttpPost("saved-reply")]
-    [Idempotent]
+    [MilvaIdempotent]
     public Task<Response<int>> CreateSavedReplyAsync(CreateSavedReplyCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>
