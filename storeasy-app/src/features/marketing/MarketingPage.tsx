@@ -32,8 +32,8 @@ import {
   type ProjectKey,
 } from './types'
 
-// The marketing screen: how every project is found, be it a website, an app or a package. Site visits and Google searches
-// come from the organization's OpenPanel, downloads and revenue from the stores and the registries. Everything is read from
+// The marketing screen: how every project is found, be it a website or an app. Site visits and Google searches
+// come from the organization's OpenPanel, downloads and revenue from the stores. Everything is read from
 // storeasy's own daily rows; opening the screen asks nobody.
 
 const LIVE_TYPES = ['job.succeeded', 'job.failed'] as const
@@ -46,11 +46,9 @@ type OpenForm =
 const PART_KINDS: Record<Exclude<ProjectKey['Kind'], 'project'>, MarketingPartKind> = {
   app: MarketingPartKind.App,
   site: MarketingPartKind.Site,
-  group: MarketingPartKind.PackageGroup,
-  package: MarketingPartKind.Package,
 }
 
-/** The form that changes a project put together, or starts one with the app, site or package of a row. */
+/** The form that changes a project put together, or starts one with the app or site of a row. */
 function combineForm(row: MarketingProjectDto): OpenForm {
   const { Kind: kind, Id: id } = keyOf(row)
   return kind === 'project'

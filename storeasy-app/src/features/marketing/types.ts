@@ -1,6 +1,5 @@
 import type { ConnectionStatus, DateOnly, IsoDateTime } from '@/lib/api/types'
 import type { DashboardFigureDto, DashboardRange } from '@/features/dashboard/types'
-import type { PackageRegistry } from '@/features/registries/types'
 
 // storeasy-api MarketingController DTOs (Storeasy.Application.Dtos.MarketingDtos). A figure without a value has no source.
 
@@ -53,8 +52,6 @@ export interface MarketingFiguresDto {
   StorePageViews: DashboardFigureDto
   // Of the apps: the stores and the organization's own store.
   Downloads: DashboardFigureDto
-  // Of the packages, as their registries count them.
-  PackageDownloads: DashboardFigureDto
   Revenue: DashboardFigureDto
 }
 
@@ -63,7 +60,6 @@ export interface MarketingDayDto {
   Visits: number | null
   SearchClicks: number | null
   Downloads: number | null
-  PackageDownloads: number | null
   Revenue: number | null
 }
 
@@ -73,25 +69,16 @@ export interface MarketingAppDto {
   IconUrl: string | null
 }
 
-export interface MarketingPackageDto {
-  Id: number
-  Name: string
-  Registry: PackageRegistry
-}
-
-// A row of the screen. One of the ids is set: a project put together by the organization, or an app, site, package group
-// or package that belongs to none.
+// A row of the screen. One of the ids is set: a project put together by the organization, or an app or site that
+// belongs to none.
 export interface MarketingProjectDto {
   ProjectId: number | null
   AppId: number | null
   SiteId: number | null
-  PackageGroupId: number | null
-  PackageId: number | null
   Name: string
   IconUrl: string | null
   Apps: MarketingAppDto[]
   Sites: MarketingSiteDto[]
-  Packages: MarketingPackageDto[]
   Figures: MarketingFiguresDto
 }
 
@@ -139,12 +126,6 @@ export interface MarketingSiteDetailDto {
   Highlights: SiteHighlights | null
 }
 
-export interface MarketingPackageDetailDto {
-  Package: MarketingPackageDto
-  Downloads: DashboardFigureDto
-  TotalDownloads: number | null
-}
-
 export interface MarketingProjectDetailDto {
   From: DateOnly
   To: DateOnly
@@ -153,11 +134,10 @@ export interface MarketingProjectDetailDto {
   Project: MarketingProjectDto
   Daily: MarketingDayDto[]
   Sites: MarketingSiteDetailDto[]
-  Packages: MarketingPackageDetailDto[]
 }
 
 // Storeasy.Domain.Enums.MarketingPartKind.
-export const MarketingPartKind = { App: 1, Site: 2, PackageGroup: 3, Package: 4 } as const
+export const MarketingPartKind = { App: 1, Site: 2 } as const
 export type MarketingPartKind = (typeof MarketingPartKind)[keyof typeof MarketingPartKind]
 
 export interface MarketingPart {
@@ -168,7 +148,6 @@ export interface MarketingPart {
 export interface MarketingPartDto extends MarketingPart {
   Name: string
   Url: string | null
-  Registry: PackageRegistry | null
   // The project it is in; null when it has a row of its own.
   ProjectId: number | null
 }
@@ -207,6 +186,6 @@ export interface MarketingSiteInput {
 
 // A row of the screen, by what it is.
 export interface ProjectKey {
-  Kind: 'project' | 'app' | 'site' | 'group' | 'package'
+  Kind: 'project' | 'app' | 'site'
   Id: number
 }

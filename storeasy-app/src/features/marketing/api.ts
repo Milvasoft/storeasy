@@ -23,8 +23,6 @@ const KEY_PARAMS: Record<ProjectKey['Kind'], string> = {
   project: 'ProjectId',
   app: 'AppId',
   site: 'SiteId',
-  group: 'PackageGroupId',
-  package: 'PackageId',
 }
 
 export const marketingApi = {

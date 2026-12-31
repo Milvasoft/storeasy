@@ -3,23 +3,16 @@
 namespace Storeasy.Domain.Enums;
 
 /// <summary>
-/// What a marketing project is made of.
+/// What a marketing project is made of. 3 and 4 were package groups and packages: projects saved back then may still hold
+/// them, they are ignored, and the numbers must not be used again.
 /// </summary>
 public enum MarketingPartKind
 {
-    /// <summary>An app of the organization, with its sites and packages.</summary>
+    /// <summary>An app of the organization, with its sites.</summary>
     [Description("App")]
     App = 1,
 
     /// <summary>A website followed through OpenPanel.</summary>
     [Description("Site")]
     Site = 2,
-
-    /// <summary>A group of packages released together.</summary>
-    [Description("Package group")]
-    PackageGroup = 3,
-
-    /// <summary>A package on a registry.</summary>
-    [Description("Package")]
-    Package = 4,
 }

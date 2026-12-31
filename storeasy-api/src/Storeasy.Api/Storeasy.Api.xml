@@ -2205,7 +2205,7 @@
         </member>
         <member name="M:Storeasy.Api.Controllers.MarketingController.GetMarketingProjectsAsync(Storeasy.Application.Features.Marketing.GetMarketingProjects.GetMarketingProjectsQuery,System.Threading.CancellationToken)">
             <summary>
-            The projects put together, and the apps, sites and packages a project can be made of.
+            The projects put together, and the apps and sites a project can be made of.
             </summary>
             <param name="request"></param>
             <param name="cancellation"></param>
@@ -2213,7 +2213,7 @@
         </member>
         <member name="M:Storeasy.Api.Controllers.MarketingController.SaveProjectAsync(Storeasy.Application.Features.Marketing.SaveMarketingProject.SaveMarketingProjectCommand,System.Threading.CancellationToken)">
             <summary>
-            Puts apps, sites and packages together as one project, or changes one.
+            Puts apps and sites together as one project, or changes one.
             </summary>
             <param name="request"></param>
             <param name="cancellation"></param>
@@ -2221,7 +2221,7 @@
         </member>
         <member name="M:Storeasy.Api.Controllers.MarketingController.RemoveProjectAsync(Storeasy.Application.Features.Marketing.RemoveMarketingProject.RemoveMarketingProjectCommand,System.Threading.CancellationToken)">
             <summary>
-            Takes a project apart; its apps, sites and packages stay.
+            Takes a project apart; its apps and sites stay.
             </summary>
             <param name="request"></param>
             <param name="cancellation"></param>

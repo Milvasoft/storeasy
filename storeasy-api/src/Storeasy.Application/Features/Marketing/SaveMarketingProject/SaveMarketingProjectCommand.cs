@@ -5,7 +5,7 @@ using Storeasy.Domain.Analytics;
 namespace Storeasy.Application.Features.Marketing.SaveMarketingProject;
 
 /// <summary>
-/// Puts apps, sites, package groups and packages together as one project of the marketing screen, or changes one. A part taken
+/// Puts apps and sites together as one project of the marketing screen, or changes one. A part taken
 /// from another project leaves it.
 /// </summary>
 [OrgAuth(OrgPermission.EditContent)]

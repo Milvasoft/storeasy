@@ -52,7 +52,7 @@ public class MarketingController(IMediator mediator) : ControllerBase
     public Task<Response<MarketingProjectDetailDto>> GetProjectAsync([FromQuery] GetMarketingProjectQuery request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>
-    /// The projects put together, and the apps, sites and packages a project can be made of.
+    /// The projects put together, and the apps and sites a project can be made of.
     /// </summary>
     /// <param name="request"></param>
     /// <param name="cancellation"></param>
@@ -61,7 +61,7 @@ public class MarketingController(IMediator mediator) : ControllerBase
     public Task<Response<MarketingProjectsDto>> GetMarketingProjectsAsync([FromQuery] GetMarketingProjectsQuery request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>
-    /// Puts apps, sites and packages together as one project, or changes one.
+    /// Puts apps and sites together as one project, or changes one.
     /// </summary>
     /// <param name="request"></param>
     /// <param name="cancellation"></param>
@@ -70,7 +70,7 @@ public class MarketingController(IMediator mediator) : ControllerBase
     public Task<Response<MarketingProjectNameDto>> SaveProjectAsync(SaveMarketingProjectCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>
-    /// Takes a project apart; its apps, sites and packages stay.
+    /// Takes a project apart; its apps and sites stay.
     /// </summary>
     /// <param name="request"></param>
     /// <param name="cancellation"></param>

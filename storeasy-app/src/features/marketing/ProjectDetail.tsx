@@ -13,22 +13,13 @@ import { interpolate } from '@/lib/i18n/interpolate'
 import { showToast } from '@/lib/toast/toast'
 import { cn } from '@/lib/utils/cn'
 import { formatCount, formatShare } from '@/features/dashboard/labels'
-import { registryLabel } from '@/features/registries/rules'
-import { ChangeBadge } from '@/features/store-metrics/RangeControls'
 import { marketingApi, marketingKeys, useMarketingProject } from './api'
 import { useMarketingText } from './i18n'
 import { formatDecimal, formatDuration, metricsOf, siteHost } from './labels'
 import { MarketingBoard } from './MarketingBoard'
-import type {
-  MarketingPackageDetailDto,
-  MarketingProjectDto,
-  MarketingRange,
-  MarketingSiteDetailDto,
-  ProjectKey,
-  SiteHighlight,
-} from './types'
+import type { MarketingProjectDto, MarketingRange, MarketingSiteDetailDto, ProjectKey, SiteHighlight } from './types'
 
-// One project's figures in a drawer: its days, each site's visits, visit sources and Google searches, and its packages.
+// One project's figures in a drawer: its days, each site's visits, visit sources and Google searches.
 
 function Fact({ label, info, value }: { label: string; info?: string; value: ReactNode }) {
   return (
@@ -188,48 +179,7 @@ function SiteDetail({ detail }: { detail: MarketingSiteDetailDto }) {
   )
 }
 
-function PackagesTable({ packages }: { packages: MarketingPackageDetailDto[] }) {
-  const t = useMarketingText()
-  const { lang } = useI18n()
-  return (
-    <div className="tbl-w relative !overflow-x-auto">
-      <table className="tbl" aria-label={t.detail.packages}>
-        <thead>
-          <tr>
-            <th scope="col">{t.detail.packages}</th>
-            <th scope="col" className="text-right">
-              {t.detail.downloads}
-            </th>
-            <th scope="col" className="text-right">
-              {t.detail.totalDownloads}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {packages.map((item) => (
-            <tr key={item.Package.Id}>
-              <th scope="row" className="min-w-[140px] !whitespace-normal font-normal">
-                <span className="grid gap-0.5">
-                  <span className="break-words">{item.Package.Name}</span>
-                  <span className="text-xs text-fg3">{registryLabel(item.Package.Registry)}</span>
-                </span>
-              </th>
-              <td className="whitespace-nowrap text-right tabular-nums">
-                <span className="grid justify-items-end gap-0.5">
-                  {formatCount(item.Downloads.Value, lang)}
-                  {item.Downloads.Value != null ? <ChangeBadge change={item.Downloads.Change} /> : null}
-                </span>
-              </td>
-              <td className="whitespace-nowrap text-right tabular-nums">{formatCount(item.TotalDownloads, lang)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
-
-/** Changes or takes apart a project put together, or puts a single app, site or package together with others. */
+/** Changes or takes apart a project put together, or puts a single app or site together with others. */
 function ProjectActions({
   organizationId,
   project,
@@ -360,7 +310,6 @@ export function ProjectDetail({
             <SiteDetail key={site.Site.Id} detail={site} />
           ))}
           {data.Sites.length === 0 && data.Project.Apps.length > 0 ? <p className="m-0 text-[13px] text-fg2">{t.detail.noSites}</p> : null}
-          {data.Packages.length > 0 ? <PackagesTable packages={data.Packages} /> : null}
         </div>
       )}
     </Modal>

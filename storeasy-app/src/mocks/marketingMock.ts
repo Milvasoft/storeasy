@@ -1,8 +1,7 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
 
 // The dev mock's marketing endpoints (MarketingController): an OpenPanel connection, the demo apps with their sites, a blog,
-// a web product with its docs and command line package put together as one project, and a package group, with sample
-// numbers. Sites and projects can be added, changed and removed until the page is reloaded.
+// and a web product with its docs put together as one project, with sample numbers. Sites and projects can be added, changed and removed until the page is reloaded.
 
 const BASE = '*/api/v1.0'
 
@@ -86,16 +85,7 @@ const APPS = [
   { AppId: 103, Name: 'Mola', revenue: 10, downloads: 12 },
 ]
 
-// Registry 1 is npm, 2 NuGet.
-const GROUPS = [{ Id: 1, Name: 'Pusula SDK' }]
-const PACKAGES = [
-  { Id: 1, Name: '@kuzeylab/pusula-sdk', Registry: 1, GroupId: 1, downloads: 240, total: 48210 },
-  { Id: 2, Name: 'KuzeyLab.Pusula.Client', Registry: 2, GroupId: 1, downloads: 85, total: 12940 },
-  { Id: 3, Name: 'rota-cli', Registry: 1, GroupId: null, downloads: 130, total: 20480 },
-]
-type MockPackage = (typeof PACKAGES)[number]
-
-// Part kinds: 1 app, 2 site, 3 package group, 4 package.
+// Part kinds: 1 app, 2 site.
 interface MockProject {
   Id: number
   Name: string
@@ -108,7 +98,6 @@ let combined: MockProject[] = [
     Parts: [
       { Kind: 2, Id: 4 },
       { Kind: 2, Id: 5 },
-      { Kind: 4, Id: 3 },
     ],
   },
 ]
@@ -142,19 +131,18 @@ function period(url: URL) {
   return { days, last, dates: Array.from({ length: days }, (_, index) => day(last + days - 1 - index)) }
 }
 
-function dailyOf(dates: string[], ownSites: MockSite[], apps: typeof APPS, packages: MockPackage[]) {
+function dailyOf(dates: string[], ownSites: MockSite[], apps: typeof APPS) {
   return dates.map((date, index) => ({
     Date: date,
     Visits: sumOf(ownSites.map((site) => visitsOf(site, index))),
     SearchClicks: sumOf(ownSites.map((site) => clicksOf(site, index, dates.length))),
     Downloads: sumOf(apps.map((app) => wave(app.AppId, app.downloads, index))),
-    PackageDownloads: sumOf(packages.map((item) => wave(item.Id + 4, item.downloads, index))),
     Revenue: sumOf(apps.map((app) => wave(app.AppId + 1, app.revenue, index))),
   }))
 }
 
 function figuresOf(daily: ReturnType<typeof dailyOf>, apps: typeof APPS) {
-  const total = (metric: 'Visits' | 'SearchClicks' | 'Downloads' | 'PackageDownloads' | 'Revenue', growth: number) => {
+  const total = (metric: 'Visits' | 'SearchClicks' | 'Downloads' | 'Revenue', growth: number) => {
     const value = sumOf(daily.map((item) => item[metric]))
     return value == null ? NONE : figure(value, Math.round(value / growth))
   }
@@ -166,33 +154,25 @@ function figuresOf(daily: ReturnType<typeof dailyOf>, apps: typeof APPS) {
     SearchPosition: clicks.Value == null ? NONE : { Value: 11.4, Previous: 13.2, Change: null },
     StorePageViews: apps.length > 0 ? figure(apps.length * 5900, apps.length * 5500) : NONE,
     Downloads: total('Downloads', 0.94),
-    PackageDownloads: total('PackageDownloads', 1.12),
     Revenue: total('Revenue', 1.08),
   }
 }
-
-const packageDto = ({ Id, Name, Registry }: MockPackage) => ({ Id, Name, Registry })
 
 /** The rows as the API builds them: the projects put together first, then what belongs to none. */
 function projectsOf(dates: string[]) {
   const appProject = (appId: number | null) => (appId == null ? null : projectOf(1, appId))
   const siteProject = (site: MockSite) => projectOf(2, site.Id) ?? appProject(site.AppId)
-  const packageProject = (item: MockPackage) => projectOf(4, item.Id) ?? (item.GroupId == null ? null : projectOf(3, item.GroupId))
-  const row = (key: Record<string, number>, name: string, apps: typeof APPS, own: MockSite[], packages: MockPackage[]) => ({
+  const row = (key: Record<string, number>, name: string, apps: typeof APPS, own: MockSite[]) => ({
     ProjectId: key.ProjectId ?? null,
     AppId: key.AppId ?? null,
     SiteId: key.SiteId ?? null,
-    PackageGroupId: key.PackageGroupId ?? null,
-    PackageId: key.PackageId ?? null,
     Name: name,
     IconUrl: null,
     Apps: apps.map((app) => ({ Id: app.AppId, Name: app.Name, IconUrl: null })),
     Sites: own,
-    Packages: packages.map(packageDto),
-    Figures: figuresOf(dailyOf(dates, own, apps, packages), apps),
+    Figures: figuresOf(dailyOf(dates, own, apps), apps),
   })
   const freeSites = sites.filter((site) => siteProject(site) == null)
-  const freePackages = PACKAGES.filter((item) => packageProject(item) == null)
   return [
     ...combined.map(({ Id: id, Name: name }) =>
       row(
@@ -200,7 +180,6 @@ function projectsOf(dates: string[]) {
         name,
         APPS.filter((app) => appProject(app.AppId) === id),
         sites.filter((site) => siteProject(site) === id),
-        PACKAGES.filter((item) => packageProject(item) === id),
       ),
     ),
     ...APPS.filter((app) => appProject(app.AppId) == null).map((app) =>
@@ -209,20 +188,9 @@ function projectsOf(dates: string[]) {
         app.Name,
         [app],
         freeSites.filter((site) => site.AppId === app.AppId),
-        [],
       ),
     ),
-    ...freeSites.filter((site) => site.AppId == null).map((site) => row({ SiteId: site.Id }, site.Name, [], [site], [])),
-    ...GROUPS.filter((group) => projectOf(3, group.Id) == null).map((group) =>
-      row(
-        { PackageGroupId: group.Id },
-        group.Name,
-        [],
-        [],
-        freePackages.filter((item) => item.GroupId === group.Id),
-      ),
-    ),
-    ...freePackages.filter((item) => item.GroupId == null).map((item) => row({ PackageId: item.Id }, item.Name, [], [], [item])),
+    ...freeSites.filter((site) => site.AppId == null).map((site) => row({ SiteId: site.Id }, site.Name, [], [site])),
   ]
 }
 
@@ -248,7 +216,7 @@ const HIGHLIGHTS = {
 export const marketingMockHandlers: HttpHandler[] = [
   http.get(`${BASE}/marketing/overview`, ({ request }) => {
     const { days, last, dates } = period(new URL(request.url))
-    const daily = dailyOf(dates, sites, APPS, PACKAGES)
+    const daily = dailyOf(dates, sites, APPS)
     return envelope({
       From: dates[0],
       To: dates[days - 1],
@@ -267,32 +235,24 @@ export const marketingMockHandlers: HttpHandler[] = [
     const url = new URL(request.url)
     const { days, dates } = period(url)
     const project = projectsOf(dates).find((item) =>
-      (['ProjectId', 'AppId', 'SiteId', 'PackageGroupId', 'PackageId'] as const).some(
-        (key) => item[key] != null && String(item[key]) === url.searchParams.get(key),
-      ),
+      (['ProjectId', 'AppId', 'SiteId'] as const).some((key) => item[key] != null && String(item[key]) === url.searchParams.get(key)),
     )
     if (!project) {
       return refuse('MarketingSiteNotFound', 'Site not found.', 404)
     }
     const apps = APPS.filter((app) => project.Apps.some((item) => item.Id === app.AppId))
-    const packages = PACKAGES.filter((item) => project.Packages.some((own) => own.Id === item.Id))
     return envelope({
       From: dates[0],
       To: dates[days - 1],
       Currency: 'USD',
       SearchThrough: project.Sites.some((site) => site.SearchLatestDate) ? day(3) : null,
       Project: project,
-      Daily: dailyOf(dates, project.Sites, apps, packages),
+      Daily: dailyOf(dates, project.Sites, apps),
       Sites: project.Sites.map((site) => ({
         Site: site,
-        Figures: figuresOf(dailyOf(dates, [site], [], []), []),
+        Figures: figuresOf(dailyOf(dates, [site], []), []),
         Engagement: site.SyncedDate ? { PagesPerVisit: 2.4, BounceRate: 0.46, VisitSeconds: 83 } : null,
         Highlights: !site.SyncedDate ? null : site.SearchLatestDate ? HIGHLIGHTS : { ...HIGHLIGHTS, Queries: [], Pages: [] },
-      })),
-      Packages: packages.map((item) => ({
-        Package: packageDto(item),
-        Downloads: figuresOf(dailyOf(dates, [], [], [item]), []).PackageDownloads,
-        TotalDownloads: item.total,
       })),
     })
   }),
@@ -300,12 +260,8 @@ export const marketingMockHandlers: HttpHandler[] = [
     envelope({
       Projects: combined.map(({ Id, Name }) => ({ Id, Name })),
       Parts: [
-        ...APPS.map((app) => ({ Kind: 1, Id: app.AppId, Name: app.Name, Url: null, Registry: null })),
-        ...sites
-          .filter((site) => site.AppId == null)
-          .map((site) => ({ Kind: 2, Id: site.Id, Name: site.Name, Url: site.Url, Registry: null })),
-        ...GROUPS.map((group) => ({ Kind: 3, Id: group.Id, Name: group.Name, Url: null, Registry: null })),
-        ...PACKAGES.filter((item) => item.GroupId == null).map((item) => ({ Kind: 4, ...packageDto(item), Url: null })),
+        ...APPS.map((app) => ({ Kind: 1, Id: app.AppId, Name: app.Name, Url: null })),
+        ...sites.filter((site) => site.AppId == null).map((site) => ({ Kind: 2, Id: site.Id, Name: site.Name, Url: site.Url })),
       ].map((part) => ({ ...part, ProjectId: projectOf(part.Kind, part.Id) })),
     }),
   ),

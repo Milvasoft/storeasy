@@ -6632,10 +6632,10 @@ Maksimum dosya boyutu:
     <value>Projeye en çok 200 karakterlik bir ad verin.</value>
   </data>
   <data name="MarketingProjectPartsInvalid" xml:space="preserve">
-    <value>Proje için en az bir uygulama, site veya paket seçin (en çok 200).</value>
+    <value>Proje için en az bir uygulama veya site seçin (en çok 200).</value>
   </data>
   <data name="MarketingPartNotFound" xml:space="preserve">
-    <value>Seçilen uygulama, site veya paketlerden biri bulunamadı.</value>
+    <value>Seçilen uygulama veya sitelerden biri bulunamadı.</value>
   </data>
   <data name="AuditAction.OpenPanelConnectionSaved" xml:space="preserve">
     <value>OpenPanel bağlantısı kaydedildi</value>
@@ -6675,12 +6675,6 @@ Maksimum dosya boyutu:
   </data>
   <data name="MarketingPartKind.Site" xml:space="preserve">
     <value>Site</value>
-  </data>
-  <data name="MarketingPartKind.PackageGroup" xml:space="preserve">
-    <value>Paket grubu</value>
-  </data>
-  <data name="MarketingPartKind.Package" xml:space="preserve">
-    <value>Paket</value>
   </data>
   <data name="Global.SiteTrafficDay" xml:space="preserve">
     <value>Günlük site ziyareti</value>

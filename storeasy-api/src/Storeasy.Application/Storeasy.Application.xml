@@ -6801,9 +6801,6 @@
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingFiguresDto.Downloads">
             <summary>Downloads of the apps: the stores and the organization's own store.</summary>
         </member>
-        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingFiguresDto.PackageDownloads">
-            <summary>Downloads of the packages as their registries count them, automated ones included; kept apart from the apps.</summary>
-        </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingFiguresDto.Revenue">
             <summary>Proceeds from the store sales reports, in the reporting currency.</summary>
         </member>
@@ -6823,9 +6820,6 @@
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingDayDto.Downloads">
             <summary>Downloads of the apps.</summary>
-        </member>
-        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingDayDto.PackageDownloads">
-            <summary>Downloads of the packages.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingDayDto.Revenue">
             <summary>Proceeds.</summary>
@@ -6855,51 +6849,20 @@
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingAppDto.IconUrl">
             <summary>Icon.</summary>
         </member>
-        <member name="T:Storeasy.Application.Dtos.MarketingDtos.MarketingPackageDto">
-            <summary>
-            A package of a marketing project.
-            </summary>
-            <param name="Id">Tracked package id.</param>
-            <param name="Name">Name on its registry.</param>
-            <param name="Registry">Registry.</param>
-        </member>
-        <member name="M:Storeasy.Application.Dtos.MarketingDtos.MarketingPackageDto.#ctor(System.Int32,System.String,Storeasy.Domain.Enums.PackageRegistry)">
-            <summary>
-            A package of a marketing project.
-            </summary>
-            <param name="Id">Tracked package id.</param>
-            <param name="Name">Name on its registry.</param>
-            <param name="Registry">Registry.</param>
-        </member>
-        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPackageDto.Id">
-            <summary>Tracked package id.</summary>
-        </member>
-        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPackageDto.Name">
-            <summary>Name on its registry.</summary>
-        </member>
-        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPackageDto.Registry">
-            <summary>Registry.</summary>
-        </member>
         <member name="T:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto">
             <summary>
-            One row of the marketing screen. Exactly one of the ids is set: a project the organization put together, or an app, a
-            site, a package group or a package that belongs to none.
+            One row of the marketing screen. Exactly one of the ids is set: a project the organization put together, or an app or
+            a site that belongs to none.
             </summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.ProjectId">
             <summary>Marketing project.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.AppId">
-            <summary>App, with its sites and packages.</summary>
+            <summary>App, with its sites.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.SiteId">
             <summary>Site without an app.</summary>
-        </member>
-        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.PackageGroupId">
-            <summary>Package group.</summary>
-        </member>
-        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.PackageId">
-            <summary>Package without an app and a group.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.Name">
             <summary>Name.</summary>
@@ -6909,9 +6872,6 @@
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.Apps">
             <summary>Its apps.</summary>
-        </member>
-        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.Packages">
-            <summary>Its packages.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.Sites">
             <summary>Its sites.</summary>
@@ -6955,7 +6915,7 @@
             <summary>Totals by day.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingOverviewDto.Projects">
-            <summary>Every project: the ones put together, then the apps in their order, the sites, the package groups and the packages that belong to none.</summary>
+            <summary>Every project: the ones put together, then the apps in their order and the sites that belong to none.</summary>
         </member>
         <member name="T:Storeasy.Application.Dtos.MarketingDtos.SiteEngagementDto">
             <summary>
@@ -7014,23 +6974,6 @@
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDetailDto.Sites">
             <summary>Its sites, each with its own figures.</summary>
         </member>
-        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDetailDto.Packages">
-            <summary>Its packages, each with its own downloads.</summary>
-        </member>
-        <member name="T:Storeasy.Application.Dtos.MarketingDtos.MarketingPackageDetailDto">
-            <summary>
-            A package of a project with its own downloads.
-            </summary>
-        </member>
-        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPackageDetailDto.Package">
-            <summary>The package.</summary>
-        </member>
-        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPackageDetailDto.Downloads">
-            <summary>Its downloads in the period; without a value the registry gives no daily count yet.</summary>
-        </member>
-        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPackageDetailDto.TotalDownloads">
-            <summary>All time downloads; null where the registry gives none.</summary>
-        </member>
         <member name="T:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectNameDto">
             <summary>
             A project the organization put together.
@@ -7053,23 +6996,20 @@
         </member>
         <member name="T:Storeasy.Application.Dtos.MarketingDtos.MarketingPartDto">
             <summary>
-            Something a project can be made of: an app, a site without an app, a package group, or a package without either.
+            Something a project can be made of: an app, or a site without an app.
             </summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPartDto.Kind">
             <summary>What it is.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPartDto.Id">
-            <summary>Id of the app, site, package group or package.</summary>
+            <summary>Id of the app or site.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPartDto.Name">
             <summary>Name.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPartDto.Url">
             <summary>Address of a site.</summary>
-        </member>
-        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPartDto.Registry">
-            <summary>Registry of a package.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPartDto.ProjectId">
             <summary>Project it belongs to; null for one with a row of its own.</summary>
@@ -7083,7 +7023,7 @@
             <summary>Projects by name.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectsDto.Parts">
-            <summary>Parts: apps, sites, package groups, packages.</summary>
+            <summary>Parts: apps, sites.</summary>
         </member>
         <member name="T:Storeasy.Application.Dtos.MockupDtos.MockupCaptionDto">
             <summary>
@@ -25158,7 +25098,7 @@
         </member>
         <member name="T:Storeasy.Application.Features.Marketing.GetMarketingProjects.GetMarketingProjectsQuery">
             <summary>
-            The projects the organization put together, and the apps, sites, package groups and packages a project can be made of.
+            The projects the organization put together, and the apps and sites a project can be made of.
             </summary>
         </member>
         <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProjects.GetMarketingProjectsQuery.OrganizationId">
@@ -25185,8 +25125,7 @@
         <member name="T:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery">
             <summary>
             One project of the marketing screen in detail: its figures and days for a period, and per site the visits, Google Search
-            results, largest visit sources, searches and search landing pages, and per package the downloads. Exactly one id is
-            given; a part of a project answers with its project.
+            results, largest visit sources, searches and search landing pages. Exactly one id is given; a part of a project answers with its project.
             </summary>
         </member>
         <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery.OrganizationId">
@@ -25205,16 +25144,6 @@
         <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery.SiteId">
             <summary>
             A site.
-            </summary>
-        </member>
-        <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery.PackageGroupId">
-            <summary>
-            A package group.
-            </summary>
-        </member>
-        <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery.PackageId">
-            <summary>
-            A tracked package.
             </summary>
         </member>
         <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery.From">
@@ -25317,7 +25246,7 @@
         </member>
         <member name="T:Storeasy.Application.Features.Marketing.RemoveMarketingProject.RemoveMarketingProjectCommand">
             <summary>
-            Takes a marketing project apart. Its apps, sites and packages stay, each with a row of its own again.
+            Takes a marketing project apart. Its apps and sites stay, each with a row of its own again.
             </summary>
         </member>
         <member name="P:Storeasy.Application.Features.Marketing.RemoveMarketingProject.RemoveMarketingProjectCommand.OrganizationId">
@@ -25405,7 +25334,7 @@
         </member>
         <member name="T:Storeasy.Application.Features.Marketing.SaveMarketingProject.SaveMarketingProjectCommand">
             <summary>
-            Puts apps, sites, package groups and packages together as one project of the marketing screen, or changes one. A part taken
+            Puts apps and sites together as one project of the marketing screen, or changes one. A part taken
             from another project leaves it.
             </summary>
         </member>
@@ -55170,16 +55099,16 @@
         </member>
         <member name="T:Storeasy.Application.Utils.Marketing.MarketingKey">
             <summary>
-            A row of the marketing screen: a marketing project when <paramref name="Kind"/> is null, otherwise an app, site, package
-            group or package that belongs to none.
+            A row of the marketing screen: a marketing project when <paramref name="Kind"/> is null, otherwise an app or a site
+            that belongs to none.
             </summary>
             <param name="Kind">What it is; null for a marketing project.</param>
             <param name="Id">Its id.</param>
         </member>
         <member name="M:Storeasy.Application.Utils.Marketing.MarketingKey.#ctor(System.Nullable{Storeasy.Domain.Enums.MarketingPartKind},System.Int32)">
             <summary>
-            A row of the marketing screen: a marketing project when <paramref name="Kind"/> is null, otherwise an app, site, package
-            group or package that belongs to none.
+            A row of the marketing screen: a marketing project when <paramref name="Kind"/> is null, otherwise an app or a site
+            that belongs to none.
             </summary>
             <param name="Kind">What it is; null for a marketing project.</param>
             <param name="Id">Its id.</param>
@@ -55189,31 +55118,6 @@
         </member>
         <member name="P:Storeasy.Application.Utils.Marketing.MarketingKey.Id">
             <summary>Its id.</summary>
-        </member>
-        <member name="T:Storeasy.Application.Utils.Marketing.PackageDay">
-            <summary>
-            The downloads of a package on a day.
-            </summary>
-            <param name="PackageId">Tracked package id.</param>
-            <param name="Date">Day.</param>
-            <param name="Downloads">Downloads.</param>
-        </member>
-        <member name="M:Storeasy.Application.Utils.Marketing.PackageDay.#ctor(System.Int32,System.DateOnly,System.Int64)">
-            <summary>
-            The downloads of a package on a day.
-            </summary>
-            <param name="PackageId">Tracked package id.</param>
-            <param name="Date">Day.</param>
-            <param name="Downloads">Downloads.</param>
-        </member>
-        <member name="P:Storeasy.Application.Utils.Marketing.PackageDay.PackageId">
-            <summary>Tracked package id.</summary>
-        </member>
-        <member name="P:Storeasy.Application.Utils.Marketing.PackageDay.Date">
-            <summary>Day.</summary>
-        </member>
-        <member name="P:Storeasy.Application.Utils.Marketing.PackageDay.Downloads">
-            <summary>Downloads.</summary>
         </member>
         <member name="T:Storeasy.Application.Utils.Marketing.MarketingRows">
             <summary>
@@ -55247,25 +55151,16 @@
         <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.Sites">
             <summary>Sites.</summary>
         </member>
-        <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.PackageGroups">
-            <summary>Package groups.</summary>
-        </member>
-        <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.Packages">
-            <summary>Tracked packages.</summary>
-        </member>
         <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.Traffic">
             <summary>Daily rows of the sites.</summary>
         </member>
         <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.Metrics">
             <summary>Store page metrics, each with its app.</summary>
         </member>
-        <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.PackageDays">
-            <summary>Daily downloads of the packages.</summary>
-        </member>
         <member name="T:Storeasy.Application.Utils.Marketing.MarketingOwners">
             <summary>
-            Which row of the marketing screen each app, site and package belongs to. A project the organization put together comes
-            first; then a site or a package goes with its app, and a package with its group. The rest stands on its own.
+            Which row of the marketing screen each app and site belongs to. A project the organization put together comes first; then a
+            site goes with its app. The rest stands on its own.
             </summary>
         </member>
         <member name="M:Storeasy.Application.Utils.Marketing.MarketingOwners.#ctor(System.Collections.Generic.IEnumerable{Storeasy.Domain.Analytics.MarketingProject})">
@@ -55277,23 +55172,12 @@
         <member name="M:Storeasy.Application.Utils.Marketing.MarketingOwners.OfApp(System.Int32)">
             <summary>Row of an app.</summary>
         </member>
-        <member name="M:Storeasy.Application.Utils.Marketing.MarketingOwners.OfGroup(System.Int32)">
-            <summary>Row of a package group.</summary>
-        </member>
         <member name="M:Storeasy.Application.Utils.Marketing.MarketingOwners.Of(Storeasy.Domain.Analytics.MarketingSite)">
             <summary>Row of a site.</summary>
-        </member>
-        <member name="M:Storeasy.Application.Utils.Marketing.MarketingOwners.Of(Storeasy.Domain.Registries.TrackedPackage)">
-            <summary>Row of a package.</summary>
         </member>
         <member name="T:Storeasy.Application.Utils.Marketing.MarketingFigures">
             <summary>
             Builds the marketing screen from rows already read (pure, unit tested).
-            </summary>
-        </member>
-        <member name="F:Storeasy.Application.Utils.Marketing.MarketingFigures._packageDaysLate">
-            <summary>
-            Days a registry's first count of a package may be late in the previous period and still be compared.
             </summary>
         </member>
         <member name="T:Storeasy.Application.Utils.Marketing.MarketingFigures.Unit">
@@ -55301,7 +55185,7 @@
             One row of the screen with what it is made of.
             </summary>
         </member>
-        <member name="M:Storeasy.Application.Utils.Marketing.MarketingFigures.Unit.#ctor(Storeasy.Application.Utils.Marketing.MarketingKey,System.String,System.Collections.Generic.List{Storeasy.Domain.Apps.App},System.Collections.Generic.List{Storeasy.Domain.Analytics.MarketingSite},System.Collections.Generic.List{Storeasy.Domain.Registries.TrackedPackage})">
+        <member name="M:Storeasy.Application.Utils.Marketing.MarketingFigures.Unit.#ctor(Storeasy.Application.Utils.Marketing.MarketingKey,System.String,System.Collections.Generic.List{Storeasy.Domain.Apps.App},System.Collections.Generic.List{Storeasy.Domain.Analytics.MarketingSite})">
             <summary>
             One row of the screen with what it is made of.
             </summary>
@@ -55320,7 +55204,7 @@
         <member name="M:Storeasy.Application.Utils.Marketing.MarketingFigures.Detail(Storeasy.Application.Utils.Marketing.MarketingRows,Storeasy.Application.Utils.Marketing.MarketingKey,System.Func{Storeasy.Domain.Analytics.MarketingSite,Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDto})">
             <summary>
             The row <paramref name="key"/> belongs to in detail, so a part of a project opens its project; null when there is no
-            such project, app, site, package group or package.
+            such project, app or site.
             </summary>
         </member>
         <member name="M:Storeasy.Application.Utils.Marketing.MarketingFigures.Parts(Storeasy.Application.Utils.Marketing.MarketingRows)">
@@ -55330,19 +55214,13 @@
         </member>
         <member name="M:Storeasy.Application.Utils.Marketing.MarketingFigures.Units(Storeasy.Application.Utils.Marketing.MarketingRows)">
             <summary>
-            Every row of the screen: the projects put together, then the apps in their order, the sites, the package groups and the
-            packages that belong to none.
+            Every row of the screen: the projects put together, then the apps in their order and the sites that belong to
+            none.
             </summary>
         </member>
         <member name="M:Storeasy.Application.Utils.Marketing.MarketingFigures.UnitOf(Storeasy.Application.Utils.Marketing.MarketingRows,Storeasy.Application.Utils.Marketing.MarketingKey)">
             <summary>
             The row <paramref name="key"/>; a hidden app has none on the screen, but can still be opened.
-            </summary>
-        </member>
-        <member name="M:Storeasy.Application.Utils.Marketing.MarketingFigures.PackageDownloads(Storeasy.Application.Utils.Marketing.MarketingRows,System.Collections.Generic.IReadOnlyList{Storeasy.Domain.Registries.TrackedPackage})">
-            <summary>
-            Downloads of the packages. The registries are up to a few days behind: as many days of both periods are compared. A
-            package followed only since then has no whole previous period, so no change is given.
             </summary>
         </member>
         <member name="T:Storeasy.Application.Utils.Marketing.OpenPanelAccess">

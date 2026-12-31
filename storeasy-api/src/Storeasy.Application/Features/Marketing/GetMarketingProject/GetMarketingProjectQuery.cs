@@ -6,8 +6,7 @@ namespace Storeasy.Application.Features.Marketing.GetMarketingProject;
 
 /// <summary>
 /// One project of the marketing screen in detail: its figures and days for a period, and per site the visits, Google Search
-/// results, largest visit sources, searches and search landing pages, and per package the downloads. Exactly one id is
-/// given; a part of a project answers with its project.
+/// results, largest visit sources, searches and search landing pages. Exactly one id is given; a part of a project answers with its project.
 /// </summary>
 [OrgAuth(OrgPermission.View)]
 public record GetMarketingProjectQuery : IQuery<MarketingProjectDetailDto>, IOrganizationRequest
@@ -29,16 +28,6 @@ public record GetMarketingProjectQuery : IQuery<MarketingProjectDetailDto>, IOrg
     /// A site.
     /// </summary>
     public int? SiteId { get; set; }
-
-    /// <summary>
-    /// A package group.
-    /// </summary>
-    public int? PackageGroupId { get; set; }
-
-    /// <summary>
-    /// A tracked package.
-    /// </summary>
-    public int? PackageId { get; set; }
 
     /// <summary>
     /// First day.
@@ -65,8 +54,6 @@ public record GetMarketingProjectQuery : IQuery<MarketingProjectDetailDto>, IOrg
             (null, ProjectId),
             (MarketingPartKind.App, AppId),
             (MarketingPartKind.Site, SiteId),
-            (MarketingPartKind.PackageGroup, PackageGroupId),
-            (MarketingPartKind.Package, PackageId),
         }.Where(k => k.Id.HasValue).ToList();
 
         return given.Count == 1 ? new MarketingKey(given[0].Kind, given[0].Id.Value) : null;

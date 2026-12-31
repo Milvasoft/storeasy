@@ -40,7 +40,7 @@ the same checks.
   [docs/ci-intake.md](docs/ci-intake.md).
 - **Own store.** A store page of your own for Android apps that are not on Google Play: people open one address on their
   phone and download the APK. See [docs/own-store.md](docs/own-store.md).
-- **Marketing.** Site visits, Google searches, app and package downloads and revenue of every project side by side. See
+- **Marketing.** Site visits, Google searches, app downloads and revenue of every project side by side. See
   [docs/marketing.md](docs/marketing.md).
 - **Studio.** Store-ready screenshots from raw captures: captions per language, backgrounds, device frames drawn by
   storeasy, export to every required size.

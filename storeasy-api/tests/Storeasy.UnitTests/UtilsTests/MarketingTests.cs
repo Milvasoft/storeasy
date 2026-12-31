@@ -5,7 +5,6 @@ using Storeasy.Application.Utils.Marketing;
 using Storeasy.Domain.Analytics;
 using Storeasy.Domain.Apps;
 using Storeasy.Domain.Enums;
-using Storeasy.Domain.Registries;
 using System.Text.Json;
 
 namespace Storeasy.UnitTests.UtilsTests;
@@ -42,10 +41,6 @@ public class MarketingTests
         Traffic = traffic,
         Metrics = metrics ?? [],
     };
-
-    /// <summary>Downloads of a package: <paramref name="perDay"/> on each of <paramref name="days"/> days, the last one <paramref name="late"/> days before the period's end.</summary>
-    private static IEnumerable<PackageDay> Downloads(int packageId, long perDay, int days = 14, int late = 0)
-        => Enumerable.Range(late, days - late).Select(i => new PackageDay(packageId, _to.AddDays(-i), perDay));
 
     private static MarketingSiteDto Dto(MarketingSite site) => new() { Id = site.Id, Name = site.Name };
 
@@ -174,8 +169,7 @@ public class MarketingTests
     }
 
     /// <summary>
-    /// Two apps (the second hidden), a site of each and one of its own, a package group of two, a package of the first app and
-    /// one without anything.
+    /// Two apps (the second hidden), a site of each and one of its own.
     /// </summary>
     private static MarketingRows Everything(params MarketingProject[] projects) => Rows(
         [new() { Id = 1, AppId = 7, Name = "Mola web" }, new() { Id = 2, AppId = 8, Name = "Old web" }, new() { Id = 3, Name = "Sail", Url = "https://sail.example" }],
@@ -186,15 +180,6 @@ public class MarketingTests
         [new App { Id = 7, Name = "Mola", IconUrl = "https://cdn.example/mola.png" }, new App { Id = 8, Name = "Old", HiddenDate = DateTime.UtcNow }]) with
     {
         Projects = projects,
-        PackageGroups = [new() { Id = 4, Name = "Sail SDK" }, new() { Id = 5, Name = "Empty" }],
-        Packages =
-        [
-            new() { Id = 11, Name = "sail-core", Registry = PackageRegistry.Npm, PackageGroupId = 4, TotalDownloads = 900 },
-            new() { Id = 12, Name = "Sail.Client", Registry = PackageRegistry.NuGet, PackageGroupId = 4 },
-            new() { Id = 13, Name = "mola-tools", Registry = PackageRegistry.Npm, AppId = 7 },
-            new() { Id = 14, Name = "alone", Registry = PackageRegistry.PyPI },
-        ],
-        PackageDays = [.. Downloads(11, 10), .. Downloads(12, 1), .. Downloads(13, 3)],
     };
 
     private static MarketingProject Project(int id, string name, params (MarketingPartKind Kind, int Id)[] parts)
@@ -207,46 +192,36 @@ public class MarketingTests
         var overview = MarketingFigures.Overview(Everything(), Dto);
 
         // Assert
-        overview.Projects.Select(p => p.Name).Should().Equal("Mola", "Sail", "Sail SDK", "alone");
-        overview.Projects.Select(p => (p.ProjectId, p.AppId, p.SiteId, p.PackageGroupId, p.PackageId)).Should().Equal((null, 7, null, null, null), (null, null, 3, null, null), (null, null, null, 4, null), (null, null, null, null, 14));
-        overview.Projects[0].Packages.Select(p => p.Name).Should().Equal(["mola-tools"], "a package of an app goes with it");
-        overview.Projects[0].Figures.PackageDownloads.Value.Should().Be(21);
-        overview.Projects[0].Figures.Downloads.Value.Should().Be(20, "store and package downloads are not mixed");
-        overview.Projects[1].Figures.PackageDownloads.Value.Should().BeNull();
+        overview.Projects.Select(p => p.Name).Should().Equal("Mola", "Sail");
+        overview.Projects.Select(p => (p.ProjectId, p.AppId, p.SiteId)).Should().Equal((null, 7, null), (null, null, 3));
+        overview.Projects[0].Figures.Downloads.Value.Should().Be(20);
         overview.Projects[1].Figures.Revenue.Value.Should().BeNull("a site sells nothing in a store");
-        overview.Projects[2].Figures.PackageDownloads.Should().BeEquivalentTo(new { Value = 77m, Previous = 77m }, o => o.ExcludingMissingMembers());
-        overview.Projects[3].Figures.PackageDownloads.Value.Should().BeNull("the registry gave no day yet");
         overview.Totals.Visits.Value.Should().Be(57, "the totals keep the hidden app");
-        overview.Totals.PackageDownloads.Value.Should().Be(98);
-        overview.Daily[^1].PackageDownloads.Should().Be(14);
     }
 
     [Fact]
     public void Project_ShouldBringItsPartsTogether_AndTheRestStays()
     {
-        // Arrange: the second project comes too late for the site, and the first one has a part that was deleted.
-        var rows = Everything(Project(1, "Sail", (MarketingPartKind.Site, 3), (MarketingPartKind.PackageGroup, 4), (MarketingPartKind.App, 7), (MarketingPartKind.Site, 99)), Project(2, "Late", (MarketingPartKind.Site, 3)));
+        // Arrange: the second project comes too late for the site, the first one has a part that was deleted and
+        // one of a kind from before packages left the screen.
+        var rows = Everything(Project(1, "Sail", (MarketingPartKind.Site, 3), ((MarketingPartKind)3, 7), (MarketingPartKind.App, 7), (MarketingPartKind.Site, 99)), Project(2, "Late", (MarketingPartKind.Site, 3)));
 
         // Act
         var overview = MarketingFigures.Overview(rows, Dto);
         var bySite = MarketingFigures.Detail(rows, new MarketingKey(MarketingPartKind.Site, 1), Dto);
-        var byPackage = MarketingFigures.Detail(rows, new MarketingKey(MarketingPartKind.Package, 11), Dto);
         var parts = MarketingFigures.Parts(rows);
 
         // Assert
-        overview.Projects.Select(p => p.Name).Should().Equal("Late", "Sail", "alone");
+        overview.Projects.Select(p => p.Name).Should().Equal("Late", "Sail");
         overview.Projects[0].Figures.Visits.Value.Should().BeNull();
         overview.Projects[1].ProjectId.Should().Be(1);
         overview.Projects[1].IconUrl.Should().Be("https://cdn.example/mola.png");
         overview.Projects[1].Apps.Should().ContainSingle(a => a.Id == 7);
         overview.Projects[1].Sites.Select(s => s.Name).Should().Equal(["Mola web", "Sail"], "the app brought its site");
         overview.Projects[1].Figures.Visits.Value.Should().Be(7);
-        overview.Projects[1].Figures.PackageDownloads.Value.Should().Be(98);
         overview.Projects[1].Figures.Revenue.Should().BeEquivalentTo(new { Value = 9m, Previous = 4m }, o => o.ExcludingMissingMembers());
         bySite.Project.ProjectId.Should().Be(1, "a part opens its project");
-        byPackage.Packages.Select(p => (p.Package.Name, p.Downloads.Value, p.TotalDownloads)).Should().Equal(("sail-core", 70m, 900L), ("mola-tools", 21m, null), ("Sail.Client", 7m, null));
-        byPackage.Daily[^1].Revenue.Should().Be(0);
-        parts.Select(p => (p.Kind, p.Id, p.ProjectId)).Should().Equal((MarketingPartKind.App, 7, 1), (MarketingPartKind.Site, 3, 1), (MarketingPartKind.PackageGroup, 4, 1), (MarketingPartKind.Package, 14, null));
+        parts.Select(p => (p.Kind, p.Id, p.ProjectId)).Should().Equal((MarketingPartKind.App, 7, 1), (MarketingPartKind.Site, 3, 1));
     }
 
     [Fact]
@@ -254,24 +229,7 @@ public class MarketingTests
     {
         MarketingFigures.Detail(Everything(), new MarketingKey(MarketingPartKind.App, 8), Dto).Project.Figures.Visits.Value.Should().Be(50);
 
-        foreach (var kind in new MarketingPartKind?[] { null, MarketingPartKind.App, MarketingPartKind.Site, MarketingPartKind.PackageGroup, MarketingPartKind.Package })
+        foreach (var kind in new MarketingPartKind?[] { null, MarketingPartKind.App, MarketingPartKind.Site, (MarketingPartKind)4 })
             MarketingFigures.Detail(Everything(), new MarketingKey(kind, 404), Dto).Should().BeNull();
-    }
-
-    [Fact]
-    public void PackageDownloads_ShouldCompareAsManyDays_AndOnlyWholePeriods()
-    {
-        // Arrange: the registry is two days behind; the other package is followed for five days only.
-        var behind = Everything() with { PackageDays = [.. Downloads(11, 10, late: 2)] };
-        var fresh = Everything() with { PackageDays = [.. Downloads(11, 10), .. Downloads(12, 1, days: 5)] };
-
-        // Act
-        var late = MarketingFigures.Overview(behind, Dto).Totals.PackageDownloads;
-        var young = MarketingFigures.Overview(fresh, Dto).Totals.PackageDownloads;
-
-        // Assert
-        late.Should().BeEquivalentTo(new { Value = 50m, Previous = 50m }, o => o.ExcludingMissingMembers());
-        young.Value.Should().Be(75);
-        young.Previous.Should().BeNull("a package just followed would look like growth");
     }
 }

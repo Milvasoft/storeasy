@@ -4,7 +4,7 @@ using Storeasy.Application.Dtos.MarketingDtos;
 namespace Storeasy.Application.Features.Marketing.GetMarketingProjects;
 
 /// <summary>
-/// The projects the organization put together, and the apps, sites, package groups and packages a project can be made of.
+/// The projects the organization put together, and the apps and sites a project can be made of.
 /// </summary>
 [OrgAuth(OrgPermission.View)]
 public record GetMarketingProjectsQuery : IQuery<MarketingProjectsDto>, IOrganizationRequest
