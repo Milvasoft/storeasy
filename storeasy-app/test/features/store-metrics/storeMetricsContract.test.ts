@@ -24,7 +24,7 @@ function stubbed(): Set<string> {
 
 describe('store metrics api contract', () => {
   it('finds the endpoints of StoreMetricsController the screens call', () => {
-    expect(calledEndpoints().size).toBe(6)
+    expect(calledEndpoints().size).toBe(7)
   })
 
   it('answers every endpoint the screens call, and nothing else', () => {

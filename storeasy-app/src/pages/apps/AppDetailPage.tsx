@@ -40,6 +40,7 @@ import { JobRow } from '@/pages/ActivityPage'
 import { AppFrame } from '@/features/common/AppFrame'
 import type { AppTab } from '@/features/common/appSections'
 import { EasTab } from '@/features/eas/EasTab'
+import { AppDownloadTotals } from '@/features/store-metrics/DownloadTotals'
 import { useFeature } from '@/lib/features/FeatureFlagsContext'
 
 export type { AppTab }
@@ -381,6 +382,7 @@ function OnTheLine({ app, started }: { app: AppDetailDto; started: Set<number> }
 
 function Overview({ app, connections, started }: { app: AppDetailDto; connections: StoreConnectionDto[]; started: Set<number> }) {
   const t = useT()
+  const organization = useCurrentOrganization()
   const builds = (app.Builds ?? []).slice(0, 5)
   return (
     <div className="grid gap-3.5">
@@ -394,6 +396,7 @@ function Overview({ app, connections, started }: { app: AppDetailDto; connection
           />
         ))}
       </div>
+      <AppDownloadTotals organizationId={organization.Id} appId={app.Id} />
       <div className="split">
         <section className="card">
           <div className="card-h">

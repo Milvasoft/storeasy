@@ -4519,6 +4519,9 @@ Maksimum dosya boyutu:
   <data name="Global.StoreMetricFeed" xml:space="preserve">
     <value>Mağaza metrik kaynağı</value>
   </data>
+  <data name="Global.StoreDownloadPeriod" xml:space="preserve">
+    <value>İndirme toplamı</value>
+  </data>
   <data name="StoreJobKind.SyncStoreMetrics" xml:space="preserve">
     <value>Mağaza metriklerini eşitle</value>
   </data>

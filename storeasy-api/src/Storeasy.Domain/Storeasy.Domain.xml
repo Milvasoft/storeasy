@@ -662,6 +662,12 @@
             Why the last read of the subscription reports failed; the sales report is not affected.
             </summary>
         </member>
+        <member name="P:Storeasy.Domain.Analytics.RevenueFeed.DownloadsReadThrough">
+            <summary>
+            App Store: last day of the closed periods whose downloads are kept in <see cref="T:Storeasy.Domain.Analytics.StoreDownloadPeriod"/>. Null before
+            the yearly and monthly sales reports were read.
+            </summary>
+        </member>
         <member name="P:Storeasy.Domain.Analytics.RevenueFeed.LastJobId">
             <summary>
             Job of the last read.
@@ -915,6 +921,54 @@
             The site.
             </summary>
         </member>
+        <member name="T:Storeasy.Domain.Analytics.StoreDownloadPeriod">
+            <summary>
+            First time downloads of one app in one closed period (a month, or a year of old App Store reports), kept for good: the
+            daily rows are deleted after <see cref="F:Storeasy.Domain.Analytics.StoreMetricRules.RetentionMonths"/> months, and a store's history goes back
+            further than them. The periods of an app never overlap; the days after its last period are counted from the daily rows.
+            The app is named by its store id, so an app linked later finds its history.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.StoreDownloadPeriod.ExternalIdMaxLength">
+            <summary>
+            Column length of <see cref="P:Storeasy.Domain.Analytics.StoreDownloadPeriod.AppExternalId"/>.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.StoreDownloadPeriod.OrganizationId">
+            <summary>
+            Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.StoreDownloadPeriod.Store">
+            <summary>
+            Store.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.StoreDownloadPeriod.AppExternalId">
+            <summary>
+            The app's id in the store (Apple Identifier, Play package name, product or item id).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.StoreDownloadPeriod.From">
+            <summary>
+            First day.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.StoreDownloadPeriod.To">
+            <summary>
+            Last day.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.StoreDownloadPeriod.Downloads">
+            <summary>
+            First time downloads in the period.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.StoreDownloadPeriod.UpdatedDate">
+            <summary>
+            UTC instant the row was last written.
+            </summary>
+        </member>
         <member name="T:Storeasy.Domain.Analytics.StoreMetric">
             <summary>
             One day of store page performance of one store record, for one slice: every country and source
@@ -1057,6 +1111,12 @@
             App Store: processing date of the newest report instance read, so later reads start near it.
             </summary>
         </member>
+        <member name="P:Storeasy.Domain.Analytics.StoreMetricFeed.DownloadsReadThrough">
+            <summary>
+            Last day of the closed months whose downloads are kept in <see cref="T:Storeasy.Domain.Analytics.StoreDownloadPeriod"/>. Null before the
+            store's history was read. App Store records use <see cref="P:Storeasy.Domain.Analytics.RevenueFeed.DownloadsReadThrough"/> instead.
+            </summary>
+        </member>
         <member name="P:Storeasy.Domain.Analytics.StoreMetricFeed.LastError">
             <summary>
             Redacted reason of the last failed read or of the missing setup. Null after a successful read.
@@ -1116,6 +1176,33 @@
             <summary>
             Days read again on every later sync, because the stores complete and correct recent days late.
             </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.StoreMetricRules.MonthClosedAfterDays">
+            <summary>
+            Days after its end a month counts as closed: the stores have published and corrected all of it by then.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.StoreMetricRules.PlayHistoryGapMonths">
+            <summary>
+            Months in a row without a Google Play file after which the app's history is taken to have started.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.StoreMetricRules.AppleHistoryGapYears">
+            <summary>
+            Years in a row without an App Store report after which the account's history is taken to have started.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.StoreMetricRules.MicrosoftHistoryStart">
+            <summary>
+            First day the Microsoft Store reports daily acquisitions for.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Domain.Analytics.StoreMetricRules.ClosedThrough(System.DateOnly)">
+            <summary>
+            Last day of the newest closed month (<see cref="F:Storeasy.Domain.Analytics.StoreMetricRules.MonthClosedAfterDays"/>).
+            </summary>
+            <param name="today"></param>
+            <returns></returns>
         </member>
         <member name="M:Storeasy.Domain.Analytics.StoreMetricRules.NormalizeCountry(System.String)">
             <summary>

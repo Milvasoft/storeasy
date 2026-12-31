@@ -1,11 +1,13 @@
 ﻿using FluentAssertions;
 using Moq;
 using Storeasy.Application.Interfaces;
+using Storeasy.Domain.Analytics;
 using Storeasy.Domain.Enums;
 using Storeasy.Infrastructure.StoreClients;
 using Storeasy.Infrastructure.StoreMetrics;
 using Storeasy.Infrastructure.Stores;
 using Storeasy.UnitTests.TestSupport;
+using System.Globalization;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
@@ -147,6 +149,66 @@ public class StoreMetricsGatewayTests
         Encoding.UTF8.GetString(Base64Url(assertion.Split('.')[1])).Should().Contain("devstorage.read_only");
         requests.Where(r => r.Request.RequestUri.Host == "storage.googleapis.com").Select(r => r.Request.RequestUri.AbsoluteUri).Should().HaveCount(4).And.OnlyContain(u => u.Contains("/b/pubsite_prod_rev_123/o/stats%2Fstore_performance%2F") && u.EndsWith("?alt=media"));
     }
+
+    [Fact]
+    public async Task ReadPlayDownloadMonths_ShouldGoBackUntilAYearIsMissing_AndThenOnlyReadNewMonths()
+    {
+        // Arrange: files for October 2026 only.
+        var (gateway, requests) = Create(request => request.RequestUri.Host == "oauth2.googleapis.com"
+            ? Json("""{"access_token":"ya29.storage","expires_in":3600}""")
+            : request.RequestUri.AbsoluteUri.Contains("_202610_country.csv", StringComparison.Ordinal)
+                ? Bytes(Fixture("store_performance_com.example.pusula_202610_country.csv"))
+                : Json("""{"error":{"code":404,"message":"No such object"}}""", HttpStatusCode.NotFound));
+        var through = new DateOnly(2026, 11, 30);
+        var ct = TestContext.Current.CancellationToken;
+
+        int Files() => requests.Count(r => r.Request.RequestUri.Host == "storage.googleapis.com");
+
+        // Act
+        var all = await gateway.ReadPlayDownloadMonthsAsync(GoogleSecret(), "pubsite_prod_rev_123", "com.example.pusula", null, through, ct);
+        var firstFiles = Files();
+        var later = await gateway.ReadPlayDownloadMonthsAsync(GoogleSecret(), "pubsite_prod_rev_123", "com.example.pusula", new DateOnly(2026, 10, 31), through, ct);
+
+        // Assert
+        all.Should().ContainSingle().Which.Month.Should().Be(new DateOnly(2026, 10, 1));
+        all[0].Downloads.Should().BeGreaterThanOrEqualTo(15);
+        firstFiles.Should().Be(2 + StoreMetricRules.PlayHistoryGapMonths, "November is missing, October is there and the year before it is not");
+        later.Should().BeEmpty();
+        Files().Should().Be(firstFiles + 1);
+    }
+
+    [Fact]
+    public async Task ReadMicrosoftDownloadMonths_ShouldReadAYearAtATimeFromTheStart()
+    {
+        // Arrange
+        var paths = new List<string>();
+        var microsoft = new Mock<IMicrosoftStoreClient>();
+        microsoft.Setup(m => m.GetAnalyticsAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                 .ReturnsAsync((string _, string path, CancellationToken _) =>
+                 {
+                     paths.Add(path);
+
+                     return JsonNode.Parse("""{"Value":[],"TotalCount":0}""");
+                 });
+        var (gateway, _) = Create(_ => throw new InvalidOperationException("no HTTP"), microsoft.Object);
+
+        // Act
+        var months = await gateway.ReadMicrosoftDownloadMonthsAsync("{}", "9NBLGGGZ5QDR", null, new DateOnly(2018, 2, 28), TestContext.Current.CancellationToken);
+
+        // Assert
+        months.Should().BeEmpty();
+        paths.Should().HaveCount(2);
+        paths[0].Should().Contain("startDate=2016-10-01&endDate=2017-09-30");
+        paths[1].Should().Contain("startDate=2017-10-01&endDate=2018-02-28");
+    }
+
+    [Theory]
+    [InlineData("2026-12-31", "2026-11-30")]
+    [InlineData("2026-12-10", "2026-10-31")]
+    [InlineData("2026-12-11", "2026-11-30")]
+    [InlineData("2027-01-05", "2026-11-30")]
+    public void ClosedThrough_ShouldWaitUntilTheMonthIsSettled(string today, string expected)
+        => StoreMetricRules.ClosedThrough(DateOnly.Parse(today, CultureInfo.InvariantCulture)).Should().Be(DateOnly.Parse(expected, CultureInfo.InvariantCulture));
 
     [Fact]
     public async Task ReadPlayMetrics_ShouldSurfaceARefusedBucketAsA403()

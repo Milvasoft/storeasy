@@ -27,6 +27,7 @@ import { storeMetricsApi, storeMetricsKeys, useMetricFeeds, useMetricsSummary, u
 import { useStoreMetricsText, type StoreMetricsDictionary } from './i18n'
 import { countryName, feedStatusView, formatMetric, METRIC_KEYS, metricLabel, metricValue, SOURCES, sourceLabel } from './labels'
 import { MetricChart } from './MetricChart'
+import { AppDownloadTotals, OrgDownloadTotals } from './DownloadTotals'
 import { ChangeBadge, RangePicker, toRange, type RangeChoice } from './RangeControls'
 import { RevenueSection } from '@/features/dashboard/RevenueSection'
 import {
@@ -394,6 +395,10 @@ function StoreMetrics({ context }: { context: WorkspaceContext }) {
         }
       />
 
+      <div className="mb-4">
+        <AppDownloadTotals organizationId={organizationId} appId={app.Id} />
+      </div>
+
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <RangePicker
           value={range}
@@ -577,6 +582,9 @@ export function OrgStoreMetricsPage() {
           </Button>
         }
       />
+      <div className="mb-4">
+        <OrgDownloadTotals organizationId={organization.Id} />
+      </div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <RangePicker value={range} onChange={setRange} />
       </div>

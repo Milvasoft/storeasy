@@ -6,6 +6,9 @@ import { AppDetailPage, type AppTab } from '@/pages/apps/AppDetailPage'
 import { activityEvent, app, appDetail, build, connection, organization, storeRecord } from '../../support/factories'
 import { renderWithProviders } from '../../support/render'
 import { lastRequestTo, requestsTo, testState } from '../../support/state'
+import { setupStoreMetricsApi } from '../../support/storeMetrics'
+
+setupStoreMetricsApi()
 
 function render(tab: AppTab = 'overview', appId = 101) {
   const source = createManualSource()
@@ -31,6 +34,14 @@ describe('AppDetailPage', () => {
     const builds = screen.getByRole('table', { name: 'Derlemeler' })
     expect(within(builds).getByText('İşleniyor')).toBeInTheDocument()
     expect(screen.getByText('Bu uygulama için süren iş yok.')).toBeInTheDocument()
+  })
+
+  it('shows the downloads over all time on the overview', async () => {
+    render()
+
+    const totals = await screen.findByRole('region', { name: 'Toplam indirme' })
+    expect(within(totals).getByText('15.445')).toBeInTheDocument()
+    expect(lastRequestTo('/store-metrics/downloads')?.query).toEqual({ OrganizationId: '7', AppId: '101' })
   })
 
   it('links every record to its public store page and its console', async () => {

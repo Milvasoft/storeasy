@@ -1,6 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { apiGet, apiPost, apiPut } from '@/lib/api/http'
-import type { MetricFilter, MetricRange, StoreMetricFeedDto, StoreMetricsReportDto, StoreMetricsSummaryDto } from './types'
+import type {
+  DownloadTotalsDto,
+  MetricFilter,
+  MetricRange,
+  StoreMetricFeedDto,
+  StoreMetricsReportDto,
+  StoreMetricsSummaryDto,
+} from './types'
 
 // storeasy-api StoreMetricsController. Reads come from storeasy's daily rows; the only store write is enabling the App
 // Store analytics reports (a confirmed, audited job).
@@ -12,6 +19,10 @@ export const storeMetricsApi = {
   // View. Every app of the organization.
   summary: (organizationId: number, range: MetricRange & { Store?: number | null }) =>
     apiGet<StoreMetricsSummaryDto>('/store-metrics/summary', { OrganizationId: organizationId, ...clean(range) }),
+
+  // View. Downloads over all time: every app, or one.
+  downloads: (organizationId: number, appId: number | null) =>
+    apiGet<DownloadTotalsDto>('/store-metrics/downloads', { OrganizationId: organizationId, ...clean({ AppId: appId }) }),
 
   // View. One row per store record of the app.
   feeds: (organizationId: number, appId: number) =>
@@ -40,6 +51,7 @@ export const storeMetricsKeys = {
   report: (organizationId: number, appId: number, filter: MetricFilter) =>
     ['store-metrics', 'report', organizationId, appId, filter] as const,
   feeds: (organizationId: number, appId: number) => ['store-metrics', 'feeds', organizationId, appId] as const,
+  downloads: (organizationId: number, appId: number | null) => ['store-metrics', 'downloads', organizationId, appId] as const,
   summary: (organizationId: number, range: MetricRange & { Store?: number | null }) =>
     ['store-metrics', 'summary', organizationId, range] as const,
 }
@@ -56,6 +68,13 @@ export function useMetricFeeds(organizationId: number, appId: number) {
   return useQuery({
     queryKey: storeMetricsKeys.feeds(organizationId, appId),
     queryFn: () => storeMetricsApi.feeds(organizationId, appId),
+  })
+}
+
+export function useDownloadTotals(organizationId: number, appId: number | null) {
+  return useQuery({
+    queryKey: storeMetricsKeys.downloads(organizationId, appId),
+    queryFn: () => storeMetricsApi.downloads(organizationId, appId),
   })
 }
 

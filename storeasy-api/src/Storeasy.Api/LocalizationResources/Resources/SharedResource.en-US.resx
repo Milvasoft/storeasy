@@ -4519,6 +4519,9 @@ Maximum file size:
   <data name="Global.StoreMetricFeed" xml:space="preserve">
     <value>Store metrics feed</value>
   </data>
+  <data name="Global.StoreDownloadPeriod" xml:space="preserve">
+    <value>Download total</value>
+  </data>
   <data name="StoreJobKind.SyncStoreMetrics" xml:space="preserve">
     <value>Sync store metrics</value>
   </data>

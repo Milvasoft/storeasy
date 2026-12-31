@@ -13,6 +13,17 @@ public interface IRevenueGateway
     Task<string> ReadAppleSalesAsync(string secretJson, string vendorNumber, DateOnly day, CancellationToken cancellationToken);
 
     /// <summary>
+    /// The same report over a whole year (<c>YEARLY</c>) or month (<c>MONTHLY</c>) as text; null when Apple has none (404)
+    /// or no longer has it (410). Apple keeps yearly reports for good and monthly ones for a year.
+    /// </summary>
+    /// <param name="secretJson"></param>
+    /// <param name="vendorNumber"></param>
+    /// <param name="year"></param>
+    /// <param name="month">Month, or null for the whole year.</param>
+    /// <param name="cancellationToken"></param>
+    Task<string> ReadAppleSalesPeriodAsync(string secretJson, string vendorNumber, int year, int? month, CancellationToken cancellationToken);
+
+    /// <summary>
     /// App Store Connect <c>GET /v1/salesReports</c> (<c>SUBSCRIPTION</c>, <c>SUMMARY</c>, <c>DAILY</c>, version <c>1_3</c>) of
     /// one day as text; null when Apple has none for the day (404: no subscriptions, or not ready yet).
     /// </summary>

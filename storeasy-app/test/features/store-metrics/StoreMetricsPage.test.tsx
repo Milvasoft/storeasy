@@ -10,7 +10,7 @@ import { organization } from '../../support/factories'
 import { setupImpactApi } from '../../support/asoImpact'
 import { renderWithProviders } from '../../support/render'
 import { lastRequestTo, testState } from '../../support/state'
-import { metricFeed, metricsReport, metricsState, setupStoreMetricsApi } from '../../support/storeMetrics'
+import { downloadTotals, metricFeed, metricsReport, metricsState, setupStoreMetricsApi } from '../../support/storeMetrics'
 
 setupContentApi()
 setupStoreMetricsApi()
@@ -39,6 +39,25 @@ describe('StoreMetricsPage', () => {
       within(screen.getByRole('region', { name: 'Mağazaya göre' })).getByRole('rowheader', { name: 'Google Play' }),
     ).toBeInTheDocument()
     expect(lastRequestTo('/store-metrics')?.query).toMatchObject({ OrganizationId: '7', AppId: '101', Days: '30' })
+  })
+
+  it('shows the downloads over all time and says when a store counts only from a day on', async () => {
+    render()
+
+    const totals = await screen.findByRole('region', { name: 'Toplam indirme' })
+    expect(within(totals).getByText('Tüm zamanlar')).toBeInTheDocument()
+    expect(within(totals).getByText('12.000')).toBeInTheDocument()
+    expect(within(totals).getAllByRole('button', { name: /mağazanın daha eski geçmişi dahil değil/ }).length).toBeGreaterThan(0)
+    expect(lastRequestTo('/store-metrics/downloads')?.query).toEqual({ OrganizationId: '7', AppId: '101' })
+  })
+
+  it('leaves the all time card out for an app without a store that reports downloads', async () => {
+    metricsState.downloads = downloadTotals({ Stores: [], Apps: [], Downloads: null, Since: null })
+    render()
+
+    expect(await screen.findByRole('region', { name: 'İndirme' })).toBeInTheDocument()
+    await waitFor(() => expect(lastRequestTo('/store-metrics/downloads')).toBeDefined())
+    expect(screen.queryByRole('region', { name: 'Toplam indirme' })).not.toBeInTheDocument()
   })
 
   it('reads again for another period, store, country and source', async () => {
@@ -165,6 +184,18 @@ describe('OrgStoreMetricsPage', () => {
     expect(screen.getByRole('link', { name: 'Defter uygulamasını aç' })).toBeInTheDocument()
     expect(screen.getByText('Önceki döneme göre %30 az')).toBeInTheDocument()
     expect(lastRequestTo('/store-metrics/summary')?.query).toMatchObject({ OrganizationId: '7', Days: '30' })
+  })
+
+  it('ranks every app by its downloads over all time, store by store', async () => {
+    renderWithProviders(<OrgStoreMetricsPage />, { route: '/store-performance', path: '/store-performance' })
+
+    const totals = await screen.findByRole('region', { name: 'Toplam indirme' })
+    expect(within(totals).getByText('15.445')).toBeInTheDocument()
+    const rows = within(totals).getAllByRole('row')
+    expect(rows[1]).toHaveTextContent('Pusula15.40012.0003.400-')
+    expect(rows[2]).toHaveTextContent('Defter45--45')
+    expect(within(totals).getByRole('link', { name: 'Pusula' })).toHaveAttribute('href', '/apps/101/store-performance')
+    expect(lastRequestTo('/store-metrics/downloads')?.query).toEqual({ OrganizationId: '7' })
   })
 
   it('lists the impact of recent changes with their signal and a link to each', async () => {

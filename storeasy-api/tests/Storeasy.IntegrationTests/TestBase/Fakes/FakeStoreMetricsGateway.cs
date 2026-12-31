@@ -30,6 +30,15 @@ public sealed class FakeStoreMetricsGateway : IStoreMetricsGateway
     /// <summary>Failures by app id (e.g. a 403 for a refused bucket).</summary>
     public ConcurrentDictionary<string, StoreCallException> Failures { get; } = new();
 
+    /// <summary>Downloads per month of the stores' history, by app id.</summary>
+    public ConcurrentDictionary<string, List<StoreDownloadMonth>> DownloadMonths { get; } = new();
+
+    /// <summary>Failures of the history reads only, by app id.</summary>
+    public ConcurrentDictionary<string, StoreCallException> HistoryFailures { get; } = new();
+
+    /// <summary>History reads made: (app id, after, through).</summary>
+    public ConcurrentQueue<(string AppId, DateOnly? After, DateOnly Through)> HistoryReads { get; } = new();
+
     /// <summary>Reads made: (app id, bucket or request id, from, to).</summary>
     public ConcurrentQueue<(string AppId, string Key, DateOnly? From, DateOnly? To)> Reads { get; } = new();
 
@@ -84,6 +93,24 @@ public sealed class FakeStoreMetricsGateway : IStoreMetricsGateway
         Reads.Enqueue((productId, null, from, to));
 
         return Task.FromResult(new StoreMetricBatch(MicrosoftRows.GetValueOrDefault(productId) ?? []));
+    }
+
+    /// <inheritdoc/>
+    public Task<List<StoreDownloadMonth>> ReadPlayDownloadMonthsAsync(string secretJson, string bucket, string packageName, DateOnly? after, DateOnly through, CancellationToken cancellationToken)
+        => ReadMonthsAsync(packageName, after, through);
+
+    /// <inheritdoc/>
+    public Task<List<StoreDownloadMonth>> ReadMicrosoftDownloadMonthsAsync(string secretJson, string productId, DateOnly? after, DateOnly through, CancellationToken cancellationToken)
+        => ReadMonthsAsync(productId, after, through);
+
+    private Task<List<StoreDownloadMonth>> ReadMonthsAsync(string appId, DateOnly? after, DateOnly through)
+    {
+        HistoryReads.Enqueue((appId, after, through));
+
+        if (HistoryFailures.TryGetValue(appId, out var failure))
+            throw failure;
+
+        return Task.FromResult((DownloadMonths.GetValueOrDefault(appId) ?? []).Where(m => m.Month <= through && (after == null || m.Month > after)).ToList());
     }
 
     private void Fail(string appId)

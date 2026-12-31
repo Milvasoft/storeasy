@@ -20,12 +20,14 @@ namespace Storeasy.Infrastructure.StoreMetrics;
 /// <param name="connectionRepository"></param>
 /// <param name="gateway"></param>
 /// <param name="writer"></param>
+/// <param name="history"></param>
 /// <param name="timeProvider"></param>
 /// <param name="channels">Channels that read their own metrics (<see cref="IStoreChannelMetrics"/>), for stores without a built in reader.</param>
 public sealed class SyncStoreMetricsJobHandler(StoreMetricFeeds feeds,
                                                IStoreasyRepositoryBase<StoreConnection> connectionRepository,
                                                IStoreMetricsGateway gateway,
                                                StoreMetricWriter writer,
+                                               StoreDownloadHistory history,
                                                TimeProvider timeProvider,
                                                IEnumerable<IStoreChannelMetrics> channels = null) : IStoreJobHandler
 {
@@ -33,6 +35,7 @@ public sealed class SyncStoreMetricsJobHandler(StoreMetricFeeds feeds,
     private readonly IStoreasyRepositoryBase<StoreConnection> _connectionRepository = connectionRepository;
     private readonly IStoreMetricsGateway _gateway = gateway;
     private readonly StoreMetricWriter _writer = writer;
+    private readonly StoreDownloadHistory _history = history;
     private readonly TimeProvider _timeProvider = timeProvider;
     private readonly IReadOnlyList<IStoreChannelMetrics> _channels = [.. channels ?? []];
 
@@ -82,6 +85,10 @@ public sealed class SyncStoreMetricsJobHandler(StoreMetricFeeds feeds,
             feed.LastSucceededDate = now;
             feed.LastError = null;
 
+            // The App Store's history comes from the account's sales reports, with the revenue read.
+            if (record.Store != StoreKind.Apple)
+                await _history.SyncRecordAsync(context, record, feed, connection.SecretJson, await ReportBucketAsync(record, cancellationToken), cancellationToken);
+
             await _feeds.SaveAsync(feed, cancellationToken);
 
             return new StoreJobOutcome($"{batch.Rows.Count} metric rows read.", new { Rows = batch.Rows.Count, Written = written, feed.LatestDataDate });
@@ -108,6 +115,13 @@ public sealed class SyncStoreMetricsJobHandler(StoreMetricFeeds feeds,
             throw new StoreJobException($"A metrics report could not be read: {ex.Message}", transient: false, ex);
         }
     }
+
+    private async Task<string> ReportBucketAsync(StoreApp record, CancellationToken cancellationToken)
+        => record.Store != StoreKind.Google
+            ? null
+            : (await _connectionRepository.GetFirstOrDefaultAsync(c => c.Id == record.StoreConnectionId,
+                                                                  projection: c => new StoreConnection { Id = c.Id, ReportBucket = c.ReportBucket },
+                                                                  cancellationToken: cancellationToken))?.ReportBucket;
 
     private async Task<StoreMetricBatch> ReadAsync(IStoreJobContext context, StoreApp record, StoreMetricFeed feed, string secretJson, DateOnly today, CancellationToken cancellationToken)
     {
@@ -142,11 +156,9 @@ public sealed class SyncStoreMetricsJobHandler(StoreMetricFeeds feeds,
             }
             case StoreKind.Google:
             {
-                var connection = await _connectionRepository.GetFirstOrDefaultAsync(c => c.Id == record.StoreConnectionId,
-                                                                                    projection: c => new StoreConnection { Id = c.Id, ReportBucket = c.ReportBucket },
-                                                                                    cancellationToken: cancellationToken);
+                var bucket = await ReportBucketAsync(record, cancellationToken);
 
-                if (string.IsNullOrEmpty(connection?.ReportBucket))
+                if (string.IsNullOrEmpty(bucket))
                 {
                     feed.Status = MetricFeedStatus.NeedsSetup;
                     feed.LastError = null;
@@ -156,7 +168,7 @@ public sealed class SyncStoreMetricsJobHandler(StoreMetricFeeds feeds,
 
                 var from = feed.LatestDataDate?.AddDays(-StoreMetricRules.RefreshDays) ?? new DateOnly(today.Year, today.Month, 1).AddMonths(-(StoreMetricRules.PlayBackfillMonths - 1));
                 var step = await context.BeginStepAsync("metrics.play.read", StepDirection.Outbound, record.ExternalId, cancellationToken: cancellationToken);
-                var batch = await _gateway.ReadPlayMetricsAsync(secretJson, connection.ReportBucket, record.ExternalId, from, today, cancellationToken);
+                var batch = await _gateway.ReadPlayMetricsAsync(secretJson, bucket, record.ExternalId, from, today, cancellationToken);
 
                 await context.EndStepAsync(step, StoreJobStepStatus.Succeeded, $"{batch.Rows.Count} rows.", cancellationToken);
 

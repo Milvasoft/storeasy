@@ -24,6 +24,8 @@ public static class StoreMetricsServiceCollectionExtensions
         services.AddScoped<IStoreMetricsQuery, StoreMetricsQuery>();
         services.AddScoped<StoreMetricWriter>();
         services.AddScoped<StoreMetricFeeds>();
+        services.AddScoped<StoreDownloadHistory>();
+        services.AddScoped<IDownloadTotalsQuery, DownloadTotalsQuery>();
 
         services.AddScoped<IStoreJobHandler, SyncStoreMetricsJobHandler>();
         services.AddScoped<IStoreJobHandler, EnableAppleAnalyticsJobHandler>();

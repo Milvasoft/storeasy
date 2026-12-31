@@ -61,6 +61,53 @@ public class RevenueGatewayTests
     }
 
     [Theory]
+    [InlineData(2024, null, "YEARLY", "2024")]
+    [InlineData(2026, 9, "MONTHLY", "2026-09")]
+    public async Task ReadAppleSalesPeriod_ShouldAskForTheWholeYearOrMonth(int year, int? month, string frequency, string reportDate)
+    {
+        // Arrange
+        var seen = new List<string>();
+        var gateway = Create(request =>
+        {
+            seen.Add(request.RequestUri.Query);
+
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(Gzip("Provider\tSKU\nAPPLE\tsku-1\n")) };
+        });
+
+        // Act
+        var report = await gateway.ReadAppleSalesPeriodAsync(AppleSecret(), "85012345", year, month, TestContext.Current.CancellationToken);
+
+        // Assert
+        report.Should().Contain("sku-1");
+        seen.Should().ContainSingle().Which.Should().Contain($"filter[frequency]={frequency}&").And.Contain($"filter[reportDate]={reportDate}&").And.Contain("filter[reportType]=SALES&");
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.NotFound)]
+    [InlineData(HttpStatusCode.Gone)]
+    public async Task ReadAppleSalesPeriod_ShouldAnswerNull_WhenAppleHasNoReport(HttpStatusCode status)
+    {
+        // Arrange
+        var gateway = Create(_ => new HttpResponseMessage(status) { Content = new StringContent("""{"errors":[{"detail":"no report"}]}""") });
+
+        // Act
+        var report = await gateway.ReadAppleSalesPeriodAsync(AppleSecret(), "85012345", 2014, null, TestContext.Current.CancellationToken);
+
+        // Assert
+        report.Should().BeNull();
+    }
+
+    private static RevenueGateway Create(Func<HttpRequestMessage, HttpResponseMessage> respond)
+    {
+        var handler = new FakeHandler(respond);
+        var factory = new Mock<IHttpClientFactory>();
+
+        factory.Setup(f => f.CreateClient(StoreGateway.HttpClientName)).Returns(() => new HttpClient(handler, disposeHandler: false));
+
+        return new RevenueGateway(new StoreApiClient(factory.Object, TimeProvider.System), new RevenueOptions());
+    }
+
+    [Theory]
     [InlineData("SUBSCRIPTION")]
     [InlineData("SUBSCRIPTION_EVENT")]
     public async Task ReadAppleSubscriptionReports_ShouldAskForTheCurrentVersion_AndAnswerNullWithoutAReport(string reportType)

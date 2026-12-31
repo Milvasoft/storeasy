@@ -10,7 +10,8 @@ namespace Storeasy.Infrastructure.Revenue;
 
 /// <summary>
 /// <see cref="IRevenueGateway"/> over <see cref="StoreApiClient"/>: App Store Connect <c>GET /v1/salesReports</c> with the
-/// connection's API key (developer.apple.com/documentation/appstoreconnectapi/get-v1-salesreports: frequency DAILY,
+/// connection's API key (developer.apple.com/documentation/appstoreconnectapi/get-v1-salesreports: frequency DAILY, and
+/// YEARLY and MONTHLY for the download history,
 /// reportType SALES with version 1_0, SUBSCRIPTION and SUBSCRIPTION_EVENT with version 1_3, reportSubType SUMMARY, a gzip
 /// answer), the Play reports bucket with the service account
 /// (read only storage scope) and the ECB reference rates (no credential).
@@ -30,6 +31,21 @@ public sealed class RevenueGateway(StoreApiClient client, RevenueOptions options
     /// <inheritdoc/>
     public Task<string> ReadAppleSalesAsync(string secretJson, string vendorNumber, DateOnly day, CancellationToken cancellationToken)
         => ReadAppleAsync(secretJson, vendorNumber, "SALES", "1_0", day, cancellationToken);
+
+    /// <inheritdoc/>
+    public async Task<string> ReadAppleSalesPeriodAsync(string secretJson, string vendorNumber, int year, int? month, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return month is int m
+                ? await ReadAppleAsync(secretJson, vendorNumber, "SALES", "1_0", "MONTHLY", string.Create(CultureInfo.InvariantCulture, $"{year:0000}-{m:00}"), cancellationToken)
+                : await ReadAppleAsync(secretJson, vendorNumber, "SALES", "1_0", "YEARLY", year.ToString("0000", CultureInfo.InvariantCulture), cancellationToken);
+        }
+        catch (StoreCallException ex) when (ex.StatusCode == 410)
+        {
+            return null;
+        }
+    }
 
     /// <inheritdoc/>
     public Task<string> ReadAppleSubscriptionsAsync(string secretJson, string vendorNumber, DateOnly day, CancellationToken cancellationToken)
@@ -58,10 +74,13 @@ public sealed class RevenueGateway(StoreApiClient client, RevenueOptions options
         return bytes == null ? null : Encoding.UTF8.GetString(bytes);
     }
 
-    private async Task<string> ReadAppleAsync(string secretJson, string vendorNumber, string reportType, string version, DateOnly day, CancellationToken cancellationToken)
+    private Task<string> ReadAppleAsync(string secretJson, string vendorNumber, string reportType, string version, DateOnly day, CancellationToken cancellationToken)
+        => ReadAppleAsync(secretJson, vendorNumber, reportType, version, "DAILY", day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), cancellationToken);
+
+    private async Task<string> ReadAppleAsync(string secretJson, string vendorNumber, string reportType, string version, string frequency, string reportDate, CancellationToken cancellationToken)
     {
-        var url = $"{StoreEventsGateway.AppleBase}/v1/salesReports?filter[frequency]=DAILY&filter[reportType]={reportType}&filter[reportSubType]=SUMMARY"
-                  + $"&filter[vendorNumber]={Uri.EscapeDataString(vendorNumber)}&filter[reportDate]={day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}&filter[version]={version}";
+        var url = $"{StoreEventsGateway.AppleBase}/v1/salesReports?filter[frequency]={frequency}&filter[reportType]={reportType}&filter[reportSubType]=SUMMARY"
+                  + $"&filter[vendorNumber]={Uri.EscapeDataString(vendorNumber)}&filter[reportDate]={reportDate}&filter[version]={version}";
         var bytes = await _client.BytesOrNotFoundAsync(url, _client.AppleToken(secretJson), StoreMetricsGateway.MaxFileBytes, cancellationToken, AppleReportAccept);
 
         return bytes == null ? null : StoreMetricsGateway.Inflate(bytes);

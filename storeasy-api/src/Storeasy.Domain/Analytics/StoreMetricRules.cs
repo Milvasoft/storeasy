@@ -46,6 +46,38 @@ public static class StoreMetricRules
     public const int RefreshDays = 7;
 
     /// <summary>
+    /// Days after its end a month counts as closed: the stores have published and corrected all of it by then.
+    /// </summary>
+    public const int MonthClosedAfterDays = 10;
+
+    /// <summary>
+    /// Months in a row without a Google Play file after which the app's history is taken to have started.
+    /// </summary>
+    public const int PlayHistoryGapMonths = 12;
+
+    /// <summary>
+    /// Years in a row without an App Store report after which the account's history is taken to have started.
+    /// </summary>
+    public const int AppleHistoryGapYears = 3;
+
+    /// <summary>
+    /// First day the Microsoft Store reports daily acquisitions for.
+    /// </summary>
+    public static readonly DateOnly MicrosoftHistoryStart = new(2016, 10, 1);
+
+    /// <summary>
+    /// Last day of the newest closed month (<see cref="MonthClosedAfterDays"/>).
+    /// </summary>
+    /// <param name="today"></param>
+    /// <returns></returns>
+    public static DateOnly ClosedThrough(DateOnly today)
+    {
+        var reference = today.AddDays(-MonthClosedAfterDays);
+
+        return new DateOnly(reference.Year, reference.Month, 1).AddDays(-1);
+    }
+
+    /// <summary>
     /// Normalizes a store's country or territory code: upper case, trimmed, <see cref="UnknownCountry"/> when empty or too long.
     /// </summary>
     /// <param name="country"></param>

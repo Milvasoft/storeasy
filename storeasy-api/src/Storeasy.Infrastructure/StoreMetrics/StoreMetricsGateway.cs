@@ -1,5 +1,6 @@
 ﻿using Storeasy.Application.Interfaces;
 using Storeasy.Application.Utils.Analytics;
+using Storeasy.Domain.Analytics;
 using Storeasy.Domain.Enums;
 using Storeasy.Infrastructure.StoreClients;
 using Storeasy.Infrastructure.Stores;
@@ -137,16 +138,8 @@ public sealed class StoreMetricsGateway(StoreApiClient client, IMicrosoftStoreCl
     {
         var accumulator = new StoreMetricAccumulator();
         var id = Uri.EscapeDataString(productId);
-        string next = $"analytics/appacquisitions?applicationId={id}&startDate={Day(from)}&endDate={Day(to)}&aggregationLevel=day&groupby=date,market,storeClient&top=10000";
 
-        for (var page = 0; next != null && page < _microsoftPages; page++)
-        {
-            using var document = JsonDocument.Parse((await _microsoftClient.GetAnalyticsAsync(secretJson, next, cancellationToken))?.ToJsonString() ?? "{}");
-
-            MicrosoftAnalyticsReports.AddAcquisitions(document.RootElement, accumulator);
-
-            next = MicrosoftAnalyticsReports.NextLink(document.RootElement);
-        }
+        await AddMicrosoftAcquisitionsAsync(secretJson, id, from, to, accumulator, cancellationToken);
 
         // The funnel has no daily breakdown: one call per day.
         for (var day = from; day <= to; day = day.AddDays(1))
@@ -159,6 +152,50 @@ public sealed class StoreMetricsGateway(StoreApiClient client, IMicrosoftStoreCl
         }
 
         return new StoreMetricBatch(accumulator.ToRows());
+    }
+
+    /// <inheritdoc/>
+    public async Task<List<StoreDownloadMonth>> ReadPlayDownloadMonthsAsync(string secretJson, string bucket, string packageName, DateOnly? after, DateOnly through, CancellationToken cancellationToken)
+    {
+        var token = await _client.GoogleTokenAsync(secretJson, cancellationToken, StorageScope);
+        var months = new List<StoreDownloadMonth>();
+        var missing = 0;
+
+        for (var month = new DateOnly(through.Year, through.Month, 1); after.HasValue ? month > after : missing < StoreMetricRules.PlayHistoryGapMonths; month = month.AddMonths(-1))
+        {
+            var file = await ReadObjectAsync(token, bucket, PlayStatsReports.CountryFile(packageName, month), cancellationToken);
+
+            if (file == null)
+            {
+                missing++;
+                continue;
+            }
+
+            var accumulator = new StoreMetricAccumulator();
+
+            PlayStatsReports.AddCountryFile(DelimitedText.Decode(file), accumulator);
+            months.AddRange(StoreDownloadMonth.FromRows(accumulator.ToRows()).Where(m => m.Month == month));
+            missing = 0;
+        }
+
+        return months;
+    }
+
+    /// <inheritdoc/>
+    public async Task<List<StoreDownloadMonth>> ReadMicrosoftDownloadMonthsAsync(string secretJson, string productId, DateOnly? after, DateOnly through, CancellationToken cancellationToken)
+    {
+        var accumulator = new StoreMetricAccumulator();
+        var id = Uri.EscapeDataString(productId);
+
+        // A year at a time keeps every answer within the page limit.
+        for (var from = after?.AddDays(1) ?? StoreMetricRules.MicrosoftHistoryStart; from <= through; from = from.AddYears(1))
+        {
+            var to = from.AddYears(1).AddDays(-1);
+
+            await AddMicrosoftAcquisitionsAsync(secretJson, id, from, to < through ? to : through, accumulator, cancellationToken);
+        }
+
+        return StoreDownloadMonth.FromRows(accumulator.ToRows());
     }
 
     /// <summary>
@@ -176,6 +213,20 @@ public sealed class StoreMetricsGateway(StoreApiClient client, IMicrosoftStoreCl
         using var reader = new StreamReader(gzip, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
 
         return reader.ReadToEnd();
+    }
+
+    private async Task AddMicrosoftAcquisitionsAsync(string secretJson, string escapedProductId, DateOnly from, DateOnly to, StoreMetricAccumulator accumulator, CancellationToken cancellationToken)
+    {
+        var next = $"analytics/appacquisitions?applicationId={escapedProductId}&startDate={Day(from)}&endDate={Day(to)}&aggregationLevel=day&groupby=date,market,storeClient&top=10000";
+
+        for (var page = 0; next != null && page < _microsoftPages; page++)
+        {
+            using var document = JsonDocument.Parse((await _microsoftClient.GetAnalyticsAsync(secretJson, next, cancellationToken))?.ToJsonString() ?? "{}");
+
+            MicrosoftAnalyticsReports.AddAcquisitions(document.RootElement, accumulator);
+
+            next = MicrosoftAnalyticsReports.NextLink(document.RootElement);
+        }
     }
 
     private async Task<(List<StoreMetricRow> Rows, DateOnly? Marker)> ReadAppleReportAsync(string token,

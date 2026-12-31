@@ -125,6 +125,7 @@ public class StoreasyDbContext(DbContextOptions options) : MilvaBulkDbContext(op
     public DbSet<AsoKeywordMetric> AsoKeywordMetrics { get; set; }
     public DbSet<StoreMetric> StoreMetrics { get; set; }
     public DbSet<StoreMetricFeed> StoreMetricFeeds { get; set; }
+    public DbSet<StoreDownloadPeriod> StoreDownloadPeriods { get; set; }
     public DbSet<AsoExperiment> AsoExperiments { get; set; }
     public DbSet<TrackedPackage> TrackedPackages { get; set; }
     public DbSet<TrackedPackageVersion> TrackedPackageVersions { get; set; }

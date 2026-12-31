@@ -5160,7 +5160,8 @@
         <member name="T:Storeasy.Infrastructure.Revenue.RevenueGateway">
             <summary>
             <see cref="T:Storeasy.Application.Interfaces.IRevenueGateway"/> over <see cref="T:Storeasy.Infrastructure.StoreClients.StoreApiClient"/>: App Store Connect <c>GET /v1/salesReports</c> with the
-            connection's API key (developer.apple.com/documentation/appstoreconnectapi/get-v1-salesreports: frequency DAILY,
+            connection's API key (developer.apple.com/documentation/appstoreconnectapi/get-v1-salesreports: frequency DAILY, and
+            YEARLY and MONTHLY for the download history,
             reportType SALES with version 1_0, SUBSCRIPTION and SUBSCRIPTION_EVENT with version 1_3, reportSubType SUMMARY, a gzip
             answer), the Play reports bucket with the service account
             (read only storage scope) and the ECB reference rates (no credential).
@@ -5171,7 +5172,8 @@
         <member name="M:Storeasy.Infrastructure.Revenue.RevenueGateway.#ctor(Storeasy.Infrastructure.StoreClients.StoreApiClient,Storeasy.Application.Utils.Models.RevenueOptions)">
             <summary>
             <see cref="T:Storeasy.Application.Interfaces.IRevenueGateway"/> over <see cref="T:Storeasy.Infrastructure.StoreClients.StoreApiClient"/>: App Store Connect <c>GET /v1/salesReports</c> with the
-            connection's API key (developer.apple.com/documentation/appstoreconnectapi/get-v1-salesreports: frequency DAILY,
+            connection's API key (developer.apple.com/documentation/appstoreconnectapi/get-v1-salesreports: frequency DAILY, and
+            YEARLY and MONTHLY for the download history,
             reportType SALES with version 1_0, SUBSCRIPTION and SUBSCRIPTION_EVENT with version 1_3, reportSubType SUMMARY, a gzip
             answer), the Play reports bucket with the service account
             (read only storage scope) and the ECB reference rates (no credential).
@@ -5185,6 +5187,9 @@
             </summary>
         </member>
         <member name="M:Storeasy.Infrastructure.Revenue.RevenueGateway.ReadAppleSalesAsync(System.String,System.String,System.DateOnly,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueGateway.ReadAppleSalesPeriodAsync(System.String,System.String,System.Int32,System.Nullable{System.Int32},System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
         <member name="M:Storeasy.Infrastructure.Revenue.RevenueGateway.ReadAppleSubscriptionsAsync(System.String,System.String,System.DateOnly,System.Threading.CancellationToken)">
@@ -5257,6 +5262,7 @@
             <param name="snapshotRepository"></param>
             <param name="gateway"></param>
             <param name="subscriptionReports"></param>
+            <param name="downloadHistory"></param>
             <param name="revenueCat"></param>
             <param name="secretProtector"></param>
             <param name="storeJobQueue"></param>
@@ -5264,7 +5270,7 @@
             <param name="options"></param>
             <param name="timeProvider"></param>
         </member>
-        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueDay},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueFeed},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.ExchangeRate},Storeasy.Infrastructure.Revenue.ExchangeRateWriter,Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Stores.StoreConnection},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.Organization},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueCatConnection},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueCatProjectLink},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueCatSnapshot},Storeasy.Application.Interfaces.IRevenueGateway,Storeasy.Application.Interfaces.ISubscriptionReportService,Storeasy.Application.Interfaces.IRevenueCatApi,Storeasy.Application.Interfaces.ISecretProtector,Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Utils.Models.RevenueOptions,System.TimeProvider)">
+        <member name="M:Storeasy.Infrastructure.Revenue.RevenueService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueDay},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueFeed},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.ExchangeRate},Storeasy.Infrastructure.Revenue.ExchangeRateWriter,Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Stores.StoreConnection},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.Organization},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueCatConnection},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueCatProjectLink},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.RevenueCatSnapshot},Storeasy.Application.Interfaces.IRevenueGateway,Storeasy.Application.Interfaces.ISubscriptionReportService,Storeasy.Infrastructure.StoreMetrics.StoreDownloadHistory,Storeasy.Application.Interfaces.IRevenueCatApi,Storeasy.Application.Interfaces.ISecretProtector,Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Utils.Models.RevenueOptions,System.TimeProvider)">
             <summary>
             <see cref="T:Storeasy.Application.Interfaces.IRevenueService"/> (docs/dashboard.md). Sales reports are read with the store connections' existing
             credentials: the App Store daily summary sales report needs the connection's vendor number and a key with the Sales,
@@ -5286,6 +5292,7 @@
             <param name="snapshotRepository"></param>
             <param name="gateway"></param>
             <param name="subscriptionReports"></param>
+            <param name="downloadHistory"></param>
             <param name="revenueCat"></param>
             <param name="secretProtector"></param>
             <param name="storeJobQueue"></param>
@@ -7693,6 +7700,32 @@
         <member name="M:Storeasy.Infrastructure.StoreJobs.StoreJobRunner.ExecuteAsync(System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
+        <member name="T:Storeasy.Infrastructure.StoreMetrics.DownloadTotalsQuery">
+            <summary>
+            <see cref="T:Storeasy.Application.Interfaces.IDownloadTotalsQuery"/> over the database. For a store record it adds up the closed periods and the daily rows
+            after the last of them, so no day counts twice. The App Store's days come from the sales reports like its periods; an
+            account without them falls back to the analytics rows, which start when the reports were enabled. Removed apps are left
+            out, and hidden ones unless they were downloaded.
+            </summary>
+            <param name="dbContext"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.StoreMetrics.DownloadTotalsQuery.#ctor(Storeasy.Infrastructure.Persistence.Context.StoreasyDbContext)">
+            <summary>
+            <see cref="T:Storeasy.Application.Interfaces.IDownloadTotalsQuery"/> over the database. For a store record it adds up the closed periods and the daily rows
+            after the last of them, so no day counts twice. The App Store's days come from the sales reports like its periods; an
+            account without them falls back to the analytics rows, which start when the reports were enabled. Removed apps are left
+            out, and hidden ones unless they were downloaded.
+            </summary>
+            <param name="dbContext"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.StoreMetrics.DownloadTotalsQuery.GetAsync(System.Int32,System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.StoreMetrics.DownloadTotalsQuery.Merge(System.Collections.Generic.IEnumerable{Storeasy.Application.Dtos.StoreMetricDtos.StoreDownloadTotalDto})">
+            <summary>
+            One row per store, the own store last.
+            </summary>
+        </member>
         <member name="T:Storeasy.Infrastructure.StoreMetrics.EnableAppleAnalyticsJobHandler">
             <summary>
             The <see cref="F:Storeasy.Domain.Enums.StoreJobKind.EnableAppleAnalytics"/> job: asks App Store Connect for the ONGOING analytics reports of
@@ -7722,6 +7755,55 @@
         </member>
         <member name="M:Storeasy.Infrastructure.StoreMetrics.EnableAppleAnalyticsJobHandler.ExecuteAsync(Storeasy.Application.Interfaces.IStoreJobContext,System.Threading.CancellationToken)">
             <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Infrastructure.StoreMetrics.StoreDownloadHistory">
+            <summary>
+            Keeps the downloads of closed months for good (<see cref="T:Storeasy.Domain.Analytics.StoreDownloadPeriod"/>), so the all time count neither starts
+            at the first sync nor shrinks when old daily rows are deleted. The first run reads as far back as the store goes; later
+            runs add the months closed since. A failed read is a failed step of the job, never a failed job: the next run tries
+            again.
+            </summary>
+            <param name="dbContext"></param>
+            <param name="metricsGateway"></param>
+            <param name="revenueGateway"></param>
+            <param name="timeProvider"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.StoreMetrics.StoreDownloadHistory.#ctor(Storeasy.Infrastructure.Persistence.Context.StoreasyDbContext,Storeasy.Application.Interfaces.IStoreMetricsGateway,Storeasy.Application.Interfaces.IRevenueGateway,System.TimeProvider)">
+            <summary>
+            Keeps the downloads of closed months for good (<see cref="T:Storeasy.Domain.Analytics.StoreDownloadPeriod"/>), so the all time count neither starts
+            at the first sync nor shrinks when old daily rows are deleted. The first run reads as far back as the store goes; later
+            runs add the months closed since. A failed read is a failed step of the job, never a failed job: the next run tries
+            again.
+            </summary>
+            <param name="dbContext"></param>
+            <param name="metricsGateway"></param>
+            <param name="revenueGateway"></param>
+            <param name="timeProvider"></param>
+        </member>
+        <member name="M:Storeasy.Infrastructure.StoreMetrics.StoreDownloadHistory.SyncAppleAsync(Storeasy.Application.Interfaces.IStoreJobContext,Storeasy.Domain.Stores.StoreConnection,System.String,Storeasy.Domain.Analytics.RevenueFeed,System.Threading.CancellationToken)">
+            <summary>
+            App Store: the yearly sales reports of the past years, then the monthly ones of this year, for every app of the
+            account. Sets <see cref="P:Storeasy.Domain.Analytics.RevenueFeed.DownloadsReadThrough"/>; the caller saves the feed.
+            </summary>
+            <param name="context"></param>
+            <param name="connection">Connection with its vendor number.</param>
+            <param name="secretJson"></param>
+            <param name="feed"></param>
+            <param name="cancellationToken"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Infrastructure.StoreMetrics.StoreDownloadHistory.SyncRecordAsync(Storeasy.Application.Interfaces.IStoreJobContext,Storeasy.Domain.Apps.StoreApp,Storeasy.Domain.Analytics.StoreMetricFeed,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Every other store: the closed months of one record, read from the store (Google Play, Microsoft Store) or summed from
+            the daily rows. Sets <see cref="P:Storeasy.Domain.Analytics.StoreMetricFeed.DownloadsReadThrough"/>; the caller saves the feed.
+            </summary>
+            <param name="context"></param>
+            <param name="record"></param>
+            <param name="feed"></param>
+            <param name="secretJson"></param>
+            <param name="reportBucket">Google Play: the reports bucket.</param>
+            <param name="cancellationToken"></param>
+            <returns></returns>
         </member>
         <member name="T:Storeasy.Infrastructure.StoreMetrics.StoreMetricFeeds">
             <summary>
@@ -7811,6 +7893,12 @@
             <inheritdoc/>
         </member>
         <member name="M:Storeasy.Infrastructure.StoreMetrics.StoreMetricsGateway.ReadMicrosoftMetricsAsync(System.String,System.String,System.DateOnly,System.DateOnly,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.StoreMetrics.StoreMetricsGateway.ReadPlayDownloadMonthsAsync(System.String,System.String,System.String,System.Nullable{System.DateOnly},System.DateOnly,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="M:Storeasy.Infrastructure.StoreMetrics.StoreMetricsGateway.ReadMicrosoftDownloadMonthsAsync(System.String,System.String,System.Nullable{System.DateOnly},System.DateOnly,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
         <member name="M:Storeasy.Infrastructure.StoreMetrics.StoreMetricsGateway.Inflate(System.Byte[])">
@@ -7920,10 +8008,11 @@
             <param name="connectionRepository"></param>
             <param name="gateway"></param>
             <param name="writer"></param>
+            <param name="history"></param>
             <param name="timeProvider"></param>
             <param name="channels">Channels that read their own metrics (<see cref="T:Storeasy.Application.Interfaces.IStoreChannelMetrics"/>), for stores without a built in reader.</param>
         </member>
-        <member name="M:Storeasy.Infrastructure.StoreMetrics.SyncStoreMetricsJobHandler.#ctor(Storeasy.Infrastructure.StoreMetrics.StoreMetricFeeds,Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Stores.StoreConnection},Storeasy.Application.Interfaces.IStoreMetricsGateway,Storeasy.Infrastructure.StoreMetrics.StoreMetricWriter,System.TimeProvider,System.Collections.Generic.IEnumerable{Storeasy.Application.Interfaces.IStoreChannelMetrics})">
+        <member name="M:Storeasy.Infrastructure.StoreMetrics.SyncStoreMetricsJobHandler.#ctor(Storeasy.Infrastructure.StoreMetrics.StoreMetricFeeds,Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Stores.StoreConnection},Storeasy.Application.Interfaces.IStoreMetricsGateway,Storeasy.Infrastructure.StoreMetrics.StoreMetricWriter,Storeasy.Infrastructure.StoreMetrics.StoreDownloadHistory,System.TimeProvider,System.Collections.Generic.IEnumerable{Storeasy.Application.Interfaces.IStoreChannelMetrics})">
             <summary>
             The <see cref="F:Storeasy.Domain.Enums.StoreJobKind.SyncStoreMetrics"/> job: reads the store page metrics of one store record and upserts the
             daily rows. The first read goes back as far as the source allows (App Store: every report instance since the reports
@@ -7937,6 +8026,7 @@
             <param name="connectionRepository"></param>
             <param name="gateway"></param>
             <param name="writer"></param>
+            <param name="history"></param>
             <param name="timeProvider"></param>
             <param name="channels">Channels that read their own metrics (<see cref="T:Storeasy.Application.Interfaces.IStoreChannelMetrics"/>), for stores without a built in reader.</param>
         </member>

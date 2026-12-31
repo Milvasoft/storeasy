@@ -4,6 +4,7 @@ import { StoreKind } from '@/lib/api/types'
 import {
   MetricFeedStatus,
   TrafficSource,
+  type DownloadTotalsDto,
   type StoreMetricFeedDto,
   type StoreMetricsReportDto,
   type StoreMetricsSummaryDto,
@@ -109,16 +110,35 @@ export function metricsSummary(overrides: Partial<StoreMetricsSummaryDto> = {}):
   }
 }
 
+export function downloadTotals(overrides: Partial<DownloadTotalsDto> = {}): DownloadTotalsDto {
+  const apple = { Store: StoreKind.Apple, Downloads: 12000, Complete: true, Since: '2023-01-01' }
+  const google = { Store: StoreKind.Google, Downloads: 3400, Complete: false, Since: '2025-06-01' }
+  const own = { Store: null, Downloads: 45, Complete: true, Since: '2026-12-01' }
+  return {
+    Downloads: 15445,
+    Complete: false,
+    Since: '2023-01-01',
+    Stores: [apple, google, own],
+    Apps: [
+      { AppId: 101, AppName: 'Pusula', Downloads: 15400, Complete: false, Since: '2023-01-01', Stores: [apple, google] },
+      { AppId: 102, AppName: 'Defter', Downloads: 45, Complete: true, Since: '2026-12-01', Stores: [own] },
+    ],
+    ...overrides,
+  }
+}
+
 /** What the handlers answer; reset before every test. */
 export const metricsState: {
   report: StoreMetricsReportDto
   feeds: StoreMetricFeedDto[]
   summary: StoreMetricsSummaryDto
-} = { report: metricsReport(), feeds: [], summary: metricsSummary() }
+  downloads: DownloadTotalsDto
+} = { report: metricsReport(), feeds: [], summary: metricsSummary(), downloads: downloadTotals() }
 
 export const storeMetricsHandlers: HttpHandler[] = [
   endpoint('get', '/store-metrics', () => Response.json(envelope(metricsState.report))),
   endpoint('get', '/store-metrics/summary', () => Response.json(envelope(metricsState.summary))),
+  endpoint('get', '/store-metrics/downloads', () => Response.json(envelope(metricsState.downloads))),
   endpoint('get', '/store-metrics/feeds', () => Response.json(envelope(metricsState.feeds))),
   endpoint('post', '/store-metrics/sync', () => Response.json(envelope([48601, 48602]))),
   endpoint('post', '/store-metrics/apple/enable', ({ body }) => {
@@ -162,6 +182,7 @@ export function setupStoreMetricsApi(): void {
       }),
     ]
     metricsState.summary = metricsSummary()
+    metricsState.downloads = downloadTotals()
     server.use(...storeMetricsHandlers)
   })
 }

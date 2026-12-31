@@ -13,6 +13,7 @@ using Storeasy.Domain.Apps;
 using Storeasy.Domain.Enums;
 using Storeasy.Domain.Organizations;
 using Storeasy.Domain.Stores;
+using Storeasy.Infrastructure.StoreMetrics;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -40,6 +41,7 @@ namespace Storeasy.Infrastructure.Revenue;
 /// <param name="snapshotRepository"></param>
 /// <param name="gateway"></param>
 /// <param name="subscriptionReports"></param>
+/// <param name="downloadHistory"></param>
 /// <param name="revenueCat"></param>
 /// <param name="secretProtector"></param>
 /// <param name="storeJobQueue"></param>
@@ -59,6 +61,7 @@ public sealed class RevenueService(IStoreasyRepositoryBase<RevenueDay> dayReposi
                                    IStoreasyRepositoryBase<RevenueCatSnapshot> snapshotRepository,
                                    IRevenueGateway gateway,
                                    ISubscriptionReportService subscriptionReports,
+                                   StoreDownloadHistory downloadHistory,
                                    IRevenueCatApi revenueCat,
                                    ISecretProtector secretProtector,
                                    IStoreJobQueue storeJobQueue,
@@ -81,6 +84,7 @@ public sealed class RevenueService(IStoreasyRepositoryBase<RevenueDay> dayReposi
     private readonly IStoreasyRepositoryBase<RevenueCatSnapshot> _snapshotRepository = snapshotRepository;
     private readonly IRevenueGateway _gateway = gateway;
     private readonly ISubscriptionReportService _subscriptionReports = subscriptionReports;
+    private readonly StoreDownloadHistory _downloadHistory = downloadHistory;
     private readonly IRevenueCatApi _revenueCat = revenueCat;
     private readonly ISecretProtector _secretProtector = secretProtector;
     private readonly IStoreJobQueue _storeJobQueue = storeJobQueue;
@@ -175,7 +179,10 @@ public sealed class RevenueService(IStoreasyRepositoryBase<RevenueDay> dayReposi
         var written = await SaveAsync(organizationId, results, cancellationToken);
 
         foreach (var (connection, secretJson, mine) in subscriptions)
+        {
             await _subscriptionReports.SyncAsync(context, connection, secretJson, feeds[connection.Id], mine, cancellationToken);
+            await _downloadHistory.SyncAppleAsync(context, connection, secretJson, feeds[connection.Id], cancellationToken);
+        }
 
         var newFeeds = feeds.Values.Where(f => f.Id == 0).ToList();
 
@@ -834,6 +841,9 @@ public sealed class RevenueService(IStoreasyRepositoryBase<RevenueDay> dayReposi
             return Response<string>.Success(stored);
 
         await _connectionRepository.ExecuteUpdateAsync(c => c.Id == connection.Id && c.OrganizationId == organizationId, new SetPropertyBuilder<StoreConnection>().SetPropertyValue(c => c.VendorNumber, stored), cancellationToken);
+
+        // Another account: its download history has to be read from the start.
+        await _feedRepository.ExecuteUpdateAsync(f => f.StoreConnectionId == connection.Id && f.OrganizationId == organizationId, new SetPropertyBuilder<RevenueFeed>().SetPropertyValue(f => f.DownloadsReadThrough, null), cancellationToken);
         await _auditTrail.WriteAsync(organizationId,
                                      AuditAction.VendorNumberUpdated,
                                      connection.Id.ToString(CultureInfo.InvariantCulture),

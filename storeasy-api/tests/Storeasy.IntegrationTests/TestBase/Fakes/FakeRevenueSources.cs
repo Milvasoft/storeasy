@@ -10,7 +10,7 @@ namespace Storeasy.IntegrationTests.TestBase.Fakes;
 /// </summary>
 public sealed class FakeRevenueGateway : IRevenueGateway
 {
-    /// <summary>App Store reports by "vendor|yyyy-MM-dd".</summary>
+    /// <summary>App Store reports by "vendor|yyyy-MM-dd", "vendor|yyyy-MM" and "vendor|yyyy".</summary>
     public ConcurrentDictionary<string, string> AppleReports { get; } = new(StringComparer.Ordinal);
 
     /// <summary>App Store subscription reports by "vendor|yyyy-MM-dd".</summary>
@@ -21,6 +21,9 @@ public sealed class FakeRevenueGateway : IRevenueGateway
 
     /// <summary>Failures of the subscription reports only, by vendor number.</summary>
     public ConcurrentDictionary<string, StoreCallException> SubscriptionFailures { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>Failures of the yearly and monthly sales reports only, by vendor number.</summary>
+    public ConcurrentDictionary<string, StoreCallException> PeriodFailures { get; } = new(StringComparer.Ordinal);
 
     /// <summary>Play files by "bucket|object".</summary>
     public ConcurrentDictionary<string, byte[]> PlayFiles { get; } = new(StringComparer.Ordinal);
@@ -43,6 +46,19 @@ public sealed class FakeRevenueGateway : IRevenueGateway
             throw failure;
 
         return Task.FromResult(AppleReports.GetValueOrDefault($"{vendorNumber}|{day:yyyy-MM-dd}"));
+    }
+
+    /// <inheritdoc/>
+    public Task<string> ReadAppleSalesPeriodAsync(string secretJson, string vendorNumber, int year, int? month, CancellationToken cancellationToken)
+    {
+        var period = month is int m ? $"{year:0000}-{m:00}" : $"{year:0000}";
+
+        Reads.Enqueue($"apple-period|{vendorNumber}|{period}");
+
+        if (PeriodFailures.TryGetValue(vendorNumber, out var failure))
+            throw failure;
+
+        return Task.FromResult(AppleReports.GetValueOrDefault($"{vendorNumber}|{period}"));
     }
 
     /// <inheritdoc/>

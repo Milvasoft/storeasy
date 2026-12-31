@@ -14652,6 +14652,71 @@
         <member name="P:Storeasy.Application.Dtos.StoreJobDtos.SyncMonetizationPayload.StoreAppId">
             <summary>Store record whose products are read.</summary>
         </member>
+        <member name="T:Storeasy.Application.Dtos.StoreMetricDtos.DownloadTotalDto">
+            <summary>
+            First time downloads over all time, with how far back the count goes.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StoreMetricDtos.DownloadTotalDto.Downloads">
+            <summary>
+            Downloads; null when there is no data yet.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StoreMetricDtos.DownloadTotalDto.Complete">
+            <summary>
+            Whether the store's whole history is in the count. False counts from <see cref="P:Storeasy.Application.Dtos.StoreMetricDtos.DownloadTotalDto.Since"/> only.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StoreMetricDtos.DownloadTotalDto.Since">
+            <summary>
+            First day the count covers; null when there is no data.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.StoreMetricDtos.StoreDownloadTotalDto">
+            <summary>
+            Downloads of one store over all time.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StoreMetricDtos.StoreDownloadTotalDto.Store">
+            <summary>
+            Store; null for the organization's own store.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.StoreMetricDtos.AppDownloadTotalDto">
+            <summary>
+            Downloads of one app over all time.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StoreMetricDtos.AppDownloadTotalDto.AppId">
+            <summary>
+            App.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StoreMetricDtos.AppDownloadTotalDto.AppName">
+            <summary>
+            App name.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StoreMetricDtos.AppDownloadTotalDto.Stores">
+            <summary>
+            Downloads per store.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.StoreMetricDtos.DownloadTotalsDto">
+            <summary>
+            Downloads of the organization over all time.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StoreMetricDtos.DownloadTotalsDto.Stores">
+            <summary>
+            Downloads per store.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StoreMetricDtos.DownloadTotalsDto.Apps">
+            <summary>
+            Apps, most downloads first; the ones without data last.
+            </summary>
+        </member>
         <member name="T:Storeasy.Application.Dtos.StoreMetricDtos.StoreMetricBreakdownDto">
             <summary>
             Totals of one group of a breakdown: a traffic source, a country or a store (exactly one of the keys is set).
@@ -34261,6 +34326,44 @@
         <member name="M:Storeasy.Application.Features.StoreMetrics.EnableAppleAnalytics.EnableAppleAnalyticsCommandHandler.Handle(Storeasy.Application.Features.StoreMetrics.EnableAppleAnalytics.EnableAppleAnalyticsCommand,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
+        <member name="T:Storeasy.Application.Features.StoreMetrics.GetDownloadTotals.GetDownloadTotalsQuery">
+            <summary>
+            First time downloads over all time: every app of the organization together, and app by app and store by store. The
+            stores' own history is included where the store gives it (App Store yearly and monthly sales reports, the monthly Google
+            Play files, Microsoft Store acquisitions); <c>Complete</c> and <c>Since</c> say how far back a count goes.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.StoreMetrics.GetDownloadTotals.GetDownloadTotalsQuery.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.StoreMetrics.GetDownloadTotals.GetDownloadTotalsQuery.AppId">
+            <summary>
+            Only this app; null for every app.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.StoreMetrics.GetDownloadTotals.GetDownloadTotalsQueryHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.StoreMetrics.GetDownloadTotals.GetDownloadTotalsQuery"/>. An app of another organization answers 404.
+            </summary>
+            <param name="AppRepository"></param>
+            <param name="TotalsQuery"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.StoreMetrics.GetDownloadTotals.GetDownloadTotalsQueryHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.IDownloadTotalsQuery)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.StoreMetrics.GetDownloadTotals.GetDownloadTotalsQuery"/>. An app of another organization answers 404.
+            </summary>
+            <param name="AppRepository"></param>
+            <param name="TotalsQuery"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.StoreMetrics.GetDownloadTotals.GetDownloadTotalsQueryHandler.AppRepository">
+            <summary></summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.StoreMetrics.GetDownloadTotals.GetDownloadTotalsQueryHandler.TotalsQuery">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.StoreMetrics.GetDownloadTotals.GetDownloadTotalsQueryHandler.Handle(Storeasy.Application.Features.StoreMetrics.GetDownloadTotals.GetDownloadTotalsQuery,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
         <member name="T:Storeasy.Application.Features.StoreMetrics.GetStoreMetricFeeds.GetStoreMetricFeedsQuery">
             <summary>
             The metrics feed of every store record of an app: whether data arrives, when it was last read, how far it goes and
@@ -34485,16 +34588,18 @@
             </summary>
             <param name="ConnectionRepository"></param>
             <param name="StoreAppRepository"></param>
+            <param name="FeedRepository"></param>
             <param name="StoreJobQueue"></param>
             <param name="AuditTrail"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.StoreMetrics.SetReportBucket.SetReportBucketCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Stores.StoreConnection},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IAuditTrail)">
+        <member name="M:Storeasy.Application.Features.StoreMetrics.SetReportBucket.SetReportBucketCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Stores.StoreConnection},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.StoreMetricFeed},Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IAuditTrail)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.StoreMetrics.SetReportBucket.SetReportBucketCommand"/>. A change is written and audited; a request that changes nothing writes
             nothing. A set bucket queues a metrics sync of every Google Play record of the connection.
             </summary>
             <param name="ConnectionRepository"></param>
             <param name="StoreAppRepository"></param>
+            <param name="FeedRepository"></param>
             <param name="StoreJobQueue"></param>
             <param name="AuditTrail"></param>
         </member>
@@ -34502,6 +34607,9 @@
             <summary></summary>
         </member>
         <member name="P:Storeasy.Application.Features.StoreMetrics.SetReportBucket.SetReportBucketCommandHandler.StoreAppRepository">
+            <summary></summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.StoreMetrics.SetReportBucket.SetReportBucketCommandHandler.FeedRepository">
             <summary></summary>
         </member>
         <member name="P:Storeasy.Application.Features.StoreMetrics.SetReportBucket.SetReportBucketCommandHandler.StoreJobQueue">
@@ -40083,6 +40191,21 @@
             </summary>
             <returns></returns>
         </member>
+        <member name="T:Storeasy.Application.Interfaces.IDownloadTotalsQuery">
+            <summary>
+            Counts the downloads of the apps over all time: the closed periods kept for good, the daily rows after them and the
+            organization's own store.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IDownloadTotalsQuery.GetAsync(System.Int32,System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>
+            The totals of the organization's apps, or of one app.
+            </summary>
+            <param name="organizationId"></param>
+            <param name="appId">Only this app; null for every app.</param>
+            <param name="cancellationToken"></param>
+            <returns></returns>
+        </member>
         <member name="T:Storeasy.Application.Interfaces.IEasPreflightService">
             <summary>
             The read-only check of an iOS build before it starts (docs/eas-builds.md). Nothing is written to Apple or Expo.
@@ -43548,6 +43671,17 @@
             day as text; null when Apple has no sales for the day (404).
             </summary>
         </member>
+        <member name="M:Storeasy.Application.Interfaces.IRevenueGateway.ReadAppleSalesPeriodAsync(System.String,System.String,System.Int32,System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>
+            The same report over a whole year (<c>YEARLY</c>) or month (<c>MONTHLY</c>) as text; null when Apple has none (404)
+            or no longer has it (410). Apple keeps yearly reports for good and monthly ones for a year.
+            </summary>
+            <param name="secretJson"></param>
+            <param name="vendorNumber"></param>
+            <param name="year"></param>
+            <param name="month">Month, or null for the whole year.</param>
+            <param name="cancellationToken"></param>
+        </member>
         <member name="M:Storeasy.Application.Interfaces.IRevenueGateway.ReadAppleSubscriptionsAsync(System.String,System.String,System.DateOnly,System.Threading.CancellationToken)">
             <summary>
             App Store Connect <c>GET /v1/salesReports</c> (<c>SUBSCRIPTION</c>, <c>SUMMARY</c>, <c>DAILY</c>, version <c>1_3</c>) of
@@ -45941,6 +46075,44 @@
             <summary>
             Reads the daily acquisitions (by market and store client) and the page views of the acquisition funnel of a
             Microsoft Store product, from <paramref name="from"/> to <paramref name="to"/>.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IStoreMetricsGateway.ReadPlayDownloadMonthsAsync(System.String,System.String,System.String,System.Nullable{System.DateOnly},System.DateOnly,System.Threading.CancellationToken)">
+            <summary>
+            Downloads per month of a Play app from the same monthly files, for the months after <paramref name="after"/> up to
+            <paramref name="through"/>. Without <paramref name="after"/> it goes back month by month until
+            <see cref="F:Storeasy.Domain.Analytics.StoreMetricRules.PlayHistoryGapMonths"/> files in a row are missing. Months without a file are left out.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IStoreMetricsGateway.ReadMicrosoftDownloadMonthsAsync(System.String,System.String,System.Nullable{System.DateOnly},System.DateOnly,System.Threading.CancellationToken)">
+            <summary>
+            Acquisitions per month of a Microsoft Store product after <paramref name="after"/> (from
+            <see cref="F:Storeasy.Domain.Analytics.StoreMetricRules.MicrosoftHistoryStart"/> without it) up to <paramref name="through"/>.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Interfaces.StoreDownloadMonth">
+            <summary>
+            First time downloads in one month.
+            </summary>
+            <param name="Month">First day of the month.</param>
+            <param name="Downloads">Downloads.</param>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.StoreDownloadMonth.#ctor(System.DateOnly,System.Int64)">
+            <summary>
+            First time downloads in one month.
+            </summary>
+            <param name="Month">First day of the month.</param>
+            <param name="Downloads">Downloads.</param>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.StoreDownloadMonth.Month">
+            <summary>First day of the month.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.StoreDownloadMonth.Downloads">
+            <summary>Downloads.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.StoreDownloadMonth.FromRows(System.Collections.Generic.IEnumerable{Storeasy.Application.Interfaces.StoreMetricRow})">
+            <summary>
+            The downloads per month of daily rows (their total slice).
             </summary>
         </member>
         <member name="T:Storeasy.Application.Interfaces.AppleReportRequest">

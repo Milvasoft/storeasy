@@ -86,6 +86,7 @@ public static class TableNames
     public const string AsoKeywordMetrics = nameof(AsoKeywordMetrics);
     public const string StoreMetrics = nameof(StoreMetrics);
     public const string StoreMetricFeeds = nameof(StoreMetricFeeds);
+    public const string StoreDownloadPeriods = nameof(StoreDownloadPeriods);
     public const string AsoExperiments = nameof(AsoExperiments);
     public const string TrackedPackages = nameof(TrackedPackages);
     public const string TrackedPackageVersions = nameof(TrackedPackageVersions);

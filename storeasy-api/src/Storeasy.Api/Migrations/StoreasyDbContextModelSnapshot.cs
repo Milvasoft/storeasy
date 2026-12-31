@@ -20,7 +20,7 @@ partial class StoreasyDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230234228_MarketingProjects";
+    public override string LastMigrationId => "20261231151127_AddStoreDownloadPeriods";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -570,6 +570,9 @@ partial class StoreasyDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
+                b.Property<DateOnly?>("DownloadsReadThrough")
+                    .HasColumnType("date");
+
                 b.Property<DateOnly?>("EarliestDataDate")
                     .HasColumnType("date");
 
@@ -820,6 +823,45 @@ partial class StoreasyDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("SiteTrafficDays");
             });
 
+        modelBuilder.Entity("Storeasy.Domain.Analytics.StoreDownloadPeriod", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("AppExternalId")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<long>("Downloads")
+                    .HasColumnType("bigint");
+
+                b.Property<DateOnly>("From")
+                    .HasColumnType("date");
+
+                b.Property<int>("OrganizationId")
+                    .HasColumnType("integer");
+
+                b.Property<byte>("Store")
+                    .HasColumnType("smallint");
+
+                b.Property<DateOnly>("To")
+                    .HasColumnType("date");
+
+                b.Property<DateTime>("UpdatedDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OrganizationId", "Store", "AppExternalId", "From")
+                    .IsUnique();
+
+                b.ToTable("StoreDownloadPeriods");
+            });
+
         modelBuilder.Entity("Storeasy.Domain.Analytics.StoreMetric", b =>
             {
                 var id = b.Property<long>("Id")
@@ -880,6 +922,9 @@ partial class StoreasyDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer");
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateOnly?>("DownloadsReadThrough")
+                    .HasColumnType("date");
 
                 b.Property<DateOnly?>("EarliestDataDate")
                     .HasColumnType("date");

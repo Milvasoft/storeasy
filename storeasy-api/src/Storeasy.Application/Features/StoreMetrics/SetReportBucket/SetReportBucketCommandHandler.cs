@@ -4,6 +4,7 @@ using Milvasoft.Core.Abstractions;
 using Milvasoft.DataAccess.EfCore.Utils;
 using Storeasy.Application.Dtos.StoreMetricDtos;
 using Storeasy.Application.Utils.Analytics;
+using Storeasy.Domain.Analytics;
 using Storeasy.Domain.Apps;
 using Storeasy.Domain.Stores;
 
@@ -15,15 +16,18 @@ namespace Storeasy.Application.Features.StoreMetrics.SetReportBucket;
 /// </summary>
 /// <param name="ConnectionRepository"></param>
 /// <param name="StoreAppRepository"></param>
+/// <param name="FeedRepository"></param>
 /// <param name="StoreJobQueue"></param>
 /// <param name="AuditTrail"></param>
 public record SetReportBucketCommandHandler(IStoreasyRepositoryBase<StoreConnection> ConnectionRepository,
                                             IStoreasyRepositoryBase<StoreApp> StoreAppRepository,
+                                            IStoreasyRepositoryBase<StoreMetricFeed> FeedRepository,
                                             IStoreJobQueue StoreJobQueue,
                                             IAuditTrail AuditTrail) : IInterceptable, ICommandHandler<SetReportBucketCommand, string>
 {
     private readonly IStoreasyRepositoryBase<StoreConnection> _connectionRepository = ConnectionRepository;
     private readonly IStoreasyRepositoryBase<StoreApp> _storeAppRepository = StoreAppRepository;
+    private readonly IStoreasyRepositoryBase<StoreMetricFeed> _feedRepository = FeedRepository;
     private readonly IStoreJobQueue _storeJobQueue = StoreJobQueue;
     private readonly IAuditTrail _auditTrail = AuditTrail;
 
@@ -51,6 +55,9 @@ public record SetReportBucketCommandHandler(IStoreasyRepositoryBase<StoreConnect
             return Response<string>.Success(stored);
 
         await _connectionRepository.ExecuteUpdateAsync(connection.Id, new SetPropertyBuilder<StoreConnection>().SetPropertyValue(c => c.ReportBucket, stored), cancellationToken);
+
+        // Another bucket: the download history has to be read from the start.
+        await _feedRepository.ExecuteUpdateAsync(f => f.OrganizationId == request.OrganizationId && f.StoreApp.StoreConnectionId == connection.Id, new SetPropertyBuilder<StoreMetricFeed>().SetPropertyValue(f => f.DownloadsReadThrough, null), cancellationToken);
 
         await _auditTrail.WriteAsync(request.OrganizationId,
                                      AuditAction.ReportBucketUpdated,

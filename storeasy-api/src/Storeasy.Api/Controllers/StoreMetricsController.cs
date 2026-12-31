@@ -5,6 +5,7 @@ using Milvasoft.Components.Rest.MilvaResponse;
 using Storeasy.Api.Utils;
 using Storeasy.Application.Dtos.StoreMetricDtos;
 using Storeasy.Application.Features.StoreMetrics.EnableAppleAnalytics;
+using Storeasy.Application.Features.StoreMetrics.GetDownloadTotals;
 using Storeasy.Application.Features.StoreMetrics.GetStoreMetricFeeds;
 using Storeasy.Application.Features.StoreMetrics.GetStoreMetrics;
 using Storeasy.Application.Features.StoreMetrics.GetStoreMetricsSummary;
@@ -45,6 +46,15 @@ public class StoreMetricsController(IMediator mediator) : ControllerBase
     /// <returns></returns>
     [HttpGet("summary")]
     public Task<Response<StoreMetricsSummaryDto>> GetSummaryAsync([FromQuery] GetStoreMetricsSummaryQuery request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
+
+    /// <summary>
+    /// Downloads over all time: every app together, app by app and store by store.
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="cancellation"></param>
+    /// <returns></returns>
+    [HttpGet("downloads")]
+    public Task<Response<DownloadTotalsDto>> GetDownloadTotalsAsync([FromQuery] GetDownloadTotalsQuery request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>
     /// The metrics feed of every store record of an app (state, last read, what to set up).

@@ -84,6 +84,12 @@ public class StoreMetricFeed : BaseEntity<int>
     public DateOnly? Marker { get; set; }
 
     /// <summary>
+    /// Last day of the closed months whose downloads are kept in <see cref="StoreDownloadPeriod"/>. Null before the
+    /// store's history was read. App Store records use <see cref="RevenueFeed.DownloadsReadThrough"/> instead.
+    /// </summary>
+    public DateOnly? DownloadsReadThrough { get; set; }
+
+    /// <summary>
     /// Redacted reason of the last failed read or of the missing setup. Null after a successful read.
     /// </summary>
     [MaxLength(ErrorMaxLength)]

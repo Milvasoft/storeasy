@@ -1,4 +1,6 @@
-﻿namespace Storeasy.Application.Interfaces;
+﻿using Storeasy.Domain.Analytics;
+
+namespace Storeasy.Application.Interfaces;
 
 /// <summary>
 /// Reads the store page performance reports of the three stores: the App Store Connect Analytics Reports API, the Google
@@ -38,6 +40,36 @@ public interface IStoreMetricsGateway
     /// Microsoft Store product, from <paramref name="from"/> to <paramref name="to"/>.
     /// </summary>
     Task<StoreMetricBatch> ReadMicrosoftMetricsAsync(string secretJson, string productId, DateOnly from, DateOnly to, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Downloads per month of a Play app from the same monthly files, for the months after <paramref name="after"/> up to
+    /// <paramref name="through"/>. Without <paramref name="after"/> it goes back month by month until
+    /// <see cref="StoreMetricRules.PlayHistoryGapMonths"/> files in a row are missing. Months without a file are left out.
+    /// </summary>
+    Task<List<StoreDownloadMonth>> ReadPlayDownloadMonthsAsync(string secretJson, string bucket, string packageName, DateOnly? after, DateOnly through, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Acquisitions per month of a Microsoft Store product after <paramref name="after"/> (from
+    /// <see cref="StoreMetricRules.MicrosoftHistoryStart"/> without it) up to <paramref name="through"/>.
+    /// </summary>
+    Task<List<StoreDownloadMonth>> ReadMicrosoftDownloadMonthsAsync(string secretJson, string productId, DateOnly? after, DateOnly through, CancellationToken cancellationToken);
+}
+
+/// <summary>
+/// First time downloads in one month.
+/// </summary>
+/// <param name="Month">First day of the month.</param>
+/// <param name="Downloads">Downloads.</param>
+public sealed record StoreDownloadMonth(DateOnly Month, long Downloads)
+{
+    /// <summary>
+    /// The downloads per month of daily rows (their total slice).
+    /// </summary>
+    public static List<StoreDownloadMonth> FromRows(IEnumerable<StoreMetricRow> rows)
+        => [.. rows.Where(r => r.Country == StoreMetricRules.AllCountries && r.Source == TrafficSource.All && r.Downloads.HasValue)
+                   .GroupBy(r => new DateOnly(r.Date.Year, r.Date.Month, 1))
+                   .OrderBy(g => g.Key)
+                   .Select(g => new StoreDownloadMonth(g.Key, g.Sum(r => r.Downloads.Value)))];
 }
 
 /// <summary>

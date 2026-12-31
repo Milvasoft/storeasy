@@ -83,6 +83,12 @@ public class RevenueFeed : BaseEntity<int>
     public string SubscriptionError { get; set; }
 
     /// <summary>
+    /// App Store: last day of the closed periods whose downloads are kept in <see cref="StoreDownloadPeriod"/>. Null before
+    /// the yearly and monthly sales reports were read.
+    /// </summary>
+    public DateOnly? DownloadsReadThrough { get; set; }
+
+    /// <summary>
     /// Job of the last read.
     /// </summary>
     public long? LastJobId { get; set; }

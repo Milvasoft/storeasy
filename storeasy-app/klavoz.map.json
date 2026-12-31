@@ -414,7 +414,7 @@
       "label": "Mağaza performansı",
       "route": "/apps/:appId/store-performance",
       "open": ["nav-apps"],
-      "does": "Gösterim, sayfa görüntüleme, indirme, dönüşüm ve gelir",
+      "does": "Toplam indirme (tüm zamanlar, bugüne kadar kaç kez indirildi), gösterim, sayfa görüntüleme, dönüşüm ve gelir",
       "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; ölçüm sunan bir mağaza kaydı olmalı"
     },
     {

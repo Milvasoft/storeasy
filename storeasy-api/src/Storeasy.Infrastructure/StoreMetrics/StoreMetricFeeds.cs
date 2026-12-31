@@ -64,6 +64,7 @@ public sealed class StoreMetricFeeds(IStoreasyRepositoryBase<StoreMetricFeed> fe
                                                             EarliestDataDate = f.EarliestDataDate,
                                                             LatestDataDate = f.LatestDataDate,
                                                             Marker = f.Marker,
+                                                            DownloadsReadThrough = f.DownloadsReadThrough,
                                                             LastError = f.LastError,
                                                             LastJobId = f.LastJobId,
                                                         },
@@ -96,6 +97,7 @@ public sealed class StoreMetricFeeds(IStoreasyRepositoryBase<StoreMetricFeed> fe
                                                                .SetPropertyValue(f => f.EarliestDataDate, feed.EarliestDataDate)
                                                                .SetPropertyValue(f => f.LatestDataDate, feed.LatestDataDate)
                                                                .SetPropertyValue(f => f.Marker, feed.Marker)
+                                                               .SetPropertyValue(f => f.DownloadsReadThrough, feed.DownloadsReadThrough)
                                                                .SetPropertyValue(f => f.LastError, feed.LastError)
                                                                .SetPropertyValue(f => f.LastJobId, feed.LastJobId);
 

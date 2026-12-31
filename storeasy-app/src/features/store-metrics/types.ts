@@ -98,6 +98,30 @@ export interface StoreMetricsSummaryDto {
   Apps: AppStoreMetricsDto[]
 }
 
+// First time downloads over all time. Downloads is null without data; Complete is false when the store's history is not in
+// the count, which then starts at Since.
+export interface DownloadTotalDto {
+  Downloads: number | null
+  Complete: boolean
+  Since: DateOnly | null
+}
+
+export interface StoreDownloadTotalDto extends DownloadTotalDto {
+  // Null for the organization's own store.
+  Store: StoreKind | null
+}
+
+export interface AppDownloadTotalDto extends DownloadTotalDto {
+  AppId: number
+  AppName: string
+  Stores: StoreDownloadTotalDto[]
+}
+
+export interface DownloadTotalsDto extends DownloadTotalDto {
+  Stores: StoreDownloadTotalDto[]
+  Apps: AppDownloadTotalDto[]
+}
+
 // The range of a read: the last Days days ending yesterday, or From to To.
 export interface MetricRange {
   Days?: number | null

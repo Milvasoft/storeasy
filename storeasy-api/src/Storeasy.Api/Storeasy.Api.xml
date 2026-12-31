@@ -3901,6 +3901,14 @@
             <param name="cancellation"></param>
             <returns></returns>
         </member>
+        <member name="M:Storeasy.Api.Controllers.StoreMetricsController.GetDownloadTotalsAsync(Storeasy.Application.Features.StoreMetrics.GetDownloadTotals.GetDownloadTotalsQuery,System.Threading.CancellationToken)">
+            <summary>
+            Downloads over all time: every app together, app by app and store by store.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
         <member name="M:Storeasy.Api.Controllers.StoreMetricsController.GetFeedsAsync(Storeasy.Application.Features.StoreMetrics.GetStoreMetricFeeds.GetStoreMetricFeedsQuery,System.Threading.CancellationToken)">
             <summary>
             The metrics feed of every store record of an app (state, last read, what to set up).
@@ -5587,6 +5595,18 @@
             <inheritdoc />
         </member>
         <member name="M:Storeasy.Api.Migrations._20261230234228_MarketingProjects.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Storeasy.Api.Migrations._20261231151127_AddStoreDownloadPeriods">
+            <inheritdoc />
+        </member>
+        <member name="M:Storeasy.Api.Migrations._20261231151127_AddStoreDownloadPeriods.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Storeasy.Api.Migrations._20261231151127_AddStoreDownloadPeriods.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Storeasy.Api.Migrations._20261231151127_AddStoreDownloadPeriods.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
             <inheritdoc />
         </member>
         <member name="T:Storeasy.Api.Migrations.MigrationHostedService">

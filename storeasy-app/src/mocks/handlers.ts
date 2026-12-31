@@ -6,6 +6,7 @@ import { marketingMockHandlers } from './marketingMock'
 import { easMockHandlers } from './easMock'
 import { ownStoreMockHandlers } from './ownStoreMock'
 import { registriesMockHandlers } from './registriesMock'
+import { storeMetricsMockHandlers } from './storeMetricsMock'
 import { studioMockHandlers } from './studioMock'
 import type { FilterCriteria, ListRequest } from '@/lib/api/list'
 import {
@@ -419,6 +420,7 @@ export const mockHandlers: HttpHandler[] = [
   ...registriesMockHandlers,
   ...easMockHandlers,
   ...dashboardMockHandlers,
+  ...storeMetricsMockHandlers,
   ...marketingMockHandlers,
   ...ownStoreMockHandlers,
   // Phase 8: instance settings, server feature flags, organization roles and settings, sessions and push.
