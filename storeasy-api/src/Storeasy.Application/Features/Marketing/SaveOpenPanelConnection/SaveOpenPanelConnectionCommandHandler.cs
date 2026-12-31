@@ -15,5 +15,5 @@ public record SaveOpenPanelConnectionCommandHandler(IMarketingService MarketingS
 
     /// <inheritdoc/>
     public Task<Response<OpenPanelConnectionDto>> Handle(SaveOpenPanelConnectionCommand request, CancellationToken cancellationToken)
-        => _marketingService.SaveConnectionAsync(request.OrganizationId, request.BaseUrl, request.ClientId, request.ClientSecret, cancellationToken);
+        => _marketingService.SaveConnectionAsync(request.OrganizationId, request.BaseUrl, request.ClientId, request.ClientSecret, request.FollowProjects, cancellationToken);
 }

@@ -27,7 +27,7 @@ public class OpenPanelClientTests
         var factory = new Mock<IHttpClientFactory>();
         factory.Setup(f => f.CreateClient(OpenPanelClient.HttpClientName)).Returns(() => new HttpClient(handler, disposeHandler: false));
 
-        return new OpenPanelClient(factory.Object, new MarketingOptions());
+        return new OpenPanelClient(factory.Object, new MarketingOptions { BusyPauseSeconds = 0 });
     }
 
     [Fact]
@@ -80,6 +80,19 @@ public class OpenPanelClientTests
 
         // Assert
         (await act.Should().ThrowAsync<StoreCallException>()).Which.Should().BeEquivalentTo(new { StatusCode = (int?)code, Transient = transient });
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.TooManyRequests, 2)]
+    [InlineData(HttpStatusCode.BadGateway, 1)]
+    public async Task TooManyRequests_ShouldBeAskedOnceMore(HttpStatusCode status, int requests)
+    {
+        // Act
+        var act = () => Client("slow down", status).ListProjectsAsync(_access, TestContext.Current.CancellationToken);
+
+        // Assert
+        await act.Should().ThrowAsync<StoreCallException>();
+        _seen.Should().HaveCount(requests);
     }
 
     [Theory]

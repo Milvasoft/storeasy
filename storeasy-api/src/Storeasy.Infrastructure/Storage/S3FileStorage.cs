@@ -72,7 +72,7 @@ public sealed class S3FileStorage(IAmazonS3 client, StorageOptions options) : IF
     });
 
     /// <inheritdoc/>
-    public string CreateDownloadUrl(string key, TimeSpan lifetime, string downloadFileName = null)
+    public string CreateDownloadUrl(string key, TimeSpan lifetime, string downloadFileName = null, string contentType = null)
     {
         var request = new GetPreSignedUrlRequest
         {
@@ -85,6 +85,9 @@ public sealed class S3FileStorage(IAmazonS3 client, StorageOptions options) : IF
 
         if (!string.IsNullOrWhiteSpace(downloadFileName))
             request.ResponseHeaderOverrides.ContentDisposition = $"attachment; filename=\"{downloadFileName.Replace("\"", string.Empty)}\"";
+
+        if (!string.IsNullOrWhiteSpace(contentType))
+            request.ResponseHeaderOverrides.ContentType = contentType;
 
         return _client.GetPreSignedURL(request);
     }

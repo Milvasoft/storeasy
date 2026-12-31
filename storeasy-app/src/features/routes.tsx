@@ -3,6 +3,7 @@ import { Route } from 'react-router-dom'
 import { useFeature, type FeatureFlagKey } from '@/lib/features/FeatureFlagsContext'
 import { lazyPage } from '@/lib/utils/lazyPage'
 import type { SectionKey } from '@/pages/SectionPages'
+import { NotFoundPage } from '@/pages/StatePages'
 
 // The phase 2 screens' routes, as one fragment App.tsx places inside the signed in shell (before the catch-all route).
 // Every page is its own lazy chunk.
@@ -52,6 +53,7 @@ const AppReviewsPage = lazyPage(() => import('@/features/reviews/ReviewsPage'), 
 const SavedRepliesPage = lazyPage(() => import('@/features/reviews/SavedRepliesPage'), 'SavedRepliesPage')
 // ASO conversion analytics: store page performance per app and for the organization.
 const DashboardPage = lazyPage(() => import('@/features/dashboard/DashboardPage'), 'DashboardPage')
+const OwnStorePage = lazyPage(() => import('@/features/own-store/OwnStorePage'), 'OwnStorePage')
 const MarketingPage = lazyPage(() => import('@/features/marketing/MarketingPage'), 'MarketingPage')
 const StoreMetricsPage = lazyPage(() => import('@/features/store-metrics/StoreMetricsPage'), 'StoreMetricsPage')
 const OrgStoreMetricsPage = lazyPage(() => import('@/features/store-metrics/StoreMetricsPage'), 'OrgStoreMetricsPage')
@@ -165,6 +167,14 @@ export function contentRoutes() {
       <Route path="/store-performance" element={<OrgStoreMetricsPage />} />
       <Route path="/dashboard" element={<DashboardPage />} />
       <Route path="/marketing" element={<MarketingPage />} />
+      <Route
+        path="/own-store"
+        element={
+          <Flagged flag="OwnStore" off={<NotFoundPage />}>
+            <OwnStorePage />
+          </Flagged>
+        }
+      />
       <Route path="/apps/:appId/rejections" element={<RejectionsPage />} />
       <Route path="/apps/:appId/rejections/:caseId" element={<RejectionCasePage />} />
       <Route path="/apps/:appId/release/testflight" element={<TestFlightPage />} />

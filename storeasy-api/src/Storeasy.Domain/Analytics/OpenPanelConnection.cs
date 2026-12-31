@@ -65,6 +65,17 @@ public class OpenPanelConnection : AuditableEntity<int>
     public int KeyVersion { get; set; }
 
     /// <summary>
+    /// Whether every project of OpenPanel gets a site here by itself, new ones at the next read.
+    /// </summary>
+    public bool FollowProjects { get; set; }
+
+    /// <summary>
+    /// OpenPanel projects whose site was removed here: <see cref="FollowProjects"/> does not bring them back.
+    /// </summary>
+    [Column(TypeName = "jsonb")]
+    public List<string> IgnoredProjectIds { get; set; }
+
+    /// <summary>
     /// Result of the last check.
     /// </summary>
     public ConnectionStatus Status { get; set; }

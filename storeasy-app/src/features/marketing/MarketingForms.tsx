@@ -1,9 +1,10 @@
-import { useId, useState, type FormEvent, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Callout } from '@/components/ui/Feedback'
-import { Modal } from '@/components/ui/Modal'
+import { FormDrawer } from '@/components/ui/FormDrawer'
+import { InfoTip } from '@/components/ui/InfoTip'
 import { Select } from '@/components/ui/Select'
-import { Button, Field, Input, PasswordInput } from '@/components/ui/primitives'
+import { Field, Input, PasswordInput, Switch } from '@/components/ui/primitives'
 import { apiErrorMessage } from '@/lib/api/http'
 import { useI18n } from '@/lib/i18n/I18nContext'
 import { showToast } from '@/lib/toast/toast'
@@ -13,66 +14,6 @@ import { siteHost } from './labels'
 import type { MarketingSiteDto, OpenPanelConnectionDto } from './types'
 
 // The two forms of the marketing screen, each in a drawer: the OpenPanel connection, and a site with its OpenPanel project.
-
-function FormDrawer({
-  title,
-  description,
-  tour,
-  saving,
-  saveLabel,
-  error,
-  onSubmit,
-  onClose,
-  children,
-}: {
-  title: string
-  description?: string
-  tour: string
-  saving: boolean
-  saveLabel: string
-  error: string | null
-  onSubmit: () => void
-  onClose: () => void
-  children: ReactNode
-}) {
-  const { t: base } = useI18n()
-  const formId = useId()
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const form = event.currentTarget
-    onSubmit()
-    // Once the errors are drawn, the first field with one gets the focus.
-    requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
-  }
-  return (
-    <Modal
-      open
-      variant="drawer"
-      onClose={onClose}
-      title={title}
-      description={description}
-      footer={
-        <>
-          <Button variant="ghost" onClick={onClose}>
-            {base.common.cancel}
-          </Button>
-          <Button type="submit" form={formId} variant="primary" loading={saving} data-tour={`${tour}-save`}>
-            {saveLabel}
-          </Button>
-        </>
-      }
-    >
-      <form id={formId} className="grid gap-4" noValidate data-tour-scope={tour} onSubmit={submit}>
-        {children}
-        {error ? (
-          <div role="alert">
-            <Callout tone="danger">{error}</Callout>
-          </div>
-        ) : null}
-      </form>
-    </Modal>
-  )
-}
 
 /** Connects OpenPanel, or changes the connection (an empty secret keeps the saved one). */
 export function ConnectionForm({
@@ -90,6 +31,7 @@ export function ConnectionForm({
   const [baseUrl, setBaseUrl] = useState(connection?.BaseUrl ?? '')
   const [clientId, setClientId] = useState(connection?.ClientId ?? '')
   const [secret, setSecret] = useState('')
+  const [follow, setFollow] = useState(connection?.FollowProjects ?? true)
   const [tried, setTried] = useState(false)
   // The saved secret belongs to the saved address and client.
   const keepsSecret = connection != null && baseUrl.trim() === connection.BaseUrl && clientId.trim() === connection.ClientId
@@ -100,6 +42,7 @@ export function ConnectionForm({
         BaseUrl: baseUrl.trim(),
         ClientId: clientId.trim(),
         ClientSecret: secret.trim() || undefined,
+        FollowProjects: follow,
       }),
     meta: { silentError: true },
     onSuccess: () => {
@@ -158,6 +101,11 @@ export function ConnectionForm({
           onChange={(event) => setSecret(event.target.value)}
         />
       </Field>
+      <div className="flex items-center gap-2 rounded-sm bg-bg2/70 px-3 py-2.5 text-[13px]" data-tour="marketing-connection-follow">
+        <InfoTip text={t.connectionForm.followInfo} />
+        <span className="min-w-0 flex-1">{t.connectionForm.follow}</span>
+        <Switch checked={follow} label={t.connectionForm.follow} onChange={setFollow} />
+      </div>
     </FormDrawer>
   )
 }

@@ -109,6 +109,53 @@
             Units of <see cref="P:Storeasy.Domain.Analytics.ExchangeRate.Currency"/> per euro.
             </summary>
         </member>
+        <member name="T:Storeasy.Domain.Analytics.MarketingProject">
+            <summary>
+            One product shown as one row on the marketing screen, put together from whatever it consists of: apps, sites, package
+            groups and packages. What belongs to no project has a row of its own, so a project is only needed to bring several
+            parts together or to give them another name.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.MarketingProject.NameMaxLength">
+            <summary>
+            Maximum length of <see cref="P:Storeasy.Domain.Analytics.MarketingProject.Name"/>.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Analytics.MarketingProject.MaxParts">
+            <summary>
+            Most parts of one project.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.MarketingProject.OrganizationId">
+            <summary>
+            Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.MarketingProject.Name">
+            <summary>
+            Name shown on the marketing screen.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.MarketingProject.Parts">
+            <summary>
+            Its parts. One that was deleted since is ignored; a part belongs to one project.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Analytics.MarketingPart">
+            <summary>
+            A part of a <see cref="T:Storeasy.Domain.Analytics.MarketingProject"/>.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.MarketingPart.Kind">
+            <summary>
+            What it is.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.MarketingPart.Id">
+            <summary>
+            Id of the app, site, package group or package.
+            </summary>
+        </member>
         <member name="T:Storeasy.Domain.Analytics.MarketingSite">
             <summary>
             A website the organization follows on the marketing screen, measured by one OpenPanel project. It belongs to an app, or
@@ -235,6 +282,16 @@
         <member name="P:Storeasy.Domain.Analytics.OpenPanelConnection.KeyVersion">
             <summary>
             Master key version.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.OpenPanelConnection.FollowProjects">
+            <summary>
+            Whether every project of OpenPanel gets a site here by itself, new ones at the next read.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Analytics.OpenPanelConnection.IgnoredProjectIds">
+            <summary>
+            OpenPanel projects whose site was removed here: <see cref="P:Storeasy.Domain.Analytics.OpenPanelConnection.FollowProjects"/> does not bring them back.
             </summary>
         </member>
         <member name="P:Storeasy.Domain.Analytics.OpenPanelConnection.Status">
@@ -1152,6 +1209,11 @@
         <member name="P:Storeasy.Domain.Apps.App.StoreApps">
             <summary>
             Store records of the app.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Apps.App.StorefrontApp">
+            <summary>
+            Its page in the organization's own store; null when it is not there.
             </summary>
         </member>
         <member name="P:Storeasy.Domain.Apps.App.Organization">
@@ -3819,6 +3881,11 @@
             removed again (the organization keeps the redrawn copy).
             </summary>
         </member>
+        <member name="F:Storeasy.Domain.Enums.AssetPurpose.StorefrontImage">
+            <summary>
+            Icon or screenshot of an app in the organization's own store.
+            </summary>
+        </member>
         <member name="T:Storeasy.Domain.Enums.AssetStatus">
             <summary>
             Upload state of a stored file.
@@ -4449,6 +4516,30 @@
         </member>
         <member name="F:Storeasy.Domain.Enums.AuditAction.MarketingSiteRemoved">
             <summary>A marketing site and its daily figures were removed.</summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.AuditAction.StorefrontSaved">
+            <summary>The organization's own store was created, changed, opened or closed.</summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.AuditAction.StorefrontAppSaved">
+            <summary>An app was added to the own store, or its page changed.</summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.AuditAction.StorefrontAppRemoved">
+            <summary>An app and its releases were removed from the own store.</summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.AuditAction.StorefrontReleasePublished">
+            <summary>A package was published in the own store.</summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.AuditAction.StorefrontReleaseChanged">
+            <summary>The own store offers another published release, or its notes changed.</summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.AuditAction.StorefrontReleaseRemoved">
+            <summary>A release was removed from the own store.</summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.AuditAction.MarketingProjectSaved">
+            <summary>A marketing project was put together or changed.</summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.AuditAction.MarketingProjectRemoved">
+            <summary>A marketing project was taken apart; its parts stay.</summary>
         </member>
         <member name="T:Storeasy.Domain.Enums.BetaInviteType">
             <summary>
@@ -5560,6 +5651,23 @@
             <summary>
             The listing lacks it.
             </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Enums.MarketingPartKind">
+            <summary>
+            What a marketing project is made of.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.MarketingPartKind.App">
+            <summary>An app of the organization, with its sites and packages.</summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.MarketingPartKind.Site">
+            <summary>A website followed through OpenPanel.</summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.MarketingPartKind.PackageGroup">
+            <summary>A group of packages released together.</summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.MarketingPartKind.Package">
+            <summary>A package on a registry.</summary>
         </member>
         <member name="T:Storeasy.Domain.Enums.MediaKind">
             <summary>
@@ -7340,6 +7448,26 @@
             Work inside storeasy (matching, saving).
             </summary>
         </member>
+        <member name="T:Storeasy.Domain.Enums.StorefrontVisibility">
+            <summary>
+            Who finds an app in the organization's own store.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.StorefrontVisibility.Public">
+            <summary>
+            Listed on the store page; anyone can download it.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.StorefrontVisibility.Link">
+            <summary>
+            Not listed; anyone who has its link can download it.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Enums.StorefrontVisibility.Members">
+            <summary>
+            Only signed in members of the organization see it.
+            </summary>
+        </member>
         <member name="T:Storeasy.Domain.Enums.StoreJobKind">
             <summary>
             What a store job does. Each kind has one handler in the store engine. Values are explicit and never reused.
@@ -8627,6 +8755,11 @@
             scheduled follow when off).
             </summary>
         </member>
+        <member name="F:Storeasy.Domain.FeatureFlagKeys.OwnStore">
+            <summary>
+            The organization's own store: its management and its public pages (503 when off, downloads included).
+            </summary>
+        </member>
         <member name="F:Storeasy.Domain.FeatureFlagKeys.All">
             <summary>All known keys, in display order.</summary>
         </member>
@@ -9809,6 +9942,11 @@
         <member name="P:Storeasy.Domain.Intake.ArtifactSession.App">
             <summary>
             Navigation property of the app.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Intake.ArtifactSession.StorefrontRelease">
+            <summary>
+            The own store release that uses the package; null when none does.
             </summary>
         </member>
         <member name="T:Storeasy.Domain.Intake.CiToken">
@@ -15992,6 +16130,310 @@
             <summary>
             Redacted reason of the last failed read.
             </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Storefronts.Storefront">
+            <summary>
+            The organization's own app store: a page where people download its Android packages without Google Play
+            (docs/own-store.md). An organization has at most one.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.Storefront.OrganizationId">
+            <summary>
+            Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.Storefront.Slug">
+            <summary>
+            Address of the store page (<c>/store/{slug}</c>).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.Storefront.Title">
+            <summary>
+            Name on the store page.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.Storefront.Description">
+            <summary>
+            Text under the name; optional.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.Storefront.IsOpen">
+            <summary>
+            False while only members can open the store.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.Storefront.Organization">
+            <summary>
+            Organization navigation.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.Storefront.Apps">
+            <summary>
+            Apps of the store.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Storefronts.StorefrontApp">
+            <summary>
+            An app in the organization's own store: what its page shows and which release is downloaded.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontApp.OrganizationId">
+            <summary>
+            Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontApp.StorefrontId">
+            <summary>
+            Store it is in.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontApp.AppId">
+            <summary>
+            The storeasy app; it may have no record in any other store.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontApp.Slug">
+            <summary>
+            Address of the app in the store (<c>/store/{store}/{slug}</c>); set once, links keep working.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontApp.Name">
+            <summary>
+            Name on the page.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontApp.Summary">
+            <summary>
+            One line under the name.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontApp.Description">
+            <summary>
+            Description on the page.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontApp.Visibility">
+            <summary>
+            Who finds it.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontApp.ShareKey">
+            <summary>
+            Key in the link of an app only people with the link open. Members read it to share it, so it is stored as it is.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontApp.IconKey">
+            <summary>
+            Object key of the uploaded icon; null shows the app's store icon.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontApp.ScreenshotAssetIds">
+            <summary>
+            Assets of the screenshots, in their order.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontApp.PackageName">
+            <summary>
+            Package name of its releases; set by the first one.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontApp.CurrentReleaseId">
+            <summary>
+            The release people download; null while nothing is published.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontApp.Storefront">
+            <summary>
+            Store navigation.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontApp.App">
+            <summary>
+            App navigation.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontApp.Releases">
+            <summary>
+            Published releases.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Storefronts.StorefrontDownloadDay">
+            <summary>
+            Downloads of a version from the organization's own store in a day. Nothing about who downloaded is kept. The rows stay
+            when the release or the app leaves the store: the marketing figures of the past do not change.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontDownloadDay.OrganizationId">
+            <summary>
+            Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontDownloadDay.AppId">
+            <summary>
+            The storeasy app.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontDownloadDay.VersionCode">
+            <summary>
+            Version code downloaded.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontDownloadDay.Date">
+            <summary>
+            Day (UTC).
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontDownloadDay.Downloads">
+            <summary>
+            Downloads started.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontDownloadDay.App">
+            <summary>
+            App navigation.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Storefronts.StorefrontRelease">
+            <summary>
+            A package published in the organization's own store. The package stays in the build intake; while a release uses it,
+            neither the retention nor a member deletes it.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontRelease.OrganizationId">
+            <summary>
+            Owning organization.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontRelease.StorefrontAppId">
+            <summary>
+            App of the store it belongs to.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontRelease.ArtifactSessionId">
+            <summary>
+            The intake session that holds the package.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontRelease.VersionName">
+            <summary>
+            Version name.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontRelease.VersionCode">
+            <summary>
+            Version code: phones install only a higher one as an update.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontRelease.MinSdk">
+            <summary>
+            Lowest Android API level it runs on.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontRelease.Signers">
+            <summary>
+            SHA-256 of the certificates it is signed with, and of the ones a rotated key replaced.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontRelease.Notes">
+            <summary>
+            What is new.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontRelease.PublishedDate">
+            <summary>
+            When it was published.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontRelease.PublishedByUserName">
+            <summary>
+            Who published it.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontRelease.StorefrontApp">
+            <summary>
+            App navigation.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Domain.Storefronts.StorefrontRelease.ArtifactSession">
+            <summary>
+            Package navigation.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Domain.Storefronts.StorefrontRules">
+            <summary>
+            Limits of the organization's own store (docs/own-store.md).
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Storefronts.StorefrontRules.SlugMinLength">
+            <summary>
+            Shortest store address.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Storefronts.StorefrontRules.SlugMaxLength">
+            <summary>
+            Longest store or app address.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Storefronts.StorefrontRules.TitleMaxLength">
+            <summary>
+            Longest store title and app name.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Storefronts.StorefrontRules.SummaryMaxLength">
+            <summary>
+            Longest one line summary.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Storefronts.StorefrontRules.TextMaxLength">
+            <summary>
+            Longest description and release notes.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Storefronts.StorefrontRules.MaxScreenshots">
+            <summary>
+            Most screenshots of an app.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Storefronts.StorefrontRules.PublicReleaseCount">
+            <summary>
+            Releases shown on the public page.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Storefronts.StorefrontRules.ApkContentType">
+            <summary>
+            The content type phones install.
+            </summary>
+        </member>
+        <member name="F:Storeasy.Domain.Storefronts.StorefrontRules.DownloadLifetime">
+            <summary>
+            How long a download link works.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Domain.Storefronts.StorefrontRules.IsSlug(System.String)">
+            <summary>
+            Whether <paramref name="slug"/> can be the address of a store: lower case letters, digits and single hyphens, not at
+            the ends.
+            </summary>
+            <param name="slug"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Domain.Storefronts.StorefrontRules.AppSlug(System.String,System.Collections.Generic.IReadOnlyCollection{System.String})">
+            <summary>
+            The address of an app named <paramref name="name"/> among the <paramref name="taken"/> ones: "app" when the name has
+            no usable letters, a number behind it when the address is used.
+            </summary>
+            <param name="name"></param>
+            <param name="taken"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Domain.Storefronts.StorefrontRules.SameSigner(System.Collections.Generic.IReadOnlyCollection{System.String},System.Collections.Generic.IReadOnlyCollection{System.String})">
+            <summary>
+            Whether phones accept a package signed with <paramref name="next"/> as an update of one signed with
+            <paramref name="previous"/>: they share a certificate. A rotated key keeps its old certificates in the package.
+            </summary>
+            <param name="previous"></param>
+            <param name="next"></param>
+            <returns></returns>
         </member>
         <member name="T:Storeasy.Domain.Stores.StoreAuditLog">
             <summary>

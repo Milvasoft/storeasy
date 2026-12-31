@@ -1,20 +1,34 @@
 import type { ReactNode } from 'react'
-import { ExternalLink } from 'lucide-react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Combine, ExternalLink, Pencil, Ungroup } from 'lucide-react'
+import { useConfirm } from '@/components/ui/ConfirmProvider'
 import { Callout } from '@/components/ui/Feedback'
 import { InfoTip } from '@/components/ui/InfoTip'
 import { Modal } from '@/components/ui/Modal'
 import { ScreenState } from '@/components/ui/ScreenState'
-import { CardSkeleton } from '@/components/ui/primitives'
+import { Button, CardSkeleton } from '@/components/ui/primitives'
+import { apiErrorMessage } from '@/lib/api/http'
 import { useFormat, useI18n } from '@/lib/i18n/I18nContext'
 import { interpolate } from '@/lib/i18n/interpolate'
+import { showToast } from '@/lib/toast/toast'
+import { cn } from '@/lib/utils/cn'
 import { formatCount, formatShare } from '@/features/dashboard/labels'
-import { useMarketingProject } from './api'
+import { registryLabel } from '@/features/registries/rules'
+import { ChangeBadge } from '@/features/store-metrics/RangeControls'
+import { marketingApi, marketingKeys, useMarketingProject } from './api'
 import { useMarketingText } from './i18n'
-import { formatDecimal, formatDuration, siteHost } from './labels'
+import { formatDecimal, formatDuration, metricsOf, siteHost } from './labels'
 import { MarketingBoard } from './MarketingBoard'
-import type { MarketingFiguresDto, MarketingRange, MarketingSiteDetailDto, ProjectKey, SiteHighlight } from './types'
+import type {
+  MarketingPackageDetailDto,
+  MarketingProjectDto,
+  MarketingRange,
+  MarketingSiteDetailDto,
+  ProjectKey,
+  SiteHighlight,
+} from './types'
 
-// One project's figures in a drawer: its days, and each site's visits, visit sources and Google searches.
+// One project's figures in a drawer: its days, each site's visits, visit sources and Google searches, and its packages.
 
 function Fact({ label, info, value }: { label: string; info?: string; value: ReactNode }) {
   return (
@@ -28,14 +42,29 @@ function Fact({ label, info, value }: { label: string; info?: string; value: Rea
   )
 }
 
-function SearchFacts({ figures }: { figures: MarketingFiguresDto }) {
+function MoreFacts({ project }: { project: MarketingProjectDto }) {
   const t = useMarketingText()
   const { lang } = useI18n()
+  const { Figures: figures } = project
+  if (project.Sites.length === 0 && project.Apps.length === 0) {
+    return null
+  }
   return (
-    <dl className="m-0 grid grid-cols-2 gap-1.5 sm:grid-cols-3" aria-label={t.detail.figures}>
-      <Fact label={t.impressions} value={formatCount(figures.SearchImpressions.Value, lang)} />
-      <Fact label={t.position} info={t.positionInfo} value={formatDecimal(figures.SearchPosition.Value, lang)} />
-      <Fact label={t.storePageViews} value={formatCount(figures.StorePageViews.Value, lang)} />
+    <dl
+      className={cn(
+        'm-0 grid gap-1.5',
+        project.Sites.length > 0 && 'grid-cols-2',
+        project.Sites.length > 0 && project.Apps.length > 0 && 'sm:grid-cols-3',
+      )}
+      aria-label={t.detail.figures}
+    >
+      {project.Sites.length > 0 ? (
+        <>
+          <Fact label={t.impressions} value={formatCount(figures.SearchImpressions.Value, lang)} />
+          <Fact label={t.position} info={t.positionInfo} value={formatDecimal(figures.SearchPosition.Value, lang)} />
+        </>
+      ) : null}
+      {project.Apps.length > 0 ? <Fact label={t.storePageViews} value={formatCount(figures.StorePageViews.Value, lang)} /> : null}
     </dl>
   )
 }
@@ -159,11 +188,124 @@ function SiteDetail({ detail }: { detail: MarketingSiteDetailDto }) {
   )
 }
 
+function PackagesTable({ packages }: { packages: MarketingPackageDetailDto[] }) {
+  const t = useMarketingText()
+  const { lang } = useI18n()
+  return (
+    <div className="tbl-w relative !overflow-x-auto">
+      <table className="tbl" aria-label={t.detail.packages}>
+        <thead>
+          <tr>
+            <th scope="col">{t.detail.packages}</th>
+            <th scope="col" className="text-right">
+              {t.detail.downloads}
+            </th>
+            <th scope="col" className="text-right">
+              {t.detail.totalDownloads}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {packages.map((item) => (
+            <tr key={item.Package.Id}>
+              <th scope="row" className="min-w-[140px] !whitespace-normal font-normal">
+                <span className="grid gap-0.5">
+                  <span className="break-words">{item.Package.Name}</span>
+                  <span className="text-xs text-fg3">{registryLabel(item.Package.Registry)}</span>
+                </span>
+              </th>
+              <td className="whitespace-nowrap text-right tabular-nums">
+                <span className="grid justify-items-end gap-0.5">
+                  {formatCount(item.Downloads.Value, lang)}
+                  {item.Downloads.Value != null ? <ChangeBadge change={item.Downloads.Change} /> : null}
+                </span>
+              </td>
+              <td className="whitespace-nowrap text-right tabular-nums">{formatCount(item.TotalDownloads, lang)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+/** Changes or takes apart a project put together, or puts a single app, site or package together with others. */
+function ProjectActions({
+  organizationId,
+  project,
+  onCombine,
+  onClose,
+}: {
+  organizationId: number
+  project: MarketingProjectDto
+  onCombine: (project: MarketingProjectDto) => void
+  onClose: () => void
+}) {
+  const t = useMarketingText()
+  const { t: base } = useI18n()
+  const confirm = useConfirm()
+  const queryClient = useQueryClient()
+  const remove = useMutation({
+    mutationFn: (projectId: number) => marketingApi.removeProject(organizationId, projectId),
+    meta: { silentError: true },
+    onSuccess: () => {
+      showToast(t.detail.takenApart, 'success')
+      onClose()
+      // The project is gone: its own detail, still on the screen for a moment, is not asked for again.
+      void queryClient.invalidateQueries({ queryKey: marketingKeys.details, refetchType: 'none' })
+      void queryClient.invalidateQueries({
+        queryKey: marketingKeys.all,
+        predicate: (query) => query.queryKey[1] !== marketingKeys.details[1],
+      })
+    },
+    onError: (failure) => showToast(apiErrorMessage(failure, base.common.error), 'error'),
+  })
+  const { ProjectId: projectId } = project
+  if (projectId == null) {
+    return (
+      <Button size="sm" className="justify-self-start" data-tour="marketing-project-combine" onClick={() => onCombine(project)}>
+        <Combine aria-hidden />
+        {t.detail.combine}
+      </Button>
+    )
+  }
+  const askRemove = async () => {
+    const ok = await confirm({
+      title: interpolate(t.detail.takeApartTitle, { name: project.Name }),
+      message: t.detail.takeApartBody,
+      confirmLabel: t.detail.takeApart,
+      danger: true,
+    })
+    if (ok) {
+      remove.mutate(projectId)
+    }
+  }
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      <Button size="sm" data-tour="marketing-project-edit" onClick={() => onCombine(project)}>
+        <Pencil aria-hidden />
+        {t.detail.edit}
+      </Button>
+      <Button
+        size="sm"
+        variant="ghost"
+        loading={remove.isPending}
+        data-tour="marketing-project-take-apart"
+        onClick={() => void askRemove()}
+      >
+        <Ungroup aria-hidden />
+        {t.detail.takeApart}
+      </Button>
+    </div>
+  )
+}
+
 export function ProjectDetail({
   organizationId,
   project,
   name,
   range,
+  onCombine,
   onClose,
 }: {
   organizationId: number
@@ -171,12 +313,15 @@ export function ProjectDetail({
   // Shown until the detail itself arrives.
   name?: string
   range: MarketingRange
+  // Not given without the permission.
+  onCombine?: (project: MarketingProjectDto) => void
   onClose: () => void
 }) {
   const t = useMarketingText()
   const format = useFormat()
   const detail = useMarketingProject(organizationId, project, range)
   const data = detail.data
+  const metrics = data ? metricsOf(data.Project) : []
   return (
     <Modal
       open
@@ -191,23 +336,31 @@ export function ProjectDetail({
       ) : detail.isError || !data ? (
         <ScreenState error={detail.error} onRetry={() => void detail.refetch()} />
       ) : (
-        <div className="grid gap-5">
-          <div className="grid gap-1.5">
-            <MarketingBoard
-              compact
-              figures={data.Project.Figures}
-              daily={data.Daily}
-              currency={data.Currency}
-              from={data.From}
-              to={data.To}
-            />
-            <SearchFacts figures={data.Project.Figures} />
-          </div>
-          {data.Sites.length === 0 ? (
-            <p className="m-0 text-[13px] text-fg2">{t.detail.noSites}</p>
+        <div className="grid grid-cols-1 gap-5">
+          {onCombine ? (
+            <ProjectActions organizationId={organizationId} project={data.Project} onCombine={onCombine} onClose={onClose} />
+          ) : null}
+          {metrics.length === 0 ? (
+            <Callout tone="info">{t.detail.noParts}</Callout>
           ) : (
-            data.Sites.map((site) => <SiteDetail key={site.Site.Id} detail={site} />)
+            <div className="grid grid-cols-1 gap-1.5">
+              <MarketingBoard
+                compact
+                metrics={metrics}
+                figures={data.Project.Figures}
+                daily={data.Daily}
+                currency={data.Currency}
+                from={data.From}
+                to={data.To}
+              />
+              <MoreFacts project={data.Project} />
+            </div>
           )}
+          {data.Sites.map((site) => (
+            <SiteDetail key={site.Site.Id} detail={site} />
+          ))}
+          {data.Sites.length === 0 && data.Project.Apps.length > 0 ? <p className="m-0 text-[13px] text-fg2">{t.detail.noSites}</p> : null}
+          {data.Packages.length > 0 ? <PackagesTable packages={data.Packages} /> : null}
         </div>
       )}
     </Modal>

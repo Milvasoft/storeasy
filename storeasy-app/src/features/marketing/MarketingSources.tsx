@@ -12,6 +12,7 @@ import { connectionStatusLabel } from '@/lib/jobs/labels'
 import { showToast } from '@/lib/toast/toast'
 import { marketingApi, marketingKeys, useMarketingSources } from './api'
 import { useMarketingText } from './i18n'
+import { siteHost } from './labels'
 import type { MarketingSiteDto, OpenPanelConnectionDto } from './types'
 
 function ConnectionRow({
@@ -99,6 +100,7 @@ function ConnectionRow({
       <span className="mono break-all text-xs text-fg2">
         {connection.BaseUrl} · {interpolate(t.sources.client, { id: connection.ClientId })}
       </span>
+      {connection.FollowProjects ? <span className="text-xs text-fg3">{t.sources.follows}</span> : null}
       {connection.LastVerifyError ? (
         <Callout tone="warning">
           {t.sources.failing}
@@ -121,7 +123,7 @@ function SiteRow({
   organizationId: number
   canEdit: boolean
   canChange: boolean
-  appName: string
+  appName: (appId: number) => string
   onEdit: () => void
 }) {
   const t = useMarketingText()
@@ -129,6 +131,7 @@ function SiteRow({
   const format = useFormat()
   const confirm = useConfirm()
   const queryClient = useQueryClient()
+  const source = site.ProjectName ?? site.ProjectId
   const remove = useMutation({
     mutationFn: () => marketingApi.removeSite(organizationId, site.Id),
     meta: { silentError: true },
@@ -158,7 +161,9 @@ function SiteRow({
         <span className="grid min-w-0 flex-1 basis-[200px] gap-0.5">
           <span className="text-[13px] font-medium">{site.Name}</span>
           <span className="text-xs text-fg2">
-            {appName} · {site.ProjectName ?? site.ProjectId}
+            {[site.AppId != null ? appName(site.AppId) : '', site.Url ? siteHost(site.Url) : '', source !== site.Name ? source : '']
+              .filter(Boolean)
+              .join(' · ')}
           </span>
         </span>
         <span className="grid gap-0.5 text-xs text-fg3 sm:justify-items-end">
@@ -212,7 +217,7 @@ export function MarketingSources({
   organizationId: number
   canManage: boolean
   canEdit: boolean
-  appName: (appId: number | null) => string
+  appName: (appId: number) => string
   onConnect: (connection: OpenPanelConnectionDto | null) => void
   onEditSite: (site: MarketingSiteDto) => void
 }) {
@@ -249,7 +254,7 @@ export function MarketingSources({
                       organizationId={organizationId}
                       canEdit={canEdit}
                       canChange={sources.data.Connection != null}
-                      appName={appName(site.AppId)}
+                      appName={appName}
                       onEdit={() => onEditSite(site)}
                     />
                   ))}

@@ -10,6 +10,7 @@ using Storeasy.Domain.Content;
 using Storeasy.Domain.Monetization;
 using Storeasy.Domain.Intake;
 using Storeasy.Domain.Organizations;
+using Storeasy.Domain.Storefronts;
 using Storeasy.Domain.Stores;
 using Storeasy.Domain.Studio;
 using Storeasy.Domain.Events;
@@ -210,9 +211,34 @@ public class StoreasyDbContext(DbContextOptions options) : MilvaBulkDbContext(op
     public DbSet<MarketingSite> MarketingSites { get; set; }
 
     /// <summary>
+    /// Products put together from several apps, sites and packages on the marketing screen.
+    /// </summary>
+    public DbSet<MarketingProject> MarketingProjects { get; set; }
+
+    /// <summary>
     /// Visits and Google Search results per site and day.
     /// </summary>
     public DbSet<SiteTrafficDay> SiteTrafficDays { get; set; }
+
+    /// <summary>
+    /// The organizations' own stores.
+    /// </summary>
+    public DbSet<Storefront> Storefronts { get; set; }
+
+    /// <summary>
+    /// Apps of the own stores.
+    /// </summary>
+    public DbSet<StorefrontApp> StorefrontApps { get; set; }
+
+    /// <summary>
+    /// Packages published in the own stores.
+    /// </summary>
+    public DbSet<StorefrontRelease> StorefrontReleases { get; set; }
+
+    /// <summary>
+    /// Downloads from the own stores per version and day.
+    /// </summary>
+    public DbSet<StorefrontDownloadDay> StorefrontDownloadDays { get; set; }
 #pragma warning restore CS1591 // Missing XML comment for publicly visible type or member
 
     /// <summary>

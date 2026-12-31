@@ -1,10 +1,14 @@
 import type { HttpHandler } from 'msw'
 import { beforeEach } from 'vitest'
 import { ConnectionStatus } from '@/lib/api/types'
+import { MarketingPartKind } from '@/features/marketing/types'
 import type {
   MarketingFiguresDto,
   MarketingOverviewDto,
   MarketingProjectDetailDto,
+  MarketingProjectDto,
+  MarketingProjectInput,
+  MarketingProjectsDto,
   MarketingSiteDto,
   MarketingSourcesDto,
   OpenPanelConnectionDto,
@@ -26,6 +30,7 @@ export function marketingFigures(overrides: Partial<MarketingFiguresDto> = {}): 
     SearchPosition: figure(null),
     StorePageViews: figure(null),
     Downloads: figure(null),
+    PackageDownloads: figure(null),
     Revenue: figure(null),
     ...overrides,
   }
@@ -35,6 +40,7 @@ export function openPanelConnection(overrides: Partial<OpenPanelConnectionDto> =
   return {
     BaseUrl: 'https://stats.example.com/api',
     ClientId: 'storeasy-client',
+    FollowProjects: false,
     Status: ConnectionStatus.Verified,
     LastVerifiedDate: '2026-12-01T05:45:00Z',
     LastVerifyError: null,
@@ -69,6 +75,35 @@ const blog = () =>
     SearchLatestDate: null,
   })
 
+export function marketingProject(overrides: Partial<MarketingProjectDto>): MarketingProjectDto {
+  return {
+    ProjectId: null,
+    AppId: null,
+    SiteId: null,
+    PackageGroupId: null,
+    PackageId: null,
+    Name: 'Rota',
+    IconUrl: null,
+    Apps: [],
+    Sites: [],
+    Packages: [],
+    Figures: marketingFigures(),
+    ...overrides,
+  }
+}
+
+/** A web product put together from a site and two packages. */
+export const rota = () =>
+  marketingProject({
+    ProjectId: 5,
+    Sites: [marketingSite({ Id: 14, AppId: null, Name: 'Rota web', Url: 'https://rota.example', ProjectId: 'rota-web' })],
+    Packages: [
+      { Id: 31, Name: 'rota-cli', Registry: 1 },
+      { Id: 32, Name: 'Rota.Client', Registry: 2 },
+    ],
+    Figures: marketingFigures({ Visits: figure(700, 500, 0.4), PackageDownloads: figure(2600, 2000, 0.3) }),
+  })
+
 const pusulaFigures = () =>
   marketingFigures({
     Visits: figure(1200, 1000, 0.2),
@@ -92,27 +127,29 @@ export function marketingOverview(overrides: Partial<MarketingOverviewDto> = {})
     SearchThrough: '2026-11-28',
     Totals: { ...pusulaFigures(), Visits: figure(1500, 1250, 0.2) },
     Daily: [
-      { Date: '2026-11-29', Visits: 48, SearchClicks: null, Downloads: 14, Revenue: 70 },
-      { Date: '2026-11-30', Visits: 52, SearchClicks: null, Downloads: 11, Revenue: 65 },
+      { Date: '2026-11-29', Visits: 48, SearchClicks: null, Downloads: 14, PackageDownloads: null, Revenue: 70 },
+      { Date: '2026-11-30', Visits: 52, SearchClicks: null, Downloads: 11, PackageDownloads: null, Revenue: 65 },
     ],
     Projects: [
-      { AppId: 101, SiteId: null, Name: 'Pusula', IconUrl: null, Sites: [marketingSite()], Figures: pusulaFigures() },
-      {
+      marketingProject({
+        AppId: 101,
+        Name: 'Pusula',
+        Apps: [{ Id: 101, Name: 'Pusula', IconUrl: null }],
+        Sites: [marketingSite()],
+        Figures: pusulaFigures(),
+      }),
+      marketingProject({
         AppId: 103,
-        SiteId: null,
         Name: 'Mola',
-        IconUrl: null,
-        Sites: [],
+        Apps: [{ Id: 103, Name: 'Mola', IconUrl: null }],
         Figures: marketingFigures({ Downloads: figure(90, 90, 0) }),
-      },
-      {
-        AppId: null,
+      }),
+      marketingProject({
         SiteId: 12,
         Name: 'Studio blog',
-        IconUrl: null,
         Sites: [blog()],
         Figures: marketingFigures({ Visits: figure(300, 250, 0.2) }),
-      },
+      }),
     ],
     ...overrides,
   }
@@ -144,7 +181,21 @@ export function marketingDetail(overrides: Partial<MarketingProjectDetailDto> = 
         },
       },
     ],
+    Packages: [],
     ...overrides,
+  }
+}
+
+export function marketingParts(): MarketingProjectsDto {
+  return {
+    Projects: [{ Id: 5, Name: 'Rota' }],
+    Parts: [
+      { Kind: MarketingPartKind.App, Id: 101, Name: 'Pusula', Url: null, Registry: null, ProjectId: null },
+      { Kind: MarketingPartKind.App, Id: 103, Name: 'Mola', Url: null, Registry: null, ProjectId: null },
+      { Kind: MarketingPartKind.Site, Id: 12, Name: 'Studio blog', Url: 'https://blog.example', Registry: null, ProjectId: null },
+      { Kind: MarketingPartKind.Site, Id: 14, Name: 'Rota web', Url: 'https://rota.example', Registry: null, ProjectId: 5 },
+      { Kind: MarketingPartKind.Package, Id: 31, Name: 'rota-cli', Url: null, Registry: 1, ProjectId: 5 },
+    ],
   }
 }
 
@@ -153,19 +204,38 @@ export const marketingState: {
   detail: MarketingProjectDetailDto
   sources: MarketingSourcesDto
   projects: OpenPanelProjectDto[]
-} = { overview: marketingOverview(), detail: marketingDetail(), sources: { Connection: null, Sites: [] }, projects: [] }
+  parts: MarketingProjectsDto
+} = {
+  overview: marketingOverview(),
+  detail: marketingDetail(),
+  sources: { Connection: null, Sites: [] },
+  projects: [],
+  parts: marketingParts(),
+}
 
 export const marketingHandlers: HttpHandler[] = [
   endpoint('get', '/marketing/overview', () => Response.json(envelope(marketingState.overview))),
   endpoint('get', '/marketing/project', () => Response.json(envelope(marketingState.detail))),
+  endpoint('get', '/marketing/projects', () => Response.json(envelope(marketingState.parts))),
+  endpoint('put', '/marketing/project', ({ body }) => {
+    const request = body as MarketingProjectInput
+    return request.Name === 'Taken'
+      ? errorResponse('MarketingProjectExists', 'Bu adda bir proje zaten var.', 409)
+      : Response.json(envelope({ Id: request.ProjectId ?? 6, Name: request.Name }))
+  }),
+  endpoint('delete', '/marketing/project', () => Response.json(envelope(1))),
   endpoint('get', '/marketing/sources', () => Response.json(envelope(marketingState.sources))),
   endpoint('post', '/marketing/sync', () => Response.json(envelope([48901]))),
   endpoint('put', '/marketing/openpanel/connection', ({ body }) => {
-    const request = body as { BaseUrl: string; ClientId: string; ClientSecret?: string }
+    const request = body as { BaseUrl: string; ClientId: string; ClientSecret?: string; FollowProjects: boolean }
     if (request.ClientSecret === 'wrong') {
       return errorResponse('OpenPanelClientRejected', 'OpenPanel bu istemciyi kabul etmedi.')
     }
-    const connection = openPanelConnection({ BaseUrl: request.BaseUrl, ClientId: request.ClientId })
+    const connection = openPanelConnection({
+      BaseUrl: request.BaseUrl,
+      ClientId: request.ClientId,
+      FollowProjects: request.FollowProjects,
+    })
     marketingState.sources = { ...marketingState.sources, Connection: connection }
     marketingState.overview = { ...marketingState.overview, HasConnection: true }
     return Response.json(envelope(connection))
@@ -202,6 +272,7 @@ export function setupMarketingApi(): void {
   beforeEach(() => {
     marketingState.overview = marketingOverview()
     marketingState.detail = marketingDetail()
+    marketingState.parts = marketingParts()
     marketingState.sources = { Connection: openPanelConnection(), Sites: [marketingSite(), blog()] }
     marketingState.projects = [
       { Id: 'pusula-site', Name: 'Pusula web', Url: 'https://pusula.example', SiteId: 11 },

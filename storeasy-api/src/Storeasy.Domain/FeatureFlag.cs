@@ -51,8 +51,13 @@ public static class FeatureFlagKeys
     /// </summary>
     public const string EasBuilds = "EasBuilds";
 
+    /// <summary>
+    /// The organization's own store: its management and its public pages (503 when off, downloads included).
+    /// </summary>
+    public const string OwnStore = "OwnStore";
+
     /// <summary>All known keys, in display order.</summary>
-    public static readonly string[] All = [Export, StudioAiCaptions, Registries, EasBuilds];
+    public static readonly string[] All = [Export, StudioAiCaptions, Registries, EasBuilds, OwnStore];
 
     /// <summary>
     /// Localization key of the description of <paramref name="key"/>.

@@ -30,6 +30,14 @@
       "needs": "Editör veya üstü rol; OpenPanel bağlı olmalı"
     },
     {
+      "tour": "marketing-project-create",
+      "label": "Birleştir",
+      "route": "/marketing",
+      "open": ["nav-marketing"],
+      "does": "Birkaç site, uygulama veya paketi tek pazarlama projesi olarak tek satırda toplar; proje oluştur, grupla, web projesi ekle",
+      "needs": "Editör veya üstü rol; en az iki proje olmalı"
+    },
+    {
       "tour": "marketing-connection-change",
       "label": "Değiştir",
       "route": "/marketing",
@@ -44,6 +52,51 @@
       "open": ["nav-marketing"],
       "does": "OpenPanel bağlantısını siler; siteler ve okunmuş sayılar kalır",
       "needs": "Bağlantıları yönetme yetkisi; OpenPanel bağlı olmalı"
+    },
+    {
+      "tour": "nav-ownStore",
+      "label": "Mağazam",
+      "does": "Kendi Android uygulama mağazası; Play Store'a koymadan APK dağıtma, uygulama paylaşma, indirme sayfası, QR kodu"
+    },
+    {
+      "tour": "own-store-create",
+      "label": "Mağazayı oluştur",
+      "route": "/own-store",
+      "open": ["nav-ownStore"],
+      "does": "Kendi uygulama mağazasını ilk kez açar; mağaza adı ve adresi",
+      "needs": "Sahip rolü; mağaza henüz yokken görünür"
+    },
+    {
+      "tour": "own-store-settings",
+      "label": "Mağaza ayarları",
+      "route": "/own-store",
+      "open": ["nav-ownStore"],
+      "does": "Mağazanın adını, adresini ve açıklamasını değiştirir, mağazayı ziyaretçilere açar veya kapatır",
+      "needs": "Sahip rolü; mağaza oluşturulmuş olmalı"
+    },
+    {
+      "tour": "own-store-add-app",
+      "label": "Uygulama ekle",
+      "route": "/own-store",
+      "open": ["nav-ownStore"],
+      "does": "Mağazaya yeni bir uygulama ekler; APK yayınlamanın ilk adımı",
+      "needs": "Editör veya üstü rol; mağaza oluşturulmuş olmalı"
+    },
+    {
+      "tour": "own-store-qr",
+      "label": "QR kodu",
+      "route": "/own-store",
+      "open": ["nav-ownStore"],
+      "does": "Mağaza sayfasının QR kodunu gösterir; telefonla okutma, paylaşma",
+      "needs": "Mağaza oluşturulmuş olmalı"
+    },
+    {
+      "tour": "own-store-visit",
+      "label": "Mağaza sayfasını aç",
+      "route": "/own-store",
+      "open": ["nav-ownStore"],
+      "does": "Ziyaretçilerin gördüğü mağaza sayfasını yeni sekmede açar",
+      "needs": "Mağaza oluşturulmuş olmalı"
     }
   ]
 }

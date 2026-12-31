@@ -344,7 +344,7 @@ public sealed class MsSyncJobHandler(IStoreasyRepositoryBase<StoreApp> storeAppR
 
             await _productRepository.ExecuteDeleteAsync(p => productIds.Contains(p.Id), cancellationToken: cancellationToken);
             await _storeAppRepository.ExecuteDeleteAsync(s => storeAppIds.Contains(s.Id), cancellationToken: cancellationToken);
-            await _appRepository.ExecuteDeleteAsync(a => appIds.Contains(a.Id) && !a.StoreApps.Any(), cancellationToken: cancellationToken);
+            await _appRepository.ExecuteDeleteAsync(a => appIds.Contains(a.Id) && !a.StoreApps.Any() && a.StorefrontApp == null, cancellationToken: cancellationToken);
         }
 
         return result;

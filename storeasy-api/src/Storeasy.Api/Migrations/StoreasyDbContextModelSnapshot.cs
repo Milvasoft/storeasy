@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+using Storeasy.Domain.Analytics;
 using Storeasy.Domain.Intake;
 using Storeasy.Domain.JsonModels;
 using Storeasy.Infrastructure.Persistence.Context;
@@ -19,7 +20,7 @@ partial class StoreasyDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230221413_MarketingSites";
+    public override string LastMigrationId => "20261230234228_MarketingProjects";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -133,6 +134,45 @@ partial class StoreasyDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ExchangeRates");
             });
 
+        modelBuilder.Entity("Storeasy.Domain.Analytics.MarketingProject", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTime?>("CreationDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatorUserName")
+                    .HasColumnType("text");
+
+                b.Property<DateTime?>("LastModificationDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("LastModifierUserName")
+                    .HasColumnType("text");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<int>("OrganizationId")
+                    .HasColumnType("integer");
+
+                b.Property<List<MarketingPart>>("Parts")
+                    .HasColumnType("jsonb");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OrganizationId", "Name")
+                    .IsUnique();
+
+                b.ToTable("MarketingProjects");
+            });
+
         modelBuilder.Entity("Storeasy.Domain.Analytics.MarketingSite", b =>
             {
                 var id = b.Property<int>("Id")
@@ -233,6 +273,12 @@ partial class StoreasyDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<byte[]>("EncryptedSecret")
                     .HasColumnType("bytea");
+
+                b.Property<bool>("FollowProjects")
+                    .HasColumnType("boolean");
+
+                b.PrimitiveCollection<string>("IgnoredProjectIds")
+                    .HasColumnType("jsonb");
 
                 b.Property<int>("KeyVersion")
                     .HasColumnType("integer");
@@ -5638,6 +5684,232 @@ partial class StoreasyDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("RuleSources");
             });
 
+        modelBuilder.Entity("Storeasy.Domain.Storefronts.Storefront", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTime?>("CreationDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatorUserName")
+                    .HasColumnType("text");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
+
+                b.Property<bool>("IsOpen")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTime?>("LastModificationDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("LastModifierUserName")
+                    .HasColumnType("text");
+
+                b.Property<int>("OrganizationId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Slug")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OrganizationId")
+                    .IsUnique();
+
+                b.HasIndex("Slug")
+                    .IsUnique();
+
+                b.ToTable("Storefronts");
+            });
+
+        modelBuilder.Entity("Storeasy.Domain.Storefronts.StorefrontApp", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("AppId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("CreationDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatorUserName")
+                    .HasColumnType("text");
+
+                b.Property<int?>("CurrentReleaseId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
+
+                b.Property<string>("IconKey")
+                    .HasMaxLength(512)
+                    .HasColumnType("character varying(512)");
+
+                b.Property<DateTime?>("LastModificationDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("LastModifierUserName")
+                    .HasColumnType("text");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<int>("OrganizationId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("PackageName")
+                    .HasMaxLength(255)
+                    .HasColumnType("character varying(255)");
+
+                b.PrimitiveCollection<List<long>>("ScreenshotAssetIds")
+                    .HasColumnType("bigint[]");
+
+                b.Property<string>("ShareKey")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("Slug")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<int>("StorefrontId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Summary")
+                    .HasMaxLength(120)
+                    .HasColumnType("character varying(120)");
+
+                b.Property<byte>("Visibility")
+                    .HasColumnType("smallint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("AppId")
+                    .IsUnique();
+
+                b.HasIndex("OrganizationId");
+
+                b.HasIndex("StorefrontId", "Slug")
+                    .IsUnique();
+
+                b.ToTable("StorefrontApps");
+            });
+
+        modelBuilder.Entity("Storeasy.Domain.Storefronts.StorefrontDownloadDay", b =>
+            {
+                var id = b.Property<long>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("AppId")
+                    .HasColumnType("integer");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
+
+                b.Property<long>("Downloads")
+                    .HasColumnType("bigint");
+
+                b.Property<int>("OrganizationId")
+                    .HasColumnType("integer");
+
+                b.Property<long>("VersionCode")
+                    .HasColumnType("bigint");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OrganizationId", "Date");
+
+                b.HasIndex("AppId", "VersionCode", "Date")
+                    .IsUnique();
+
+                b.ToTable("StorefrontDownloadDays");
+            });
+
+        modelBuilder.Entity("Storeasy.Domain.Storefronts.StorefrontRelease", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<long>("ArtifactSessionId")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTime?>("CreationDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("CreatorUserName")
+                    .HasColumnType("text");
+
+                b.Property<int?>("MinSdk")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Notes")
+                    .HasMaxLength(4000)
+                    .HasColumnType("character varying(4000)");
+
+                b.Property<int>("OrganizationId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("PublishedByUserName")
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
+
+                b.Property<DateTime>("PublishedDate")
+                    .HasColumnType("timestamp with time zone");
+
+                b.PrimitiveCollection<List<string>>("Signers")
+                    .HasColumnType("text[]");
+
+                b.Property<int>("StorefrontAppId")
+                    .HasColumnType("integer");
+
+                b.Property<long>("VersionCode")
+                    .HasColumnType("bigint");
+
+                b.Property<string>("VersionName")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ArtifactSessionId")
+                    .IsUnique();
+
+                b.HasIndex("OrganizationId");
+
+                b.HasIndex("StorefrontAppId", "VersionCode")
+                    .IsUnique();
+
+                b.ToTable("StorefrontReleases");
+            });
+
         modelBuilder.Entity("Storeasy.Domain.Stores.StoreAuditLog", b =>
             {
                 var id = b.Property<long>("Id")
@@ -7386,6 +7658,66 @@ partial class StoreasyDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Role");
             });
 
+        modelBuilder.Entity("Storeasy.Domain.Storefronts.Storefront", b =>
+            {
+                b.HasOne("Storeasy.Domain.Organizations.Organization", "Organization")
+                    .WithMany()
+                    .HasForeignKey("OrganizationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Organization");
+            });
+
+        modelBuilder.Entity("Storeasy.Domain.Storefronts.StorefrontApp", b =>
+            {
+                b.HasOne("Storeasy.Domain.Apps.App", "App")
+                    .WithOne("StorefrontApp")
+                    .HasForeignKey("Storeasy.Domain.Storefronts.StorefrontApp", "AppId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Storeasy.Domain.Storefronts.Storefront", "Storefront")
+                    .WithMany("Apps")
+                    .HasForeignKey("StorefrontId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("App");
+
+                b.Navigation("Storefront");
+            });
+
+        modelBuilder.Entity("Storeasy.Domain.Storefronts.StorefrontDownloadDay", b =>
+            {
+                b.HasOne("Storeasy.Domain.Apps.App", "App")
+                    .WithMany()
+                    .HasForeignKey("AppId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("App");
+            });
+
+        modelBuilder.Entity("Storeasy.Domain.Storefronts.StorefrontRelease", b =>
+            {
+                b.HasOne("Storeasy.Domain.Intake.ArtifactSession", "ArtifactSession")
+                    .WithOne("StorefrontRelease")
+                    .HasForeignKey("Storeasy.Domain.Storefronts.StorefrontRelease", "ArtifactSessionId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Storeasy.Domain.Storefronts.StorefrontApp", "StorefrontApp")
+                    .WithMany("Releases")
+                    .HasForeignKey("StorefrontAppId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("ArtifactSession");
+
+                b.Navigation("StorefrontApp");
+            });
+
         modelBuilder.Entity("Storeasy.Domain.Stores.StoreConnection", b =>
             {
                 b.HasOne("Storeasy.Domain.Organizations.Organization", "Organization")
@@ -7567,6 +7899,8 @@ partial class StoreasyDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Storeasy.Domain.Apps.App", b =>
             {
                 b.Navigation("StoreApps");
+
+                b.Navigation("StorefrontApp");
             });
 
         modelBuilder.Entity("Storeasy.Domain.Apps.StoreApp", b =>
@@ -7577,6 +7911,11 @@ partial class StoreasyDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Storeasy.Domain.Feedback.StoreReview", b =>
             {
                 b.Navigation("Reads");
+            });
+
+        modelBuilder.Entity("Storeasy.Domain.Intake.ArtifactSession", b =>
+            {
+                b.Navigation("StorefrontRelease");
             });
 
         modelBuilder.Entity("Storeasy.Domain.Organizations.Organization", b =>
@@ -7606,6 +7945,16 @@ partial class StoreasyDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("RolePermissionRelations");
 
                 b.Navigation("UserRoleRelations");
+            });
+
+        modelBuilder.Entity("Storeasy.Domain.Storefronts.Storefront", b =>
+            {
+                b.Navigation("Apps");
+            });
+
+        modelBuilder.Entity("Storeasy.Domain.Storefronts.StorefrontApp", b =>
+            {
+                b.Navigation("Releases");
             });
 
         modelBuilder.Entity("Storeasy.Domain.Stores.StoreJob", b =>

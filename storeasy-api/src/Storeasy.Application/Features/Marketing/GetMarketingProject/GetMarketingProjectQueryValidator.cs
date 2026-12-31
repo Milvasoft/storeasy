@@ -12,7 +12,7 @@ public sealed class GetMarketingProjectQueryValidator : AbstractValidator<GetMar
     public GetMarketingProjectQueryValidator(IMilvaLocalizer localizer)
     {
         RuleFor(query => query)
-            .Must(query => query.AppId.HasValue != query.SiteId.HasValue)
+            .Must(query => query.Key().HasValue)
             .WithMessage(localizer[MessageKey.MarketingProjectRequired]);
     }
 }

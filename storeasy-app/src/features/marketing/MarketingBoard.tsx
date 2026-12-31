@@ -7,11 +7,21 @@ import { cn } from '@/lib/utils/cn'
 import { MetricChart } from '@/features/store-metrics/MetricChart'
 import { ChangeBadge } from '@/features/store-metrics/RangeControls'
 import { useMarketingText } from './i18n'
-import { DAILY_METRICS, dailyPoints, formatDaily, metricsWithSource, type DailyMetric } from './labels'
+import { dailyPoints, firstWithSource, formatDaily, type DailyMetric } from './labels'
 import type { MarketingDayDto, MarketingFiguresDto } from './types'
 
-/** The four figures of a period and the days of the picked one: a figure is also the choice of what the chart draws. */
+// Whole class names, so Tailwind finds them.
+const COLUMNS: Record<number, string> = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-2',
+  3: 'grid-cols-2 lg:grid-cols-3',
+  4: 'grid-cols-2 lg:grid-cols-4',
+  5: 'grid-cols-2 lg:grid-cols-5',
+}
+
+/** The figures of a period and the days of the picked one: a figure is also the choice of what the chart draws. */
 export function MarketingBoard({
+  metrics,
   figures,
   daily,
   currency,
@@ -19,6 +29,7 @@ export function MarketingBoard({
   to,
   compact,
 }: {
+  metrics: DailyMetric[]
   figures: MarketingFiguresDto
   daily: MarketingDayDto[]
   currency: string
@@ -31,13 +42,13 @@ export function MarketingBoard({
   const { lang } = useI18n()
   const format = useFormat()
   const [picked, setPicked] = useState<DailyMetric | null>(null)
-  const metric = picked ?? metricsWithSource(figures)[0] ?? 'Visits'
+  const metric = picked && metrics.includes(picked) ? picked : firstWithSource(metrics, figures)
   const points = dailyPoints(daily, metric)
 
   return (
     <section className="card" aria-label={t.chart.title}>
-      <div className="grid grid-cols-2 gap-1.5 p-1.5 lg:grid-cols-4" role="group" aria-label={t.chart.pick}>
-        {DAILY_METRICS.map((item) => {
+      <div className={cn('grid gap-1.5 p-1.5', COLUMNS[metrics.length])} role="group" aria-label={t.chart.pick}>
+        {metrics.map((item, index) => {
           const figure = figures[item]
           const value = formatDaily(item, figure.Value, currency, lang)
           return (
@@ -46,6 +57,8 @@ export function MarketingBoard({
               className={cn(
                 'relative grid content-start gap-1 rounded-[10px] p-3 transition-colors duration-150 sm:p-3.5',
                 metric === item ? 'bg-accent/10' : 'bg-bg2/70 hover:bg-bg2',
+                // An odd last tile fills its row on a phone.
+                metrics.length > 1 && metrics.length % 2 === 1 && index === metrics.length - 1 && 'max-lg:col-span-2',
               )}
             >
               <span className="flex items-center gap-1.5 text-xs text-fg2">

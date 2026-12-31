@@ -2,6 +2,7 @@
 using Milvasoft.Core.EntityBases.Concrete.Auditing;
 using Storeasy.Domain.Apps;
 using Storeasy.Domain.Enums;
+using Storeasy.Domain.Storefronts;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -248,4 +249,9 @@ public class ArtifactSession : CreationAuditableEntity<long>
     /// Navigation property of the app.
     /// </summary>
     public virtual App App { get; set; }
+
+    /// <summary>
+    /// The own store release that uses the package; null when none does.
+    /// </summary>
+    public virtual StorefrontRelease StorefrontRelease { get; set; }
 }

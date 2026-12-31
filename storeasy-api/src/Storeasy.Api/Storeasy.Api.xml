@@ -2203,6 +2203,30 @@
             <param name="cancellation"></param>
             <returns></returns>
         </member>
+        <member name="M:Storeasy.Api.Controllers.MarketingController.GetMarketingProjectsAsync(Storeasy.Application.Features.Marketing.GetMarketingProjects.GetMarketingProjectsQuery,System.Threading.CancellationToken)">
+            <summary>
+            The projects put together, and the apps, sites and packages a project can be made of.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.MarketingController.SaveProjectAsync(Storeasy.Application.Features.Marketing.SaveMarketingProject.SaveMarketingProjectCommand,System.Threading.CancellationToken)">
+            <summary>
+            Puts apps, sites and packages together as one project, or changes one.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.MarketingController.RemoveProjectAsync(Storeasy.Application.Features.Marketing.RemoveMarketingProject.RemoveMarketingProjectCommand,System.Threading.CancellationToken)">
+            <summary>
+            Takes a project apart; its apps, sites and packages stay.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
         <member name="M:Storeasy.Api.Controllers.MarketingController.GetSourcesAsync(Storeasy.Application.Features.Marketing.GetMarketingSources.GetMarketingSourcesQuery,System.Threading.CancellationToken)">
             <summary>
             The OpenPanel connection and the marketing sites with their state.
@@ -2754,6 +2778,92 @@
         <member name="M:Storeasy.Api.Controllers.OrganizationsController.GetAuditLogsAsync(Storeasy.Application.Features.StoreAuditLogs.GetStoreAuditLogList.GetStoreAuditLogListQuery,System.Threading.CancellationToken)">
             <summary>
             Pages through the organization's audit log, newest first.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="T:Storeasy.Api.Controllers.OwnStoreController">
+            <summary>
+            The organization's own store (docs/own-store.md): a page where people download its Android packages without Google Play.
+            Answers 503 while the <c>OwnStore</c> feature flag is off.
+            </summary>
+            <param name="mediator"></param>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.OwnStoreController.#ctor(MediatR.IMediator)">
+            <summary>
+            The organization's own store (docs/own-store.md): a page where people download its Android packages without Google Play.
+            Answers 503 while the <c>OwnStore</c> feature flag is off.
+            </summary>
+            <param name="mediator"></param>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.OwnStoreController.GetAsync(Storeasy.Application.Features.OwnStore.GetStorefront.GetStorefrontQuery,System.Threading.CancellationToken)">
+            <summary>
+            The own store and its apps.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.OwnStoreController.SaveAsync(Storeasy.Application.Features.OwnStore.SaveStorefront.SaveStorefrontCommand,System.Threading.CancellationToken)">
+            <summary>
+            Creates the store or changes it.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.OwnStoreController.GetAppAsync(Storeasy.Application.Features.OwnStore.GetStorefrontApp.GetStorefrontAppQuery,System.Threading.CancellationToken)">
+            <summary>
+            An app of the store with its releases and the packages that can be published.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.OwnStoreController.SaveAppAsync(Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommand,System.Threading.CancellationToken)">
+            <summary>
+            Adds an app to the store or changes its page.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.OwnStoreController.RemoveAppAsync(Storeasy.Application.Features.OwnStore.RemoveStorefrontApp.RemoveStorefrontAppCommand,System.Threading.CancellationToken)">
+            <summary>
+            Removes an app and its releases from the store.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.OwnStoreController.RenewLinkAsync(Storeasy.Application.Features.OwnStore.RenewStorefrontLink.RenewStorefrontLinkCommand,System.Threading.CancellationToken)">
+            <summary>
+            Replaces the link of an app only people with the link open.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.OwnStoreController.PublishAsync(Storeasy.Application.Features.OwnStore.PublishStorefrontRelease.PublishStorefrontReleaseCommand,System.Threading.CancellationToken)">
+            <summary>
+            Publishes an uploaded APK.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.OwnStoreController.UpdateReleaseAsync(Storeasy.Application.Features.OwnStore.UpdateStorefrontRelease.UpdateStorefrontReleaseCommand,System.Threading.CancellationToken)">
+            <summary>
+            Changes the notes of a release, or offers it for download again.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.OwnStoreController.RemoveReleaseAsync(Storeasy.Application.Features.OwnStore.RemoveStorefrontRelease.RemoveStorefrontReleaseCommand,System.Threading.CancellationToken)">
+            <summary>
+            Removes a release from the store.
             </summary>
             <param name="request"></param>
             <param name="cancellation"></param>
@@ -3819,6 +3929,44 @@
         <member name="M:Storeasy.Api.Controllers.StoreMetricsController.SetReportBucketAsync(Storeasy.Application.Features.StoreMetrics.SetReportBucket.SetReportBucketCommand,System.Threading.CancellationToken)">
             <summary>
             Sets or clears the reports bucket of a Google Play connection. Returns the stored bucket name.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="T:Storeasy.Api.Controllers.StorePagesController">
+            <summary>
+            The pages of the own stores people open (docs/own-store.md). Anonymous; a signed in member of the store's organization
+            also sees what is shown to members only. What a visitor may not see answers 404.
+            </summary>
+            <param name="mediator"></param>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.StorePagesController.#ctor(MediatR.IMediator)">
+            <summary>
+            The pages of the own stores people open (docs/own-store.md). Anonymous; a signed in member of the store's organization
+            also sees what is shown to members only. What a visitor may not see answers 404.
+            </summary>
+            <param name="mediator"></param>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.StorePagesController.GetPageAsync(Storeasy.Application.Features.OwnStore.GetStorePage.GetStorePageQuery,System.Threading.CancellationToken)">
+            <summary>
+            The store page.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.StorePagesController.GetAppAsync(Storeasy.Application.Features.OwnStore.GetStorePageApp.GetStorePageAppQuery,System.Threading.CancellationToken)">
+            <summary>
+            The page of an app.
+            </summary>
+            <param name="request"></param>
+            <param name="cancellation"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Controllers.StorePagesController.DownloadAsync(Storeasy.Application.Features.OwnStore.DownloadStoreApp.DownloadStoreAppCommand,System.Threading.CancellationToken)">
+            <summary>
+            A download address of the app's current release; works for an hour.
             </summary>
             <param name="request"></param>
             <param name="cancellation"></param>
@@ -5415,6 +5563,30 @@
             <inheritdoc />
         </member>
         <member name="M:Storeasy.Api.Migrations._20261230221413_MarketingSites.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Storeasy.Api.Migrations._20261230230646_OwnStore">
+            <inheritdoc />
+        </member>
+        <member name="M:Storeasy.Api.Migrations._20261230230646_OwnStore.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Storeasy.Api.Migrations._20261230230646_OwnStore.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Storeasy.Api.Migrations._20261230230646_OwnStore.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:Storeasy.Api.Migrations._20261230234228_MarketingProjects">
+            <inheritdoc />
+        </member>
+        <member name="M:Storeasy.Api.Migrations._20261230234228_MarketingProjects.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Storeasy.Api.Migrations._20261230234228_MarketingProjects.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:Storeasy.Api.Migrations._20261230234228_MarketingProjects.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
             <inheritdoc />
         </member>
         <member name="T:Storeasy.Api.Migrations.MigrationHostedService">

@@ -65,6 +65,20 @@ public sealed class OpenPanelClient(IHttpClientFactory httpClientFactory, Market
 
     private async Task<T> GetAsync<T>(OpenPanelAccess access, string path, Func<string, T> read, CancellationToken cancellationToken)
     {
+        try
+        {
+            return await SendAsync(access, path, read, cancellationToken);
+        }
+        catch (StoreCallException ex) when (ex.StatusCode == 429)
+        {
+            await Task.Delay(TimeSpan.FromSeconds(Math.Clamp(_options.BusyPauseSeconds, 0, 60)), cancellationToken);
+
+            return await SendAsync(access, path, read, cancellationToken);
+        }
+    }
+
+    private async Task<T> SendAsync<T>(OpenPanelAccess access, string path, Func<string, T> read, CancellationToken cancellationToken)
+    {
         using var request = new HttpRequestMessage(HttpMethod.Get, $"{access.BaseUrl}{path}");
 
         request.Headers.TryAddWithoutValidation("openpanel-client-id", access.ClientId);

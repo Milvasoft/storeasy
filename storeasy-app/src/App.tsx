@@ -44,6 +44,8 @@ const AuditPage = lazyPage(() => import('@/pages/org/AuditPage'), 'AuditPage')
 const OrgSettingsPage = lazyPage(() => import('@/pages/org/OrgSettingsPage'), 'OrgSettingsPage')
 const AccountPage = lazyPage(() => import('@/pages/account/AccountPage'), 'AccountPage')
 const SecurityPage = lazyPage(() => import('@/pages/account/AccountPage'), 'SecurityPage')
+const StorePage = lazyPage(() => import('@/features/own-store/StorePage'), 'StorePage')
+const StoreAppPage = lazyPage(() => import('@/features/own-store/StoreAppPage'), 'StoreAppPage')
 const StudioRoutes = lazyPage(() => import('@/features/studio/StudioRoutes'), 'StudioRoutes')
 
 function Lazy({ children }: { children: JSX.Element }) {
@@ -205,6 +207,23 @@ export function App() {
         element={
           <Lazy>
             <GoogleCallbackPage />
+          </Lazy>
+        }
+      />
+      {/* The organization's own Android store: what visitors open on their phones, signed in or not. */}
+      <Route
+        path="/store/:store"
+        element={
+          <Lazy>
+            <StorePage />
+          </Lazy>
+        }
+      />
+      <Route
+        path="/store/:store/:app"
+        element={
+          <Lazy>
+            <StoreAppPage />
           </Lazy>
         }
       />

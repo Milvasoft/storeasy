@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
@@ -43,6 +43,10 @@
     <ProjectReference Include="..\..\src\Storeasy.Application\Storeasy.Application.csproj" />
     <ProjectReference Include="..\..\src\Storeasy.Domain\Storeasy.Domain.csproj" />
     <ProjectReference Include="..\..\src\Storeasy.Infrastructure\Storeasy.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Storeasy.IntegrationTests\TestBase\ApkFactory.cs" Link="TestSupport\ApkFactory.cs" />
   </ItemGroup>
 
   <ItemGroup>

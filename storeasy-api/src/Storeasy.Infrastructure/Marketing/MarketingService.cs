@@ -7,11 +7,14 @@ using Storeasy.Application.Utils.Constants;
 using Storeasy.Application.Utils.Helpers;
 using Storeasy.Application.Utils.Marketing;
 using Storeasy.Application.Utils.Models;
+using Storeasy.Application.Utils.Registries;
 using Storeasy.Application.Utils.Revenue;
 using Storeasy.Domain.Analytics;
 using Storeasy.Domain.Apps;
 using Storeasy.Domain.Enums;
 using Storeasy.Domain.JsonModels;
+using Storeasy.Domain.Registries;
+using Storeasy.Domain.Storefronts;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -21,15 +24,20 @@ namespace Storeasy.Infrastructure.Marketing;
 /// <summary>
 /// <see cref="IMarketingService"/> (docs/marketing.md). The visits and the Google Search results of every site are read from
 /// the organization's OpenPanel and kept as one row per site and day; the days of the last week are read again on every sync
-/// because the search data arrives late. Downloads and store page views come from the store page metrics, revenue from the
-/// store sales reports.
+/// because the search data arrives late. Downloads and store page views come from the store page metrics
+/// the organization's own store and the package registries, revenue from the store sales reports.
 /// </summary>
 /// <param name="connectionRepository"></param>
 /// <param name="siteRepository"></param>
 /// <param name="dayRepository"></param>
+/// <param name="projectRepository"></param>
 /// <param name="appRepository"></param>
+/// <param name="packageRepository"></param>
+/// <param name="groupRepository"></param>
+/// <param name="packageDayRepository"></param>
 /// <param name="metricRepository"></param>
 /// <param name="feedRepository"></param>
+/// <param name="storefrontDownloadRepository"></param>
 /// <param name="revenueService"></param>
 /// <param name="openPanel"></param>
 /// <param name="urlGuard"></param>
@@ -41,9 +49,14 @@ namespace Storeasy.Infrastructure.Marketing;
 public sealed class MarketingService(IStoreasyRepositoryBase<OpenPanelConnection> connectionRepository,
                                      IStoreasyRepositoryBase<MarketingSite> siteRepository,
                                      IStoreasyRepositoryBase<SiteTrafficDay> dayRepository,
+                                     IStoreasyRepositoryBase<MarketingProject> projectRepository,
                                      IStoreasyRepositoryBase<App> appRepository,
+                                     IStoreasyRepositoryBase<TrackedPackage> packageRepository,
+                                     IStoreasyRepositoryBase<PackageGroup> groupRepository,
+                                     IStoreasyRepositoryBase<PackageDownloadDay> packageDayRepository,
                                      IStoreasyRepositoryBase<StoreMetric> metricRepository,
                                      IStoreasyRepositoryBase<RevenueFeed> feedRepository,
+                                     IStoreasyRepositoryBase<StorefrontDownloadDay> storefrontDownloadRepository,
                                      IRevenueService revenueService,
                                      IOpenPanelApi openPanel,
                                      IWebhookUrlGuard urlGuard,
@@ -56,9 +69,14 @@ public sealed class MarketingService(IStoreasyRepositoryBase<OpenPanelConnection
     private readonly IStoreasyRepositoryBase<OpenPanelConnection> _connectionRepository = connectionRepository;
     private readonly IStoreasyRepositoryBase<MarketingSite> _siteRepository = siteRepository;
     private readonly IStoreasyRepositoryBase<SiteTrafficDay> _dayRepository = dayRepository;
+    private readonly IStoreasyRepositoryBase<MarketingProject> _projectRepository = projectRepository;
     private readonly IStoreasyRepositoryBase<App> _appRepository = appRepository;
+    private readonly IStoreasyRepositoryBase<TrackedPackage> _packageRepository = packageRepository;
+    private readonly IStoreasyRepositoryBase<PackageGroup> _groupRepository = groupRepository;
+    private readonly IStoreasyRepositoryBase<PackageDownloadDay> _packageDayRepository = packageDayRepository;
     private readonly IStoreasyRepositoryBase<StoreMetric> _metricRepository = metricRepository;
     private readonly IStoreasyRepositoryBase<RevenueFeed> _feedRepository = feedRepository;
+    private readonly IStoreasyRepositoryBase<StorefrontDownloadDay> _storefrontDownloadRepository = storefrontDownloadRepository;
     private readonly IRevenueService _revenueService = revenueService;
     private readonly IOpenPanelApi _openPanel = openPanel;
     private readonly IWebhookUrlGuard _urlGuard = urlGuard;
@@ -99,10 +117,19 @@ public sealed class MarketingService(IStoreasyRepositoryBase<OpenPanelConnection
     {
         var organizationId = context.OrganizationId;
         var connection = await ConnectionAsync(organizationId, cancellationToken) ?? throw new StoreJobException("The organization has no OpenPanel connection.", transient: false);
+        var unlisted = await FollowProjectsAsync(connection, cancellationToken);
         var sites = await _siteRepository.GetAllAsync(s => s.OrganizationId == organizationId, cancellationToken: cancellationToken);
 
         if (sites.Count == 0)
-            return new MarketingSyncSummary(0, 0, []);
+        {
+            if (unlisted != null)
+            {
+                Answered(connection, unlisted);
+                await SaveAnswerAsync(connection, cancellationToken);
+            }
+
+            return new MarketingSyncSummary(0, 0, unlisted == null ? [] : [unlisted.Message]);
+        }
 
         var today = Today();
         var first = sites.Min(s => FirstDay(today, s));
@@ -141,6 +168,60 @@ public sealed class MarketingService(IStoreasyRepositoryBase<OpenPanelConnection
         await SaveAnswerAsync(connection, cancellationToken);
 
         return new MarketingSyncSummary(sites.Count - failures.Count, written.Count, [.. sites.Where(s => s.SyncError != null).Select(s => $"{s.Name}: {s.SyncError}")]);
+    }
+
+    /// <summary>
+    /// Adds a site for every OpenPanel project that has none yet, when the organization asked for that; returns why the
+    /// projects could not be listed, or null. The sites already here are read either way.
+    /// </summary>
+    private async Task<StoreCallException> FollowProjectsAsync(OpenPanelConnection connection, CancellationToken cancellationToken)
+    {
+        if (!connection.FollowProjects)
+            return null;
+
+        try
+        {
+            await AddSitesAsync(connection, await _openPanel.ListProjectsAsync(Access(connection), cancellationToken), cancellationToken);
+
+            return null;
+        }
+        catch (StoreCallException ex)
+        {
+            return ex;
+        }
+        catch (DbUpdateException)
+        {
+            // Another read added the same sites at the same moment (unique key); the retry sees them.
+            throw new StoreJobException("Another site read added these sites at the same time; trying again.", transient: true);
+        }
+    }
+
+    /// <summary>
+    /// Adds a site for each of <paramref name="projects"/> that has none and was not removed here before. One named like an app
+    /// goes with that app.
+    /// </summary>
+    private async Task AddSitesAsync(OpenPanelConnection connection, List<OpenPanelProject> projects, CancellationToken cancellationToken)
+    {
+        var known = (await SitesAsync(connection.OrganizationId, cancellationToken)).Select(s => s.ProjectId).Concat(connection.IgnoredProjectIds ?? []).ToHashSet(StringComparer.Ordinal);
+        var added = projects.Where(p => p.Id.Length <= MarketingSite.ShortMaxLength && known.Add(p.Id)).ToList();
+
+        if (added.Count == 0)
+            return;
+
+        var apps = (await _appRepository.GetAllAsync(a => a.OrganizationId == connection.OrganizationId && a.HiddenDate == null, projection: a => new App { Id = a.Id, Name = a.Name }, cancellationToken: cancellationToken))
+                   .Where(a => a.Name != null)
+                   .ToLookup(a => a.Name.Trim(), a => a.Id, StringComparer.OrdinalIgnoreCase);
+
+        await _siteRepository.AddRangeAsync([.. added.Select(p => new MarketingSite
+        {
+            OrganizationId = connection.OrganizationId,
+            AppId = apps[p.Name.Trim()].Take(2).ToList() is [var only] ? only : null,
+            Name = Trim(p.Name.Trim(), MarketingSite.ShortMaxLength),
+            Url = OpenPanelRules.NormalizeSiteUrl(p.Domain) is { Length: > 0 and <= MarketingSite.LongMaxLength } url ? url : null,
+            ProjectId = p.Id,
+            ProjectName = Trim(p.Name, MarketingSite.ShortMaxLength),
+            ProjectOrganizationId = Trim(p.OrganizationId, MarketingSite.ShortMaxLength),
+        })], cancellationToken);
     }
 
     /// <summary>
@@ -251,9 +332,9 @@ public sealed class MarketingService(IStoreasyRepositoryBase<OpenPanelConnection
     /// <inheritdoc/>
     public async Task<int> QueueScheduledAsync(CancellationToken cancellationToken)
     {
-        var connected = await _connectionRepository.GetAllAsync(c => true, projection: c => new OpenPanelConnection { OrganizationId = c.OrganizationId }, cancellationToken: cancellationToken);
+        var connected = await _connectionRepository.GetAllAsync(c => true, projection: c => new OpenPanelConnection { OrganizationId = c.OrganizationId, FollowProjects = c.FollowProjects }, cancellationToken: cancellationToken);
         var withSites = (await _siteRepository.GetAllAsync(s => true, projection: s => new MarketingSite { OrganizationId = s.OrganizationId }, cancellationToken: cancellationToken)).Select(s => s.OrganizationId).ToHashSet();
-        var organizationIds = connected.Select(c => c.OrganizationId).Where(withSites.Contains).ToList();
+        var organizationIds = connected.Where(c => c.FollowProjects || withSites.Contains(c.OrganizationId)).Select(c => c.OrganizationId).ToList();
 
         if (organizationIds.Count > 0)
             await EnqueueAsync(organizationIds, cancellationToken);
@@ -279,7 +360,7 @@ public sealed class MarketingService(IStoreasyRepositoryBase<OpenPanelConnection
     }
 
     /// <inheritdoc/>
-    public async Task<Response<OpenPanelConnectionDto>> SaveConnectionAsync(int organizationId, string baseUrl, string clientId, string clientSecret, CancellationToken cancellationToken)
+    public async Task<Response<OpenPanelConnectionDto>> SaveConnectionAsync(int organizationId, string baseUrl, string clientId, string clientSecret, bool? followProjects, CancellationToken cancellationToken)
     {
         var address = OpenPanelRules.NormalizeBaseUrl(baseUrl);
 
@@ -295,9 +376,11 @@ public sealed class MarketingService(IStoreasyRepositoryBase<OpenPanelConnection
         if (clientSecret == null && (connection.Id == 0 || connection.BaseUrl != address || connection.ClientId != clientId))
             return Response<OpenPanelConnectionDto>.Error(null, MessageKey.OpenPanelSecretRequired);
 
+        List<OpenPanelProject> projects;
+
         try
         {
-            await _openPanel.ListProjectsAsync(new OpenPanelAccess(address, clientId, clientSecret ?? OpenSecret(connection)), cancellationToken);
+            projects = await _openPanel.ListProjectsAsync(new OpenPanelAccess(address, clientId, clientSecret ?? OpenSecret(connection)), cancellationToken);
         }
         catch (StoreCallException ex)
         {
@@ -315,6 +398,7 @@ public sealed class MarketingService(IStoreasyRepositoryBase<OpenPanelConnection
 
         connection.BaseUrl = address;
         connection.ClientId = clientId;
+        connection.FollowProjects = followProjects ?? connection.FollowProjects;
         Answered(connection, null);
 
         if (connection.Id == 0)
@@ -326,8 +410,23 @@ public sealed class MarketingService(IStoreasyRepositoryBase<OpenPanelConnection
                                      AuditAction.OpenPanelConnectionSaved,
                                      connection.Id.ToString(CultureInfo.InvariantCulture),
                                      $"OpenPanel {connection.BaseUrl} saved with client {connection.ClientId}.",
-                                     details: new { connection.BaseUrl, connection.ClientId },
+                                     details: new { connection.BaseUrl, connection.ClientId, connection.FollowProjects },
                                      cancellationToken: cancellationToken);
+
+        // The sites are there at once; their figures follow with the read.
+        if (connection.FollowProjects)
+        {
+            try
+            {
+                await AddSitesAsync(connection, projects, cancellationToken);
+            }
+            catch (DbUpdateException)
+            {
+                // A read added them at the same moment (unique key).
+            }
+
+            await EnqueueAsync([organizationId], cancellationToken);
+        }
 
         return Response<OpenPanelConnectionDto>.Success(ConnectionDto(connection));
     }
@@ -437,7 +536,10 @@ public sealed class MarketingService(IStoreasyRepositoryBase<OpenPanelConnection
                                      cancellationToken: cancellationToken);
 
         if (moved)
+        {
+            await IgnoreProjectAsync(organizationId, projectId, ignore: false, cancellationToken);
             await EnqueueAsync([organizationId], cancellationToken);
+        }
 
         return Response<MarketingSiteDto>.Success(SiteDto(site, await BaseUrlAsync(organizationId, cancellationToken)));
     }
@@ -445,14 +547,121 @@ public sealed class MarketingService(IStoreasyRepositoryBase<OpenPanelConnection
     /// <inheritdoc/>
     public async Task<Response<int>> RemoveSiteAsync(int organizationId, int siteId, CancellationToken cancellationToken)
     {
-        var site = await _siteRepository.GetFirstOrDefaultAsync(s => s.Id == siteId && s.OrganizationId == organizationId, projection: s => new MarketingSite { Id = s.Id, Name = s.Name }, cancellationToken: cancellationToken);
+        var site = await _siteRepository.GetFirstOrDefaultAsync(s => s.Id == siteId && s.OrganizationId == organizationId, projection: s => new MarketingSite { Id = s.Id, Name = s.Name, ProjectId = s.ProjectId }, cancellationToken: cancellationToken);
 
         if (site == null)
             return Response<int>.Error(0, MessageKey.MarketingSiteNotFound);
 
+        // Noted first, so a read at the same moment does not bring the site back.
+        await IgnoreProjectAsync(organizationId, site.ProjectId, ignore: true, cancellationToken);
+
         var removed = await _siteRepository.ExecuteDeleteAsync(s => s.Id == siteId && s.OrganizationId == organizationId, cancellationToken: cancellationToken);
 
         await _auditTrail.WriteAsync(organizationId, AuditAction.MarketingSiteRemoved, siteId.ToString(CultureInfo.InvariantCulture), $"Marketing site {site.Name} removed.", details: new { site.Name }, cancellationToken: cancellationToken);
+
+        return Response<int>.Success(removed);
+    }
+
+    /// <summary>
+    /// Notes that the site of an OpenPanel project was removed here, or that the project is wanted again.
+    /// </summary>
+    private async Task IgnoreProjectAsync(int organizationId, string projectId, bool ignore, CancellationToken cancellationToken)
+    {
+        var connection = await ConnectionAsync(organizationId, cancellationToken);
+
+        if (connection == null || (connection.IgnoredProjectIds ?? []).Contains(projectId) == ignore)
+            return;
+
+        connection.IgnoredProjectIds = [.. (connection.IgnoredProjectIds ?? []).Where(id => id != projectId), .. ignore ? [projectId] : Array.Empty<string>()];
+        await _connectionRepository.UpdateAsync(connection, cancellationToken, c => c.IgnoredProjectIds);
+    }
+
+    #endregion
+
+    #region Projects
+
+    /// <inheritdoc/>
+    public async Task<Response<MarketingProjectsDto>> GetProjectsAsync(int organizationId, CancellationToken cancellationToken)
+    {
+        var rows = await PartsAsync(organizationId, cancellationToken);
+
+        return Response<MarketingProjectsDto>.Success(new MarketingProjectsDto
+        {
+            Projects = [.. rows.Projects.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase).Select(p => new MarketingProjectNameDto(p.Id, p.Name))],
+            Parts = MarketingFigures.Parts(rows),
+        });
+    }
+
+    /// <inheritdoc/>
+    public async Task<Response<MarketingProjectNameDto>> SaveProjectAsync(int organizationId, int? projectId, string name, List<MarketingPart> parts, CancellationToken cancellationToken)
+    {
+        name = name.Trim();
+
+        var rows = await PartsAsync(organizationId, cancellationToken);
+        var project = projectId == null ? new MarketingProject { OrganizationId = organizationId } : rows.Projects.FirstOrDefault(p => p.Id == projectId);
+
+        if (project == null)
+            return Response<MarketingProjectNameDto>.Error(null, MessageKey.MarketingProjectNotFound);
+
+        if (rows.Projects.Any(p => p.Id != project.Id && string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)))
+            return Response<MarketingProjectNameDto>.Error(null, MessageKey.MarketingProjectExists);
+
+        var known = rows.Apps.Select(a => (MarketingPartKind.App, a.Id))
+                             .Concat(rows.Sites.Select(s => (MarketingPartKind.Site, s.Id)))
+                             .Concat(rows.PackageGroups.Select(g => (MarketingPartKind.PackageGroup, g.Id)))
+                             .Concat(rows.Packages.Select(p => (MarketingPartKind.Package, p.Id)))
+                             .ToHashSet();
+        var wanted = parts.Select(p => (p.Kind, p.Id)).ToHashSet();
+
+        if (!wanted.IsSubsetOf(known))
+            return Response<MarketingProjectNameDto>.Error(null, MessageKey.MarketingPartNotFound);
+
+        project.Name = name;
+        project.Parts = [.. wanted.Select(p => new MarketingPart { Kind = p.Kind, Id = p.Id })];
+
+        // A part belongs to one project: the ones it is taken from lose it.
+        var others = rows.Projects.Where(p => p.Id != project.Id && (p.Parts ?? []).Exists(part => wanted.Contains((part.Kind, part.Id)))).ToList();
+
+        foreach (var other in others)
+            other.Parts = [.. other.Parts.Where(part => !wanted.Contains((part.Kind, part.Id)))];
+
+        try
+        {
+            if (project.Id == 0)
+                await _projectRepository.AddAsync(project, cancellationToken);
+            else
+                await _projectRepository.UpdateAsync(project, cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            // The same name was saved at the same moment (unique key).
+            return Response<MarketingProjectNameDto>.Error(null, MessageKey.MarketingProjectExists);
+        }
+
+        if (others.Count > 0)
+            await _projectRepository.UpdateAsync(others, cancellationToken, p => p.Parts);
+
+        await _auditTrail.WriteAsync(organizationId,
+                                     AuditAction.MarketingProjectSaved,
+                                     project.Id.ToString(CultureInfo.InvariantCulture),
+                                     $"Marketing project {project.Name} saved with {project.Parts.Count} parts.",
+                                     details: new { project.Name, project.Parts },
+                                     cancellationToken: cancellationToken);
+
+        return Response<MarketingProjectNameDto>.Success(new MarketingProjectNameDto(project.Id, project.Name));
+    }
+
+    /// <inheritdoc/>
+    public async Task<Response<int>> RemoveProjectAsync(int organizationId, int projectId, CancellationToken cancellationToken)
+    {
+        var name = await _projectRepository.GetFirstOrDefaultAsync(p => p.Id == projectId && p.OrganizationId == organizationId, projection: p => p.Name, cancellationToken: cancellationToken);
+
+        if (name == null)
+            return Response<int>.Error(0, MessageKey.MarketingProjectNotFound);
+
+        var removed = await _projectRepository.ExecuteDeleteAsync(p => p.Id == projectId && p.OrganizationId == organizationId, cancellationToken: cancellationToken);
+
+        await _auditTrail.WriteAsync(organizationId, AuditAction.MarketingProjectRemoved, projectId.ToString(CultureInfo.InvariantCulture), $"Marketing project {name} removed.", details: new { Name = name }, cancellationToken: cancellationToken);
 
         return Response<int>.Success(removed);
     }
@@ -465,11 +674,8 @@ public sealed class MarketingService(IStoreasyRepositoryBase<OpenPanelConnection
     public async Task<Response<MarketingOverviewDto>> GetOverviewAsync(int organizationId, DateOnly? from, DateOnly? to, int? days, CancellationToken cancellationToken)
     {
         var rows = await RowsAsync(organizationId, from, to, days, cancellationToken);
-        var apps = await _appRepository.GetAllAsync(a => a.OrganizationId == organizationId && a.HiddenDate == null,
-                                                    projection: a => new App { Id = a.Id, Name = a.Name, IconUrl = a.IconUrl, DisplayOrder = a.DisplayOrder },
-                                                    cancellationToken: cancellationToken);
         var baseUrl = await BaseUrlAsync(organizationId, cancellationToken);
-        var overview = MarketingFigures.Overview(rows, apps.OrderBy(a => a.DisplayOrder ?? int.MaxValue).ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase), s => SiteDto(s, baseUrl));
+        var overview = MarketingFigures.Overview(rows, s => SiteDto(s, baseUrl));
 
         overview.HasConnection = baseUrl != null;
 
@@ -477,27 +683,45 @@ public sealed class MarketingService(IStoreasyRepositoryBase<OpenPanelConnection
     }
 
     /// <inheritdoc/>
-    public async Task<Response<MarketingProjectDetailDto>> GetProjectAsync(int organizationId, int? appId, int? siteId, DateOnly? from, DateOnly? to, int? days, CancellationToken cancellationToken)
+    public async Task<Response<MarketingProjectDetailDto>> GetProjectAsync(int organizationId, MarketingKey key, DateOnly? from, DateOnly? to, int? days, CancellationToken cancellationToken)
     {
         var rows = await RowsAsync(organizationId, from, to, days, cancellationToken);
         var baseUrl = await BaseUrlAsync(organizationId, cancellationToken);
 
-        if (appId == null)
+        return MarketingFigures.Detail(rows, key, s => SiteDto(s, baseUrl)) is MarketingProjectDetailDto detail
+            ? Response<MarketingProjectDetailDto>.Success(detail)
+            : Response<MarketingProjectDetailDto>.Error(null, key.Kind switch
+            {
+                null => MessageKey.MarketingProjectNotFound,
+                MarketingPartKind.App => MessageKey.AppNotFound,
+                MarketingPartKind.Site => MessageKey.MarketingSiteNotFound,
+                MarketingPartKind.PackageGroup => MessageKey.PackageGroupNotFound,
+                _ => MessageKey.TrackedPackageNotFound,
+            });
+    }
+
+    /// <summary>
+    /// The projects of an organization and everything they can be made of, without figures.
+    /// </summary>
+    private async Task<MarketingRows> PartsAsync(int organizationId, CancellationToken cancellationToken)
+    {
+        var projects = await _projectRepository.GetAllAsync(p => p.OrganizationId == organizationId, cancellationToken: cancellationToken);
+        var apps = await _appRepository.GetAllAsync(a => a.OrganizationId == organizationId,
+                                                    projection: a => new App { Id = a.Id, Name = a.Name, IconUrl = a.IconUrl, DisplayOrder = a.DisplayOrder, HiddenDate = a.HiddenDate },
+                                                    cancellationToken: cancellationToken);
+        var groups = await _groupRepository.GetAllAsync(g => g.OrganizationId == organizationId, projection: g => new PackageGroup { Id = g.Id, Name = g.Name }, cancellationToken: cancellationToken);
+        var packages = await _packageRepository.GetAllAsync(p => p.OrganizationId == organizationId,
+                                                            projection: p => new TrackedPackage { Id = p.Id, Name = p.Name, Registry = p.Registry, AppId = p.AppId, PackageGroupId = p.PackageGroupId, TotalDownloads = p.TotalDownloads },
+                                                            cancellationToken: cancellationToken);
+
+        return new MarketingRows
         {
-            var site = rows.Sites.FirstOrDefault(s => s.Id == siteId);
-
-            return site == null
-                ? Response<MarketingProjectDetailDto>.Error(null, MessageKey.MarketingSiteNotFound)
-                : Response<MarketingProjectDetailDto>.Success(MarketingFigures.SiteDetail(rows, site, s => SiteDto(s, baseUrl)));
-        }
-
-        var app = await _appRepository.GetFirstOrDefaultAsync(a => a.Id == appId && a.OrganizationId == organizationId,
-                                                              projection: a => new App { Id = a.Id, Name = a.Name, IconUrl = a.IconUrl },
-                                                              cancellationToken: cancellationToken);
-
-        return app == null
-            ? Response<MarketingProjectDetailDto>.Error(null, MessageKey.AppNotFound)
-            : Response<MarketingProjectDetailDto>.Success(MarketingFigures.AppDetail(rows, app, s => SiteDto(s, baseUrl)));
+            Projects = [.. projects],
+            Apps = [.. apps.OrderBy(a => a.DisplayOrder ?? int.MaxValue).ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase)],
+            Sites = await SitesAsync(organizationId, cancellationToken),
+            PackageGroups = [.. groups],
+            Packages = [.. packages],
+        };
     }
 
     private async Task<MarketingRows> RowsAsync(int organizationId, DateOnly? from, DateOnly? to, int? days, CancellationToken cancellationToken)
@@ -505,7 +729,7 @@ public sealed class MarketingService(IStoreasyRepositoryBase<OpenPanelConnection
         var (start, end, previousStart, previousEnd) = RevenueRules.Period(Today(), from, to, days);
         var revenue = (await _revenueService.GetRevenueAsync(new RevenueFilter { OrganizationId = organizationId, From = start, To = end }, cancellationToken)).Data;
         var hasSource = (await _feedRepository.GetFirstOrDefaultAsync(f => f.OrganizationId == organizationId && f.Status == MetricFeedStatus.Active, projection: f => (int?)f.Id, cancellationToken: cancellationToken)).HasValue;
-        var sites = await SitesAsync(organizationId, cancellationToken);
+        var parts = await PartsAsync(organizationId, cancellationToken);
         var traffic = await _dayRepository.GetAllAsync(d => d.OrganizationId == organizationId && d.Date >= previousStart && d.Date <= end,
                                                        projection: d => new SiteTrafficDay
                                                        {
@@ -524,7 +748,40 @@ public sealed class MarketingService(IStoreasyRepositoryBase<OpenPanelConnection
                                                           projection: m => new StoreMetric { Date = m.Date, PageViews = m.PageViews, Downloads = m.Downloads, StoreApp = new StoreApp { AppId = m.StoreApp.AppId } },
                                                           cancellationToken: cancellationToken);
 
-        return new MarketingRows(start, end, previousStart, previousEnd, revenue, hasSource, sites, [.. traffic], [.. metrics]);
+        var ownStore = await _storefrontDownloadRepository.GetAllAsync(d => d.OrganizationId == organizationId && d.Date >= previousStart && d.Date <= end,
+                                                                       projection: d => new StorefrontDownloadDay { Date = d.Date, Downloads = d.Downloads, AppId = d.AppId },
+                                                                       cancellationToken: cancellationToken);
+
+        // Downloads from the organization's own store count like the ones of the other stores.
+        var downloads = ownStore.Select(d => new StoreMetric { Date = d.Date, Downloads = d.Downloads, StoreApp = new StoreApp { AppId = d.AppId } });
+
+        return parts with
+        {
+            From = start,
+            To = end,
+            PreviousFrom = previousStart,
+            PreviousTo = previousEnd,
+            Revenue = revenue,
+            HasRevenueSource = hasSource,
+            Traffic = [.. traffic],
+            Metrics = [.. metrics, .. downloads],
+            PackageDays = await PackageDaysAsync(organizationId, previousStart, end, cancellationToken),
+        };
+    }
+
+    /// <summary>
+    /// The daily downloads of the packages: the registry's count, or the growth of the all time total where it gives no other.
+    /// </summary>
+    private async Task<List<PackageDay>> PackageDaysAsync(int organizationId, DateOnly from, DateOnly to, CancellationToken cancellationToken)
+    {
+        // One day earlier, so the growth on the first day can be told.
+        var since = from.AddDays(-1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        var until = to.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        var days = await _packageDayRepository.GetAllAsync(d => d.OrganizationId == organizationId && d.Day >= since && d.Day <= until,
+                                                           projection: d => new PackageDownloadDay { TrackedPackageId = d.TrackedPackageId, Day = d.Day, Downloads = d.Downloads, TotalDownloads = d.TotalDownloads },
+                                                           cancellationToken: cancellationToken);
+
+        return [.. days.GroupBy(d => d.TrackedPackageId).SelectMany(g => RegistryDownloads.Series(g).Select(d => new PackageDay(g.Key, DateOnly.FromDateTime(d.Day), d.Downloads)))];
     }
 
     #endregion
@@ -628,6 +885,7 @@ public sealed class MarketingService(IStoreasyRepositoryBase<OpenPanelConnection
     {
         BaseUrl = connection.BaseUrl,
         ClientId = connection.ClientId,
+        FollowProjects = connection.FollowProjects,
         Status = connection.Status,
         LastVerifiedDate = connection.LastVerifiedDate,
         LastVerifyError = connection.LastVerifyError,

@@ -1,5 +1,6 @@
 import type { ConnectionStatus, DateOnly, IsoDateTime } from '@/lib/api/types'
 import type { DashboardFigureDto, DashboardRange } from '@/features/dashboard/types'
+import type { PackageRegistry } from '@/features/registries/types'
 
 // storeasy-api MarketingController DTOs (Storeasy.Application.Dtos.MarketingDtos). A figure without a value has no source.
 
@@ -8,6 +9,8 @@ export type MarketingRange = DashboardRange
 export interface OpenPanelConnectionDto {
   BaseUrl: string
   ClientId: string
+  // Every OpenPanel project gets a site here by itself.
+  FollowProjects: boolean
   Status: ConnectionStatus
   LastVerifiedDate: IsoDateTime | null
   LastVerifyError: string | null
@@ -23,7 +26,7 @@ export interface OpenPanelProjectDto {
 
 export interface MarketingSiteDto {
   Id: number
-  // null: a site without a store app.
+  // null: a site without an app.
   AppId: number | null
   Name: string
   Url: string | null
@@ -48,7 +51,10 @@ export interface MarketingFiguresDto {
   // Lower is better; no change is given.
   SearchPosition: DashboardFigureDto
   StorePageViews: DashboardFigureDto
+  // Of the apps: the stores and the organization's own store.
   Downloads: DashboardFigureDto
+  // Of the packages, as their registries count them.
+  PackageDownloads: DashboardFigureDto
   Revenue: DashboardFigureDto
 }
 
@@ -57,15 +63,35 @@ export interface MarketingDayDto {
   Visits: number | null
   SearchClicks: number | null
   Downloads: number | null
+  PackageDownloads: number | null
   Revenue: number | null
 }
 
-export interface MarketingProjectDto {
-  AppId: number | null
-  SiteId: number | null
+export interface MarketingAppDto {
+  Id: number
   Name: string
   IconUrl: string | null
+}
+
+export interface MarketingPackageDto {
+  Id: number
+  Name: string
+  Registry: PackageRegistry
+}
+
+// A row of the screen. One of the ids is set: a project put together by the organization, or an app, site, package group
+// or package that belongs to none.
+export interface MarketingProjectDto {
+  ProjectId: number | null
+  AppId: number | null
+  SiteId: number | null
+  PackageGroupId: number | null
+  PackageId: number | null
+  Name: string
+  IconUrl: string | null
+  Apps: MarketingAppDto[]
   Sites: MarketingSiteDto[]
+  Packages: MarketingPackageDto[]
   Figures: MarketingFiguresDto
 }
 
@@ -113,6 +139,12 @@ export interface MarketingSiteDetailDto {
   Highlights: SiteHighlights | null
 }
 
+export interface MarketingPackageDetailDto {
+  Package: MarketingPackageDto
+  Downloads: DashboardFigureDto
+  TotalDownloads: number | null
+}
+
 export interface MarketingProjectDetailDto {
   From: DateOnly
   To: DateOnly
@@ -121,6 +153,40 @@ export interface MarketingProjectDetailDto {
   Project: MarketingProjectDto
   Daily: MarketingDayDto[]
   Sites: MarketingSiteDetailDto[]
+  Packages: MarketingPackageDetailDto[]
+}
+
+// Storeasy.Domain.Enums.MarketingPartKind.
+export const MarketingPartKind = { App: 1, Site: 2, PackageGroup: 3, Package: 4 } as const
+export type MarketingPartKind = (typeof MarketingPartKind)[keyof typeof MarketingPartKind]
+
+export interface MarketingPart {
+  Kind: MarketingPartKind
+  Id: number
+}
+
+export interface MarketingPartDto extends MarketingPart {
+  Name: string
+  Url: string | null
+  Registry: PackageRegistry | null
+  // The project it is in; null when it has a row of its own.
+  ProjectId: number | null
+}
+
+export interface MarketingProjectNameDto {
+  Id: number
+  Name: string
+}
+
+export interface MarketingProjectsDto {
+  Projects: MarketingProjectNameDto[]
+  Parts: MarketingPartDto[]
+}
+
+export interface MarketingProjectInput {
+  ProjectId?: number
+  Name: string
+  Parts: MarketingPart[]
 }
 
 export interface OpenPanelConnectionInput {
@@ -128,6 +194,7 @@ export interface OpenPanelConnectionInput {
   ClientId: string
   // Empty keeps the saved one, while neither the address nor the client id changes.
   ClientSecret?: string
+  FollowProjects: boolean
 }
 
 export interface MarketingSiteInput {
@@ -138,5 +205,8 @@ export interface MarketingSiteInput {
   ProjectId: string
 }
 
-// A project of the screen: an app, or a site without one.
-export type ProjectKey = { AppId: number } | { SiteId: number }
+// A row of the screen, by what it is.
+export interface ProjectKey {
+  Kind: 'project' | 'app' | 'site' | 'group' | 'package'
+  Id: number
+}

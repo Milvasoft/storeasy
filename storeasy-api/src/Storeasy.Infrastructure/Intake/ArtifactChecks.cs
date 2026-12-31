@@ -20,7 +20,12 @@ public static class ArtifactChecks
     /// <param name="Today">UTC day of the check.</param>
     /// <param name="KnownVersionCodes">Android: version codes the store or earlier deliveries already have.</param>
     /// <param name="KnownBuilds">Apple: (version, build number) pairs App Store Connect already has.</param>
-    public sealed record Context(RuleCatalog Catalog, DateOnly Today, IReadOnlyCollection<long> KnownVersionCodes, IReadOnlyCollection<(string Version, string BuildNumber)> KnownBuilds);
+    public sealed record Context(RuleCatalog Catalog, DateOnly Today, IReadOnlyCollection<long> KnownVersionCodes, IReadOnlyCollection<(string Version, string BuildNumber)> KnownBuilds, bool OwnStore = false);
+
+    /// <summary>
+    /// Lowest target API level Android 15 installs.
+    /// </summary>
+    public const int InstallableTargetSdk = 24;
 
     /// <summary>
     /// Runs the checks of <paramref name="package"/>.
@@ -30,6 +35,7 @@ public static class ArtifactChecks
     /// <returns></returns>
     public static List<ArtifactCheck> Run(ArtifactPackageInfo package, Context context) => package.Kind switch
     {
+        PackageKind.Apk when context.OwnStore => OwnStoreApk(package),
         PackageKind.Aab or PackageKind.Apk => Android(package, context),
         PackageKind.Ipa => Apple(package, context),
         PackageKind.ExtensionZip => Extension(package, context),
@@ -75,6 +81,23 @@ public static class ArtifactChecks
             checks.Add(Check("signature", "Signature", package.Signature == "unsigned" ? ReadinessStatus.Missing : ReadinessStatus.Ok, null, "Bundle is signed with the upload key", package.Signature));
 
         return checks;
+    }
+
+    /// <summary>
+    /// Phones, not Google Play, decide about an APK of the organization's own store: Play's target API and version code
+    /// rules do not apply. The version is compared with the published ones when it is published.
+    /// </summary>
+    private static List<ArtifactCheck> OwnStoreApk(ArtifactPackageInfo package)
+    {
+        var hasTarget = int.TryParse(package.TargetSdk, NumberStyles.Integer, CultureInfo.InvariantCulture, out var target);
+        var hasVersion = long.TryParse(package.VersionCode, NumberStyles.Integer, CultureInfo.InvariantCulture, out _);
+
+        return
+        [
+            Check("version-code", "Build", hasVersion ? ReadinessStatus.Ok : ReadinessStatus.Missing, null, "versionCode is set", hasVersion ? $"versionCode {package.VersionCode}" : "versionCode not found in the manifest"),
+            Check("own-store.target-api", "TargetApi", hasTarget && target >= InstallableTargetSdk ? ReadinessStatus.Ok : ReadinessStatus.Warning, null, "New Android versions install it",
+                  !hasTarget ? "targetSdk not found in the manifest" : target >= InstallableTargetSdk ? $"targetSdk {target}" : $"targetSdk {target}: Android 15 and later refuse packages below {InstallableTargetSdk}"),
+        ];
     }
 
     private static List<ArtifactCheck> Apple(ArtifactPackageInfo package, Context context)

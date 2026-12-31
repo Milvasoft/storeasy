@@ -13,6 +13,7 @@ export const ASSET_MAX_BYTES: Record<AssetPurpose, number> = {
   [AssetPurpose.Graphic]: 20 * MB,
   [AssetPurpose.MockupOutput]: 50 * MB,
   [AssetPurpose.BuildArtifact]: 8 * GB,
+  [AssetPurpose.StorefrontImage]: 10 * MB,
 }
 
 export class UploadAbortedError extends Error {

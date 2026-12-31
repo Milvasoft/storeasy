@@ -18,6 +18,7 @@ import {
   Server,
   Settings,
   Shield,
+  Store,
   Terminal,
   TrendingUp,
   User,
@@ -42,6 +43,7 @@ export type NavKey =
   | 'compliance'
   | 'studio'
   | 'intake'
+  | 'ownStore'
   | 'registries'
   | 'connections'
   | 'webhooks'
@@ -98,6 +100,7 @@ export const NAV: NavGroup[] = [
     key: 'delivery',
     items: [
       { key: 'intake', path: '/intake', icon: CloudUpload, feature: 'Intake' },
+      { key: 'ownStore', path: '/own-store', icon: Store, feature: 'OwnStore', hideWhenOff: true },
       { key: 'registries', path: '/registries', icon: Package, feature: 'Registries', hideWhenOff: true },
       { key: 'connections', path: '/connections', icon: Plug, permission: OrgPermission.ManageConnections },
       { key: 'webhooks', path: '/webhooks', icon: Webhook, permission: OrgPermission.ManageWebhooks, feature: 'Webhooks' },
@@ -162,7 +165,7 @@ function navItem(key: NavKey): NavItem {
 // instead of an organization world and a platform world side by side. The routes stay the same.
 export const SINGLE_TEAM_NAV: NavGroup[] = [
   NAV[0],
-  { key: 'delivery', items: [navItem('intake'), navItem('registries'), navItem('webhooks')] },
+  { key: 'delivery', items: [navItem('intake'), navItem('ownStore'), navItem('registries'), navItem('webhooks')] },
   NAV[3],
   {
     key: 'settings',

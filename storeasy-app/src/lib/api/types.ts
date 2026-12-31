@@ -249,6 +249,14 @@ export const AuditAction = {
   OpenPanelConnectionRemoved: 556,
   MarketingSiteSaved: 557,
   MarketingSiteRemoved: 558,
+  StorefrontSaved: 559,
+  StorefrontAppSaved: 560,
+  StorefrontAppRemoved: 561,
+  StorefrontReleasePublished: 562,
+  StorefrontReleaseChanged: 563,
+  StorefrontReleaseRemoved: 564,
+  MarketingProjectSaved: 565,
+  MarketingProjectRemoved: 566,
 } as const
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction]
 
@@ -301,7 +309,7 @@ export const BuildProcessingState = { Processing: 1, Valid: 2, Failed: 3, Invali
 export type BuildProcessingState = (typeof BuildProcessingState)[keyof typeof BuildProcessingState]
 
 // What a stored file is for; it decides the size limit (AssetRules.MaxBytes).
-export const AssetPurpose = { Screenshot: 1, Graphic: 2, MockupOutput: 3, BuildArtifact: 4 } as const
+export const AssetPurpose = { Screenshot: 1, Graphic: 2, MockupOutput: 3, BuildArtifact: 4, StorefrontImage: 6 } as const
 export type AssetPurpose = (typeof AssetPurpose)[keyof typeof AssetPurpose]
 
 export const AssetStatus = { Pending: 1, Uploaded: 2, Rejected: 3 } as const

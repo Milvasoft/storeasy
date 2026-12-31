@@ -12,6 +12,7 @@ using Storeasy.Domain.Assets;
 using Storeasy.Domain.Enums;
 using Storeasy.Domain.Intake;
 using Storeasy.Domain.MsStore;
+using Storeasy.Domain.Storefronts;
 using Storeasy.Infrastructure.Intake.Packages;
 using System.Globalization;
 using System.Security.Cryptography;
@@ -68,11 +69,13 @@ public sealed class ProcessArtifactJobHandler(IStoreasyRepositoryBase<ArtifactSe
                                               IAuditTrail auditTrail,
                                               IActivityPublisher activityPublisher,
                                               TimeProvider timeProvider,
+                                              IStoreasyRepositoryBase<StorefrontApp> storefrontAppRepository,
                                               IEnumerable<IArtifactChannel> channels = null,
                                               EasOptions easOptions = null) : IStoreJobHandler
 {
     private readonly IStoreasyRepositoryBase<ArtifactSession> _sessionRepository = sessionRepository;
     private readonly EasOptions _easOptions = easOptions ?? new EasOptions();
+    private readonly IStoreasyRepositoryBase<StorefrontApp> _storefrontAppRepository = storefrontAppRepository;
     private readonly IStoreasyRepositoryBase<StoreApp> _storeAppRepository = storeAppRepository;
     private readonly IStoreasyRepositoryBase<Build> _buildRepository = buildRepository;
     private readonly IStoreasyRepositoryBase<DeliveryRule> _ruleRepository = ruleRepository;
@@ -267,6 +270,20 @@ public sealed class ProcessArtifactJobHandler(IStoreasyRepositoryBase<ArtifactSe
 
         var summary = $"{package.Identifier} {package.VersionName} ({package.VersionCode})";
 
+        // An APK of an app in the organization's own store needs no record in another store.
+        if (record == null && package.Kind == PackageKind.Apk && await StorefrontAppAsync(session, cancellationToken) is { } listing)
+        {
+            if (listing.PackageName != null && listing.PackageName != package.Identifier)
+            {
+                End(step, ArtifactStepStatus.Failed, $"{package.Identifier} != {listing.PackageName}");
+                await RejectAsync(session, $"Package {package.Identifier} does not match the app ({listing.PackageName}).", cancellationToken);
+                return;
+            }
+
+            await ParsedAsync(session, step, summary, cancellationToken);
+            return;
+        }
+
         if (record == null)
         {
             End(step, ArtifactStepStatus.Failed, summary);
@@ -318,6 +335,11 @@ public sealed class ProcessArtifactJobHandler(IStoreasyRepositoryBase<ArtifactSe
         }
 
         session.StoreAppId = record.Id;
+        await ParsedAsync(session, step, summary, cancellationToken);
+    }
+
+    private async Task ParsedAsync(ArtifactSession session, ArtifactStep step, string summary, CancellationToken cancellationToken)
+    {
         End(step, ArtifactStepStatus.Done, summary);
         session.Status = ArtifactSessionStatus.Checking;
         session.StatusDescription = "Checking against the rules catalog";
@@ -325,11 +347,17 @@ public sealed class ProcessArtifactJobHandler(IStoreasyRepositoryBase<ArtifactSe
         await PublishAsync(session, cancellationToken);
     }
 
+    private Task<StorefrontApp> StorefrontAppAsync(ArtifactSession session, CancellationToken cancellationToken)
+        => _storefrontAppRepository.GetFirstOrDefaultAsync(a => a.AppId == session.AppId && a.OrganizationId == session.OrganizationId,
+                                                           projection: a => new StorefrontApp { Id = a.Id, PackageName = a.PackageName },
+                                                           cancellationToken: cancellationToken);
+
     private async Task CheckAsync(ArtifactSession session, ProcessArtifactPayload payload, CancellationToken cancellationToken)
     {
         var force = payload.Force;
         var step = Start(session, ArtifactStepKind.Check, "Checking");
         var package = session.Package;
+        var ownStore = package.Kind == PackageKind.Apk && await StorefrontAppAsync(session, cancellationToken) != null;
 
         var builds = await _buildRepository.GetAllAsync(b => b.StoreAppId == session.StoreAppId && b.OrganizationId == session.OrganizationId,
                                                         projection: b => new Build { Version = b.Version, BuildNumber = b.BuildNumber },
@@ -357,7 +385,7 @@ public sealed class ProcessArtifactJobHandler(IStoreasyRepositoryBase<ArtifactSe
 
         var checks = force && !payload.Redeliver && session.Checks?.Count > 0
             ? session.Checks
-            : ArtifactChecks.Run(package, new ArtifactChecks.Context(_rulesCatalog.Current, DateOnly.FromDateTime(Now()), knownCodes, knownBuilds));
+            : ArtifactChecks.Run(package, new ArtifactChecks.Context(_rulesCatalog.Current, DateOnly.FromDateTime(Now()), knownCodes, knownBuilds, ownStore));
 
         session.Checks = checks;
 
@@ -378,7 +406,8 @@ public sealed class ProcessArtifactJobHandler(IStoreasyRepositoryBase<ArtifactSe
 
         session.AppliedRule = applied;
 
-        var holdReason = applied == null ? $"No delivery rule for {session.Platform}: deliver it by hand."
+        var holdReason = ownStore ? "Ready for your own store: publish it from the app's page there."
+                         : applied == null ? $"No delivery rule for {session.Platform}: deliver it by hand."
                          : package.Kind == PackageKind.Apk ? "Google Play takes App Bundles: APK packages are not delivered automatically."
                          : warnings > 0 && applied.OnWarning == DeliveryWarningAction.Hold && !force ? "The checks passed with warnings: a member must approve the delivery."
                          : session.Delivery?.HoldForConfirmation == true && !force ? "Waiting for confirmation: the uploader asked to see the checks before the delivery."

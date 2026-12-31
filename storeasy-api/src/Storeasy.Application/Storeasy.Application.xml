@@ -6703,6 +6703,9 @@
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.OpenPanelConnectionDto.ClientId">
             <summary>Client id.</summary>
         </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.OpenPanelConnectionDto.FollowProjects">
+            <summary>Whether every OpenPanel project gets a site here by itself.</summary>
+        </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.OpenPanelConnectionDto.Status">
             <summary>Result of the last check.</summary>
         </member>
@@ -6796,7 +6799,10 @@
             <summary>Store page views.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingFiguresDto.Downloads">
-            <summary>Downloads.</summary>
+            <summary>Downloads of the apps: the stores and the organization's own store.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingFiguresDto.PackageDownloads">
+            <summary>Downloads of the packages as their registries count them, automated ones included; kept apart from the apps.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingFiguresDto.Revenue">
             <summary>Proceeds from the store sales reports, in the reporting currency.</summary>
@@ -6816,27 +6822,96 @@
             <summary>Clicks on Google Search results.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingDayDto.Downloads">
-            <summary>Downloads.</summary>
+            <summary>Downloads of the apps.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingDayDto.PackageDownloads">
+            <summary>Downloads of the packages.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingDayDto.Revenue">
             <summary>Proceeds.</summary>
         </member>
+        <member name="T:Storeasy.Application.Dtos.MarketingDtos.MarketingAppDto">
+            <summary>
+            An app of a marketing project.
+            </summary>
+            <param name="Id">App id.</param>
+            <param name="Name">Name.</param>
+            <param name="IconUrl">Icon.</param>
+        </member>
+        <member name="M:Storeasy.Application.Dtos.MarketingDtos.MarketingAppDto.#ctor(System.Int32,System.String,System.String)">
+            <summary>
+            An app of a marketing project.
+            </summary>
+            <param name="Id">App id.</param>
+            <param name="Name">Name.</param>
+            <param name="IconUrl">Icon.</param>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingAppDto.Id">
+            <summary>App id.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingAppDto.Name">
+            <summary>Name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingAppDto.IconUrl">
+            <summary>Icon.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.MarketingDtos.MarketingPackageDto">
+            <summary>
+            A package of a marketing project.
+            </summary>
+            <param name="Id">Tracked package id.</param>
+            <param name="Name">Name on its registry.</param>
+            <param name="Registry">Registry.</param>
+        </member>
+        <member name="M:Storeasy.Application.Dtos.MarketingDtos.MarketingPackageDto.#ctor(System.Int32,System.String,Storeasy.Domain.Enums.PackageRegistry)">
+            <summary>
+            A package of a marketing project.
+            </summary>
+            <param name="Id">Tracked package id.</param>
+            <param name="Name">Name on its registry.</param>
+            <param name="Registry">Registry.</param>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPackageDto.Id">
+            <summary>Tracked package id.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPackageDto.Name">
+            <summary>Name on its registry.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPackageDto.Registry">
+            <summary>Registry.</summary>
+        </member>
         <member name="T:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto">
             <summary>
-            One project of the marketing screen: an app with its sites, or a site without an app.
+            One row of the marketing screen. Exactly one of the ids is set: a project the organization put together, or an app, a
+            site, a package group or a package that belongs to none.
             </summary>
         </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.ProjectId">
+            <summary>Marketing project.</summary>
+        </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.AppId">
-            <summary>App; null for a site without one.</summary>
+            <summary>App, with its sites and packages.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.SiteId">
-            <summary>The site, for a site without an app.</summary>
+            <summary>Site without an app.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.PackageGroupId">
+            <summary>Package group.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.PackageId">
+            <summary>Package without an app and a group.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.Name">
             <summary>Name.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.IconUrl">
-            <summary>Icon of the app.</summary>
+            <summary>Icon of its first app that has one.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.Apps">
+            <summary>Its apps.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.Packages">
+            <summary>Its packages.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDto.Sites">
             <summary>Its sites.</summary>
@@ -6880,7 +6955,7 @@
             <summary>Totals by day.</summary>
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingOverviewDto.Projects">
-            <summary>Projects: apps in their order, then the sites without an app.</summary>
+            <summary>Every project: the ones put together, then the apps in their order, the sites, the package groups and the packages that belong to none.</summary>
         </member>
         <member name="T:Storeasy.Application.Dtos.MarketingDtos.SiteEngagementDto">
             <summary>
@@ -6938,6 +7013,77 @@
         </member>
         <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDetailDto.Sites">
             <summary>Its sites, each with its own figures.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectDetailDto.Packages">
+            <summary>Its packages, each with its own downloads.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.MarketingDtos.MarketingPackageDetailDto">
+            <summary>
+            A package of a project with its own downloads.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPackageDetailDto.Package">
+            <summary>The package.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPackageDetailDto.Downloads">
+            <summary>Its downloads in the period; without a value the registry gives no daily count yet.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPackageDetailDto.TotalDownloads">
+            <summary>All time downloads; null where the registry gives none.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectNameDto">
+            <summary>
+            A project the organization put together.
+            </summary>
+            <param name="Id">Id.</param>
+            <param name="Name">Name.</param>
+        </member>
+        <member name="M:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectNameDto.#ctor(System.Int32,System.String)">
+            <summary>
+            A project the organization put together.
+            </summary>
+            <param name="Id">Id.</param>
+            <param name="Name">Name.</param>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectNameDto.Id">
+            <summary>Id.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectNameDto.Name">
+            <summary>Name.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.MarketingDtos.MarketingPartDto">
+            <summary>
+            Something a project can be made of: an app, a site without an app, a package group, or a package without either.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPartDto.Kind">
+            <summary>What it is.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPartDto.Id">
+            <summary>Id of the app, site, package group or package.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPartDto.Name">
+            <summary>Name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPartDto.Url">
+            <summary>Address of a site.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPartDto.Registry">
+            <summary>Registry of a package.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingPartDto.ProjectId">
+            <summary>Project it belongs to; null for one with a row of its own.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectsDto">
+            <summary>
+            The projects the organization put together and everything a project can be made of.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectsDto.Projects">
+            <summary>Projects by name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.MarketingDtos.MarketingProjectsDto.Parts">
+            <summary>Parts: apps, sites, package groups, packages.</summary>
         </member>
         <member name="T:Storeasy.Application.Dtos.MockupDtos.MockupCaptionDto">
             <summary>
@@ -13750,6 +13896,318 @@
             Projection from a connection row. Deliberately lists every column it reads, so the encrypted columns are never
             loaded for a read.
             </summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.StorefrontDtos.StorefrontDto">
+            <summary>
+            The organization's own store.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontDto.Slug">
+            <summary>Address of the store page (<c>/store/{slug}</c>).</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontDto.Title">
+            <summary>Name on the page.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontDto.Description">
+            <summary>Text under the name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontDto.IsOpen">
+            <summary>False while only members can open it.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontDto.Url">
+            <summary>Full address of the store page.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.StorefrontDtos.StorefrontOverviewDto">
+            <summary>
+            The own store with its apps, as its managers see it.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontOverviewDto.Store">
+            <summary>The store; null until it is created.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontOverviewDto.CanCreate">
+            <summary>False when this server does not let the organization create a store.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontOverviewDto.SuggestedSlug">
+            <summary>Address offered for a new store.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontOverviewDto.Apps">
+            <summary>Apps in the store, by name.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.StorefrontDtos.StorefrontAppDto">
+            <summary>
+            An app of the own store.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontAppDto.Id">
+            <summary>Id in the store.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontAppDto.AppId">
+            <summary>The storeasy app.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontAppDto.Name">
+            <summary>Name on the page.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontAppDto.Slug">
+            <summary>Address in the store.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontAppDto.Visibility">
+            <summary>Who finds it.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontAppDto.Url">
+            <summary>Full address of its page; with the key when only people with the link open it.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontAppDto.ShareKey">
+            <summary>Key in the link; null unless only people with the link open it.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontAppDto.Summary">
+            <summary>One line under the name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontAppDto.Description">
+            <summary>Description.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontAppDto.IconUrl">
+            <summary>Icon: the uploaded one, else the one of its store record.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontAppDto.HasOwnIcon">
+            <summary>True when the icon was uploaded for the store.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontAppDto.Screenshots">
+            <summary>Screenshots in their order.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontAppDto.PackageName">
+            <summary>Package name of its releases; null before the first one.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontAppDto.Current">
+            <summary>The release people download; null while nothing is published.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontAppDto.Downloads">
+            <summary>All downloads.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontAppDto.RecentDownloads">
+            <summary>Downloads of the last 30 days.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontAppDto.Waiting">
+            <summary>The newest package that is not published yet and has a higher version than the published ones; null when there is none.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.StorefrontDtos.StorefrontScreenshotDto">
+            <summary>
+            A screenshot of an app in the own store.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontScreenshotDto.AssetId">
+            <summary>Its asset.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontScreenshotDto.Url">
+            <summary>Address of the image; works for some hours.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.StorefrontDtos.StorefrontAppDetailDto">
+            <summary>
+            An app of the own store with its releases and the packages that can be published.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontAppDetailDto.App">
+            <summary>The app.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontAppDetailDto.Releases">
+            <summary>Published releases, newest version first.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontAppDetailDto.Packages">
+            <summary>Uploaded APK packages that are not published, newest first.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.StorefrontDtos.StorefrontReleaseDto">
+            <summary>
+            A release of the own store.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontReleaseDto.Id">
+            <summary>Id.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontReleaseDto.SessionId">
+            <summary>The intake session of the package.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontReleaseDto.VersionName">
+            <summary>Version name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontReleaseDto.VersionCode">
+            <summary>Version code.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontReleaseDto.MinSdk">
+            <summary>Lowest Android API level.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontReleaseDto.Size">
+            <summary>Size in bytes.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontReleaseDto.Sha256">
+            <summary>SHA-256 of the file.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontReleaseDto.Signer">
+            <summary>SHA-256 of the signing certificate.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontReleaseDto.Notes">
+            <summary>What is new.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontReleaseDto.PublishedDate">
+            <summary>When it was published.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontReleaseDto.PublishedByUserName">
+            <summary>Who published it.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontReleaseDto.IsCurrent">
+            <summary>True for the release people download.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontReleaseDto.Downloads">
+            <summary>Downloads of the version.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPackageDto">
+            <summary>
+            An uploaded package that can be published in the own store.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPackageDto.SessionId">
+            <summary>Its intake session.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPackageDto.FileName">
+            <summary>File name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPackageDto.Size">
+            <summary>Size in bytes.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPackageDto.PackageName">
+            <summary>Package name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPackageDto.VersionName">
+            <summary>Version name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPackageDto.VersionCode">
+            <summary>Version code.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPackageDto.UploadedDate">
+            <summary>When it was uploaded.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageDto">
+            <summary>
+            The store page people open.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageDto.Title">
+            <summary>Name of the store.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageDto.Description">
+            <summary>Text under the name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageDto.LogoUrl">
+            <summary>Logo of the organization.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageDto.IsOpen">
+            <summary>False when only members see the page.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageDto.IsMember">
+            <summary>True when the reader is a signed in member.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageDto.Apps">
+            <summary>Apps with a published release, by name.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageAppDto">
+            <summary>
+            An app on the store page.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageAppDto.Slug">
+            <summary>Address in the store.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageAppDto.Name">
+            <summary>Name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageAppDto.Summary">
+            <summary>One line under the name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageAppDto.IconUrl">
+            <summary>Icon.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageAppDto.Visibility">
+            <summary>Who finds it.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageAppDto.VersionName">
+            <summary>Version name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageAppDto.MinSdk">
+            <summary>Lowest Android API level.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageAppDto.Size">
+            <summary>Size in bytes.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageAppDto.PublishedDate">
+            <summary>When the version was published.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageAppDetailDto">
+            <summary>
+            The page of an app in the own store.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageAppDetailDto.StoreTitle">
+            <summary>Name of the store.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageAppDetailDto.StoreLogoUrl">
+            <summary>Logo of the organization.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageAppDetailDto.IsStoreListed">
+            <summary>True when the store's list page is open to the reader.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageAppDetailDto.IsMember">
+            <summary>True when the reader is a signed in member.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageAppDetailDto.Description">
+            <summary>Description.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageAppDetailDto.Screenshots">
+            <summary>Addresses of the screenshots.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageAppDetailDto.PackageName">
+            <summary>Package name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageAppDetailDto.VersionCode">
+            <summary>Version code.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageAppDetailDto.Sha256">
+            <summary>SHA-256 of the file.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageAppDetailDto.Signer">
+            <summary>SHA-256 of the signing certificate.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageAppDetailDto.Releases">
+            <summary>The offered version and the ones before it, newest first.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageReleaseDto">
+            <summary>
+            A version in the history of an app page.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageReleaseDto.VersionName">
+            <summary>Version name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageReleaseDto.Notes">
+            <summary>What is new.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontPageReleaseDto.PublishedDate">
+            <summary>When it was published.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Dtos.StorefrontDtos.StorefrontDownloadDto">
+            <summary>
+            A download from the own store.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontDownloadDto.Url">
+            <summary>Address of the file; works for an hour.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontDownloadDto.FileName">
+            <summary>File name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontDownloadDto.Size">
+            <summary>Size in bytes.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Dtos.StorefrontDtos.StorefrontDownloadDto.Sha256">
+            <summary>SHA-256 of the file.</summary>
         </member>
         <member name="T:Storeasy.Application.Dtos.StoreJobDtos.ActivityBoardBuildDto">
             <summary>
@@ -24698,23 +25156,65 @@
         <member name="M:Storeasy.Application.Features.Marketing.GetMarketingOverview.GetMarketingOverviewQueryHandler.Handle(Storeasy.Application.Features.Marketing.GetMarketingOverview.GetMarketingOverviewQuery,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
+        <member name="T:Storeasy.Application.Features.Marketing.GetMarketingProjects.GetMarketingProjectsQuery">
+            <summary>
+            The projects the organization put together, and the apps, sites, package groups and packages a project can be made of.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProjects.GetMarketingProjectsQuery.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.GetMarketingProjects.GetMarketingProjectsQueryHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.GetMarketingProjects.GetMarketingProjectsQuery"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.GetMarketingProjects.GetMarketingProjectsQueryHandler.#ctor(Storeasy.Application.Interfaces.IMarketingService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.GetMarketingProjects.GetMarketingProjectsQuery"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProjects.GetMarketingProjectsQueryHandler.MarketingService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.GetMarketingProjects.GetMarketingProjectsQueryHandler.Handle(Storeasy.Application.Features.Marketing.GetMarketingProjects.GetMarketingProjectsQuery,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
         <member name="T:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery">
             <summary>
             One project of the marketing screen in detail: its figures and days for a period, and per site the visits, Google Search
-            results, largest visit sources, searches and search landing pages.
+            results, largest visit sources, searches and search landing pages, and per package the downloads. Exactly one id is
+            given; a part of a project answers with its project.
             </summary>
         </member>
         <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery.OrganizationId">
             <inheritdoc/>
         </member>
+        <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery.ProjectId">
+            <summary>
+            A project the organization put together.
+            </summary>
+        </member>
         <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery.AppId">
             <summary>
-            App of the project; leave out for a site without an app.
+            An app.
             </summary>
         </member>
         <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery.SiteId">
             <summary>
-            Site of the project, for a site without an app.
+            A site.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery.PackageGroupId">
+            <summary>
+            A package group.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery.PackageId">
+            <summary>
+            A tracked package.
             </summary>
         </member>
         <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery.From">
@@ -24730,6 +25230,11 @@
         <member name="P:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery.Days">
             <summary>
             Last days ending yesterday, when no dates are given (default 30).
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQuery.Key">
+            <summary>
+            The row asked for; null unless exactly one id is given.
             </summary>
         </member>
         <member name="T:Storeasy.Application.Features.Marketing.GetMarketingProject.GetMarketingProjectQueryHandler">
@@ -24810,6 +25315,37 @@
         <member name="M:Storeasy.Application.Features.Marketing.GetOpenPanelProjects.GetOpenPanelProjectsQueryHandler.Handle(Storeasy.Application.Features.Marketing.GetOpenPanelProjects.GetOpenPanelProjectsQuery,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
+        <member name="T:Storeasy.Application.Features.Marketing.RemoveMarketingProject.RemoveMarketingProjectCommand">
+            <summary>
+            Takes a marketing project apart. Its apps, sites and packages stay, each with a row of its own again.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.RemoveMarketingProject.RemoveMarketingProjectCommand.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.RemoveMarketingProject.RemoveMarketingProjectCommand.ProjectId">
+            <summary>
+            Project to take apart.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.RemoveMarketingProject.RemoveMarketingProjectCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.RemoveMarketingProject.RemoveMarketingProjectCommand"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.RemoveMarketingProject.RemoveMarketingProjectCommandHandler.#ctor(Storeasy.Application.Interfaces.IMarketingService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.RemoveMarketingProject.RemoveMarketingProjectCommand"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.RemoveMarketingProject.RemoveMarketingProjectCommandHandler.MarketingService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.RemoveMarketingProject.RemoveMarketingProjectCommandHandler.Handle(Storeasy.Application.Features.Marketing.RemoveMarketingProject.RemoveMarketingProjectCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
         <member name="T:Storeasy.Application.Features.Marketing.RemoveMarketingSite.RemoveMarketingSiteCommand">
             <summary>
             Removes a marketing site and its daily figures from storeasy. Nothing changes in OpenPanel.
@@ -24866,6 +25402,56 @@
         </member>
         <member name="M:Storeasy.Application.Features.Marketing.RemoveOpenPanelConnection.RemoveOpenPanelConnectionCommandHandler.Handle(Storeasy.Application.Features.Marketing.RemoveOpenPanelConnection.RemoveOpenPanelConnectionCommand,System.Threading.CancellationToken)">
             <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.SaveMarketingProject.SaveMarketingProjectCommand">
+            <summary>
+            Puts apps, sites, package groups and packages together as one project of the marketing screen, or changes one. A part taken
+            from another project leaves it.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.SaveMarketingProject.SaveMarketingProjectCommand.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.SaveMarketingProject.SaveMarketingProjectCommand.ProjectId">
+            <summary>
+            Project to change; empty adds one.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.SaveMarketingProject.SaveMarketingProjectCommand.Name">
+            <summary>
+            Name shown on the marketing screen.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.SaveMarketingProject.SaveMarketingProjectCommand.Parts">
+            <summary>
+            All of its parts.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.SaveMarketingProject.SaveMarketingProjectCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.SaveMarketingProject.SaveMarketingProjectCommand"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.SaveMarketingProject.SaveMarketingProjectCommandHandler.#ctor(Storeasy.Application.Interfaces.IMarketingService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.Marketing.SaveMarketingProject.SaveMarketingProjectCommand"/>.
+            </summary>
+            <param name="MarketingService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.SaveMarketingProject.SaveMarketingProjectCommandHandler.MarketingService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.SaveMarketingProject.SaveMarketingProjectCommandHandler.Handle(Storeasy.Application.Features.Marketing.SaveMarketingProject.SaveMarketingProjectCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.Marketing.SaveMarketingProject.SaveMarketingProjectCommandValidator">
+            <summary>
+            Validations of <see cref="T:Storeasy.Application.Features.Marketing.SaveMarketingProject.SaveMarketingProjectCommand"/>.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.Marketing.SaveMarketingProject.SaveMarketingProjectCommandValidator.#ctor(Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer)">
+            <inheritdoc cref="T:Storeasy.Application.Features.Marketing.SaveMarketingProject.SaveMarketingProjectCommandValidator"/>
         </member>
         <member name="T:Storeasy.Application.Features.Marketing.SaveMarketingSite.SaveMarketingSiteCommand">
             <summary>
@@ -24949,6 +25535,11 @@
         <member name="P:Storeasy.Application.Features.Marketing.SaveOpenPanelConnection.SaveOpenPanelConnectionCommand.ClientSecret">
             <summary>
             Client secret; may be left out while neither the address nor the client id changes.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.Marketing.SaveOpenPanelConnection.SaveOpenPanelConnectionCommand.FollowProjects">
+            <summary>
+            Whether every OpenPanel project gets a site here by itself, new ones at the next read. Left out, the saved choice stays.
             </summary>
         </member>
         <member name="T:Storeasy.Application.Features.Marketing.SaveOpenPanelConnection.SaveOpenPanelConnectionCommandHandler">
@@ -28044,6 +28635,506 @@
         </member>
         <member name="M:Storeasy.Application.Features.Organizations.UpdateOrganization.UpdateOrganizationCommandValidator.#ctor(Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer)">
             <inheritdoc cref="T:Storeasy.Application.Features.Organizations.UpdateOrganization.UpdateOrganizationCommandValidator"/>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.DownloadStoreApp.DownloadStoreAppCommand">
+            <summary>
+            Hands out a download address of an app's current release and counts the download. Anonymous.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.DownloadStoreApp.DownloadStoreAppCommand.Store">
+            <summary>
+            Address of the store.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.DownloadStoreApp.DownloadStoreAppCommand.App">
+            <summary>
+            Address of the app.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.DownloadStoreApp.DownloadStoreAppCommand.Key">
+            <summary>
+            Key of the link, for an app only people with the link open.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.DownloadStoreApp.DownloadStoreAppCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.DownloadStoreApp.DownloadStoreAppCommand"/>.
+            </summary>
+            <param name="StorefrontPageService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.DownloadStoreApp.DownloadStoreAppCommandHandler.#ctor(Storeasy.Application.Interfaces.IStorefrontPageService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.DownloadStoreApp.DownloadStoreAppCommand"/>.
+            </summary>
+            <param name="StorefrontPageService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.DownloadStoreApp.DownloadStoreAppCommandHandler.StorefrontPageService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.DownloadStoreApp.DownloadStoreAppCommandHandler.Handle(Storeasy.Application.Features.OwnStore.DownloadStoreApp.DownloadStoreAppCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.GetStorefrontApp.GetStorefrontAppQuery">
+            <summary>
+            Reads an app of the own store with its releases and the uploaded APK packages that can be published.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.GetStorefrontApp.GetStorefrontAppQuery.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.GetStorefrontApp.GetStorefrontAppQuery.StorefrontAppId">
+            <summary>
+            App of the store.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.GetStorefrontApp.GetStorefrontAppQueryHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.GetStorefrontApp.GetStorefrontAppQuery"/>.
+            </summary>
+            <param name="StorefrontService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.GetStorefrontApp.GetStorefrontAppQueryHandler.#ctor(Storeasy.Application.Interfaces.IStorefrontService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.GetStorefrontApp.GetStorefrontAppQuery"/>.
+            </summary>
+            <param name="StorefrontService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.GetStorefrontApp.GetStorefrontAppQueryHandler.StorefrontService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.GetStorefrontApp.GetStorefrontAppQueryHandler.Handle(Storeasy.Application.Features.OwnStore.GetStorefrontApp.GetStorefrontAppQuery,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.GetStorefront.GetStorefrontQuery">
+            <summary>
+            Reads the organization's own store and the apps in it.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.GetStorefront.GetStorefrontQuery.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.GetStorefront.GetStorefrontQueryHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.GetStorefront.GetStorefrontQuery"/>.
+            </summary>
+            <param name="StorefrontService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.GetStorefront.GetStorefrontQueryHandler.#ctor(Storeasy.Application.Interfaces.IStorefrontService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.GetStorefront.GetStorefrontQuery"/>.
+            </summary>
+            <param name="StorefrontService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.GetStorefront.GetStorefrontQueryHandler.StorefrontService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.GetStorefront.GetStorefrontQueryHandler.Handle(Storeasy.Application.Features.OwnStore.GetStorefront.GetStorefrontQuery,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.GetStorePageApp.GetStorePageAppQuery">
+            <summary>
+            Reads the page of an app in an own store as a visitor sees it. Anonymous; members see more.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.GetStorePageApp.GetStorePageAppQuery.Store">
+            <summary>
+            Address of the store.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.GetStorePageApp.GetStorePageAppQuery.App">
+            <summary>
+            Address of the app.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.GetStorePageApp.GetStorePageAppQuery.Key">
+            <summary>
+            Key of the link, for an app only people with the link open.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.GetStorePageApp.GetStorePageAppQueryHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.GetStorePageApp.GetStorePageAppQuery"/>.
+            </summary>
+            <param name="StorefrontPageService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.GetStorePageApp.GetStorePageAppQueryHandler.#ctor(Storeasy.Application.Interfaces.IStorefrontPageService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.GetStorePageApp.GetStorePageAppQuery"/>.
+            </summary>
+            <param name="StorefrontPageService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.GetStorePageApp.GetStorePageAppQueryHandler.StorefrontPageService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.GetStorePageApp.GetStorePageAppQueryHandler.Handle(Storeasy.Application.Features.OwnStore.GetStorePageApp.GetStorePageAppQuery,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.GetStorePage.GetStorePageQuery">
+            <summary>
+            Reads the page of an own store as a visitor sees it. Anonymous; members see more.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.GetStorePage.GetStorePageQuery.Store">
+            <summary>
+            Address of the store.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.GetStorePage.GetStorePageQueryHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.GetStorePage.GetStorePageQuery"/>.
+            </summary>
+            <param name="StorefrontPageService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.GetStorePage.GetStorePageQueryHandler.#ctor(Storeasy.Application.Interfaces.IStorefrontPageService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.GetStorePage.GetStorePageQuery"/>.
+            </summary>
+            <param name="StorefrontPageService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.GetStorePage.GetStorePageQueryHandler.StorefrontPageService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.GetStorePage.GetStorePageQueryHandler.Handle(Storeasy.Application.Features.OwnStore.GetStorePage.GetStorePageQuery,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.PublishStorefrontRelease.PublishStorefrontReleaseCommand">
+            <summary>
+            Publishes an uploaded APK in the own store; people download it from then on.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.PublishStorefrontRelease.PublishStorefrontReleaseCommand.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.PublishStorefrontRelease.PublishStorefrontReleaseCommand.StorefrontAppId">
+            <summary>
+            App of the store.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.PublishStorefrontRelease.PublishStorefrontReleaseCommand.SessionId">
+            <summary>
+            Intake session of the APK.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.PublishStorefrontRelease.PublishStorefrontReleaseCommand.Notes">
+            <summary>
+            What is new; optional.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.PublishStorefrontRelease.PublishStorefrontReleaseCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.PublishStorefrontRelease.PublishStorefrontReleaseCommand"/>.
+            </summary>
+            <param name="StorefrontService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.PublishStorefrontRelease.PublishStorefrontReleaseCommandHandler.#ctor(Storeasy.Application.Interfaces.IStorefrontService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.PublishStorefrontRelease.PublishStorefrontReleaseCommand"/>.
+            </summary>
+            <param name="StorefrontService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.PublishStorefrontRelease.PublishStorefrontReleaseCommandHandler.StorefrontService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.PublishStorefrontRelease.PublishStorefrontReleaseCommandHandler.Handle(Storeasy.Application.Features.OwnStore.PublishStorefrontRelease.PublishStorefrontReleaseCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.PublishStorefrontRelease.PublishStorefrontReleaseCommandValidator">
+            <summary>
+            Validations of <see cref="T:Storeasy.Application.Features.OwnStore.PublishStorefrontRelease.PublishStorefrontReleaseCommand"/>.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.PublishStorefrontRelease.PublishStorefrontReleaseCommandValidator.#ctor(Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer)">
+            <inheritdoc cref="T:Storeasy.Application.Features.OwnStore.PublishStorefrontRelease.PublishStorefrontReleaseCommandValidator"/>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.RemoveStorefrontApp.RemoveStorefrontAppCommand">
+            <summary>
+            Removes an app and its releases from the own store. The app itself and its packages stay.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.RemoveStorefrontApp.RemoveStorefrontAppCommand.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.RemoveStorefrontApp.RemoveStorefrontAppCommand.StorefrontAppId">
+            <summary>
+            App of the store.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.RemoveStorefrontApp.RemoveStorefrontAppCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.RemoveStorefrontApp.RemoveStorefrontAppCommand"/>.
+            </summary>
+            <param name="StorefrontService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.RemoveStorefrontApp.RemoveStorefrontAppCommandHandler.#ctor(Storeasy.Application.Interfaces.IStorefrontService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.RemoveStorefrontApp.RemoveStorefrontAppCommand"/>.
+            </summary>
+            <param name="StorefrontService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.RemoveStorefrontApp.RemoveStorefrontAppCommandHandler.StorefrontService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.RemoveStorefrontApp.RemoveStorefrontAppCommandHandler.Handle(Storeasy.Application.Features.OwnStore.RemoveStorefrontApp.RemoveStorefrontAppCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.RemoveStorefrontRelease.RemoveStorefrontReleaseCommand">
+            <summary>
+            Removes a release from the own store. When it was the one people download, nothing is offered until another is chosen.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.RemoveStorefrontRelease.RemoveStorefrontReleaseCommand.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.RemoveStorefrontRelease.RemoveStorefrontReleaseCommand.ReleaseId">
+            <summary>
+            Release.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.RemoveStorefrontRelease.RemoveStorefrontReleaseCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.RemoveStorefrontRelease.RemoveStorefrontReleaseCommand"/>.
+            </summary>
+            <param name="StorefrontService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.RemoveStorefrontRelease.RemoveStorefrontReleaseCommandHandler.#ctor(Storeasy.Application.Interfaces.IStorefrontService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.RemoveStorefrontRelease.RemoveStorefrontReleaseCommand"/>.
+            </summary>
+            <param name="StorefrontService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.RemoveStorefrontRelease.RemoveStorefrontReleaseCommandHandler.StorefrontService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.RemoveStorefrontRelease.RemoveStorefrontReleaseCommandHandler.Handle(Storeasy.Application.Features.OwnStore.RemoveStorefrontRelease.RemoveStorefrontReleaseCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.RenewStorefrontLink.RenewStorefrontLinkCommand">
+            <summary>
+            Replaces the key in the link of an app that only people with the link open; the old link stops working.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.RenewStorefrontLink.RenewStorefrontLinkCommand.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.RenewStorefrontLink.RenewStorefrontLinkCommand.StorefrontAppId">
+            <summary>
+            App of the store.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.RenewStorefrontLink.RenewStorefrontLinkCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.RenewStorefrontLink.RenewStorefrontLinkCommand"/>.
+            </summary>
+            <param name="StorefrontService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.RenewStorefrontLink.RenewStorefrontLinkCommandHandler.#ctor(Storeasy.Application.Interfaces.IStorefrontService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.RenewStorefrontLink.RenewStorefrontLinkCommand"/>.
+            </summary>
+            <param name="StorefrontService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.RenewStorefrontLink.RenewStorefrontLinkCommandHandler.StorefrontService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.RenewStorefrontLink.RenewStorefrontLinkCommandHandler.Handle(Storeasy.Application.Features.OwnStore.RenewStorefrontLink.RenewStorefrontLinkCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommand">
+            <summary>
+            Adds an app to the own store, or changes its page. An app that is in no other store is created with its name.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommand.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommand.StorefrontAppId">
+            <summary>
+            App of the store to change; empty adds one.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommand.AppId">
+            <summary>
+            App to add; empty creates one with <see cref="P:Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommand.Name"/>. Only read when adding.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommand.Name">
+            <summary>
+            Name on the page.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommand.Summary">
+            <summary>
+            One line under the name; optional.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommand.Description">
+            <summary>
+            Description; optional.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommand.Visibility">
+            <summary>
+            Who finds the app.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommand.IconAssetId">
+            <summary>
+            Uploaded icon (purpose StorefrontImage); empty keeps the one there is.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommand.RemoveIcon">
+            <summary>
+            True goes back to the icon of the app's store record.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommand.ScreenshotAssetIds">
+            <summary>
+            Screenshots (purpose StorefrontImage) in their order; empty keeps the ones there are, an empty list removes them.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommand"/>.
+            </summary>
+            <param name="StorefrontService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommandHandler.#ctor(Storeasy.Application.Interfaces.IStorefrontService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommand"/>.
+            </summary>
+            <param name="StorefrontService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommandHandler.StorefrontService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommandHandler.Handle(Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommandValidator">
+            <summary>
+            Validations of <see cref="T:Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommand"/>.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommandValidator.#ctor(Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer)">
+            <inheritdoc cref="T:Storeasy.Application.Features.OwnStore.SaveStorefrontApp.SaveStorefrontAppCommandValidator"/>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.SaveStorefront.SaveStorefrontCommand">
+            <summary>
+            Creates the organization's own store, or changes its address, texts and whether it is open.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.SaveStorefront.SaveStorefrontCommand.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.SaveStorefront.SaveStorefrontCommand.Slug">
+            <summary>
+            Address of the store page (<c>/store/{slug}</c>): lower case letters, digits and hyphens.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.SaveStorefront.SaveStorefrontCommand.Title">
+            <summary>
+            Name on the store page.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.SaveStorefront.SaveStorefrontCommand.Description">
+            <summary>
+            Text under the name; optional.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.SaveStorefront.SaveStorefrontCommand.IsOpen">
+            <summary>
+            False keeps the store to the members of the organization.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.SaveStorefront.SaveStorefrontCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.SaveStorefront.SaveStorefrontCommand"/>.
+            </summary>
+            <param name="StorefrontService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.SaveStorefront.SaveStorefrontCommandHandler.#ctor(Storeasy.Application.Interfaces.IStorefrontService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.SaveStorefront.SaveStorefrontCommand"/>.
+            </summary>
+            <param name="StorefrontService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.SaveStorefront.SaveStorefrontCommandHandler.StorefrontService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.SaveStorefront.SaveStorefrontCommandHandler.Handle(Storeasy.Application.Features.OwnStore.SaveStorefront.SaveStorefrontCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.SaveStorefront.SaveStorefrontCommandValidator">
+            <summary>
+            Validations of <see cref="T:Storeasy.Application.Features.OwnStore.SaveStorefront.SaveStorefrontCommand"/>.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.SaveStorefront.SaveStorefrontCommandValidator.#ctor(Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer)">
+            <inheritdoc cref="T:Storeasy.Application.Features.OwnStore.SaveStorefront.SaveStorefrontCommandValidator"/>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.StorefrontValidations">
+            <summary>
+            Validations the requests of the own store share.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.StorefrontValidations.OptionalText``1(FluentValidation.IRuleBuilder{``0,System.String},System.Int32,Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer)">
+            <summary>
+            An optional text of at most <paramref name="maxLength"/> characters.
+            </summary>
+            <typeparam name="T"></typeparam>
+            <param name="rule"></param>
+            <param name="maxLength"></param>
+            <param name="localizer"></param>
+            <returns></returns>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.UpdateStorefrontRelease.UpdateStorefrontReleaseCommand">
+            <summary>
+            Changes the notes of a release of the own store, or offers an earlier release for download again.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.UpdateStorefrontRelease.UpdateStorefrontReleaseCommand.OrganizationId">
+            <inheritdoc/>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.UpdateStorefrontRelease.UpdateStorefrontReleaseCommand.ReleaseId">
+            <summary>
+            Release.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.UpdateStorefrontRelease.UpdateStorefrontReleaseCommand.Notes">
+            <summary>
+            What is new; empty (null) keeps the notes.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.UpdateStorefrontRelease.UpdateStorefrontReleaseCommand.MakeCurrent">
+            <summary>
+            True offers this release for download.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.UpdateStorefrontRelease.UpdateStorefrontReleaseCommandHandler">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.UpdateStorefrontRelease.UpdateStorefrontReleaseCommand"/>.
+            </summary>
+            <param name="StorefrontService"></param>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.UpdateStorefrontRelease.UpdateStorefrontReleaseCommandHandler.#ctor(Storeasy.Application.Interfaces.IStorefrontService)">
+            <summary>
+            Handles <see cref="T:Storeasy.Application.Features.OwnStore.UpdateStorefrontRelease.UpdateStorefrontReleaseCommand"/>.
+            </summary>
+            <param name="StorefrontService"></param>
+        </member>
+        <member name="P:Storeasy.Application.Features.OwnStore.UpdateStorefrontRelease.UpdateStorefrontReleaseCommandHandler.StorefrontService">
+            <summary></summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.UpdateStorefrontRelease.UpdateStorefrontReleaseCommandHandler.Handle(Storeasy.Application.Features.OwnStore.UpdateStorefrontRelease.UpdateStorefrontReleaseCommand,System.Threading.CancellationToken)">
+            <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Application.Features.OwnStore.UpdateStorefrontRelease.UpdateStorefrontReleaseCommandValidator">
+            <summary>
+            Validations of <see cref="T:Storeasy.Application.Features.OwnStore.UpdateStorefrontRelease.UpdateStorefrontReleaseCommand"/>.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Features.OwnStore.UpdateStorefrontRelease.UpdateStorefrontReleaseCommandValidator.#ctor(Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer)">
+            <inheritdoc cref="T:Storeasy.Application.Features.OwnStore.UpdateStorefrontRelease.UpdateStorefrontReleaseCommandValidator"/>
         </member>
         <member name="T:Storeasy.Application.Features.Permissions.GetPermissionList.GetPermissionListQuery">
             <summary>
@@ -39910,13 +41001,14 @@
             <param name="lifetime"></param>
             <returns></returns>
         </member>
-        <member name="M:Storeasy.Application.Interfaces.IFileStorage.CreateDownloadUrl(System.String,System.TimeSpan,System.String)">
+        <member name="M:Storeasy.Application.Interfaces.IFileStorage.CreateDownloadUrl(System.String,System.TimeSpan,System.String,System.String)">
             <summary>
             A presigned GET URL for <paramref name="key"/>, optionally downloaded as <paramref name="downloadFileName"/>.
             </summary>
             <param name="key"></param>
             <param name="lifetime"></param>
             <param name="downloadFileName"></param>
+            <param name="contentType">Content type to answer with; null answers with the stored one.</param>
             <returns></returns>
         </member>
         <member name="M:Storeasy.Application.Interfaces.IFileStorage.StartMultipartUploadAsync(System.String,System.String,System.Threading.CancellationToken)">
@@ -40886,10 +41978,11 @@
         <member name="M:Storeasy.Application.Interfaces.IMarketingService.GetSourcesAsync(System.Int32,System.Threading.CancellationToken)">
             <summary>The OpenPanel connection and the sites with their state.</summary>
         </member>
-        <member name="M:Storeasy.Application.Interfaces.IMarketingService.SaveConnectionAsync(System.Int32,System.String,System.String,System.String,System.Threading.CancellationToken)">
+        <member name="M:Storeasy.Application.Interfaces.IMarketingService.SaveConnectionAsync(System.Int32,System.String,System.String,System.String,System.Nullable{System.Boolean},System.Threading.CancellationToken)">
             <summary>
             Saves the organization's OpenPanel after it listed its projects with the client. An empty secret keeps the saved one,
-            as long as neither the address nor the client changes.
+            as long as neither the address nor the client changes. With <paramref name="followProjects"/> every OpenPanel project
+            gets a site, now and at every read; null keeps the saved choice.
             </summary>
         </member>
         <member name="M:Storeasy.Application.Interfaces.IMarketingService.RemoveConnectionAsync(System.Int32,System.Threading.CancellationToken)">
@@ -40907,8 +42000,17 @@
         <member name="M:Storeasy.Application.Interfaces.IMarketingService.GetOverviewAsync(System.Int32,System.Nullable{System.DateOnly},System.Nullable{System.DateOnly},System.Nullable{System.Int32},System.Threading.CancellationToken)">
             <summary>Every project of the organization side by side for a period.</summary>
         </member>
-        <member name="M:Storeasy.Application.Interfaces.IMarketingService.GetProjectAsync(System.Int32,System.Nullable{System.Int32},System.Nullable{System.Int32},System.Nullable{System.DateOnly},System.Nullable{System.DateOnly},System.Nullable{System.Int32},System.Threading.CancellationToken)">
-            <summary>One project in detail: an app, or a site without an app.</summary>
+        <member name="M:Storeasy.Application.Interfaces.IMarketingService.GetProjectsAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>The projects put together, and what a project can be made of.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IMarketingService.SaveProjectAsync(System.Int32,System.Nullable{System.Int32},System.String,System.Collections.Generic.List{Storeasy.Domain.Analytics.MarketingPart},System.Threading.CancellationToken)">
+            <summary>Puts parts together as a project, or changes project <paramref name="projectId"/>. A part leaves the project it was in.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IMarketingService.RemoveProjectAsync(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Takes a project apart; its parts stay.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IMarketingService.GetProjectAsync(System.Int32,Storeasy.Application.Utils.Marketing.MarketingKey,System.Nullable{System.DateOnly},System.Nullable{System.DateOnly},System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>One row of the screen in detail; a part of a project answers with its project.</summary>
         </member>
         <member name="T:Storeasy.Application.Interfaces.IMicrosoftStoreClient">
             <summary>
@@ -44349,6 +45451,108 @@
         </member>
         <member name="P:Storeasy.Application.Interfaces.StoreVersionRecord.CreatedDate">
             <summary>UTC creation instant, if known.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Interfaces.IStorefrontPageService">
+            <summary>
+            The pages of the own stores people open (docs/own-store.md). Whatever a reader may not see answers as if it did not
+            exist.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IStorefrontPageService.GetPageAsync(System.String,System.Threading.CancellationToken)">
+            <summary>The store page.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IStorefrontPageService.GetAppAsync(System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>The page of an app.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IStorefrontPageService.DownloadAsync(System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>A download address of the app's current release; counts the download.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Interfaces.IStorefrontService">
+            <summary>
+            The organization's own store as its managers use it (docs/own-store.md).
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IStorefrontService.GetOverviewAsync(System.Int32,System.Threading.CancellationToken)">
+            <summary>The store and its apps.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IStorefrontService.SaveAsync(System.Int32,System.String,System.String,System.String,System.Boolean,System.Threading.CancellationToken)">
+            <summary>Creates the store or changes it.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IStorefrontService.GetAppAsync(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>An app of the store with its releases and the packages that can be published.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IStorefrontService.SaveAppAsync(System.Int32,Storeasy.Application.Interfaces.StorefrontAppInput,System.Threading.CancellationToken)">
+            <summary>Adds an app to the store (creating the storeasy app when it has none) or changes its page.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IStorefrontService.RenewShareKeyAsync(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Replaces the key in the link of an app; the old link stops working.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IStorefrontService.RemoveAppAsync(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Removes an app and its releases from the store; the storeasy app stays.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IStorefrontService.PublishAsync(System.Int32,System.Int32,System.Int64,System.String,System.Threading.CancellationToken)">
+            <summary>Publishes an uploaded APK as the app's current release.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IStorefrontService.UpdateReleaseAsync(System.Int32,System.Int32,System.String,System.Boolean,System.Threading.CancellationToken)">
+            <summary>Changes the notes of a release, or offers it for download again.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.IStorefrontService.RemoveReleaseAsync(System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>Removes a release; without a current one the app leaves the store page.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Interfaces.StorefrontAppInput">
+            <summary>
+            What a member fills in for an app of the own store.
+            </summary>
+            <param name="StorefrontAppId">App of the store to change; null adds one.</param>
+            <param name="AppId">The storeasy app to add; null creates one named <paramref name="Name"/>.</param>
+            <param name="Name">Name on the page.</param>
+            <param name="Summary">One line under the name.</param>
+            <param name="Description">Description.</param>
+            <param name="Visibility">Who finds it.</param>
+            <param name="IconAssetId">Uploaded icon; null keeps the one there is.</param>
+            <param name="RemoveIcon">True goes back to the icon of the app's store record.</param>
+            <param name="ScreenshotAssetIds">Screenshots in their order; null keeps the ones there are.</param>
+        </member>
+        <member name="M:Storeasy.Application.Interfaces.StorefrontAppInput.#ctor(System.Nullable{System.Int32},System.Nullable{System.Int32},System.String,System.String,System.String,Storeasy.Domain.Enums.StorefrontVisibility,System.Nullable{System.Int64},System.Boolean,System.Collections.Generic.List{System.Int64})">
+            <summary>
+            What a member fills in for an app of the own store.
+            </summary>
+            <param name="StorefrontAppId">App of the store to change; null adds one.</param>
+            <param name="AppId">The storeasy app to add; null creates one named <paramref name="Name"/>.</param>
+            <param name="Name">Name on the page.</param>
+            <param name="Summary">One line under the name.</param>
+            <param name="Description">Description.</param>
+            <param name="Visibility">Who finds it.</param>
+            <param name="IconAssetId">Uploaded icon; null keeps the one there is.</param>
+            <param name="RemoveIcon">True goes back to the icon of the app's store record.</param>
+            <param name="ScreenshotAssetIds">Screenshots in their order; null keeps the ones there are.</param>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.StorefrontAppInput.StorefrontAppId">
+            <summary>App of the store to change; null adds one.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.StorefrontAppInput.AppId">
+            <summary>The storeasy app to add; null creates one named <paramref name="Name"/>.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.StorefrontAppInput.Name">
+            <summary>Name on the page.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.StorefrontAppInput.Summary">
+            <summary>One line under the name.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.StorefrontAppInput.Description">
+            <summary>Description.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.StorefrontAppInput.Visibility">
+            <summary>Who finds it.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.StorefrontAppInput.IconAssetId">
+            <summary>Uploaded icon; null keeps the one there is.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.StorefrontAppInput.RemoveIcon">
+            <summary>True goes back to the icon of the app's store record.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Interfaces.StorefrontAppInput.ScreenshotAssetIds">
+            <summary>Screenshots in their order; null keeps the ones there are.</summary>
         </member>
         <member name="T:Storeasy.Application.Interfaces.IStoreGateway">
             <summary>
@@ -53964,33 +55168,57 @@
         <member name="M:Storeasy.Application.Utils.LinkedWithFormatters.YesNoFormatter.Format(System.Object)">
             <inheritdoc/>
         </member>
+        <member name="T:Storeasy.Application.Utils.Marketing.MarketingKey">
+            <summary>
+            A row of the marketing screen: a marketing project when <paramref name="Kind"/> is null, otherwise an app, site, package
+            group or package that belongs to none.
+            </summary>
+            <param name="Kind">What it is; null for a marketing project.</param>
+            <param name="Id">Its id.</param>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.MarketingKey.#ctor(System.Nullable{Storeasy.Domain.Enums.MarketingPartKind},System.Int32)">
+            <summary>
+            A row of the marketing screen: a marketing project when <paramref name="Kind"/> is null, otherwise an app, site, package
+            group or package that belongs to none.
+            </summary>
+            <param name="Kind">What it is; null for a marketing project.</param>
+            <param name="Id">Its id.</param>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.MarketingKey.Kind">
+            <summary>What it is; null for a marketing project.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.MarketingKey.Id">
+            <summary>Its id.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Marketing.PackageDay">
+            <summary>
+            The downloads of a package on a day.
+            </summary>
+            <param name="PackageId">Tracked package id.</param>
+            <param name="Date">Day.</param>
+            <param name="Downloads">Downloads.</param>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.PackageDay.#ctor(System.Int32,System.DateOnly,System.Int64)">
+            <summary>
+            The downloads of a package on a day.
+            </summary>
+            <param name="PackageId">Tracked package id.</param>
+            <param name="Date">Day.</param>
+            <param name="Downloads">Downloads.</param>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.PackageDay.PackageId">
+            <summary>Tracked package id.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.PackageDay.Date">
+            <summary>Day.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.PackageDay.Downloads">
+            <summary>Downloads.</summary>
+        </member>
         <member name="T:Storeasy.Application.Utils.Marketing.MarketingRows">
             <summary>
             The rows the marketing screen is built from, for the period and the one before it.
             </summary>
-            <param name="From">First day.</param>
-            <param name="To">Last day.</param>
-            <param name="PreviousFrom">First day of the previous period.</param>
-            <param name="PreviousTo">Last day of the previous period.</param>
-            <param name="Revenue">Revenue report of the period.</param>
-            <param name="HasRevenueSource">Whether a store connection delivers sales reports.</param>
-            <param name="Sites">Sites.</param>
-            <param name="Traffic">Daily rows of the sites.</param>
-            <param name="Metrics">Store page metrics, each with its app.</param>
-        </member>
-        <member name="M:Storeasy.Application.Utils.Marketing.MarketingRows.#ctor(System.DateOnly,System.DateOnly,System.DateOnly,System.DateOnly,Storeasy.Application.Dtos.RevenueDtos.RevenueReportDto,System.Boolean,System.Collections.Generic.IReadOnlyList{Storeasy.Domain.Analytics.MarketingSite},System.Collections.Generic.IReadOnlyList{Storeasy.Domain.Analytics.SiteTrafficDay},System.Collections.Generic.IReadOnlyList{Storeasy.Domain.Analytics.StoreMetric})">
-            <summary>
-            The rows the marketing screen is built from, for the period and the one before it.
-            </summary>
-            <param name="From">First day.</param>
-            <param name="To">Last day.</param>
-            <param name="PreviousFrom">First day of the previous period.</param>
-            <param name="PreviousTo">Last day of the previous period.</param>
-            <param name="Revenue">Revenue report of the period.</param>
-            <param name="HasRevenueSource">Whether a store connection delivers sales reports.</param>
-            <param name="Sites">Sites.</param>
-            <param name="Traffic">Daily rows of the sites.</param>
-            <param name="Metrics">Store page metrics, each with its app.</param>
         </member>
         <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.From">
             <summary>First day.</summary>
@@ -54010,8 +55238,20 @@
         <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.HasRevenueSource">
             <summary>Whether a store connection delivers sales reports.</summary>
         </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.Projects">
+            <summary>Projects the organization put together.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.Apps">
+            <summary>Apps in the order they are shown; the hidden ones have no row of their own.</summary>
+        </member>
         <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.Sites">
             <summary>Sites.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.PackageGroups">
+            <summary>Package groups.</summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.Packages">
+            <summary>Tracked packages.</summary>
         </member>
         <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.Traffic">
             <summary>Daily rows of the sites.</summary>
@@ -54019,9 +55259,51 @@
         <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.Metrics">
             <summary>Store page metrics, each with its app.</summary>
         </member>
+        <member name="P:Storeasy.Application.Utils.Marketing.MarketingRows.PackageDays">
+            <summary>Daily downloads of the packages.</summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Marketing.MarketingOwners">
+            <summary>
+            Which row of the marketing screen each app, site and package belongs to. A project the organization put together comes
+            first; then a site or a package goes with its app, and a package with its group. The rest stands on its own.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.MarketingOwners.#ctor(System.Collections.Generic.IEnumerable{Storeasy.Domain.Analytics.MarketingProject})">
+            <inheritdoc cref="T:Storeasy.Application.Utils.Marketing.MarketingOwners"/>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.MarketingOwners.ProjectOf(Storeasy.Domain.Enums.MarketingPartKind,System.Int32)">
+            <summary>The project a part was put into; null when it was not.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.MarketingOwners.OfApp(System.Int32)">
+            <summary>Row of an app.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.MarketingOwners.OfGroup(System.Int32)">
+            <summary>Row of a package group.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.MarketingOwners.Of(Storeasy.Domain.Analytics.MarketingSite)">
+            <summary>Row of a site.</summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.MarketingOwners.Of(Storeasy.Domain.Registries.TrackedPackage)">
+            <summary>Row of a package.</summary>
+        </member>
         <member name="T:Storeasy.Application.Utils.Marketing.MarketingFigures">
             <summary>
             Builds the marketing screen from rows already read (pure, unit tested).
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Marketing.MarketingFigures._packageDaysLate">
+            <summary>
+            Days a registry's first count of a package may be late in the previous period and still be compared.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Marketing.MarketingFigures.Unit">
+            <summary>
+            One row of the screen with what it is made of.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.MarketingFigures.Unit.#ctor(Storeasy.Application.Utils.Marketing.MarketingKey,System.String,System.Collections.Generic.List{Storeasy.Domain.Apps.App},System.Collections.Generic.List{Storeasy.Domain.Analytics.MarketingSite},System.Collections.Generic.List{Storeasy.Domain.Registries.TrackedPackage})">
+            <summary>
+            One row of the screen with what it is made of.
             </summary>
         </member>
         <member name="M:Storeasy.Application.Utils.Marketing.MarketingFigures.SearchThrough(Storeasy.Application.Utils.Marketing.MarketingRows)">
@@ -54030,20 +55312,37 @@
             site without a single impression on a day has no row for it.
             </summary>
         </member>
-        <member name="M:Storeasy.Application.Utils.Marketing.MarketingFigures.Overview(Storeasy.Application.Utils.Marketing.MarketingRows,System.Collections.Generic.IEnumerable{Storeasy.Domain.Apps.App},System.Func{Storeasy.Domain.Analytics.MarketingSite,Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDto})">
+        <member name="M:Storeasy.Application.Utils.Marketing.MarketingFigures.Overview(Storeasy.Application.Utils.Marketing.MarketingRows,System.Func{Storeasy.Domain.Analytics.MarketingSite,Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDto})">
             <summary>
-            Totals of the organization and one row per project: <paramref name="apps"/> in the order given, then the sites without
-            an app by name.
+            Totals of the organization and one row per project.
             </summary>
         </member>
-        <member name="M:Storeasy.Application.Utils.Marketing.MarketingFigures.AppDetail(Storeasy.Application.Utils.Marketing.MarketingRows,Storeasy.Domain.Apps.App,System.Func{Storeasy.Domain.Analytics.MarketingSite,Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDto})">
+        <member name="M:Storeasy.Application.Utils.Marketing.MarketingFigures.Detail(Storeasy.Application.Utils.Marketing.MarketingRows,Storeasy.Application.Utils.Marketing.MarketingKey,System.Func{Storeasy.Domain.Analytics.MarketingSite,Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDto})">
             <summary>
-            An app with its sites in detail.
+            The row <paramref name="key"/> belongs to in detail, so a part of a project opens its project; null when there is no
+            such project, app, site, package group or package.
             </summary>
         </member>
-        <member name="M:Storeasy.Application.Utils.Marketing.MarketingFigures.SiteDetail(Storeasy.Application.Utils.Marketing.MarketingRows,Storeasy.Domain.Analytics.MarketingSite,System.Func{Storeasy.Domain.Analytics.MarketingSite,Storeasy.Application.Dtos.MarketingDtos.MarketingSiteDto})">
+        <member name="M:Storeasy.Application.Utils.Marketing.MarketingFigures.Parts(Storeasy.Application.Utils.Marketing.MarketingRows)">
             <summary>
-            A site without an app in detail.
+            What a project can be made of: everything with a row of its own, and what already is part of a project.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.MarketingFigures.Units(Storeasy.Application.Utils.Marketing.MarketingRows)">
+            <summary>
+            Every row of the screen: the projects put together, then the apps in their order, the sites, the package groups and the
+            packages that belong to none.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.MarketingFigures.UnitOf(Storeasy.Application.Utils.Marketing.MarketingRows,Storeasy.Application.Utils.Marketing.MarketingKey)">
+            <summary>
+            The row <paramref name="key"/>; a hidden app has none on the screen, but can still be opened.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Marketing.MarketingFigures.PackageDownloads(Storeasy.Application.Utils.Marketing.MarketingRows,System.Collections.Generic.IReadOnlyList{Storeasy.Domain.Registries.TrackedPackage})">
+            <summary>
+            Downloads of the packages. The registries are up to a few days behind: as many days of both periods are compared. A
+            package followed only since then has no whole previous period, so no change is given.
             </summary>
         </member>
         <member name="T:Storeasy.Application.Utils.Marketing.OpenPanelAccess">
@@ -55175,6 +56474,12 @@
             Seconds one OpenPanel request may take.
             </summary>
         </member>
+        <member name="P:Storeasy.Application.Utils.Models.MarketingOptions.BusyPauseSeconds">
+            <summary>
+            Seconds waited before the one repeat of a request OpenPanel refused because of too many requests (it counts them per 10
+            seconds). An organization with many sites reaches that limit during a read.
+            </summary>
+        </member>
         <member name="T:Storeasy.Application.Utils.Models.MicrosoftStoreOptions">
             <summary>
             Settings of the Microsoft Store client (configuration section <see cref="F:Storeasy.Application.Utils.Models.MicrosoftStoreOptions.SectionName"/>), bound once and registered
@@ -55711,6 +57016,22 @@
             <summary>
             Folder of the rules catalog (<c>catalog.json</c> and the store files). Empty: the copy next to the application,
             then the embedded copy.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Application.Utils.Models.StorefrontOptions">
+            <summary>
+            Settings of the organizations' own stores (docs/own-store.md).
+            </summary>
+        </member>
+        <member name="F:Storeasy.Application.Utils.Models.StorefrontOptions.SectionName">
+            <summary>
+            Configuration section.
+            </summary>
+        </member>
+        <member name="P:Storeasy.Application.Utils.Models.StorefrontOptions.Organizations">
+            <summary>
+            MultiTenant only: ids of the organizations that may create a store. A platform administrator may create one for any
+            organization they belong to. On a single team server the team may always create its store.
             </summary>
         </member>
         <member name="T:Storeasy.Application.Utils.Models.StoreJobOptions">

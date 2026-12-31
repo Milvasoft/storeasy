@@ -193,7 +193,8 @@ the last package of every app with its delivery rules. MCP: `artifacts_summary`,
 `artifacts_session_get`.
 
 Packages are kept for the organization's retention (1 to 365 days, default 30, under the intake settings) and then
-deleted with their files; the session history stays. The largest package accepted is 4 GiB unless the organization sets
+deleted with their files; the session history stays. A package published in the [own store](own-store.md) is kept as long
+as its release is there. The largest package accepted is 4 GiB unless the organization sets
 a lower limit.
 
 While a package is kept, the build it became has a download link: the app's Builds tab and the overview's latest builds

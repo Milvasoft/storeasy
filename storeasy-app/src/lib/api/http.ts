@@ -192,6 +192,21 @@ export function ensureRefresh(): Promise<boolean> {
   return refreshPromise
 }
 
+/**
+ * Renews an access token that ran out before an anonymous endpoint is asked: such an endpoint answers no 401, it just does
+ * not know the member any more. A session that cannot be renewed ends here, as it does on a 401.
+ */
+export async function ensureFreshSession(): Promise<void> {
+  const tokens = tokenStore.get()
+  if (!tokens?.accessToken || Date.now() < tokens.issuedAt + (tokens.expiresIn - 30) * 1000) {
+    return
+  }
+  if (!(await ensureRefresh())) {
+    tokenStore.clear()
+    window.dispatchEvent(new CustomEvent(AUTH_LOST_EVENT))
+  }
+}
+
 function isSessionPath(path: string): boolean {
   return path.toLowerCase().startsWith('/account/login')
 }

@@ -54,7 +54,7 @@ public record LinkStoreAppCommandHandler(IStoreasyRepositoryBase<StoreApp> Store
         {
             await _storeAppRepository.ExecuteUpdateAsync(storeApp.Id, new SetPropertyBuilder<StoreApp>().SetPropertyValue(s => s.AppId, target.Id), cancellationToken);
 
-            await _appRepository.ExecuteDeleteAsync(a => a.Id == previousAppId && !a.StoreApps.Any(), cancellationToken: cancellationToken);
+            await _appRepository.ExecuteDeleteAsync(a => a.Id == previousAppId && !a.StoreApps.Any() && a.StorefrontApp == null, cancellationToken: cancellationToken);
         });
 
         await _auditTrail.WriteAsync(request.OrganizationId,

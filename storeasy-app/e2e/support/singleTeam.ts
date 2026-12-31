@@ -13,6 +13,7 @@ export const SIDEBAR_TR: Array<{ path: string; label: string; heading: string }>
   { path: '/compliance', label: 'Uyum takvimi', heading: 'Uyum takvimi' },
   { path: '/studio', label: 'Stüdyo', heading: 'Stüdyo' },
   { path: '/intake', label: 'Paket alma', heading: 'Paket alma' },
+  { path: '/own-store', label: 'Mağazam', heading: 'Mağazam' },
   { path: '/webhooks', label: "Webhook'lar", heading: "Webhook'lar" },
   { path: '/developer', label: "MCP ve token'lar", heading: "MCP ve token'lar" },
   { path: '/settings', label: 'Takım', heading: 'Takım ayarları' },

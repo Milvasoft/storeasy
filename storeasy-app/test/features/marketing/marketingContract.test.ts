@@ -24,7 +24,7 @@ function stubbed(): Set<string> {
 
 describe('marketing api contract', () => {
   it('finds the endpoints of MarketingController the screen calls', () => {
-    expect(calledEndpoints().size).toBe(9)
+    expect(calledEndpoints().size).toBe(12)
   })
 
   it('answers every endpoint the screen calls, and nothing else', () => {
@@ -32,14 +32,15 @@ describe('marketing api contract', () => {
   })
 })
 
-describe('marketing tour map', () => {
-  it('names only controls the screen has', () => {
+describe('tour map', () => {
+  it('names only controls the screens have', () => {
     const map = JSON.parse(readFileSync(resolve(process.cwd(), 'klavoz.map.json'), 'utf-8')) as {
       places: Array<{ tour: string; open?: string[] }>
     }
-    const folder = resolve(process.cwd(), 'src/features/marketing')
-    const source = readdirSync(folder)
-      .map((file) => readFileSync(resolve(folder, file), 'utf-8'))
+    // The screens tagged so far; a place on another screen adds its folder here.
+    const source = ['src/features/marketing', 'src/features/own-store']
+      .map((folder) => resolve(process.cwd(), folder))
+      .flatMap((folder) => readdirSync(folder).map((file) => readFileSync(resolve(folder, file), 'utf-8')))
       .join('\n')
     const names = map.places.map((place) => place.tour)
     for (const place of map.places) {

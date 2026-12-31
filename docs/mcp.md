@@ -9,7 +9,7 @@ log are identical; audit entries record the channel as MCP.
 | | Remote MCP | Local bridge `storeasy-mcp` |
 |---|---|---|
 | Transport | Streamable HTTP at `https://<your storeasy>/mcp` (stateless) | stdio, runs on your machine, forwards to the remote `/mcp` |
-| Tools | 240 | The same 240, plus `artifact_upload` |
+| Tools | 252 | The same 252, plus `artifact_upload` |
 | Local files | No: file arguments take asset ids | Yes: file and folder arguments take local paths; the bridge uploads them first |
 | Needs | A personal access token | Node 22+ and a personal access token (or `storeasy login`) |
 
@@ -116,7 +116,8 @@ store. The full list with input schemas comes from the server (`tools/list`); th
 | Reviews | 9 | `reviews_list`, `reviews_sync`, `reviews_reply_draft`, `reviews_reply`, `reviews_saved_replies` |
 | Store page performance | 5 | `aso_metrics_get`, `aso_metrics_summary`, `aso_metrics_feeds`, `aso_metrics_sync`, `aso_analytics_enable` |
 | Dashboard and revenue | 6 | `dashboard_get`, `revenue_get`, `revenue_sources_get`, `revenuecat_projects_list`, `revenuecat_project_link`, `revenue_sync` (the same permissions as the web; revenue comes from the store sales reports, RevenueCat figures and the App Store subscription reports are returned apart and never added to it; RevenueCat keys are never handled by MCP, [dashboard.md](dashboard.md)) |
-| Marketing | 7 | `marketing_get`, `marketing_project_get`, `marketing_sources_get`, `marketing_openpanel_projects_list`, `marketing_site_save`, `marketing_site_remove`, `marketing_sync` (the same permissions as the web; a figure without a value has no source, it is not zero; the OpenPanel connection and its secret are never handled by MCP, [marketing.md](marketing.md)) |
+| Marketing | 10 | `marketing_get`, `marketing_project_get`, `marketing_projects_list`, `marketing_project_save`, `marketing_project_remove`, `marketing_sources_get`, `marketing_openpanel_projects_list`, `marketing_site_save`, `marketing_site_remove`, `marketing_sync` (the same permissions as the web; a figure without a value has no source, it is not zero; the OpenPanel connection and its secret are never handled by MCP, [marketing.md](marketing.md)) |
+| Own store | 9 | `own_store_get`, `own_store_save`, `own_store_app_get`, `own_store_app_save`, `own_store_app_link_renew`, `own_store_app_remove`, `own_store_release_publish`, `own_store_release_update`, `own_store_release_remove` (the same permissions as the web; publishing reaches everyone who sees the app at once; upload the APK with `artifact_upload` first, [own-store.md](own-store.md)) |
 | Impact of changes (before and after) | 3 | `aso_impact_events`, `aso_impact_get`, `aso_impact_recent` |
 | Rejections | 9 | `rejections_list`, `rejections_get`, `rejections_paste_text`, `rejections_checklist_update`, `rejections_reply_draft`, `rejections_close` |
 | TestFlight | 12 | `testflight_groups`, `testflight_testers_update`, `testflight_add_build`, `testflight_what_to_test`, `testflight_beta_review` |

@@ -27,6 +27,8 @@ export type FeatureFlagKey =
   | 'Registries'
   // EAS builds through the Expo API (server kill switch EasBuilds; the app tab and the connection section are hidden while it is off).
   | 'EasBuilds'
+  // The organization's own Android store and its public pages (server kill switch OwnStore; the menu item is hidden while it is off).
+  | 'OwnStore'
 
 export type FeatureFlags = Record<FeatureFlagKey, boolean>
 
@@ -52,6 +54,7 @@ export const DEFAULT_FLAGS: FeatureFlags = {
   // Package registries (npm, NuGet, PyPI, crates.io packages and their alerts).
   Registries: true,
   EasBuilds: true,
+  OwnStore: true,
 }
 
 /** The server's flag states as client keys: known keys only, matched without dots. */

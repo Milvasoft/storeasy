@@ -118,11 +118,23 @@ using Storeasy.Application.Features.Listings.SuggestCategories;
 using Storeasy.Application.Features.Listings.SuggestListingField;
 using Storeasy.Application.Features.Marketing.GetMarketingOverview;
 using Storeasy.Application.Features.Marketing.GetMarketingProject;
+using Storeasy.Application.Features.Marketing.GetMarketingProjects;
 using Storeasy.Application.Features.Marketing.GetMarketingSources;
 using Storeasy.Application.Features.Marketing.GetOpenPanelProjects;
+using Storeasy.Application.Features.Marketing.RemoveMarketingProject;
 using Storeasy.Application.Features.Marketing.RemoveMarketingSite;
+using Storeasy.Application.Features.Marketing.SaveMarketingProject;
 using Storeasy.Application.Features.Marketing.SaveMarketingSite;
 using Storeasy.Application.Features.Marketing.SyncMarketing;
+using Storeasy.Application.Features.OwnStore.GetStorefront;
+using Storeasy.Application.Features.OwnStore.GetStorefrontApp;
+using Storeasy.Application.Features.OwnStore.PublishStorefrontRelease;
+using Storeasy.Application.Features.OwnStore.RemoveStorefrontApp;
+using Storeasy.Application.Features.OwnStore.RemoveStorefrontRelease;
+using Storeasy.Application.Features.OwnStore.RenewStorefrontLink;
+using Storeasy.Application.Features.OwnStore.SaveStorefront;
+using Storeasy.Application.Features.OwnStore.SaveStorefrontApp;
+using Storeasy.Application.Features.OwnStore.UpdateStorefrontRelease;
 using Storeasy.Application.Features.Media.GetMediaSets;
 using Storeasy.Application.Features.Media.PlanMediaSet;
 using Storeasy.Application.Features.Mockups.CreateMockupTemplate;
@@ -275,13 +287,27 @@ public static class McpToolCatalog
         Write<SyncRevenueCommand>("revenue_sync", "Queues a read of the sales reports (sales and App Store subscriptions, and RevenueCat with every key saved) now; the schedule reads them daily. Returns the job ids."),
 
         // Marketing
-        Read<GetMarketingOverviewQuery>("marketing_get", "How every project of the organization does in a period (days 7, 30, 90, or from and to), side by side and compared with the previous period of the same length: website visits and Google Search clicks, impressions and average position (from the organization's OpenPanel, read once a day), store page views, downloads and revenue. One row per project: an app with its sites, or a site without an app; plus totals and daily figures. visits are sessions. A null value means the project has no such source, not zero. searchThrough is the latest day with Google Search data (it arrives two or three days late): the search figures end there and are compared with as many days of the previous period. A lower searchPosition is better. Totals count hidden apps too, as the dashboard does."),
-        Read<GetMarketingProjectQuery>("marketing_project_get", "One project of marketing_get in detail: appId, or siteId for a site without an app. Its figures and days for the period, and per site the visits and Google Search figures, pages per visit, bounce rate, visit length, and the largest visit sources (a null name is a direct visit), Google searches and search landing pages of the 28 days before the last read (highlights.from and to), not of the period asked for."),
+        Read<GetMarketingOverviewQuery>("marketing_get", "How every project of the organization does in a period (days 7, 30, 90, or from and to), side by side and compared with the previous period of the same length: website visits and Google Search clicks, impressions and average position (from the organization's OpenPanel, read once a day), store page views, app downloads (the stores and the own store), package downloads (registries, automated ones included) and revenue. Not only apps: one row per project put together with marketing_project_save (projectId), and one per app (appId, with its sites and packages), site (siteId), package group (packageGroupId) and package (packageId) that belongs to none. A figure without a value has no source; it is not zero."),
+        Read<GetMarketingProjectQuery>("marketing_project_get", "One row of marketing_get in detail: exactly one of projectId, appId, siteId, packageGroupId, packageId (a part of a project answers with its project). Its figures and days for the period, per package the downloads, and per site the visits and Google Search figures, pages per visit, bounce rate, visit length, and the largest visit sources (a null name is a direct visit), Google searches and search landing pages of the 28 days before the last read."),
+        Read<GetMarketingProjectsQuery>("marketing_projects_list", "The marketing projects put together by the organization, and everything one can be made of (parts: kind 1 app, 2 site, 3 package group, 4 package, with id, name and the project it is in). Sites and packages of an app, and packages of a group, go with it and are not listed on their own."),
         Read<GetMarketingSourcesQuery>("marketing_sources_get", "The OpenPanel connection (address, client id, state; never the secret) and the marketing sites: app, OpenPanel project, when each was last read, why a read failed, and the latest day with Google Search data (null: Search Console is not connected to the project in OpenPanel). The connection itself is saved in the web app only."),
         Read<GetOpenPanelProjectsQuery>("marketing_openpanel_projects_list", "The projects the organization's OpenPanel client reaches, with the address of each and the marketing site that already uses it (siteId)."),
+        Write<SaveMarketingProjectCommand>("marketing_project_save", "Puts apps, sites, package groups and packages together as one project of the marketing screen (name, parts: every part as kind and id, from marketing_projects_list), or changes one (projectId; parts replaces the whole list). A part that was in another project leaves it. EditContent permission."),
+        Write<RemoveMarketingProjectCommand>("marketing_project_remove", "Takes a marketing project (projectId) apart: its apps, sites and packages stay, each with a row of its own again. No figure is lost. EditContent permission."),
         Write<SaveMarketingSiteCommand>("marketing_site_save", "Adds a marketing site (name, projectId from marketing_openpanel_projects_list, optionally url and appId), or changes one (siteId; send every field, a field left out is cleared). Without appId the site is a project of its own. Another projectId deletes the days read for the old one. A new project is read right away. EditContent permission."),
         Write<RemoveMarketingSiteCommand>("marketing_site_remove", "Removes a marketing site (siteId) and the daily figures storeasy keeps for it. Nothing changes in OpenPanel. EditContent permission."),
         Write<SyncMarketingCommand>("marketing_sync", "Queues a read of every marketing site from OpenPanel now; the schedule reads them daily. Returns the job ids. EditContent permission."),
+
+        // The organization's own store
+        Gated(FeatureFlagKeys.OwnStore, Read<GetStorefrontQuery>("own_store_get", "The organization's own Android app store: a public page where people download its APK packages without Google Play. Returns the store (address, open or closed; null until it is created, canCreate says whether this server allows one) and its apps: who sees each (Public, Link, Members), page url, the release people download, downloads in total and in the last 30 days, and waiting: a newer uploaded APK that is not published yet.")),
+        Gated(FeatureFlagKeys.OwnStore, Write<SaveStorefrontCommand>("own_store_save", "Creates the own store or changes it: slug (address, 3 to 40 of a-z, 0-9 and hyphens), title, description, isOpen (false: only members of the organization open it). Send every field, a field left out is cleared. Changing slug breaks links already shared. ManageOrganization permission.")),
+        Gated(FeatureFlagKeys.OwnStore, Read<GetStorefrontAppQuery>("own_store_app_get", "One app of the own store (storefrontAppId from own_store_get): its page, its releases with downloads, file SHA-256 and signing certificate, and packages: the uploaded APK packages that can be published (sessionId).")),
+        Gated(FeatureFlagKeys.OwnStore, Write<SaveStorefrontAppCommand>("own_store_app_save", "Adds an app to the own store (appId; without appId a new app that is in no other store is created with name) or changes its page (storefrontAppId; send name, summary, description and visibility every time). visibility: Public is listed, Link needs the link with its key, Members only signed in members. iconAssetId and screenshotAssetIds are uploaded assets; left out, the images stay. EditContent permission.")),
+        Gated(FeatureFlagKeys.OwnStore, Write<RenewStorefrontLinkCommand>("own_store_app_link_renew", "Replaces the key in the link of an own store app (storefrontAppId) with visibility Link; the link shared before stops working. EditContent permission.")),
+        Gated(FeatureFlagKeys.OwnStore, Write<RemoveStorefrontAppCommand>("own_store_app_remove", "Removes an app and its releases from the own store (storefrontAppId). The app itself, its uploaded packages and the download figures stay; phones that installed it keep it. ReleaseProduction permission.")),
+        Gated(FeatureFlagKeys.OwnStore, Write<PublishStorefrontReleaseCommand>("own_store_release_publish", "Publishes an uploaded APK (sessionId; upload it with artifact_upload to the app first) in the own store; everyone who sees the app downloads it from then on. Refused when the package name differs from the published one, the version code is not higher, the APK is not signed or is signed with another key: phones would not install it as an update. notes: what is new. Ask the user before publishing. ReleaseProduction permission.")),
+        Gated(FeatureFlagKeys.OwnStore, Write<UpdateStorefrontReleaseCommand>("own_store_release_update", "Changes the notes of an own store release (releaseId; notes left out keeps them), or offers it for download again (makeCurrent true). Going back to an earlier release reaches new installs only: Android does not install a lower version over a higher one. ReleaseProduction permission.")),
+        Gated(FeatureFlagKeys.OwnStore, Write<RemoveStorefrontReleaseCommand>("own_store_release_remove", "Removes a release from the own store (releaseId). When it is the one people download, the app leaves the store page until another release is chosen. ReleaseProduction permission.")),
 
         Read<GetAppsOverviewQuery>("apps_summary", "One call summary of every app in both stores: state, version, readiness and what is missing."),
         Read<GetAppListQuery>("apps_list", "Lists the organization's apps with their store records (App Store Connect app id, Play package)."),

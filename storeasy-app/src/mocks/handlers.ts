@@ -4,6 +4,7 @@ import { appsMockHandlers } from './appsMock'
 import { dashboardMockHandlers } from './dashboardMock'
 import { marketingMockHandlers } from './marketingMock'
 import { easMockHandlers } from './easMock'
+import { ownStoreMockHandlers } from './ownStoreMock'
 import { registriesMockHandlers } from './registriesMock'
 import { studioMockHandlers } from './studioMock'
 import type { FilterCriteria, ListRequest } from '@/lib/api/list'
@@ -419,6 +420,7 @@ export const mockHandlers: HttpHandler[] = [
   ...easMockHandlers,
   ...dashboardMockHandlers,
   ...marketingMockHandlers,
+  ...ownStoreMockHandlers,
   // Phase 8: instance settings, server feature flags, organization roles and settings, sessions and push.
   http.get(`${BASE}/System/public-settings`, () =>
     envelope({ registrationMode: 1, googleSignInEnabled: false, version: '1.0.0-dev', webPushPublicKey: null }),

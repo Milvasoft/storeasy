@@ -10,6 +10,7 @@ using Storeasy.Application.Interfaces;
 using Storeasy.Application.Utils.Marketing;
 using Storeasy.Domain.Analytics;
 using Storeasy.Domain.Enums;
+using Storeasy.Domain.Registries;
 using Storeasy.IntegrationTests.TestBase;
 using Storeasy.IntegrationTests.TestBase.Fakes;
 using System.Net;
@@ -282,6 +283,120 @@ public class MarketingTests(StoreasyApiFactory factory) : IntakeTestBase(factory
     }
 
     [Fact]
+    public async Task FollowedProjects_ShouldAllBecomeSites_ExceptTheRemovedOnes()
+    {
+        // Arrange: one of the OpenPanel projects is named like the app.
+        var (org, app, secret, first, second) = await SetupAsync();
+        var appName = await _factory.DbAsync(db => db.Apps.Where(a => a.Id == app.AppId).Select(a => a.Name).SingleAsync());
+        OpenPanel.Projects[secret] = [.. OpenPanel.Projects[secret], new OpenPanelProject($"{first}-app", appName, "kuzey", null)];
+
+        // Act
+        var (http, connection) = await org.Owner.Client.PutAsync<OpenPanelConnectionDto>("marketing/openpanel/connection", new { organizationId = org.OrganizationId, baseUrl = _address, clientId = "client-1", clientSecret = secret, followProjects = true });
+        await WaitForQueuedJobsAsync(org.OrganizationId, StoreJobKind.SyncMarketing);
+        var sites = await SitesAsync();
+        var overview = await OverviewAsync(org);
+        await org.Owner.Client.SendAsync<int>(HttpMethod.Delete, "marketing/site", new { organizationId = org.OrganizationId, siteId = sites.Single(s => s.ProjectId == second).Id });
+        OpenPanel.Projects[secret] = [.. OpenPanel.Projects[secret], new OpenPanelProject($"{first}-later", "Later", "kuzey", "later.example")];
+        await SyncAsync(org);
+        var after = await SitesAsync();
+        var (backHttp, back) = await SaveSiteAsync(org.Owner, org, second, "Studio again");
+        await SyncAsync(org);
+        var (_, kept) = await ConnectAsync(org.Owner, org, null);
+        var ignored = await _factory.DbAsync(db => db.OpenPanelConnections.Where(c => c.OrganizationId == org.OrganizationId).Select(c => c.IgnoredProjectIds).SingleAsync());
+
+        // Assert
+        http.StatusCode.Should().Be(HttpStatusCode.OK, connection.MessagesToString());
+        connection.Data.FollowProjects.Should().BeTrue();
+        sites.Select(s => s.ProjectId).Should().BeEquivalentTo(first, second, $"{first}-new", $"{first}-app");
+        sites.Single(s => s.ProjectId == first).Should().BeEquivalentTo(new { Name = "Mola", Url = "https://mola.example", AppId = (int?)null }, o => o.ExcludingMissingMembers());
+        sites.Single(s => s.ProjectId == $"{first}-app").AppId.Should().Be(app.AppId, "a site named like an app goes with it");
+        overview.Totals.Visits.Value.Should().Be(98, "the new sites are read right away");
+        after.Select(s => s.ProjectId).Should().BeEquivalentTo([first, $"{first}-new", $"{first}-app", $"{first}-later"], "a site removed here does not come back, a new project does");
+        backHttp.StatusCode.Should().Be(HttpStatusCode.OK, back.MessagesToString());
+        kept.Data.FollowProjects.Should().BeTrue("a save without the choice keeps it");
+        ignored.Should().BeEmpty();
+
+        async Task<List<MarketingSiteDto>> SitesAsync() => (await org.Owner.Client.GetAsync<MarketingSourcesDto>($"marketing/sources?organizationId={org.OrganizationId}")).Body.Data.Sites;
+    }
+
+    [Fact]
+    public async Task Projects_ShouldBringAppsSitesAndPackagesTogether()
+    {
+        // Arrange
+        var (org, app, _, first, second) = await SetupAsync();
+        var viewer = await MemberAsync(org, OrgRole.Viewer);
+        var other = await NewOrgAsync();
+        var (_, site) = await SaveSiteAsync(org.Owner, org, first, "Mola site");
+        var (_, blog) = await SaveSiteAsync(org.Owner, org, second, "Mola blog");
+        await SyncAsync(org);
+        var (group, package) = await _factory.DbAsync(async db =>
+        {
+            var newGroup = new PackageGroup { OrganizationId = org.OrganizationId, Name = "Mola SDK" };
+            db.Add(newGroup);
+            await db.SaveChangesAsync();
+            var grouped = new TrackedPackage { OrganizationId = org.OrganizationId, Registry = PackageRegistry.NuGet, Name = $"Mola.Client.{TestApi.Unique()}", PackageGroupId = newGroup.Id, TotalDownloads = 500 };
+            db.Add(grouped);
+            await db.SaveChangesAsync();
+            // Totals only, as NuGet gives them: five more every day.
+            db.AddRange(Enumerable.Range(0, 20).Select(i => new PackageDownloadDay { OrganizationId = org.OrganizationId, TrackedPackageId = grouped.Id, Day = _yesterday.AddDays(-i).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), TotalDownloads = 500 - (i * 5) }));
+            await db.SaveChangesAsync();
+
+            return (newGroup.Id, grouped.Id);
+        });
+
+        // Act
+        var before = await OverviewAsync(org);
+        var (savedHttp, saved) = await SaveAsync(org.Owner, org, "Mola", [(MarketingPartKind.App, app.AppId), (MarketingPartKind.Site, site.Data.Id), (MarketingPartKind.PackageGroup, group)]);
+        var together = await OverviewAsync(org);
+        var (_, parts) = await org.Owner.Client.GetAsync<MarketingProjectsDto>($"marketing/projects?organizationId={org.OrganizationId}");
+        var (_, detail) = await org.Owner.Client.GetAsync<MarketingProjectDetailDto>($"marketing/project?organizationId={org.OrganizationId}&packageId={package}&days=7");
+        var (sameName, _) = await SaveAsync(org.Owner, org, "mola", [(MarketingPartKind.Site, blog.Data.Id)]);
+        var (noParts, _) = await SaveAsync(org.Owner, org, "Nothing", []);
+        var (viewerHttp, _) = await SaveAsync(viewer, org, "Mine", [(MarketingPartKind.Site, blog.Data.Id)]);
+        var (foreignPart, _) = await SaveAsync(other.Owner, other, "Mine", [(MarketingPartKind.Site, site.Data.Id)]);
+        var (foreignProject, _) = await SaveAsync(other.Owner, other, "Mine", [(MarketingPartKind.Site, site.Data.Id)], saved.Data.Id);
+        var (foreignRead, _) = await other.Owner.Client.GetAsync<MarketingProjectDetailDto>($"marketing/project?organizationId={other.OrganizationId}&projectId={saved.Data.Id}");
+        var (foreignRemove, _) = await other.Owner.Client.SendAsync<int>(HttpMethod.Delete, "marketing/project", new { organizationId = other.OrganizationId, projectId = saved.Data.Id });
+        var (movedHttp, moved) = await SaveAsync(org.Owner, org, "Web", [(MarketingPartKind.Site, site.Data.Id), (MarketingPartKind.Site, blog.Data.Id)]);
+        var apart = await OverviewAsync(org);
+        var (renamedHttp, renamed) = await SaveAsync(org.Owner, org, "Webs", [(MarketingPartKind.Site, blog.Data.Id)], moved.Data.Id);
+        var (removeHttp, _) = await org.Owner.Client.SendAsync<int>(HttpMethod.Delete, "marketing/project", new { organizationId = org.OrganizationId, projectId = saved.Data.Id });
+        var last = await OverviewAsync(org);
+
+        // Assert
+        before.Projects.Should().HaveCount(4);
+        savedHttp.StatusCode.Should().Be(HttpStatusCode.OK, saved.MessagesToString());
+        together.Projects.Select(p => p.Name).Should().Equal("Mola", "Mola blog");
+        together.Projects[0].Figures.Visits.Value.Should().Be(70);
+        together.Projects[0].Figures.PackageDownloads.Should().BeEquivalentTo(new { Value = 35m, Previous = 35m }, o => o.ExcludingMissingMembers());
+        together.Totals.Should().BeEquivalentTo(before.Totals, "putting parts together changes no total");
+        parts.Data.Projects.Should().ContainSingle(p => p.Name == "Mola");
+        parts.Data.Parts.Should().HaveCount(4);
+        parts.Data.Parts.Single(p => p.Kind == MarketingPartKind.Site && p.Id == blog.Data.Id).ProjectId.Should().BeNull();
+        parts.Data.Parts.Single(p => p.Kind == MarketingPartKind.PackageGroup).ProjectId.Should().Be(saved.Data.Id);
+        detail.Data.Project.ProjectId.Should().Be(saved.Data.Id);
+        detail.Data.Packages.Single().TotalDownloads.Should().Be(500);
+        detail.Data.Sites.Should().ContainSingle();
+        sameName.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        noParts.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        viewerHttp.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        foreignPart.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        foreignProject.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        foreignRead.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        foreignRemove.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        movedHttp.StatusCode.Should().Be(HttpStatusCode.OK, moved.MessagesToString());
+        apart.Projects.Single(p => p.Name == "Mola").Sites.Should().BeEmpty("the site left the project it was in");
+        apart.Projects.Single(p => p.Name == "Web").Figures.Visits.Value.Should().Be(98);
+        renamedHttp.StatusCode.Should().Be(HttpStatusCode.OK, renamed.MessagesToString());
+        removeHttp.StatusCode.Should().Be(HttpStatusCode.OK);
+        last.Projects.Should().HaveCount(4);
+        last.Totals.Should().BeEquivalentTo(before.Totals);
+
+        static Task<(HttpResponseMessage Http, Response<MarketingProjectNameDto> Body)> SaveAsync(TestUser user, Org org, string name, (MarketingPartKind Kind, int Id)[] parts, int? projectId = null)
+            => user.Client.PutAsync<MarketingProjectNameDto>("marketing/project", new { organizationId = org.OrganizationId, projectId, name, parts = parts.Select(p => new { kind = p.Kind, id = p.Id }) });
+    }
+
+    [Fact]
     public async Task Mcp_ShouldReadAndManageTheSites_WithoutTheSecret()
     {
         // Arrange
@@ -305,11 +420,16 @@ public class MarketingTests(StoreasyApiFactory factory) : IntakeTestBase(factory
         var project = await mcp.CallToolAsync("marketing_project_get", new Dictionary<string, object> { ["appId"] = app.AppId, ["days"] = 7 }, cancellationToken: ct);
         var sources = await mcp.CallToolAsync("marketing_sources_get", new Dictionary<string, object>(), cancellationToken: ct);
         var siteId = JsonDocument.Parse(Text(saved)).RootElement.GetProperty("data").GetProperty("id").GetInt32();
+        var parts = await mcp.CallToolAsync("marketing_projects_list", new Dictionary<string, object>(), cancellationToken: ct);
+        var together = await mcp.CallToolAsync("marketing_project_save", new Dictionary<string, object> { ["name"] = "Mola", ["parts"] = new[] { new Dictionary<string, object> { ["kind"] = 1, ["id"] = app.AppId } } }, cancellationToken: ct);
+        var projectId = JsonDocument.Parse(Text(together)).RootElement.GetProperty("data").GetProperty("id").GetInt32();
+        var projectDetail = await mcp.CallToolAsync("marketing_project_get", new Dictionary<string, object> { ["projectId"] = projectId, ["days"] = 7 }, cancellationToken: ct);
+        var projectRemoved = await mcp.CallToolAsync("marketing_project_remove", new Dictionary<string, object> { ["projectId"] = projectId }, cancellationToken: ct);
         var removed = await mcp.CallToolAsync("marketing_site_remove", new Dictionary<string, object> { ["siteId"] = siteId }, cancellationToken: ct);
         var tools = await mcp.ListToolsAsync(cancellationToken: ct);
 
         // Assert
-        foreach (var result in new[] { projects, saved, sync, overview, project, sources, removed })
+        foreach (var result in new[] { projects, saved, sync, overview, project, sources, parts, together, projectDetail, projectRemoved, removed })
             result.IsError.Should().NotBe(true, Text(result));
 
         Text(projects).Should().Contain(second);

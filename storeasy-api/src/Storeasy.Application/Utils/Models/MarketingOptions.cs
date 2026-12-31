@@ -19,4 +19,10 @@ public class MarketingOptions
     /// Seconds one OpenPanel request may take.
     /// </summary>
     public int RequestTimeoutSeconds { get; set; } = 60;
+
+    /// <summary>
+    /// Seconds waited before the one repeat of a request OpenPanel refused because of too many requests (it counts them per 10
+    /// seconds). An organization with many sites reaches that limit during a read.
+    /// </summary>
+    public int BusyPauseSeconds { get; set; } = 11;
 }

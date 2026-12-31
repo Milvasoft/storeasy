@@ -433,6 +433,9 @@ public sealed partial class ArtifactIntakeService(IStoreasyRepositoryBase<Artifa
         if (!IntakeRules.IsFinal(session.Status) || session.PackageDeleted)
             return Response<long>.Error(0, MessageKey.ArtifactNotHeld);
 
+        if (await _sessionRepository.GetFirstOrDefaultAsync(s => s.Id == session.Id && s.StorefrontRelease != null, projection: s => (long?)s.Id, cancellationToken: cancellationToken) != null)
+            return Response<long>.Error(0, MessageKey.StorefrontPackageInUse);
+
         if (session.Status != ArtifactSessionStatus.Duplicate && session.ObjectKey != null)
             await _fileStorage.DeleteAsync(session.ObjectKey, cancellationToken);
 

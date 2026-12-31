@@ -1,4 +1,4 @@
-using FluentAssertions;
+﻿using FluentAssertions;
 using Storeasy.Application.Utils.Helpers;
 using Storeasy.Application.Utils.Models;
 using Storeasy.Domain.Enums;
@@ -221,7 +221,7 @@ public class MockupExportRulesTests
 
         public string CreateUploadUrl(string key, string contentType, TimeSpan lifetime) => throw new NotSupportedException();
 
-        public string CreateDownloadUrl(string key, TimeSpan lifetime, string downloadFileName = null) => throw new NotSupportedException();
+        public string CreateDownloadUrl(string key, TimeSpan lifetime, string downloadFileName = null, string contentType = null) => throw new NotSupportedException();
 
         public Task<string> StartMultipartUploadAsync(string key, string contentType, CancellationToken cancellationToken) => throw new NotSupportedException();
 

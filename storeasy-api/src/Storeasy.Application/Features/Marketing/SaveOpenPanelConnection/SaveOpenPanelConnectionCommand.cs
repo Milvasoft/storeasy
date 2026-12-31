@@ -29,4 +29,9 @@ public record SaveOpenPanelConnectionCommand : ICommand<OpenPanelConnectionDto>,
     /// </summary>
     [LogMasked]
     public string ClientSecret { get; set; }
+
+    /// <summary>
+    /// Whether every OpenPanel project gets a site here by itself, new ones at the next read. Left out, the saved choice stays.
+    /// </summary>
+    public bool? FollowProjects { get; set; }
 }

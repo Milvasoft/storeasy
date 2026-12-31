@@ -6,10 +6,13 @@ using Storeasy.Api.Utils;
 using Storeasy.Application.Dtos.MarketingDtos;
 using Storeasy.Application.Features.Marketing.GetMarketingOverview;
 using Storeasy.Application.Features.Marketing.GetMarketingProject;
+using Storeasy.Application.Features.Marketing.GetMarketingProjects;
 using Storeasy.Application.Features.Marketing.GetMarketingSources;
 using Storeasy.Application.Features.Marketing.GetOpenPanelProjects;
+using Storeasy.Application.Features.Marketing.RemoveMarketingProject;
 using Storeasy.Application.Features.Marketing.RemoveMarketingSite;
 using Storeasy.Application.Features.Marketing.RemoveOpenPanelConnection;
+using Storeasy.Application.Features.Marketing.SaveMarketingProject;
 using Storeasy.Application.Features.Marketing.SaveMarketingSite;
 using Storeasy.Application.Features.Marketing.SaveOpenPanelConnection;
 using Storeasy.Application.Features.Marketing.SyncMarketing;
@@ -47,6 +50,33 @@ public class MarketingController(IMediator mediator) : ControllerBase
     /// <returns></returns>
     [HttpGet("project")]
     public Task<Response<MarketingProjectDetailDto>> GetProjectAsync([FromQuery] GetMarketingProjectQuery request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
+
+    /// <summary>
+    /// The projects put together, and the apps, sites and packages a project can be made of.
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="cancellation"></param>
+    /// <returns></returns>
+    [HttpGet("projects")]
+    public Task<Response<MarketingProjectsDto>> GetMarketingProjectsAsync([FromQuery] GetMarketingProjectsQuery request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
+
+    /// <summary>
+    /// Puts apps, sites and packages together as one project, or changes one.
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="cancellation"></param>
+    /// <returns></returns>
+    [HttpPut("project")]
+    public Task<Response<MarketingProjectNameDto>> SaveProjectAsync(SaveMarketingProjectCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
+
+    /// <summary>
+    /// Takes a project apart; its apps, sites and packages stay.
+    /// </summary>
+    /// <param name="request"></param>
+    /// <param name="cancellation"></param>
+    /// <returns></returns>
+    [HttpDelete("project")]
+    public Task<Response<int>> RemoveProjectAsync(RemoveMarketingProjectCommand request, CancellationToken cancellation) => _mediator.Send(request, cancellation);
 
     /// <summary>
     /// The OpenPanel connection and the marketing sites with their state.

@@ -37,4 +37,10 @@ public enum AssetPurpose : byte
     /// </summary>
     [Description("Organization logo")]
     OrganizationLogo = 5,
+
+    /// <summary>
+    /// Icon or screenshot of an app in the organization's own store.
+    /// </summary>
+    [Description("Own store image")]
+    StorefrontImage = 6,
 }

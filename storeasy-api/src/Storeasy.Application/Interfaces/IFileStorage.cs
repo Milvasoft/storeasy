@@ -27,8 +27,9 @@ public interface IFileStorage
     /// <param name="key"></param>
     /// <param name="lifetime"></param>
     /// <param name="downloadFileName"></param>
+    /// <param name="contentType">Content type to answer with; null answers with the stored one.</param>
     /// <returns></returns>
-    string CreateDownloadUrl(string key, TimeSpan lifetime, string downloadFileName = null);
+    string CreateDownloadUrl(string key, TimeSpan lifetime, string downloadFileName = null, string contentType = null);
 
     /// <summary>
     /// Starts a multipart upload and returns its upload id.

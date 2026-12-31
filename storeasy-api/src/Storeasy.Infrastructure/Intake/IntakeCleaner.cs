@@ -82,6 +82,7 @@ public sealed class IntakeCleaner(IStoreasyRepositoryBase<ArtifactSession> sessi
         var oldest = now.AddDays(-shortest);
 
         var candidates = await _sessionRepository.GetAllAsync(s => !s.PackageDeleted
+                                                                   && s.StorefrontRelease == null
                                                                    && s.ObjectKey != null
                                                                    && s.StartDate < oldest
                                                                    && (s.Status == ArtifactSessionStatus.Delivered || s.Status == ArtifactSessionStatus.Rejected || s.Status == ArtifactSessionStatus.Held

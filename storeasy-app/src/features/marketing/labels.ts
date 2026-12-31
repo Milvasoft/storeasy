@@ -1,9 +1,9 @@
 import { cultureOf, type Lang } from '@/lib/i18n/lang'
 import { formatCount, formatMoney } from '@/features/dashboard/labels'
-import type { MarketingDayDto, MarketingFiguresDto, ProjectKey } from './types'
+import type { MarketingDayDto, MarketingFiguresDto, MarketingProjectDto, ProjectKey } from './types'
 
 // The figures with a value per day, in the order of the tiles and the chart choices.
-export const DAILY_METRICS = ['Visits', 'SearchClicks', 'Downloads', 'Revenue'] as const
+export const DAILY_METRICS = ['Visits', 'SearchClicks', 'Downloads', 'PackageDownloads', 'Revenue'] as const
 
 export type DailyMetric = (typeof DAILY_METRICS)[number]
 
@@ -12,9 +12,28 @@ export function formatDaily(metric: DailyMetric, value: number | null | undefine
   return metric === 'Revenue' ? formatMoney(value, currency, lang) : formatCount(value, lang)
 }
 
-/** The metrics a project has a source for; a chart of the others would be empty. */
-export function metricsWithSource(figures: MarketingFiguresDto): DailyMetric[] {
-  return DAILY_METRICS.filter((metric) => figures[metric].Value != null)
+type Contents = Pick<MarketingProjectDto, 'Apps' | 'Sites' | 'Packages'>
+
+/** The metrics that mean something for these contents: a website has no store downloads, a package no visits. */
+export function metricsOf({ Apps, Sites, Packages }: Contents): DailyMetric[] {
+  return DAILY_METRICS.filter((metric) =>
+    metric === 'Visits' || metric === 'SearchClicks'
+      ? Sites.length > 0
+      : metric === 'PackageDownloads'
+        ? Packages.length > 0
+        : Apps.length > 0,
+  )
+}
+
+/** The metrics of the whole screen. Visits and searches are always there: every project can have a site. */
+export function metricsOfAll(projects: MarketingProjectDto[]): DailyMetric[] {
+  const all = new Set<DailyMetric>(['Visits', 'SearchClicks', ...projects.flatMap(metricsOf)])
+  return DAILY_METRICS.filter((metric) => all.has(metric))
+}
+
+/** The first metric with a source; a chart of the others would be empty. */
+export function firstWithSource(metrics: DailyMetric[], figures: MarketingFiguresDto): DailyMetric {
+  return metrics.find((metric) => figures[metric].Value != null) ?? metrics[0]
 }
 
 export function dailyPoints(days: MarketingDayDto[], metric: DailyMetric) {
@@ -37,15 +56,25 @@ export function siteHost(url: string): string {
   return url.replace(/^https?:\/\//, '').replace(/\/$/, '')
 }
 
+/** Which row a project is. */
+export function keyOf(project: MarketingProjectDto): ProjectKey {
+  return project.ProjectId != null
+    ? { Kind: 'project', Id: project.ProjectId }
+    : project.AppId != null
+      ? { Kind: 'app', Id: project.AppId }
+      : project.SiteId != null
+        ? { Kind: 'site', Id: project.SiteId }
+        : project.PackageGroupId != null
+          ? { Kind: 'group', Id: project.PackageGroupId }
+          : { Kind: 'package', Id: project.PackageId as number }
+}
+
 /** The query of a project in the page's address, so an open detail can be linked to. */
 export function projectParam(project: ProjectKey): string {
-  return 'AppId' in project ? `app-${project.AppId}` : `site-${project.SiteId}`
+  return `${project.Kind}-${project.Id}`
 }
 
 export function parseProjectParam(value: string | null): ProjectKey | null {
-  const match = /^(app|site)-(\d+)$/.exec(value ?? '')
-  if (!match) {
-    return null
-  }
-  return match[1] === 'app' ? { AppId: Number(match[2]) } : { SiteId: Number(match[2]) }
+  const match = /^(project|app|site|group|package)-(\d+)$/.exec(value ?? '')
+  return match ? { Kind: match[1] as ProjectKey['Kind'], Id: Number(match[2]) } : null
 }

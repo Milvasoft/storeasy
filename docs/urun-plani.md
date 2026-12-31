@@ -343,12 +343,32 @@ Kararlar (31 Aralık 2026):
 
 - **Ölçümü OpenPanel yapar.** Hem ziyaret hem Google araması (Search Console) OpenPanel'den gelir; storeasy yalnız onun
   API'sini okur, kendi izleme kodunu ve Google bağlantısını yazmaz.
-- Menüde ayrı "Pazarlama" bölümü. Proje bir uygulama ve siteleridir; uygulaması olmayan site de projedir.
+- Menüde ayrı "Pazarlama" bölümü. Yalnız mobil uygulamalar için değildir: site, uygulama, paket grubu ve paket kendi başına
+  birer projedir. Birbirine ait olanlar tek projede birleştirilir; sayıları toplanır, ayrıntıda ayrı ayrı görünür.
+- OpenPanel'deki bütün projeler kendiliğinden eklenir; elle kaldırılan bir daha eklenmez.
+- Paket indirmesi (npm, NuGet, PyPI...) uygulama indirmesinden ayrı bir sayıdır, toplanmaz.
 - Günde bir kez okunur ve storeasy'nin kendi günlük satırlarına yazılır; sayfa açılınca OpenPanel'e gidilmez.
 - Aynı veri MCP'den de okunur.
 - İlk sürümde yok: sosyal medya, reklam harcaması, kampanyalar, haftalık özet ve düşüş uyarısı.
 
 Kalan: OpenPanel'in kurulması, sitelere eklenmesi ve gerçek veriyle doğrulama.
+
+### 7.6 Kendi mağazam (ilk sürüm yapıldı)
+
+İstek (Buğra, 31 Aralık 2026): App Store ve Play gibi, ama kendine ait bir mağaza; Play'e yüklenmeyen APK'lar buradan
+dağıtılır. Ayrıntı [own-store.md](own-store.md).
+
+Kararlar:
+
+- **Yalnız Android.** iPhone'da mağaza dışından kurulum olmadığı için TestFlight ve App Store kalır.
+- Telefonda açılan mağaza sayfası: uygulama listesi, simge, açıklama, ekran görüntüleri, sürüm notları, "İndir";
+  bilgisayarda QR kod. Her uygulama için ayrı görünürlük: herkes, bağlantısı olanlar, üyeler.
+- Paket alma hattına yüklenen APK yayınlanır. Paket adı veya imzası farklı, sürüm kodu yüksek olmayan paket durdurulur;
+  eski sürüme dönülebilir. Yayındaki paket saklama süresinden etkilenmez.
+- Mağaza kaydı olmayan uygulama da eklenir. İndirmeler günlük sayılır ve Pazarlama'da görünür.
+- Çok kiracılı kurulumda yalnız izin verilen kuruluşlar mağaza açar; başkasının sunucusundan zararlı APK dağıtılmasın diye.
+
+Kalan: ikinci adım olarak güncellemeleri haber veren küçük Android mağaza uygulaması.
 
 ## 8. Güvenlik
 

@@ -6620,7 +6620,22 @@ Maksimum dosya boyutu:
     <value>Bir OpenPanel projesi seçin.</value>
   </data>
   <data name="MarketingProjectRequired" xml:space="preserve">
-    <value>Bir uygulama veya site seçin, ikisi birden olmaz.</value>
+    <value>Tek bir proje, uygulama, site, paket grubu veya paket seçin.</value>
+  </data>
+  <data name="MarketingProjectNotFound" xml:space="preserve">
+    <value>Proje bulunamadı.</value>
+  </data>
+  <data name="MarketingProjectExists" xml:space="preserve">
+    <value>Bu adda bir proje zaten var.</value>
+  </data>
+  <data name="MarketingProjectNameInvalid" xml:space="preserve">
+    <value>Projeye en çok 200 karakterlik bir ad verin.</value>
+  </data>
+  <data name="MarketingProjectPartsInvalid" xml:space="preserve">
+    <value>Proje için en az bir uygulama, site veya paket seçin (en çok 200).</value>
+  </data>
+  <data name="MarketingPartNotFound" xml:space="preserve">
+    <value>Seçilen uygulama, site veya paketlerden biri bulunamadı.</value>
   </data>
   <data name="AuditAction.OpenPanelConnectionSaved" xml:space="preserve">
     <value>OpenPanel bağlantısı kaydedildi</value>
@@ -6634,6 +6649,12 @@ Maksimum dosya boyutu:
   <data name="AuditAction.MarketingSiteRemoved" xml:space="preserve">
     <value>Pazarlama sitesi kaldırıldı</value>
   </data>
+  <data name="AuditAction.MarketingProjectSaved" xml:space="preserve">
+    <value>Pazarlama projesi kaydedildi</value>
+  </data>
+  <data name="AuditAction.MarketingProjectRemoved" xml:space="preserve">
+    <value>Pazarlama projesi kaldırıldı</value>
+  </data>
   <data name="StoreJobKind.SyncMarketing" xml:space="preserve">
     <value>OpenPanel'i eşitle</value>
   </data>
@@ -6643,7 +6664,130 @@ Maksimum dosya boyutu:
   <data name="Global.MarketingSite" xml:space="preserve">
     <value>Pazarlama sitesi</value>
   </data>
+  <data name="Global.MarketingProject" xml:space="preserve">
+    <value>Pazarlama projesi</value>
+  </data>
+  <data name="MarketingPartKind" xml:space="preserve">
+    <value>Pazarlama parçası türü</value>
+  </data>
+  <data name="MarketingPartKind.App" xml:space="preserve">
+    <value>Uygulama</value>
+  </data>
+  <data name="MarketingPartKind.Site" xml:space="preserve">
+    <value>Site</value>
+  </data>
+  <data name="MarketingPartKind.PackageGroup" xml:space="preserve">
+    <value>Paket grubu</value>
+  </data>
+  <data name="MarketingPartKind.Package" xml:space="preserve">
+    <value>Paket</value>
+  </data>
   <data name="Global.SiteTrafficDay" xml:space="preserve">
     <value>Günlük site ziyareti</value>
+  </data>
+  <data name="StorefrontNotFound" xml:space="preserve">
+    <value>Bu mağaza yok veya kapalı.</value>
+  </data>
+  <data name="StorefrontMissing" xml:space="preserve">
+    <value>Önce mağazanızı oluşturun.</value>
+  </data>
+  <data name="StorefrontNotAllowed" xml:space="preserve">
+    <value>Bu sunucuda kuruluşunuzun kendi mağazasını açma izni yok. Platform yöneticisi izin verebilir.</value>
+  </data>
+  <data name="StorefrontSlugInvalid" xml:space="preserve">
+    <value>Adres 3 ile 40 karakter arasında olmalı; küçük harf (a-z), rakam ve tire kullanın, tireyle başlamasın ve bitmesin.</value>
+  </data>
+  <data name="StorefrontSlugTaken" xml:space="preserve">
+    <value>Bu adresi başka bir mağaza kullanıyor.</value>
+  </data>
+  <data name="StorefrontTitleInvalid" xml:space="preserve">
+    <value>En fazla 100 karakterlik bir mağaza adı girin.</value>
+  </data>
+  <data name="StorefrontTextTooLong" xml:space="preserve">
+    <value>Kısa açıklama en fazla 120, açıklama ve sürüm notları en fazla 4000 karakter olabilir.</value>
+  </data>
+  <data name="StorefrontAppNotFound" xml:space="preserve">
+    <value>Bu uygulama mağazada yok.</value>
+  </data>
+  <data name="StorefrontAppExists" xml:space="preserve">
+    <value>Bu uygulama mağazanızda zaten var.</value>
+  </data>
+  <data name="StorefrontAppNameInvalid" xml:space="preserve">
+    <value>En fazla 100 karakterlik bir uygulama adı girin.</value>
+  </data>
+  <data name="StorefrontImageInvalid" xml:space="preserve">
+    <value>PNG, JPEG veya WebP görsel kullanın. Simge en fazla 2 MB, ekran görüntüsü en fazla 10 MB olabilir.</value>
+  </data>
+  <data name="StorefrontTooManyScreenshots" xml:space="preserve">
+    <value>Bir uygulamaya en fazla 8 ekran görüntüsü eklenebilir.</value>
+  </data>
+  <data name="StorefrontReleaseNotFound" xml:space="preserve">
+    <value>Bu sürüm mağazada yok.</value>
+  </data>
+  <data name="StorefrontPackageNotReady" xml:space="preserve">
+    <value>Bu uygulamanın yüklenmiş ve okunmuş bir APK'sını seçin. App Bundle (.aab) dosyaları telefona kurulamaz.</value>
+  </data>
+  <data name="StorefrontPackageMismatch" xml:space="preserve">
+    <value>Paket adı {0}, ama bu uygulama {1} adıyla yayında. Telefonlar bunu ayrı bir uygulama olarak kurar.</value>
+  </data>
+  <data name="StorefrontPackageUnsigned" xml:space="preserve">
+    <value>APK imzalı değil. Telefonlar imzasız paketi kurmaz; imzalı bir sürüm derleyin.</value>
+  </data>
+  <data name="StorefrontSignerMismatch" xml:space="preserve">
+    <value>APK, yayındaki sürümden farklı bir anahtarla imzalanmış. Telefonlar bunu güncelleme olarak kabul etmez; aynı anahtarla imzalayın.</value>
+  </data>
+  <data name="StorefrontVersionNotHigher" xml:space="preserve">
+    <value>Sürüm kodu, yayınlanan en yüksek kod olan {0} değerinden büyük olmalı. Telefonlar yalnızca daha yüksek sürüm kodunu güncelleme olarak kurar.</value>
+  </data>
+  <data name="StorefrontPackageInUse" xml:space="preserve">
+    <value>Bu paket kendi mağazanızda yayında. Önce oradaki sürümü kaldırın.</value>
+  </data>
+  <data name="FeatureFlagDescription.OwnStore" xml:space="preserve">
+    <value>Kuruluşun kendi mağazası: yönetimi, herkese açık sayfaları ve oradan indirmeler.</value>
+  </data>
+  <data name="AuditAction.StorefrontSaved" xml:space="preserve">
+    <value>Kendi mağazası kaydedildi</value>
+  </data>
+  <data name="AuditAction.StorefrontAppSaved" xml:space="preserve">
+    <value>Kendi mağazasındaki uygulama kaydedildi</value>
+  </data>
+  <data name="AuditAction.StorefrontAppRemoved" xml:space="preserve">
+    <value>Uygulama kendi mağazasından kaldırıldı</value>
+  </data>
+  <data name="AuditAction.StorefrontReleasePublished" xml:space="preserve">
+    <value>Kendi mağazasında sürüm yayınlandı</value>
+  </data>
+  <data name="AuditAction.StorefrontReleaseChanged" xml:space="preserve">
+    <value>Kendi mağazasındaki sürüm değiştirildi</value>
+  </data>
+  <data name="AuditAction.StorefrontReleaseRemoved" xml:space="preserve">
+    <value>Kendi mağazasındaki sürüm kaldırıldı</value>
+  </data>
+  <data name="AssetPurpose.StorefrontImage" xml:space="preserve">
+    <value>Kendi mağazası görseli</value>
+  </data>
+  <data name="Global.Storefront" xml:space="preserve">
+    <value>Kendi mağazası</value>
+  </data>
+  <data name="Global.StorefrontApp" xml:space="preserve">
+    <value>Kendi mağazasındaki uygulama</value>
+  </data>
+  <data name="Global.StorefrontDownloadDay" xml:space="preserve">
+    <value>Kendi mağazasından indirmeler</value>
+  </data>
+  <data name="Global.StorefrontRelease" xml:space="preserve">
+    <value>Kendi mağazasındaki sürüm</value>
+  </data>
+  <data name="StorefrontVisibility" xml:space="preserve">
+    <value>Görünürlük</value>
+  </data>
+  <data name="StorefrontVisibility.Public" xml:space="preserve">
+    <value>Herkes</value>
+  </data>
+  <data name="StorefrontVisibility.Link" xml:space="preserve">
+    <value>Bağlantısı olanlar</value>
+  </data>
+  <data name="StorefrontVisibility.Members" xml:space="preserve">
+    <value>Üyeler</value>
   </data>
 </root>

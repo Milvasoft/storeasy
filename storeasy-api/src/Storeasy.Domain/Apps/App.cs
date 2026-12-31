@@ -3,6 +3,7 @@ using Milvasoft.Attributes.Annotations;
 using Milvasoft.Core.EntityBases.Concrete.Auditing;
 using Storeasy.Domain.JsonModels;
 using Storeasy.Domain.Organizations;
+using Storeasy.Domain.Storefronts;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -75,6 +76,11 @@ public class App : FullAuditableEntity<int>
     /// Store records of the app.
     /// </summary>
     public virtual List<StoreApp> StoreApps { get; set; }
+
+    /// <summary>
+    /// Its page in the organization's own store; null when it is not there.
+    /// </summary>
+    public virtual StorefrontApp StorefrontApp { get; set; }
 
     /// <summary>
     /// Navigation property of the organization.

@@ -768,4 +768,36 @@ public enum AuditAction : short
     /// <summary>A marketing site and its daily figures were removed.</summary>
     [Description("Marketing site removed")]
     MarketingSiteRemoved = 558,
+
+    /// <summary>The organization's own store was created, changed, opened or closed.</summary>
+    [Description("Own store saved")]
+    StorefrontSaved = 559,
+
+    /// <summary>An app was added to the own store, or its page changed.</summary>
+    [Description("Own store app saved")]
+    StorefrontAppSaved = 560,
+
+    /// <summary>An app and its releases were removed from the own store.</summary>
+    [Description("Own store app removed")]
+    StorefrontAppRemoved = 561,
+
+    /// <summary>A package was published in the own store.</summary>
+    [Description("Own store release published")]
+    StorefrontReleasePublished = 562,
+
+    /// <summary>The own store offers another published release, or its notes changed.</summary>
+    [Description("Own store release changed")]
+    StorefrontReleaseChanged = 563,
+
+    /// <summary>A release was removed from the own store.</summary>
+    [Description("Own store release removed")]
+    StorefrontReleaseRemoved = 564,
+
+    /// <summary>A marketing project was put together or changed.</summary>
+    [Description("Marketing project saved")]
+    MarketingProjectSaved = 565,
+
+    /// <summary>A marketing project was taken apart; its parts stay.</summary>
+    [Description("Marketing project removed")]
+    MarketingProjectRemoved = 566,
 }

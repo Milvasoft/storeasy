@@ -1,11 +1,13 @@
 ﻿using Milvasoft.Components.CQRS.Query;
 using Storeasy.Application.Dtos.MarketingDtos;
+using Storeasy.Application.Utils.Marketing;
 
 namespace Storeasy.Application.Features.Marketing.GetMarketingProject;
 
 /// <summary>
 /// One project of the marketing screen in detail: its figures and days for a period, and per site the visits, Google Search
-/// results, largest visit sources, searches and search landing pages.
+/// results, largest visit sources, searches and search landing pages, and per package the downloads. Exactly one id is
+/// given; a part of a project answers with its project.
 /// </summary>
 [OrgAuth(OrgPermission.View)]
 public record GetMarketingProjectQuery : IQuery<MarketingProjectDetailDto>, IOrganizationRequest
@@ -14,14 +16,29 @@ public record GetMarketingProjectQuery : IQuery<MarketingProjectDetailDto>, IOrg
     public int OrganizationId { get; set; }
 
     /// <summary>
-    /// App of the project; leave out for a site without an app.
+    /// A project the organization put together.
+    /// </summary>
+    public int? ProjectId { get; set; }
+
+    /// <summary>
+    /// An app.
     /// </summary>
     public int? AppId { get; set; }
 
     /// <summary>
-    /// Site of the project, for a site without an app.
+    /// A site.
     /// </summary>
     public int? SiteId { get; set; }
+
+    /// <summary>
+    /// A package group.
+    /// </summary>
+    public int? PackageGroupId { get; set; }
+
+    /// <summary>
+    /// A tracked package.
+    /// </summary>
+    public int? PackageId { get; set; }
 
     /// <summary>
     /// First day.
@@ -37,4 +54,21 @@ public record GetMarketingProjectQuery : IQuery<MarketingProjectDetailDto>, IOrg
     /// Last days ending yesterday, when no dates are given (default 30).
     /// </summary>
     public int? Days { get; set; }
+
+    /// <summary>
+    /// The row asked for; null unless exactly one id is given.
+    /// </summary>
+    internal MarketingKey? Key()
+    {
+        var given = new (MarketingPartKind? Kind, int? Id)[]
+        {
+            (null, ProjectId),
+            (MarketingPartKind.App, AppId),
+            (MarketingPartKind.Site, SiteId),
+            (MarketingPartKind.PackageGroup, PackageGroupId),
+            (MarketingPartKind.Package, PackageId),
+        }.Where(k => k.Id.HasValue).ToList();
+
+        return given.Count == 1 ? new MarketingKey(given[0].Kind, given[0].Id.Value) : null;
+    }
 }

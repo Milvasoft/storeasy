@@ -16,22 +16,47 @@ import { useLiveRefresh } from '@/features/notifications/live'
 import { RangePicker, toRange, type RangeChoice } from '@/features/store-metrics/RangeControls'
 import { marketingApi, marketingKeys, useMarketingOverview } from './api'
 import { useMarketingText } from './i18n'
-import { parseProjectParam } from './labels'
+import { keyOf, metricsOfAll, parseProjectParam, projectParam } from './labels'
 import { MarketingBoard } from './MarketingBoard'
 import { ConnectionForm, SiteForm } from './MarketingForms'
 import { MarketingSources } from './MarketingSources'
 import { ProjectDetail } from './ProjectDetail'
+import { ProjectForm } from './ProjectForm'
 import { ProjectsTable } from './ProjectsTable'
-import type { MarketingSiteDto, OpenPanelConnectionDto } from './types'
+import {
+  MarketingPartKind,
+  type MarketingPart,
+  type MarketingProjectDto,
+  type MarketingSiteDto,
+  type OpenPanelConnectionDto,
+  type ProjectKey,
+} from './types'
 
-// The marketing screen: how every project is found. Site visits and Google searches come from the organization's
-// OpenPanel, downloads and revenue from the stores. Everything is read from storeasy's own daily rows; opening the screen
-// asks nobody.
+// The marketing screen: how every project is found, be it a website, an app or a package. Site visits and Google searches
+// come from the organization's OpenPanel, downloads and revenue from the stores and the registries. Everything is read from
+// storeasy's own daily rows; opening the screen asks nobody.
 
 const LIVE_TYPES = ['job.succeeded', 'job.failed'] as const
 
 type OpenForm =
-  { kind: 'connection'; connection: OpenPanelConnectionDto | null } | { kind: 'site'; site?: MarketingSiteDto; appId?: number }
+  | { kind: 'connection'; connection: OpenPanelConnectionDto | null }
+  | { kind: 'site'; site?: MarketingSiteDto; appId?: number }
+  | { kind: 'project'; project?: { id: number; name: string }; start?: { name: string; part: MarketingPart } }
+
+const PART_KINDS: Record<Exclude<ProjectKey['Kind'], 'project'>, MarketingPartKind> = {
+  app: MarketingPartKind.App,
+  site: MarketingPartKind.Site,
+  group: MarketingPartKind.PackageGroup,
+  package: MarketingPartKind.Package,
+}
+
+/** The form that changes a project put together, or starts one with the app, site or package of a row. */
+function combineForm(row: MarketingProjectDto): OpenForm {
+  const { Kind: kind, Id: id } = keyOf(row)
+  return kind === 'project'
+    ? { kind: 'project', project: { id, name: row.Name } }
+    : { kind: 'project', start: { name: row.Name, part: { Kind: PART_KINDS[kind], Id: id } } }
+}
 
 export function MarketingPage() {
   const t = useMarketingText()
@@ -56,14 +81,14 @@ export function MarketingPage() {
   })
   const data = overview.data
   const apps = useMemo(
-    () => (data?.Projects ?? []).flatMap((project) => (project.AppId != null ? [{ id: project.AppId, name: project.Name }] : [])),
+    () => (data?.Projects ?? []).flatMap((project) => project.Apps.map((app) => ({ id: app.Id, name: app.Name }))),
     [data?.Projects],
   )
-  const appName = (appId: number | null) =>
-    appId == null ? t.sources.without : (apps.find((app) => app.id === appId)?.name ?? t.sources.hiddenApp)
+  const appName = (appId: number) => apps.find((app) => app.id === appId)?.name ?? t.sources.hiddenApp
   const hasSites = (data?.Projects ?? []).some((project) => project.Sites.length > 0)
   const canAddSite = editor && data?.HasConnection === true
   const project = parseProjectParam(params.get('project'))
+  const closeDetail = () => setParams({}, { replace: true })
 
   return (
     <>
@@ -138,14 +163,23 @@ export function MarketingPage() {
           ) : !hasSites ? (
             <Callout tone="info">{t.connect.noSites}</Callout>
           ) : null}
-          <MarketingBoard figures={data.Totals} daily={data.Daily} currency={data.Currency} from={data.From} to={data.To} />
+          <MarketingBoard
+            metrics={metricsOfAll(data.Projects)}
+            figures={data.Totals}
+            daily={data.Daily}
+            currency={data.Currency}
+            from={data.From}
+            to={data.To}
+          />
           {data.Projects.length === 0 ? (
             <EmptyState icon={<Megaphone aria-hidden />} title={t.projects.title} description={t.projects.empty} />
           ) : (
             <ProjectsTable
               projects={data.Projects}
+              metrics={metricsOfAll(data.Projects)}
               currency={data.Currency}
               onAddSite={canAddSite ? (appId) => setForm({ kind: 'site', appId }) : undefined}
+              onCombine={editor && data.Projects.length > 1 ? () => setForm({ kind: 'project' }) : undefined}
             />
           )}
         </div>
@@ -166,13 +200,24 @@ export function MarketingPage() {
         <ProjectDetail
           organizationId={organization.Id}
           project={project}
-          name={data?.Projects.find((item) => ('AppId' in project ? item.AppId === project.AppId : item.SiteId === project.SiteId))?.Name}
+          name={data?.Projects.find((item) => projectParam(keyOf(item)) === projectParam(project))?.Name}
           range={toRange(range)}
-          onClose={() => setParams({}, { replace: true })}
+          onCombine={
+            editor
+              ? (row) => {
+                  closeDetail()
+                  setForm(combineForm(row))
+                }
+              : undefined
+          }
+          onClose={closeDetail}
         />
       ) : null}
       {form?.kind === 'connection' ? (
         <ConnectionForm organizationId={organization.Id} connection={form.connection} onClose={() => setForm(null)} />
+      ) : null}
+      {form?.kind === 'project' ? (
+        <ProjectForm organizationId={organization.Id} project={form.project} start={form.start} onClose={() => setForm(null)} />
       ) : null}
       {form?.kind === 'site' ? (
         <SiteForm organizationId={organization.Id} site={form.site} appId={form.appId} apps={apps} onClose={() => setForm(null)} />

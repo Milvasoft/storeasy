@@ -64,7 +64,8 @@ public sealed partial class FakeFileStorage : IFileStorage
     public string CreateUploadUrl(string key, string contentType, TimeSpan lifetime) => $"{BaseUrl}/{key}?op=put&type={Uri.EscapeDataString(contentType)}";
 
     /// <inheritdoc/>
-    public string CreateDownloadUrl(string key, TimeSpan lifetime, string downloadFileName = null) => $"{BaseUrl}/{key}?op=get&name={Uri.EscapeDataString(downloadFileName ?? string.Empty)}";
+    public string CreateDownloadUrl(string key, TimeSpan lifetime, string downloadFileName = null, string contentType = null)
+        => $"{BaseUrl}/{key}?op=get&name={Uri.EscapeDataString(downloadFileName ?? string.Empty)}{(contentType == null ? string.Empty : $"&type={Uri.EscapeDataString(contentType)}")}";
 
     /// <inheritdoc/>
     public Task<string> StartMultipartUploadAsync(string key, string contentType, CancellationToken cancellationToken) => Task.FromResult($"upload-{Guid.NewGuid():N}");

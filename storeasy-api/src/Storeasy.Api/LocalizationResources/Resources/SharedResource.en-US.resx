@@ -6620,7 +6620,22 @@ Maximum file size:
     <value>Pick an OpenPanel project.</value>
   </data>
   <data name="MarketingProjectRequired" xml:space="preserve">
-    <value>Pick either an app or a site, not both.</value>
+    <value>Pick exactly one project, app, site, package group or package.</value>
+  </data>
+  <data name="MarketingProjectNotFound" xml:space="preserve">
+    <value>The project was not found.</value>
+  </data>
+  <data name="MarketingProjectExists" xml:space="preserve">
+    <value>A project with this name already exists.</value>
+  </data>
+  <data name="MarketingProjectNameInvalid" xml:space="preserve">
+    <value>Give the project a name of at most 200 characters.</value>
+  </data>
+  <data name="MarketingProjectPartsInvalid" xml:space="preserve">
+    <value>Pick at least one app, site or package for the project (at most 200).</value>
+  </data>
+  <data name="MarketingPartNotFound" xml:space="preserve">
+    <value>One of the picked apps, sites or packages was not found.</value>
   </data>
   <data name="AuditAction.OpenPanelConnectionSaved" xml:space="preserve">
     <value>OpenPanel connection saved</value>
@@ -6634,6 +6649,12 @@ Maximum file size:
   <data name="AuditAction.MarketingSiteRemoved" xml:space="preserve">
     <value>Marketing site removed</value>
   </data>
+  <data name="AuditAction.MarketingProjectSaved" xml:space="preserve">
+    <value>Marketing project saved</value>
+  </data>
+  <data name="AuditAction.MarketingProjectRemoved" xml:space="preserve">
+    <value>Marketing project removed</value>
+  </data>
   <data name="StoreJobKind.SyncMarketing" xml:space="preserve">
     <value>Sync OpenPanel</value>
   </data>
@@ -6643,7 +6664,130 @@ Maximum file size:
   <data name="Global.MarketingSite" xml:space="preserve">
     <value>Marketing site</value>
   </data>
+  <data name="Global.MarketingProject" xml:space="preserve">
+    <value>Marketing project</value>
+  </data>
+  <data name="MarketingPartKind" xml:space="preserve">
+    <value>Marketing part kind</value>
+  </data>
+  <data name="MarketingPartKind.App" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="MarketingPartKind.Site" xml:space="preserve">
+    <value>Site</value>
+  </data>
+  <data name="MarketingPartKind.PackageGroup" xml:space="preserve">
+    <value>Package group</value>
+  </data>
+  <data name="MarketingPartKind.Package" xml:space="preserve">
+    <value>Package</value>
+  </data>
   <data name="Global.SiteTrafficDay" xml:space="preserve">
     <value>Daily site visits</value>
+  </data>
+  <data name="StorefrontNotFound" xml:space="preserve">
+    <value>This store does not exist, or it is closed.</value>
+  </data>
+  <data name="StorefrontMissing" xml:space="preserve">
+    <value>Create your store first.</value>
+  </data>
+  <data name="StorefrontNotAllowed" xml:space="preserve">
+    <value>This server does not let your organization open its own store. A platform administrator can allow it.</value>
+  </data>
+  <data name="StorefrontSlugInvalid" xml:space="preserve">
+    <value>The address takes 3 to 40 lower case letters (a-z), digits and hyphens, and does not start or end with a hyphen.</value>
+  </data>
+  <data name="StorefrontSlugTaken" xml:space="preserve">
+    <value>Another store uses this address.</value>
+  </data>
+  <data name="StorefrontTitleInvalid" xml:space="preserve">
+    <value>Enter a store name of at most 100 characters.</value>
+  </data>
+  <data name="StorefrontTextTooLong" xml:space="preserve">
+    <value>The summary takes at most 120 characters, the description and the release notes at most 4000.</value>
+  </data>
+  <data name="StorefrontAppNotFound" xml:space="preserve">
+    <value>This app is not in the store.</value>
+  </data>
+  <data name="StorefrontAppExists" xml:space="preserve">
+    <value>This app is already in your store.</value>
+  </data>
+  <data name="StorefrontAppNameInvalid" xml:space="preserve">
+    <value>Enter an app name of at most 100 characters.</value>
+  </data>
+  <data name="StorefrontImageInvalid" xml:space="preserve">
+    <value>Use a PNG, JPEG or WebP image. An icon can be at most 2 MB, a screenshot at most 10 MB.</value>
+  </data>
+  <data name="StorefrontTooManyScreenshots" xml:space="preserve">
+    <value>An app can have at most 8 screenshots.</value>
+  </data>
+  <data name="StorefrontReleaseNotFound" xml:space="preserve">
+    <value>This release is not in the store.</value>
+  </data>
+  <data name="StorefrontPackageNotReady" xml:space="preserve">
+    <value>Pick an APK of this app that was uploaded and read. App Bundles (.aab) cannot be installed on a phone.</value>
+  </data>
+  <data name="StorefrontPackageMismatch" xml:space="preserve">
+    <value>The package name is {0}, but this app is published as {1}. Phones would install it as another app.</value>
+  </data>
+  <data name="StorefrontPackageUnsigned" xml:space="preserve">
+    <value>The APK is not signed. Phones do not install unsigned packages; build a signed release.</value>
+  </data>
+  <data name="StorefrontSignerMismatch" xml:space="preserve">
+    <value>The APK is signed with another key than the published version. Phones would refuse it as an update; sign it with the same key.</value>
+  </data>
+  <data name="StorefrontVersionNotHigher" xml:space="preserve">
+    <value>The version code must be higher than {0}, the highest published one. Phones install only higher version codes as an update.</value>
+  </data>
+  <data name="StorefrontPackageInUse" xml:space="preserve">
+    <value>This package is published in your own store. Remove the release there first.</value>
+  </data>
+  <data name="FeatureFlagDescription.OwnStore" xml:space="preserve">
+    <value>The organization's own store: managing it, its public pages and the downloads from it.</value>
+  </data>
+  <data name="AuditAction.StorefrontSaved" xml:space="preserve">
+    <value>Own store saved</value>
+  </data>
+  <data name="AuditAction.StorefrontAppSaved" xml:space="preserve">
+    <value>Own store app saved</value>
+  </data>
+  <data name="AuditAction.StorefrontAppRemoved" xml:space="preserve">
+    <value>Own store app removed</value>
+  </data>
+  <data name="AuditAction.StorefrontReleasePublished" xml:space="preserve">
+    <value>Own store release published</value>
+  </data>
+  <data name="AuditAction.StorefrontReleaseChanged" xml:space="preserve">
+    <value>Own store release changed</value>
+  </data>
+  <data name="AuditAction.StorefrontReleaseRemoved" xml:space="preserve">
+    <value>Own store release removed</value>
+  </data>
+  <data name="AssetPurpose.StorefrontImage" xml:space="preserve">
+    <value>Own store image</value>
+  </data>
+  <data name="Global.Storefront" xml:space="preserve">
+    <value>Own store</value>
+  </data>
+  <data name="Global.StorefrontApp" xml:space="preserve">
+    <value>Own store app</value>
+  </data>
+  <data name="Global.StorefrontDownloadDay" xml:space="preserve">
+    <value>Own store downloads</value>
+  </data>
+  <data name="Global.StorefrontRelease" xml:space="preserve">
+    <value>Own store release</value>
+  </data>
+  <data name="StorefrontVisibility" xml:space="preserve">
+    <value>Visibility</value>
+  </data>
+  <data name="StorefrontVisibility.Public" xml:space="preserve">
+    <value>Everyone</value>
+  </data>
+  <data name="StorefrontVisibility.Link" xml:space="preserve">
+    <value>People with the link</value>
+  </data>
+  <data name="StorefrontVisibility.Members" xml:space="preserve">
+    <value>Members</value>
   </data>
 </root>

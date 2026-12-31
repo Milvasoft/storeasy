@@ -15,5 +15,5 @@ public record GetMarketingProjectQueryHandler(IMarketingService MarketingService
 
     /// <inheritdoc/>
     public Task<Response<MarketingProjectDetailDto>> Handle(GetMarketingProjectQuery request, CancellationToken cancellationToken)
-        => _marketingService.GetProjectAsync(request.OrganizationId, request.AppId, request.SiteId, request.From, request.To, request.Days, cancellationToken);
+        => _marketingService.GetProjectAsync(request.OrganizationId, request.Key().Value, request.From, request.To, request.Days, cancellationToken);
 }
