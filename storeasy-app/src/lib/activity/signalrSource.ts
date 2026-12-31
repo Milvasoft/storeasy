@@ -103,11 +103,12 @@ export function createSignalRSource(organizationId: number, options: SignalRSour
     })
     current.onclose(() => connection.emit({ state: 'disconnected' }))
     connection.emit({ state: 'connecting' })
+    const sentToken = tokenStore.get()?.accessToken ?? null
     try {
       await current.start()
     } catch (error) {
       const unauthorized = /401|unauthori[sz]ed/i.test(String((error as Error)?.message ?? error))
-      if (unauthorized && !renewed && (await ensureRefresh())) {
+      if (unauthorized && !renewed && (await ensureRefresh(sentToken)) === 'refreshed') {
         return connect(true)
       }
       connection.emit({ state: 'disconnected' })

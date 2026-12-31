@@ -120,7 +120,7 @@ describe('signalr activity source', () => {
   })
 
   it('renews the token once and connects again after a 401', async () => {
-    vi.mocked(ensureRefresh).mockResolvedValueOnce(true)
+    vi.mocked(ensureRefresh).mockResolvedValueOnce('refreshed')
     const failing = fakeHub({
       startError: new Error('Failed to complete negotiation with the server: Error: Unauthorized: Status code 401'),
     })
