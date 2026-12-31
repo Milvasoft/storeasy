@@ -28,6 +28,7 @@ public static class RevenueServiceCollectionExtensions
         services.AddSingleton<IRevenueCatApi, RevenueCatClient>();
         services.AddScoped<IRevenueGateway, RevenueGateway>();
         services.AddScoped<ISubscriptionReportService, SubscriptionReportService>();
+        services.AddScoped<ExchangeRateWriter>();
         services.AddScoped<IRevenueService, RevenueService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IStoreJobHandler, SyncRevenueJobHandler>();

@@ -30,6 +30,7 @@ namespace Storeasy.Infrastructure.Revenue;
 /// <param name="dayRepository"></param>
 /// <param name="feedRepository"></param>
 /// <param name="rateRepository"></param>
+/// <param name="rateWriter"></param>
 /// <param name="connectionRepository"></param>
 /// <param name="storeAppRepository"></param>
 /// <param name="appRepository"></param>
@@ -48,6 +49,7 @@ namespace Storeasy.Infrastructure.Revenue;
 public sealed class RevenueService(IStoreasyRepositoryBase<RevenueDay> dayRepository,
                                    IStoreasyRepositoryBase<RevenueFeed> feedRepository,
                                    IStoreasyRepositoryBase<ExchangeRate> rateRepository,
+                                   ExchangeRateWriter rateWriter,
                                    IStoreasyRepositoryBase<StoreConnection> connectionRepository,
                                    IStoreasyRepositoryBase<StoreApp> storeAppRepository,
                                    IStoreasyRepositoryBase<App> appRepository,
@@ -69,6 +71,7 @@ public sealed class RevenueService(IStoreasyRepositoryBase<RevenueDay> dayReposi
     private readonly IStoreasyRepositoryBase<RevenueDay> _dayRepository = dayRepository;
     private readonly IStoreasyRepositoryBase<RevenueFeed> _feedRepository = feedRepository;
     private readonly IStoreasyRepositoryBase<ExchangeRate> _rateRepository = rateRepository;
+    private readonly ExchangeRateWriter _rateWriter = rateWriter;
     private readonly IStoreasyRepositoryBase<StoreConnection> _connectionRepository = connectionRepository;
     private readonly IStoreasyRepositoryBase<StoreApp> _storeAppRepository = storeAppRepository;
     private readonly IStoreasyRepositoryBase<App> _appRepository = appRepository;
@@ -355,10 +358,11 @@ public sealed class RevenueService(IStoreasyRepositoryBase<RevenueDay> dayReposi
             var stored = (await _rateRepository.GetAllAsync(r => r.Date >= first, projection: r => new ExchangeRate { Date = r.Date, Currency = r.Currency }, cancellationToken: cancellationToken))
                          .Select(r => (r.Date, r.Currency))
                          .ToHashSet();
-            var added = rates.Where(r => !stored.Contains((r.Date, r.Currency))).Select(r => new ExchangeRate { Date = r.Date, Currency = r.Currency, PerEuro = r.PerEuro }).ToList();
+            var missing = rates.Where(r => !stored.Contains((r.Date, r.Currency))).Select(r => new ExchangeRate { Date = r.Date, Currency = r.Currency, PerEuro = r.PerEuro }).ToList();
 
-            await _rateRepository.AddRangeAsync(added, cancellationToken);
-            await context.EndStepAsync(step, StoreJobStepStatus.Succeeded, $"{added.Count} rates added.", cancellationToken);
+            var added = await _rateWriter.AddMissingAsync(missing, cancellationToken);
+
+            await context.EndStepAsync(step, StoreJobStepStatus.Succeeded, $"{added} rates added.", cancellationToken);
         }
         catch (Exception ex) when (ex is StoreCallException or System.Xml.XmlException)
         {

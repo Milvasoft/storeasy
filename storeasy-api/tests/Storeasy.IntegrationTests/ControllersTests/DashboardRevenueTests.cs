@@ -1,5 +1,6 @@
 ﻿using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
@@ -7,8 +8,10 @@ using Storeasy.Application.Dtos.RevenueDtos;
 using Storeasy.Application.Utils.Constants;
 using Storeasy.Application.Interfaces;
 using Storeasy.Application.Utils.Revenue;
+using Storeasy.Domain.Analytics;
 using Storeasy.Domain.Enums;
 using Storeasy.Domain.JsonModels;
+using Storeasy.Infrastructure.Revenue;
 using Storeasy.IntegrationTests.TestBase;
 using Storeasy.IntegrationTests.TestBase.Fakes;
 using System.Globalization;
@@ -334,6 +337,27 @@ public class DashboardRevenueTests(StoreasyApiFactory factory) : IntakeTestBase(
         broken.Status.Should().Be(MetricFeedStatus.Active, "the sales report was read");
         broken.LastError.Should().BeNull();
         broken.SubscriptionError.Should().Contain("version parameter");
+    }
+
+    [Fact]
+    public async Task ExchangeRates_ShouldBeStoredOnce_WhenSeveralSyncsBringThemTogether()
+    {
+        // Arrange: days no other test stores.
+        var first = new DateOnly(2001, 1, 1);
+        List<ExchangeRate> Batch() => [.. Enumerable.Range(0, 200).Select(i => new ExchangeRate { Date = first.AddDays(i), Currency = "USD", PerEuro = 1.1m })];
+
+        async Task<int> WriteAsync()
+        {
+            await using var scope = _factory.Services.CreateAsyncScope();
+
+            return await scope.ServiceProvider.GetRequiredService<ExchangeRateWriter>().AddMissingAsync(Batch(), CancellationToken.None);
+        }
+
+        // Act
+        var added = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(WriteAsync)));
+
+        // Assert
+        added.Sum().Should().Be(200);
     }
 
     [Fact]
