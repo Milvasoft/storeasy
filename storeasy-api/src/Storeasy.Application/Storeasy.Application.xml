@@ -35,44 +35,6 @@
             <param name="assemblies"></param>
             <returns></returns>
         </member>
-        <member name="T:Storeasy.Application.Behaviours.DefaultDataValidator`1">
-            <summary>
-            Default data validator.
-            </summary>
-        </member>
-        <member name="M:Storeasy.Application.Behaviours.DefaultDataValidator`1.#ctor(System.Int32,System.Int32)">
-            <summary>
-            Default data validator.
-            </summary>
-        </member>
-        <member name="P:Storeasy.Application.Behaviours.DefaultDataValidator`1.Name">
-            <inheritdoc/>
-        </member>
-        <member name="M:Storeasy.Application.Behaviours.DefaultDataValidator`1.GetDefaultMessageTemplate(System.String)">
-            <inheritdoc/>
-        </member>
-        <member name="M:Storeasy.Application.Behaviours.DefaultDataValidator`1.IsValid(FluentValidation.ValidationContext{`0},System.Int32)">
-            <inheritdoc/>
-        </member>
-        <member name="T:Storeasy.Application.Behaviours.DefaultDataLongValidator`1">
-            <summary>
-            Default data validator.
-            </summary>
-        </member>
-        <member name="M:Storeasy.Application.Behaviours.DefaultDataLongValidator`1.#ctor(System.Int64,System.Int64)">
-            <summary>
-            Default data validator.
-            </summary>
-        </member>
-        <member name="P:Storeasy.Application.Behaviours.DefaultDataLongValidator`1.Name">
-            <inheritdoc/>
-        </member>
-        <member name="M:Storeasy.Application.Behaviours.DefaultDataLongValidator`1.GetDefaultMessageTemplate(System.String)">
-            <inheritdoc/>
-        </member>
-        <member name="M:Storeasy.Application.Behaviours.DefaultDataLongValidator`1.IsValid(FluentValidation.ValidationContext{`0},System.Int64)">
-            <inheritdoc/>
-        </member>
         <member name="T:Storeasy.Application.Behaviours.NameDescriptionTranslationDtoValidator">
             <summary>
             Feature query validations. 
@@ -194,12 +156,6 @@
             Custom validators.
             </summary>
         </member>
-        <member name="F:Storeasy.Application.Behaviours.RuleBuilderOptionsExtensions.E164PhoneNumberPattern">
-            <summary>
-            E.164 form every phone number sent to the API must match: a "+", the country code and the subscriber number,
-            digits only (at most 15).
-            </summary>
-        </member>
         <member name="M:Storeasy.Application.Behaviours.RuleBuilderOptionsExtensions.NotBeDefaultData``1(FluentValidation.IRuleBuilder{``0,System.Int32},System.Int32,System.Int32)">
             <summary>
             Checks whether the value is greater than or equal to 21.
@@ -260,7 +216,8 @@
         </member>
         <member name="M:Storeasy.Application.Behaviours.RuleBuilderOptionsExtensions.PhoneNumber``1(FluentValidation.IRuleBuilder{``0,System.String},Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer)">
             <summary>
-            Checks whether the value is a valid phone number in the E.164 form (<see cref="F:Storeasy.Application.Behaviours.RuleBuilderOptionsExtensions.E164PhoneNumberPattern"/>).
+            Checks whether the value is a valid phone number in the E.164 form every phone number sent to the API must match:
+            a "+", the country code and the subscriber number, digits only (at most 15).
             </summary>
             <typeparam name="T"></typeparam>
             <param name="ruleBuilder"></param>
@@ -269,7 +226,8 @@
         </member>
         <member name="M:Storeasy.Application.Behaviours.RuleBuilderOptionsExtensions.PhoneNumber``1(FluentValidation.IRuleBuilderOptions{``0,System.String},Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer)">
             <summary>
-            Checks whether the value is a valid phone number in the E.164 form (<see cref="F:Storeasy.Application.Behaviours.RuleBuilderOptionsExtensions.E164PhoneNumberPattern"/>).
+            Checks whether the value is a valid phone number in the E.164 form every phone number sent to the API must match:
+            a "+", the country code and the subscriber number, digits only (at most 15).
             </summary>
             <typeparam name="T"></typeparam>
             <param name="ruleBuilder"></param>
@@ -357,27 +315,6 @@
             <param name="localizer"></param>
             <param name="key"></param>
             <returns></returns>
-        </member>
-        <member name="T:Storeasy.Application.Behaviours.ValidationBehaviorForResponse`2">
-            <summary>
-            Validation behavior for return value is <see cref="T:Milvasoft.Components.Rest.MilvaResponse.Response"/> typed requests.
-            </summary>
-            <typeparam name="TRequest"></typeparam>
-            <typeparam name="TResponse"></typeparam>
-            <param name="validators"></param>
-            <param name="serviceProvider"></param>
-        </member>
-        <member name="M:Storeasy.Application.Behaviours.ValidationBehaviorForResponse`2.#ctor(System.Collections.Generic.IEnumerable{FluentValidation.IValidator{`0}},System.IServiceProvider)">
-            <summary>
-            Validation behavior for return value is <see cref="T:Milvasoft.Components.Rest.MilvaResponse.Response"/> typed requests.
-            </summary>
-            <typeparam name="TRequest"></typeparam>
-            <typeparam name="TResponse"></typeparam>
-            <param name="validators"></param>
-            <param name="serviceProvider"></param>
-        </member>
-        <member name="M:Storeasy.Application.Behaviours.ValidationBehaviorForResponse`2.Handle(`0,MediatR.RequestHandlerDelegate{`1},System.Threading.CancellationToken)">
-            <inheritdoc/>
         </member>
         <member name="T:Storeasy.Application.Behaviours.VerifiedEmailBehavior`2">
             <summary>

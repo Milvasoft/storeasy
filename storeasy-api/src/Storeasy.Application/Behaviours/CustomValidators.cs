@@ -1,46 +1,9 @@
 ﻿using FluentValidation;
-using FluentValidation.Validators;
 using Milvasoft.Core.Abstractions.Localization;
 using Milvasoft.Types.Structs;
 using Storeasy.Application.Dtos.TranslationDtos;
 
 namespace Storeasy.Application.Behaviours;
-
-/// <summary>
-/// Default data validator.
-/// </summary>
-public class DefaultDataValidator<T>(int rangeMin = 0, int rangeMax = 21) : PropertyValidator<T, int>
-{
-    private readonly int _rangeMin = rangeMin;
-    private readonly int _rangeMax = rangeMax;
-
-    /// <inheritdoc/>
-    public override string Name => "DefaultDataValidator";
-
-    /// <inheritdoc/>
-    protected override string GetDefaultMessageTemplate(string errorCode) => "{PropertyName} should not less than 21.";
-
-    /// <inheritdoc/>
-    public override bool IsValid(ValidationContext<T> context, int value) => value <= _rangeMin || value >= _rangeMax;
-}
-
-/// <summary>
-/// Default data validator.
-/// </summary>
-public class DefaultDataLongValidator<T>(long rangeMin = 0, long rangeMax = GlobalConstant.AutoIncrementStart) : PropertyValidator<T, long>
-{
-    private readonly long _rangeMin = rangeMin;
-    private readonly long _rangeMax = rangeMax;
-
-    /// <inheritdoc/>
-    public override string Name => "DefaultDataValidator";
-
-    /// <inheritdoc/>
-    protected override string GetDefaultMessageTemplate(string errorCode) => "{PropertyName} should not less than " + GlobalConstant.AutoIncrementStart + ".";
-
-    /// <inheritdoc/>
-    public override bool IsValid(ValidationContext<T> context, long value) => value <= _rangeMin || value >= _rangeMax;
-}
 
 /// <summary>
 /// Feature query validations. 

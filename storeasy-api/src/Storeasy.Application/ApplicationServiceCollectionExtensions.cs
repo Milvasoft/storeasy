@@ -1,5 +1,6 @@
-﻿using FluentValidation;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
+using Milvasoft.Components.CQRS.Validation;
+using Milvasoft.Interception.Interceptors.Response;
 using Storeasy.Application.Behaviours;
 using System.Reflection;
 
@@ -31,14 +32,20 @@ public static class ApplicationServiceCollectionExtensions
     /// <returns></returns>
     private static IServiceCollection AddMediator(this IServiceCollection services, Assembly[] assemblies)
     {
-        services.AddValidatorsFromAssembly(ApplicationAssembly.Assembly);
-
         services.AddMediatR(opt =>
         {
             opt.RegisterServicesFromAssemblies(assemblies);
             opt.AddOpenBehavior(typeof(OrganizationAccessBehavior<,>));
             opt.AddOpenBehavior(typeof(VerifiedEmailBehavior<,>));
-            opt.AddOpenBehavior(typeof(ValidationBehaviorForResponse<,>));
+        });
+
+        // Registers the validators and the behavior that answers a failed validation with the 400 envelope. After MediatR: a caller without
+        // access to the organization is refused before the request is validated.
+        services.AddMilvaValidation(ApplicationAssembly.Assembly);
+        services.Configure<ValidationBehaviorOptions>(opt =>
+        {
+            opt.LeaveMessageKeysEmpty = true;
+            opt.MetadataGenerator = (serviceProvider, response) => new ResponseMetadataGenerator(serviceProvider).GenerateMetadataAsync(response);
         });
 
         return services;
