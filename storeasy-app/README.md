@@ -10,8 +10,8 @@ Self-hosting (image, nginx, `VITE_SOURCE_URL`): [docs/self-host.md](../docs/self
 ## Stack
 
 React 18, Vite 8, TypeScript 5 (strict), React Router 7, TanStack Query 5, Tailwind 3 with the design kit's CSS
-variable tokens, lucide-react, `@fontsource` (Bricolage Grotesque, Onest, JetBrains Mono), `@floating-ui/react-dom`
-(panel positioning), `@microsoft/signalr` (live activity). Tests: Vitest, Testing Library, MSW. e2e: Playwright.
+variable tokens, lucide-react, the system font (`@fontsource/bricolage-grotesque` only for the word mark and the public
+store page), `@floating-ui/react-dom` (panel positioning), `@microsoft/signalr` (live activity). Tests: Vitest, Testing Library, MSW. e2e: Playwright.
 
 ## Getting started
 

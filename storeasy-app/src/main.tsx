@@ -12,16 +12,10 @@ import { I18nProvider } from '@/lib/i18n/I18nContext'
 import { OrganizationProvider } from '@/lib/org/OrganizationContext'
 import { queryClient } from '@/lib/query/queryClient'
 import { applyTheme, watchSystemTheme } from '@/lib/theme/theme'
-// Fonts are served with the app: no request to Google Fonts, which would hand every visitor's IP address to Google.
+// The word mark's face is served with the app: no request to Google Fonts, which would hand every visitor's IP address
+// to Google. Everything else uses the system face.
 import '@fontsource/bricolage-grotesque/700.css'
 import '@fontsource/bricolage-grotesque/800.css'
-import '@fontsource/onest/400.css'
-import '@fontsource/onest/500.css'
-import '@fontsource/onest/600.css'
-import '@fontsource/onest/700.css'
-import '@fontsource/jetbrains-mono/500.css'
-import '@fontsource/jetbrains-mono/600.css'
-import '@fontsource/jetbrains-mono/700.css'
 import '@/index.css'
 
 // Apply the saved light/dark/system preference before the first render so there is no flash.

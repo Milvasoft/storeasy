@@ -65,15 +65,17 @@ describe('token use', () => {
     expect(CSS).not.toMatch(/(^|[^-])color:\s*rgb\(var\(--warning\)\)/m)
   })
 
-  it('draws form controls with the control border', () => {
-    for (const selector of ['.inp {', '.chk {', '.rad {', '.sw {']) {
+  it('draws form controls with the control border and fields with the field line', () => {
+    const LINES = { '.inp {': '--field-line', '.chk {': '--border-control', '.rad {': '--border-control', '.sw {': '--border-control' }
+    for (const [selector, line] of Object.entries(LINES)) {
       const start = CSS.indexOf(`  ${selector}`)
-      expect(CSS.slice(start, CSS.indexOf('}', start)), selector).toContain('--border-control')
+      expect(CSS.slice(start, CSS.indexOf('}', start)), selector).toContain(line)
     }
   })
 
   it('measures the old values the way the design review did', () => {
-    // Guards the formula: the review measured the light warning fill at 4.39:1 on the page background.
-    expect(contrast([180, 95, 6], THEMES.light.bg)).toBeCloseTo(4.39, 1)
+    // Guards the formula: the review measured the light warning fill at 4.39:1 on the page background of
+    // that day (#FAFAF8).
+    expect(contrast([180, 95, 6], [250, 250, 248])).toBeCloseTo(4.39, 1)
   })
 })

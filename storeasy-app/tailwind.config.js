@@ -10,6 +10,8 @@ export default {
         bg: 'rgb(var(--bg) / <alpha-value>)',
         bg2: 'rgb(var(--bg-2) / <alpha-value>)',
         surface: 'rgb(var(--surface) / <alpha-value>)',
+        // A sunken area inside a card: nested groups, summaries, code.
+        well: 'rgb(var(--well) / <alpha-value>)',
         border: 'rgb(var(--border) / <alpha-value>)',
         borderStrong: 'rgb(var(--border-strong) / <alpha-value>)',
         // Control boundaries, 3:1 on every surface (WCAG 1.4.11).
@@ -33,31 +35,32 @@ export default {
         overlay: 'rgb(var(--overlay) / <alpha-value>)',
       },
       fontFamily: {
-        // Headings, body and data (design 19 section 3); all three are self-hosted through @fontsource.
-        display: ['"Bricolage Grotesque"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        sans: ['Onest', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        // The system face for everything; the display face is only for the word mark and the public store page.
+        display: ['var(--font-display)'],
+        sans: ['var(--font-body)'],
+        mono: ['var(--font-mono)'],
       },
       boxShadow: {
-        // Hairlines carry the app; the one shadow token is reserved for things that float above the page.
+        // The soft ring of a card, and the shadow of what floats above the page.
+        ring: 'var(--sh-ring)',
         float: 'var(--sh-float)',
       },
       borderRadius: {
-        xs: '6px',
-        sm: '8px',
-        ctl: '10px', // buttons and fields
-        md: '12px',
-        lg: '16px', // cards
-        xl: '24px', // modals
-        pill: '999px',
+        xs: 'var(--r-xs)',
+        sm: 'var(--r-sm)',
+        ctl: 'var(--r-md)', // buttons and fields
+        md: 'var(--r-md)',
+        lg: 'var(--r-lg)', // cards
+        xl: 'var(--r-xl)', // modals
+        pill: 'var(--r-pill)',
       },
       transitionDuration: {
-        1: '120ms',
-        2: '220ms',
-        3: '420ms',
+        1: 'var(--dur-1)',
+        2: 'var(--dur-2)',
+        3: 'var(--dur-3)',
       },
       transitionTimingFunction: {
-        'out-soft': 'cubic-bezier(.2,.7,.2,1)',
+        'out-soft': 'var(--ease)',
       },
       keyframes: {
         'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },
@@ -68,12 +71,12 @@ export default {
         'toast-in': { from: { opacity: '0', transform: 'translateY(12px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
       },
       animation: {
-        'fade-in': 'fade-in 220ms cubic-bezier(.2,.7,.2,1) both',
-        'scale-in': 'scale-in 220ms cubic-bezier(.2,.7,.2,1) both',
-        'slide-up': 'slide-up 420ms cubic-bezier(.2,.7,.2,1) both',
-        'slide-in-right': 'slide-in-right 420ms cubic-bezier(.2,.7,.2,1) both',
-        'slide-in-left': 'slide-in-left 420ms cubic-bezier(.2,.7,.2,1) both',
-        'toast-in': 'toast-in 220ms cubic-bezier(.2,.7,.2,1) both',
+        'fade-in': 'fade-in var(--dur-2) var(--ease) both',
+        'scale-in': 'scale-in var(--dur-2) var(--ease) both',
+        'slide-up': 'slide-up var(--dur-3) var(--ease) both',
+        'slide-in-right': 'slide-in-right var(--dur-3) var(--ease) both',
+        'slide-in-left': 'slide-in-left var(--dur-3) var(--ease) both',
+        'toast-in': 'toast-in var(--dur-2) var(--ease) both',
       },
     },
   },

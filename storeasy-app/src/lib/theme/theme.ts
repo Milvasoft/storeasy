@@ -8,7 +8,7 @@ export type Theme = 'light' | 'dark' | 'system'
 export const THEMES: readonly Theme[] = ['light', 'dark', 'system']
 
 // The page background of each theme (--bg), for the browser chrome.
-const THEME_COLORS = { light: '#FAFAF8', dark: '#0A0A0B' } as const
+const THEME_COLORS = { light: '#f5f5f5', dark: '#0c0c0c' } as const
 
 export const THEME_EVENT = appEvent('theme')
 
