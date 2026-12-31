@@ -186,162 +186,6 @@
             Dummy class for integration test.
             </summary>
         </member>
-        <member name="T:Storeasy.Api.AppStartup.MissingResxKeyFinder">
-            <summary>
-            Finds localization keys that the application uses but are missing from one or more .resx files.
-            Paths are resolved from the solution root (the folder containing <see cref="F:Storeasy.Api.AppStartup.MissingResxKeyFinder._solutionFileName"/>), so it works both
-            when the API runs (working directory is the project folder) and in unit tests (working directory is the bin folder).
-            </summary>
-        </member>
-        <member name="M:Storeasy.Api.AppStartup.MissingResxKeyFinder.FindAndPrintToConsole">
-            <summary>
-            Finds missing keys in .resx files and prints them to the console. Intended for API startup in development:
-            when the source tree is not available (e.g. running inside a container) the check is skipped with a warning instead of throwing.
-            </summary>
-            <returns>Missing keys grouped by .resx file name. Empty when nothing is missing or the check is skipped.</returns>
-        </member>
-        <member name="M:Storeasy.Api.AppStartup.MissingResxKeyFinder.Find">
-            <summary>
-            Finds missing keys in .resx files. Every file is checked on its own, so a key that exists in one culture but not in another is reported too.
-            </summary>
-            <returns>Missing keys grouped by .resx file name. Only files with at least one missing key are included.</returns>
-            <exception cref="T:System.IO.DirectoryNotFoundException">The solution root or the resx folder cannot be found.</exception>
-            <exception cref="T:System.IO.FileNotFoundException">The resx folder does not contain any .resx file.</exception>
-        </member>
-        <member name="M:Storeasy.Api.AppStartup.MissingResxKeyFinder.GetRequiredKeys(System.String)">
-            <summary>
-            Collects every key the application asks the localizer for.
-            </summary>
-        </member>
-        <member name="M:Storeasy.Api.AppStartup.MissingResxKeyFinder.GetKeysFromSourceCode(System.String)">
-            <summary>
-            Scans .cs files under <paramref name="sourceFolderPath"/> for localizer lookups whose key can be resolved statically:
-            string literals, nameof expressions and <see cref="T:Milvasoft.Core.Utils.Constants.LocalizerKeys"/> references.
-            </summary>
-        </member>
-        <member name="M:Storeasy.Api.AppStartup.MissingResxKeyFinder.GetSourceFiles(System.String)">
-            <summary>
-            Gets .cs files under <paramref name="sourceFolderPath"/>, skipping build output folders.
-            </summary>
-        </member>
-        <member name="M:Storeasy.Api.AppStartup.MissingResxKeyFinder.GetFrameworkKeys">
-            <summary>
-            Gets <see cref="T:Milvasoft.Core.Utils.Constants.LocalizerKeys"/> values that the referenced Milvasoft assemblies actually pass to the localizer,
-            by matching them against the string literals in those assemblies' metadata.
-            Values containing whitespace are fallback sentences, not resource keys, so they are ignored.
-            </summary>
-        </member>
-        <member name="M:Storeasy.Api.AppStartup.MissingResxKeyFinder.GetReferencedMilvasoftAssemblyPaths">
-            <summary>
-            Walks the reference graph of the application assemblies and returns the file paths of every Milvasoft assembly in it.
-            </summary>
-        </member>
-        <member name="M:Storeasy.Api.AppStartup.MissingResxKeyFinder.FindSolutionRootPath">
-            <summary>
-            Finds the solution root by walking up from the application base directory and the current directory.
-            </summary>
-        </member>
-        <member name="M:Storeasy.Api.AppStartup.MissingResxKeyFinder.GetConstants(System.Type)">
-            <summary>
-            Gets all constant strings of the given class (including nested hierarchy) as name-value pairs.
-            </summary>
-        </member>
-        <member name="M:Storeasy.Api.AppStartup.MissingResxKeyFinder.PrintToConsole(System.Collections.Generic.Dictionary{System.String,System.Collections.Generic.List{System.String}})">
-            <summary>
-            Prints the result of <see cref="M:Storeasy.Api.AppStartup.MissingResxKeyFinder.Find"/> to the console.
-            </summary>
-        </member>
-        <member name="M:Storeasy.Api.AppStartup.MissingResxKeyFinder.LocalizerLiteralKeyRegex">
-            <remarks>
-            Pattern:<br/>
-            <code>[Ll]ocalizer\??\[\s*"(?&lt;key&gt;[^"]+)"</code><br/>
-            Explanation:<br/>
-            <code>
-            ○ Match a character in the set [Ll].<br/>
-            ○ Match the string "ocalizer".<br/>
-            ○ Match '?' atomically, optionally.<br/>
-            ○ Match '['.<br/>
-            ○ Match a whitespace character atomically any number of times.<br/>
-            ○ Match '"'.<br/>
-            ○ "key" capture group.<br/>
-                ○ Match a character other than '"' atomically at least once.<br/>
-            ○ Match '"'.<br/>
-            </code>
-            </remarks>
-        </member>
-        <member name="M:Storeasy.Api.AppStartup.MissingResxKeyFinder.LocalizerNameofKeyRegex">
-            <remarks>
-            Pattern:<br/>
-            <code>[Ll]ocalizer\??\[\s*nameof\((?&lt;expression&gt;[\w\.]+)\)</code><br/>
-            Explanation:<br/>
-            <code>
-            ○ Match a character in the set [Ll].<br/>
-            ○ Match the string "ocalizer".<br/>
-            ○ Match '?' atomically, optionally.<br/>
-            ○ Match '['.<br/>
-            ○ Match a whitespace character atomically any number of times.<br/>
-            ○ Match the string "nameof(".<br/>
-            ○ "expression" capture group.<br/>
-                ○ Match a character in the set [.\w] atomically at least once.<br/>
-            ○ Match ')'.<br/>
-            </code>
-            </remarks>
-        </member>
-        <member name="M:Storeasy.Api.AppStartup.MissingResxKeyFinder.LocalizerKeysReferenceRegex">
-            <remarks>
-            Pattern:<br/>
-            <code>\bLocalizerKeys\.(?&lt;name&gt;\w+)</code><br/>
-            Explanation:<br/>
-            <code>
-            ○ Match if at a word boundary.<br/>
-            ○ Match the string "LocalizerKeys.".<br/>
-            ○ "name" capture group.<br/>
-                ○ Match a word character atomically at least once.<br/>
-            </code>
-            </remarks>
-        </member>
-        <member name="M:Storeasy.Api.AppStartup.MissingResxKeyFinder.CommentLineRegex">
-            <remarks>
-            Pattern:<br/>
-            <code>^\s*//.*$</code><br/>
-            Options:<br/>
-            <code>RegexOptions.Multiline</code><br/>
-            Explanation:<br/>
-            <code>
-            ○ Match if at the beginning of a line.<br/>
-            ○ Match a whitespace character atomically any number of times.<br/>
-            ○ Match the string "//".<br/>
-            ○ Match a character other than '\n' greedily any number of times.<br/>
-            ○ Match if at the end of a line.<br/>
-            </code>
-            </remarks>
-        </member>
-        <member name="T:Storeasy.Api.AppStartup.ResxReader">
-            <summary>
-            Reads .resx files and extracts key-value pairs.
-            </summary>
-        </member>
-        <member name="M:Storeasy.Api.AppStartup.ResxReader.ReadResxFile(System.String)">
-            <summary>
-            Belirtilen bir .resx dosyasındaki tüm anahtar-değer çiftlerini okur.
-            </summary>
-            <param name="resxFilePath">.resx dosyasının tam yolu.</param>
-            <returns>Anahtar ve değerlerden oluşan bir sözlük.</returns>
-        </member>
-        <member name="M:Storeasy.Api.AppStartup.ResxReader.GetAllKeysFromResxFiles(System.String)">
-            <summary>
-            Bir klasördeki tüm .resx dosyalarını okur ve anahtarları toplar.
-            </summary>
-            <param name="folderPath">.resx dosyalarının bulunduğu klasör.</param>
-            <returns>Anahtarların bir kümesi.</returns>
-        </member>
-        <member name="M:Storeasy.Api.AppStartup.ResxReader.GetKeysByResxFile(System.String)">
-            <summary>
-            Bir klasördeki tüm .resx dosyalarını okur ve anahtarları dosya bazında döner.
-            </summary>
-            <param name="folderPath">.resx dosyalarının bulunduğu klasör.</param>
-            <returns>Dosya adı (klasöre göre göreli yol) ve o dosyadaki anahtarlardan oluşan bir sözlük.</returns>
-        </member>
         <member name="T:Storeasy.Api.AppStartup.RequestSteps">
             <summary>
             Makes every place a request goes to visible as a step of its trace: database commands, Redis, messages and outgoing HTTP calls (object storage and gRPC included).
@@ -374,6 +218,39 @@
             <summary>
             Database and cache commands that belong to no request or job come from polling loops; they are not recorded.
             Outgoing HTTP calls of background work are kept.
+            </summary>
+        </member>
+        <member name="T:Storeasy.Api.AppStartup.ResxKeyCheck">
+            <summary>
+            Runs <see cref="T:Milvasoft.Localization.Resx.MissingKeys.MissingResxKeyFinder"/> with the key sources of this application.
+            Paths are resolved from the solution root (the folder containing <see cref="F:Storeasy.Api.AppStartup.ResxKeyCheck._solutionFileName"/>), so it works both
+            when the API runs (working directory is the project folder) and in unit tests (working directory is the bin folder).
+            </summary>
+        </member>
+        <member name="M:Storeasy.Api.AppStartup.ResxKeyCheck.PrintMissingKeysAsync">
+            <summary>
+            Finds the missing keys and prints them to the console. Intended for API startup in development:
+            when the source tree is not available (e.g. running inside a container) the check is skipped with a warning instead of throwing.
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.AppStartup.ResxKeyCheck.FindMissingKeysAsync(System.Threading.CancellationToken)">
+            <summary>
+            Finds the keys that the application uses but are missing from the resx files of a culture. Every culture is checked on its own.
+            </summary>
+            <param name="cancellationToken"></param>
+            <returns>Missing keys. Empty when nothing is missing.</returns>
+            <exception cref="T:System.IO.DirectoryNotFoundException">The solution root or the resx folder cannot be found.</exception>
+            <exception cref="T:System.IO.FileNotFoundException">The resx folder does not contain any .resx file.</exception>
+        </member>
+        <member name="M:Storeasy.Api.AppStartup.ResxKeyCheck.GetPermissionKeys">
+            <summary>
+            GetPermissionListQueryHandler localizes "PG.{Permission}", "PG.{PermissionGroup}" and "{PermissionGroup}".
+            </summary>
+        </member>
+        <member name="M:Storeasy.Api.AppStartup.ResxKeyCheck.FindSolutionRootPath">
+            <summary>
+            Finds the solution root by walking up from the application base directory and the current directory.
             </summary>
         </member>
         <member name="T:Storeasy.Api.Controllers.AccountController">
@@ -5901,172 +5778,6 @@
             <summary>
             Auto-generated public partial Program class for top-level statement apps.
             </summary>
-        </member>
-        <member name="T:System.Text.RegularExpressions.Generated.LocalizerLiteralKeyRegex_0">
-            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the LocalizerLiteralKeyRegex method.</summary>
-        </member>
-        <member name="F:System.Text.RegularExpressions.Generated.LocalizerLiteralKeyRegex_0.Instance">
-            <summary>Cached, thread-safe singleton instance.</summary>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.LocalizerLiteralKeyRegex_0.#ctor">
-            <summary>Initializes the instance.</summary>
-        </member>
-        <member name="T:System.Text.RegularExpressions.Generated.LocalizerLiteralKeyRegex_0.RunnerFactory">
-            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.LocalizerLiteralKeyRegex_0.RunnerFactory.CreateInstance">
-            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
-        </member>
-        <member name="T:System.Text.RegularExpressions.Generated.LocalizerLiteralKeyRegex_0.RunnerFactory.Runner">
-            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.LocalizerLiteralKeyRegex_0.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
-            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
-            <param name="inputSpan">The text being scanned by the regular expression.</param>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.LocalizerLiteralKeyRegex_0.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
-            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
-            <param name="inputSpan">The text being scanned by the regular expression.</param>
-            <returns>true if a possible match was found; false if no more matches are possible.</returns>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.LocalizerLiteralKeyRegex_0.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
-            <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
-            <param name="inputSpan">The text being scanned by the regular expression.</param>
-            <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
-        </member>
-        <member name="T:System.Text.RegularExpressions.Generated.LocalizerNameofKeyRegex_1">
-            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the LocalizerNameofKeyRegex method.</summary>
-        </member>
-        <member name="F:System.Text.RegularExpressions.Generated.LocalizerNameofKeyRegex_1.Instance">
-            <summary>Cached, thread-safe singleton instance.</summary>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.LocalizerNameofKeyRegex_1.#ctor">
-            <summary>Initializes the instance.</summary>
-        </member>
-        <member name="T:System.Text.RegularExpressions.Generated.LocalizerNameofKeyRegex_1.RunnerFactory">
-            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.LocalizerNameofKeyRegex_1.RunnerFactory.CreateInstance">
-            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
-        </member>
-        <member name="T:System.Text.RegularExpressions.Generated.LocalizerNameofKeyRegex_1.RunnerFactory.Runner">
-            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.LocalizerNameofKeyRegex_1.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
-            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
-            <param name="inputSpan">The text being scanned by the regular expression.</param>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.LocalizerNameofKeyRegex_1.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
-            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
-            <param name="inputSpan">The text being scanned by the regular expression.</param>
-            <returns>true if a possible match was found; false if no more matches are possible.</returns>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.LocalizerNameofKeyRegex_1.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
-            <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
-            <param name="inputSpan">The text being scanned by the regular expression.</param>
-            <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
-        </member>
-        <member name="T:System.Text.RegularExpressions.Generated.LocalizerKeysReferenceRegex_2">
-            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the LocalizerKeysReferenceRegex method.</summary>
-        </member>
-        <member name="F:System.Text.RegularExpressions.Generated.LocalizerKeysReferenceRegex_2.Instance">
-            <summary>Cached, thread-safe singleton instance.</summary>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.LocalizerKeysReferenceRegex_2.#ctor">
-            <summary>Initializes the instance.</summary>
-        </member>
-        <member name="T:System.Text.RegularExpressions.Generated.LocalizerKeysReferenceRegex_2.RunnerFactory">
-            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.LocalizerKeysReferenceRegex_2.RunnerFactory.CreateInstance">
-            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
-        </member>
-        <member name="T:System.Text.RegularExpressions.Generated.LocalizerKeysReferenceRegex_2.RunnerFactory.Runner">
-            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.LocalizerKeysReferenceRegex_2.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
-            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
-            <param name="inputSpan">The text being scanned by the regular expression.</param>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.LocalizerKeysReferenceRegex_2.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
-            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
-            <param name="inputSpan">The text being scanned by the regular expression.</param>
-            <returns>true if a possible match was found; false if no more matches are possible.</returns>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.LocalizerKeysReferenceRegex_2.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
-            <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
-            <param name="inputSpan">The text being scanned by the regular expression.</param>
-            <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
-        </member>
-        <member name="T:System.Text.RegularExpressions.Generated.CommentLineRegex_3">
-            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the CommentLineRegex method.</summary>
-        </member>
-        <member name="F:System.Text.RegularExpressions.Generated.CommentLineRegex_3.Instance">
-            <summary>Cached, thread-safe singleton instance.</summary>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.CommentLineRegex_3.#ctor">
-            <summary>Initializes the instance.</summary>
-        </member>
-        <member name="T:System.Text.RegularExpressions.Generated.CommentLineRegex_3.RunnerFactory">
-            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.CommentLineRegex_3.RunnerFactory.CreateInstance">
-            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
-        </member>
-        <member name="T:System.Text.RegularExpressions.Generated.CommentLineRegex_3.RunnerFactory.Runner">
-            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.CommentLineRegex_3.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
-            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
-            <param name="inputSpan">The text being scanned by the regular expression.</param>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.CommentLineRegex_3.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
-            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
-            <param name="inputSpan">The text being scanned by the regular expression.</param>
-            <returns>true if a possible match was found; false if no more matches are possible.</returns>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.CommentLineRegex_3.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
-            <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
-            <param name="inputSpan">The text being scanned by the regular expression.</param>
-            <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
-        </member>
-        <member name="T:System.Text.RegularExpressions.Generated.Utilities">
-            <summary>Helper methods used by generated <see cref="T:System.Text.RegularExpressions.Regex"/>-derived implementations.</summary>
-        </member>
-        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_defaultTimeout">
-            <summary>Default timeout value set in <see cref="T:System.AppContext"/>, or <see cref="F:System.Text.RegularExpressions.Regex.InfiniteMatchTimeout"/> if none was set.</summary>
-        </member>
-        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_hasTimeout">
-            <summary>Whether <see cref="F:System.Text.RegularExpressions.Generated.Utilities.s_defaultTimeout"/> is non-infinite.</summary>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.Utilities.IndexOfNonAsciiOrAny_42B37B117DE1AFB70FA9DD1DDAC53ABC71F751282088ED54F0ACCDE7D1667703(System.ReadOnlySpan{System.Char})">
-            <summary>Finds the next index of any character that matches a character in the set [/\s].</summary>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.Utilities.IsBoundaryWordChar(System.Char)">
-            <summary>Determines whether the specified index is a boundary word character.</summary>
-            <remarks>This is the same as \w plus U+200C ZERO WIDTH NON-JOINER and U+200D ZERO WIDTH JOINER.</remarks>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.Utilities.IsPreWordCharBoundary(System.ReadOnlySpan{System.Char},System.Int32)">
-            <summary>Determines whether the specified index is a boundary.</summary>
-            <remarks>This variant is only employed when the subsequent character will separately be validated as a word character.</remarks>
-        </member>
-        <member name="M:System.Text.RegularExpressions.Generated.Utilities.IsWordChar(System.Char)">
-            <summary>Determines whether the character is part of the [\w] set.</summary>
-        </member>
-        <member name="F:System.Text.RegularExpressions.Generated.Utilities.WordCategoriesMask">
-            <summary>Provides a mask of Unicode categories that combine to form [\w].</summary>
-        </member>
-        <member name="P:System.Text.RegularExpressions.Generated.Utilities.WordCharBitmap">
-            <summary>Gets a bitmap for whether each character 0 through 127 is in [\w]</summary>
-        </member>
-        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_ascii_FFC1FFFFFE7FFFFFFFFFFFFFFFFFFFFF">
-            <summary>Supports searching for characters in or not in "\0\u0001\u0002\u0003\u0004\u0005\u0006\a\b\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f!\"#$%&amp;'()*+,-.0123456789:;&lt;=&gt;?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u007f".</summary>
-        </member>
-        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_indexOfString_AD4C0C8C28677ED4324C358755AB8859B4BADDA954114F522EB2FA453CA7AF0D">
-            <summary>Supports searching for the string "LocalizerKeys.".</summary>
-        </member>
-        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_indexOfString_ocalizer_Ordinal">
-            <summary>Supports searching for the string "ocalizer".</summary>
         </member>
         <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type)">
             <summary>

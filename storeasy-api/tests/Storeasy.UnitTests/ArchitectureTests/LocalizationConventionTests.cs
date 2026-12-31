@@ -42,7 +42,7 @@ public partial class LocalizationConventionTests
     [Fact]
     public void ResxKeys_ShouldNotContainOrphanedMessageKeys()
     {
-        // The other direction of the resx contract (MissingResxKeyFinder checks that every key the code asks
+        // The other direction of the resx contract (ResxKeyCheck checks that every key the code asks
         // for exists): a key whose MessageKey constant was deleted while its text stayed behind is dead weight
         // nobody notices. Limited to the "...NotFound" / "...Exists" families the handlers answer with, and a
         // key the code still asks for by name (localizer["Exists"] in ExistsNotFormatter) counts as in use.

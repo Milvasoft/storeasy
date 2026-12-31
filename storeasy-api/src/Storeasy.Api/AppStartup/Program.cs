@@ -110,7 +110,7 @@ try
     // Development only: reports localization keys missing from the resx files. Skipped with a warning when the source tree is not available (e.g. inside a container).
     if (app.Environment.IsDevelopment())
     {
-        MissingResxKeyFinder.FindAndPrintToConsole();
+        await ResxKeyCheck.PrintMissingKeysAsync();
     }
 
     app.UseStaticFiles();

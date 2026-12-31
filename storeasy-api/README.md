@@ -106,7 +106,7 @@ A project generated from an earlier template version (Milvasoft 10) needs, after
 dotnet run --project src/Storeasy.Api
 ```
 
-The API documentation (Scalar) is at http://localhost:5000/api/documentation. It is served only with `MILVA_ENV=dev` (the launch profiles set it) and carries no token: sign in with `POST /api/v1.0/account/login` and paste the access token into the page. In Development the startup also reports the localization keys that are missing from a resx file (`MissingResxKeyFinder`).
+The API documentation (Scalar) is at http://localhost:5000/api/documentation. It is served only with `MILVA_ENV=dev` (the launch profiles set it) and carries no token: sign in with `POST /api/v1.0/account/login` and paste the access token into the page. In Development the startup also reports the localization keys that are missing from a resx file (`ResxKeyCheck`).
 
 ### 5. Initial data
 
