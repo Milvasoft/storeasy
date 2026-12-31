@@ -3,6 +3,7 @@ using Milvasoft.Components.CQRS.Command;
 using Milvasoft.Components.Rest.MilvaResponse;
 using Milvasoft.Core.Abstractions;
 using Milvasoft.Interception.Ef.Transaction;
+using Milvasoft.Middlewares.Http;
 using Storeasy.Application.Dtos.AccountDtos;
 
 namespace Storeasy.Application.Features.Account.RefreshLogin;
@@ -40,7 +41,7 @@ public record RefreshLoginCommandHandler(IStoreasyRepositoryBase<User> UserRepos
 
         var relatedSession = user.Sessions.Find(s => s.RefreshToken == request.RefreshToken && s.DeviceId == request.DeviceId);
 
-        var currentToken = _httpContextAccessor.GetTokenFromHeader();
+        var currentToken = _httpContextAccessor.GetTokenFromHeader(allowMissingScheme: true);
 
         if (relatedSession == null || relatedSession.AccessToken != currentToken)
             return Response<LoginResponseDto>.Error(null, MessageKey.Unauthorized);

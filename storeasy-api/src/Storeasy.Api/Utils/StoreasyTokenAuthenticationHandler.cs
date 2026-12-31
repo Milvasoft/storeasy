@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Options;
 using Milvasoft.Components.Rest.Enums;
-using Storeasy.Api.Middlewares;
 using Storeasy.Application.Interfaces;
 using Storeasy.Application.Utils.Constants;
 using Storeasy.Application.Utils.Extensions;
@@ -95,7 +94,7 @@ public sealed class StoreasyTokenAuthenticationHandler(IOptionsMonitor<Authentic
 
         var key = Context.Items.TryGetValue(_failureItemKey, out var failure) && failure is string text ? text : MessageKey.Unauthorized;
 
-        return ExceptionMiddleware.RewriteResponseAsync(Context, key, StatusCodes.Status401Unauthorized, MessageType.Unauthorized);
+        return ErrorResponseWriter.WriteAsync(Context, key, StatusCodes.Status401Unauthorized, MessageType.Unauthorized);
     }
 
     /// <inheritdoc/>
@@ -104,7 +103,7 @@ public sealed class StoreasyTokenAuthenticationHandler(IOptionsMonitor<Authentic
         if (Response.HasStarted)
             return Task.CompletedTask;
 
-        return ExceptionMiddleware.RewriteResponseAsync(Context, MessageKey.OrganizationForbidden, StatusCodes.Status403Forbidden, MessageType.Forbidden);
+        return ErrorResponseWriter.WriteAsync(Context, MessageKey.OrganizationForbidden, StatusCodes.Status403Forbidden, MessageType.Forbidden);
     }
 
     private static string BearerValue(HttpContext context)

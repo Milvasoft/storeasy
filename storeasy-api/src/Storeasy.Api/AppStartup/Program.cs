@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.HttpOverrides;
 using Milvasoft.Components.Rest;
 using Milvasoft.Core.Utils.Converters;
+using Milvasoft.Middlewares;
 using Storeasy.Api;
 using Storeasy.Api.AppStartup;
 using Storeasy.Api.Hubs;
@@ -43,6 +44,8 @@ try
                 // Dates (e.g. a date of birth) are read by the date they were written with, never through a time zone.
                 options.JsonSerializerOptions.Converters.Add(new LenientDateOnlyJsonConverter());
             });
+
+    services.AddExceptionHandling();
 
     services.AddEndpointsApiExplorer();
 
@@ -146,7 +149,7 @@ try
 
     app.UseForwardedHeaders(forwardedHeadersOptions);
 
-    app.UseMiddleware<ExceptionMiddleware>();
+    app.UseMilvaExceptionHandling();
 
     // Endpoint routing must run before authentication/authorization so the matched endpoint's metadata
     // ([AllowAnonymous], [Auth]) is visible to them; with the deny-by-default fallback policy an unresolved
@@ -155,7 +158,7 @@ try
 
     // A request that matched no endpoint is a 404, not a 401: without this the deny-by-default fallback policy
     // below would challenge every unknown URL (the authorization middleware applies it when there is no endpoint).
-    app.Use((context, next) => context.GetEndpoint() is null ? ExceptionMiddleware.RewriteResponseAsync(context, MessageKey.PageNotFound, StatusCodes.Status404NotFound) : next(context));
+    app.Use((context, next) => context.GetEndpoint() is null ? ErrorResponseWriter.WriteAsync(context, MessageKey.PageNotFound, StatusCodes.Status404NotFound) : next(context));
 
     app.UseAuthentication();
 

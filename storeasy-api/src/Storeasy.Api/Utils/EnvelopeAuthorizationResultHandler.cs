@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Policy;
 using Milvasoft.Components.Rest.Enums;
-using Storeasy.Api.Middlewares;
 using Storeasy.Application.Utils.Constants;
 
 namespace Storeasy.Api.Utils;
@@ -19,7 +18,7 @@ public sealed class EnvelopeAuthorizationResultHandler : IAuthorizationMiddlewar
     public Task HandleAsync(RequestDelegate next, HttpContext context, AuthorizationPolicy policy, PolicyAuthorizationResult authorizeResult)
     {
         if (authorizeResult.Forbidden && !context.Response.HasStarted)
-            return ExceptionMiddleware.RewriteResponseAsync(context, MessageKey.Forbidden, StatusCodes.Status403Forbidden, MessageType.Warning);
+            return ErrorResponseWriter.WriteAsync(context, MessageKey.Forbidden, StatusCodes.Status403Forbidden, MessageType.Warning);
 
         return _default.HandleAsync(next, context, policy, authorizeResult);
     }

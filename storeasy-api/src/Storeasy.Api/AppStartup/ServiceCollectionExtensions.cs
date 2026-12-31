@@ -11,6 +11,8 @@ using Milvasoft.Core.MultiLanguage.Builder;
 using Milvasoft.Identity.Builder;
 using Milvasoft.Localization.Builder;
 using Milvasoft.Localization.Resx;
+using Milvasoft.Middlewares;
+using Milvasoft.Middlewares.Http;
 using Storeasy.Api.Controllers;
 using Storeasy.Api.Hubs;
 using Storeasy.Api.Utils;
@@ -125,6 +127,30 @@ public static partial class StartupExtensions
 
         return builder;
     }
+
+    /// <summary>
+    /// Configures the exception handling middleware (<c>UseMilvaExceptionHandling</c>): every exception escaping the pipeline is
+    /// answered with the JSON envelope, <see cref="ExceptionHandlingRules"/> decides its status code, its message and the log entry.
+    /// </summary>
+    /// <param name="services"></param>
+    /// <returns></returns>
+    public static IServiceCollection AddExceptionHandling(this IServiceCollection services)
+        => services.AddMilvaExceptionHandling(options =>
+        {
+            options.ContextExceptionResolver = ExceptionHandlingRules.Resolve;
+            options.LogWriter = ExceptionHandlingRules.WriteLog;
+
+            options.UnhandledExceptionFallbackMessage = options.UnhandledExceptionMessageKey;
+            options.ResponseCacheControl = null;
+            options.HandleClientAbortAsError = true;
+            options.RethrowWhenResponseStarted = false;
+
+            // Every header is logged, except the ones that carry credentials (bearer tokens, session cookies, the bootstrap init key).
+            options.LogUnlistedHeaders = true;
+            options.SensitiveNameFragments.Clear();
+            options.SensitiveNames.Clear();
+            options.SensitiveNames.UnionWith(["Authorization", "Proxy-Authorization", "Cookie", "Set-Cookie", BootstrapOptions.InitKeyHeaderName]);
+        });
 
     /// <summary>
     /// Adds authorization services.

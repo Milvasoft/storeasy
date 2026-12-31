@@ -105,6 +105,14 @@
             <param name="builder"></param>
             <returns></returns>
         </member>
+        <member name="M:Storeasy.Api.AppStartup.StartupExtensions.AddExceptionHandling(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Configures the exception handling middleware (<c>UseMilvaExceptionHandling</c>): every exception escaping the pipeline is
+            answered with the JSON envelope, <see cref="T:Storeasy.Api.Utils.ExceptionHandlingRules"/> decides its status code, its message and the log entry.
+            </summary>
+            <param name="services"></param>
+            <returns></returns>
+        </member>
         <member name="M:Storeasy.Api.AppStartup.StartupExtensions.AddAuthorization(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfigurationManager)">
             <summary>
             Adds authorization services.
@@ -4913,52 +4921,6 @@
             <param name="arguments"></param>
             <returns></returns>
         </member>
-        <member name="T:Storeasy.Api.Middlewares.ExceptionMiddleware">
-            <summary>
-            Catches errors occurring elsewhere in the project.
-            </summary>
-            <remarks>
-            Constructor of <see cref="T:Storeasy.Api.Middlewares.ExceptionMiddleware"/> class.
-            </remarks>
-            <param name="next"></param>
-            <param name="loggerFactory"></param>
-        </member>
-        <member name="M:Storeasy.Api.Middlewares.ExceptionMiddleware.#ctor(Microsoft.AspNetCore.Http.RequestDelegate,Microsoft.Extensions.Logging.ILoggerFactory)">
-            <summary>
-            Catches errors occurring elsewhere in the project.
-            </summary>
-            <remarks>
-            Constructor of <see cref="T:Storeasy.Api.Middlewares.ExceptionMiddleware"/> class.
-            </remarks>
-            <param name="next"></param>
-            <param name="loggerFactory"></param>
-        </member>
-        <member name="M:Storeasy.Api.Middlewares.ExceptionMiddleware.Invoke(Microsoft.AspNetCore.Http.HttpContext)">
-            <summary>
-            Invokes the method or constructor reflected by this MethodInfo instance.
-            </summary>
-            <param name="context"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Storeasy.Api.Middlewares.ExceptionMiddleware.RewriteResponseAsync(Microsoft.AspNetCore.Http.HttpContext,System.String,System.Int32,Milvasoft.Components.Rest.Enums.MessageType,System.Object)">
-            <summary>
-            Rewrites the response.
-            </summary>
-            <param name="context"></param>
-            <param name="messageKey"></param>
-            <param name="statusCode"></param>
-            <param name="messageType"></param>
-            <param name="exceptionObject"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Storeasy.Api.Middlewares.ExceptionMiddleware.RedactHeaders(Microsoft.AspNetCore.Http.IHeaderDictionary)">
-            <summary>
-            Copies the request headers into a plain dictionary, replacing the value of any sensitive header
-            (<see cref="F:Storeasy.Api.Middlewares.ExceptionMiddleware._sensitiveHeaders"/>) with a placeholder so credentials are never written to the log.
-            </summary>
-            <param name="headers">The incoming request headers.</param>
-            <returns>A redacted copy safe to serialize into the log.</returns>
-        </member>
         <member name="T:Storeasy.Api.Middlewares.SecurityStampValidationMiddleware">
             <summary>
             Enforces token revocation. Runs after authentication: for an authenticated request it compares the token's
@@ -5559,6 +5521,42 @@
         </member>
         <member name="M:Storeasy.Api.Utils.EnvelopeAuthorizationResultHandler.HandleAsync(Microsoft.AspNetCore.Http.RequestDelegate,Microsoft.AspNetCore.Http.HttpContext,Microsoft.AspNetCore.Authorization.AuthorizationPolicy,Microsoft.AspNetCore.Authorization.Policy.PolicyAuthorizationResult)">
             <inheritdoc/>
+        </member>
+        <member name="T:Storeasy.Api.Utils.ErrorResponseWriter">
+            <summary>
+            Writes the JSON envelope of a failure that is not an exception and never reaches a controller (no endpoint, missing permission,
+            refused storeasy token).
+            </summary>
+        </member>
+        <member name="M:Storeasy.Api.Utils.ErrorResponseWriter.WriteAsync(Microsoft.AspNetCore.Http.HttpContext,System.String,System.Int32,Milvasoft.Components.Rest.Enums.MessageType)">
+            <summary>
+            Writes the envelope with the localized message of <paramref name="messageKey"/>. Does nothing when the response has already started.
+            </summary>
+            <param name="context"></param>
+            <param name="messageKey"></param>
+            <param name="statusCode"></param>
+            <param name="messageType"></param>
+            <returns></returns>
+        </member>
+        <member name="T:Storeasy.Api.Utils.ExceptionHandlingRules">
+            <summary>
+            What this application decides about an exception that escapes the pipeline: the status code and the message of the answer, and the log
+            entry. The exception handling of Milvasoft.Middlewares (see <c>AddExceptionHandling</c>) calls it.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Api.Utils.ExceptionHandlingRules.Resolve(Microsoft.AspNetCore.Http.HttpContext,System.Exception)">
+            <summary>
+            Resolves the status code and the message key <paramref name="exception"/> is answered with.
+            </summary>
+            <param name="context"></param>
+            <param name="exception"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Api.Utils.ExceptionHandlingRules.WriteLog(Milvasoft.Middlewares.ExceptionHandling.ExceptionLogContext)">
+            <summary>
+            Logs the exceptions that are not the caller's fault (500) with the request. Business failures and constraint violations are not logged.
+            </summary>
+            <param name="log"></param>
         </member>
         <member name="T:Storeasy.Api.Utils.FeatureFlagAttribute">
             <summary>

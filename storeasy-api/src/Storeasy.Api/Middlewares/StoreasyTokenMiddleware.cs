@@ -1,7 +1,7 @@
-﻿using Storeasy.Application.Interfaces;
+﻿using Milvasoft.Middlewares.Http;
+using Storeasy.Application.Interfaces;
 using Storeasy.Application.Utils.Attributes;
 using Storeasy.Application.Utils.Constants;
-using Storeasy.Application.Utils.Extensions;
 using Storeasy.Domain.Enums;
 
 namespace Storeasy.Api.Middlewares;

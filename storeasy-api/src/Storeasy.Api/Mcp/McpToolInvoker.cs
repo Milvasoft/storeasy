@@ -81,7 +81,7 @@ public static class McpToolInvoker
         }
         catch (MilvaUserFriendlyException ex)
         {
-            var key = ex.Message?.Trim('~') is { Length: > 0 } message ? message : MessageKey.Forbidden;
+            var key = ex.Message is { Length: > 0 } message ? message : MessageKey.Forbidden;
             var localizer = services.GetService<IMilvaLocalizer>();
 
             return Error($"{key}: {localizer?[key] ?? key}");

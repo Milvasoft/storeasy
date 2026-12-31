@@ -52139,20 +52139,6 @@
             Contains extension methods for the Storeasy.
             </summary>
         </member>
-        <member name="M:Storeasy.Application.Utils.Extensions.StoreasyExtensions.GetTokenFromHeader(Microsoft.AspNetCore.Http.IHttpContextAccessor)">
-            <summary>
-            Gets token from header via HttpContextAccessor.
-            </summary>
-            <param name="httpContextAccessor"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Storeasy.Application.Utils.Extensions.StoreasyExtensions.GetTokenFromHeader(Microsoft.AspNetCore.Http.HttpContext)">
-            <summary>
-            Gets token from header via HttpContext.
-            </summary>
-            <param name="httpContext"></param>
-            <returns></returns>
-        </member>
         <member name="M:Storeasy.Application.Utils.Extensions.StoreasyExtensions.IsCurrentUser(Microsoft.AspNetCore.Http.IHttpContextAccessor,System.String)">
             <summary>
             Checks whether the current user is the user whose name is given as a parameter via HttpContext.
@@ -52196,33 +52182,6 @@
             <param name="httpContext"></param>
             <param name="permissions"></param>
             <returns></returns>
-        </member>
-        <member name="M:Storeasy.Application.Utils.Extensions.StoreasyExtensions.GetIpAddress(Microsoft.AspNetCore.Http.HttpContext)">
-            <summary>
-            Gets the IP address of the client.
-            </summary>
-            <param name="httpContext"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Storeasy.Application.Utils.Extensions.StoreasyExtensions.ThrowWithUnauthorized(Microsoft.AspNetCore.Http.HttpResponse,System.String)">
-            <summary>
-            Sets the status code of the response to 401.
-            </summary>
-            <param name="response"></param>
-            <param name="messageKey"></param>
-        </member>
-        <member name="M:Storeasy.Application.Utils.Extensions.StoreasyExtensions.ThrowWithForbidden(Microsoft.AspNetCore.Http.HttpResponse,System.String)">
-            <summary>
-            Sets the status code of the response to 403.
-            </summary>
-            <param name="response"></param>
-            <param name="messageKey"></param>
-        </member>
-        <member name="M:Storeasy.Application.Utils.Extensions.StoreasyExtensions.ThrowWithSessionTimeout(Microsoft.AspNetCore.Http.HttpResponse)">
-            <summary>
-            Sets the status code of the response to 419.
-            </summary>
-            <param name="response"></param>
         </member>
         <member name="M:Storeasy.Application.Utils.Extensions.StoreasyExtensions.CreateRequestUrl(System.String,System.String,System.String,System.String,System.String,System.String)">
             <summary>

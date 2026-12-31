@@ -3,20 +3,24 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
-using Milvasoft.Core.Abstractions.Localization;
+using Milvasoft.Components.Rest.Enums;
 using Milvasoft.Core.Exceptions;
-using Storeasy.Api.Middlewares;
-using Storeasy.Application.Utils.Constants;
-using Storeasy.UnitTests.TestSupport;
+using Milvasoft.Middlewares.ExceptionHandling;
+using Milvasoft.Middlewares.Http;
 using Npgsql;
+using Storeasy.Api.Utils;
+using Storeasy.Application.Utils.Constants;
+using Storeasy.Application.Utils.Models;
+using Storeasy.Domain.JsonModels;
+using Storeasy.UnitTests.TestSupport;
+using System.Text;
 using System.Text.Json;
 
 namespace Storeasy.UnitTests.ApiTests;
 
 /// <summary>
-/// <see cref="ExceptionMiddleware"/>: every exception escaping the pipeline becomes a JSON envelope with the
-/// right status code, and nothing sensitive reaches the log.
+/// The exception handling with the registrations of the application (<see cref="ExceptionHandlingRules"/>): every exception escaping
+/// the pipeline becomes a JSON envelope with the right status code, and nothing sensitive reaches the log.
 /// </summary>
 [Trait("Api Unit Tests", "Exception middleware.")]
 public class ExceptionMiddlewareTests
@@ -26,6 +30,10 @@ public class ExceptionMiddlewareTests
     {
         public List<(LogLevel Level, string Message)> Entries { get; } = [];
 
+        public List<Dictionary<string, object>> Fields { get; } = [];
+
+        public RequestInfo LoggedRequest => (RequestInfo)Fields.Single()["@RequestInfoJson"];
+
         public ILogger CreateLogger(string categoryName) => this;
 
         public IDisposable BeginScope<TState>(TState state) where TState : notnull => null;
@@ -33,7 +41,10 @@ public class ExceptionMiddlewareTests
         public bool IsEnabled(LogLevel logLevel) => true;
 
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception exception, Func<TState, Exception, string> formatter)
-            => Entries.Add((logLevel, formatter(state, exception)));
+        {
+            Entries.Add((logLevel, formatter(state, exception)));
+            Fields.Add(new Dictionary<string, object>((IEnumerable<KeyValuePair<string, object>>)state));
+        }
 
         public void Dispose()
         {
@@ -72,8 +83,10 @@ public class ExceptionMiddlewareTests
 
     private static string FirstMessage(JsonElement envelope) => envelope.GetProperty("messages")[0].GetProperty("message").GetString();
 
-    private static ExceptionMiddleware Middleware(Exception toThrow, ILoggerFactory loggerFactory = null)
-        => new(_ => throw toThrow, loggerFactory ?? NullLoggerFactory.Instance);
+    private static string FirstKey(JsonElement envelope) => envelope.GetProperty("messages")[0].GetProperty("key").GetString();
+
+    private static MilvaExceptionHandlingMiddleware Middleware(Exception toThrow, ILoggerFactory loggerFactory = null)
+        => ExceptionHandling.Create(_ => throw toThrow, loggerFactory);
 
     private static PostgresException Postgres(string sqlState, string message = "db error") => new(message, "ERROR", "ERROR", sqlState);
 
@@ -83,10 +96,10 @@ public class ExceptionMiddlewareTests
         // Arrange
         var context = CreateContext();
         var nextCalled = false;
-        var middleware = new ExceptionMiddleware(_ => { nextCalled = true; return Task.CompletedTask; }, NullLoggerFactory.Instance);
+        var middleware = ExceptionHandling.Create(_ => { nextCalled = true; return Task.CompletedTask; });
 
         // Act
-        await middleware.Invoke(context);
+        await middleware.InvokeAsync(context);
 
         // Assert
         nextCalled.Should().BeTrue();
@@ -101,7 +114,7 @@ public class ExceptionMiddlewareTests
         var context = CreateContext();
 
         // Act
-        await Middleware(new MilvaUserFriendlyException(MessageKey.Forbidden)).Invoke(context);
+        await Middleware(new MilvaUserFriendlyException(MessageKey.Forbidden)).InvokeAsync(context);
 
         // Assert
         context.Response.StatusCode.Should().Be(403);
@@ -119,7 +132,7 @@ public class ExceptionMiddlewareTests
         var context = CreateContext();
 
         // Act
-        await Middleware(new MilvaUserFriendlyException(MessageKey.UserNotFound)).Invoke(context);
+        await Middleware(new MilvaUserFriendlyException(MessageKey.UserNotFound)).InvokeAsync(context);
 
         // Assert
         context.Response.StatusCode.Should().Be(404);
@@ -135,12 +148,13 @@ public class ExceptionMiddlewareTests
         var context = CreateContext();
 
         // Act
-        await Middleware(new MilvaUserFriendlyException("SomeBusinessRule")).Invoke(context);
+        await Middleware(new MilvaUserFriendlyException("SomeBusinessRule")).InvokeAsync(context);
 
         // Assert
         context.Response.StatusCode.Should().Be(400);
         var envelope = await ReadEnvelopeAsync(context);
         FirstMessage(envelope).Should().Be("SomeBusinessRule");
+        FirstKey(envelope).Should().Be("SomeBusinessRule");
     }
 
     [Fact]
@@ -150,11 +164,12 @@ public class ExceptionMiddlewareTests
         var context = CreateContext();
 
         // Act
-        await Middleware(new MilvaUserFriendlyException(MessageKey.MaxLengthReached, new object[] { "Title", 200 })).Invoke(context);
+        await Middleware(new MilvaUserFriendlyException(MessageKey.MaxLengthReached, new object[] { "Title", 200 })).InvokeAsync(context);
 
         // Assert
         var envelope = await ReadEnvelopeAsync(context);
         FirstMessage(envelope).Should().Be(MessageKey.MaxLengthReached + "|Title,200");
+        FirstKey(envelope).Should().Be(MessageKey.MaxLengthReached);
     }
 
     [Fact]
@@ -164,7 +179,7 @@ public class ExceptionMiddlewareTests
         var context = CreateContext(presetStatus: 401);
 
         // Act
-        await Middleware(new MilvaUserFriendlyException("whatever")).Invoke(context);
+        await Middleware(new MilvaUserFriendlyException()).InvokeAsync(context);
 
         // Assert
         context.Response.StatusCode.Should().Be(401);
@@ -173,18 +188,41 @@ public class ExceptionMiddlewareTests
         FirstMessage(envelope).Should().Be(MessageKey.Unauthorized);
     }
 
-    [Fact]
-    public async Task Invoke_ShouldKeepPreset403_AndUseTildeKeyFromMessage()
+    [Theory]
+    [InlineData(401, null, MessageKey.Unauthorized)]
+    [InlineData(401, MessageKey.SessionTimeout, MessageKey.SessionTimeout)]
+    [InlineData(403, null, MessageKey.Forbidden)]
+    [InlineData(403, MessageKey.Locked, MessageKey.Locked)]
+    [InlineData(403, MessageKey.OrganizationForbidden, MessageKey.OrganizationForbidden)]
+    [InlineData(419, null, MessageKey.SessionTimeout)]
+    public async Task Invoke_ShouldWriteTheStatusAndTheKeyOfTheThrowHelpers(int statusCode, string messageKey, string expectedKey)
     {
-        // Arrange: a "~Key" message overrides the default Forbidden key.
-        var context = CreateContext(presetStatus: 403);
+        // Arrange: a key passed to the helper overrides the default key of the status code.
+        var context = CreateContext();
+
+        var middleware = ExceptionHandling.Create(c =>
+        {
+            switch (statusCode)
+            {
+                case 401:
+                    c.Response.ThrowWithUnauthorized(messageKey);
+                    break;
+                case 403:
+                    c.Response.ThrowWithForbidden(messageKey);
+                    break;
+                default:
+                    c.Response.ThrowWithSessionTimeout(messageKey);
+                    break;
+            }
+
+            return Task.CompletedTask;
+        });
 
         // Act
-        await Middleware(new MilvaUserFriendlyException("~" + MessageKey.Locked)).Invoke(context);
+        await middleware.InvokeAsync(context);
 
         // Assert
-        context.Response.StatusCode.Should().Be(403);
-        FirstMessage(await ReadEnvelopeAsync(context)).Should().Be(MessageKey.Locked);
+        await AssertBodyAsync(context, statusCode, expectedKey, MessageType.Warning);
     }
 
     [Fact]
@@ -194,7 +232,7 @@ public class ExceptionMiddlewareTests
         var context = CreateContext(presetStatus: StatusCodes.Status419AuthenticationTimeout);
 
         // Act
-        await Middleware(new MilvaUserFriendlyException("ignored")).Invoke(context);
+        await Middleware(new MilvaUserFriendlyException("ignored")).InvokeAsync(context);
 
         // Assert
         context.Response.StatusCode.Should().Be(419);
@@ -208,7 +246,7 @@ public class ExceptionMiddlewareTests
         var context = CreateContext();
 
         // Act
-        await Middleware(Postgres("23505")).Invoke(context);
+        await Middleware(Postgres("23505")).InvokeAsync(context);
 
         // Assert
         context.Response.StatusCode.Should().Be(409);
@@ -224,7 +262,7 @@ public class ExceptionMiddlewareTests
         var context = CreateContext();
 
         // Act
-        await Middleware(Postgres(MessageConstant.ForeignKeyViolationPgCode)).Invoke(context);
+        await Middleware(Postgres(MessageConstant.ForeignKeyViolationPgCode)).InvokeAsync(context);
 
         // Assert
         context.Response.StatusCode.Should().Be(409);
@@ -238,7 +276,7 @@ public class ExceptionMiddlewareTests
         var context = CreateContext();
 
         // Act
-        await Middleware(Postgres("23503")).Invoke(context);
+        await Middleware(Postgres("23503")).InvokeAsync(context);
 
         // Assert
         context.Response.StatusCode.Should().Be(409);
@@ -251,7 +289,7 @@ public class ExceptionMiddlewareTests
         var context = CreateContext();
 
         // Act
-        await Middleware(Postgres(MessageConstant.DefaultDataCannotModifyPgCode, MessageConstant.DefaultDataCannotModifyPgMessage + " modified")).Invoke(context);
+        await Middleware(Postgres(MessageConstant.DefaultDataCannotModifyPgCode, MessageConstant.DefaultDataCannotModifyPgMessage + " modified")).InvokeAsync(context);
 
         // Assert
         context.Response.StatusCode.Should().Be(409);
@@ -265,7 +303,7 @@ public class ExceptionMiddlewareTests
         var context = CreateContext();
 
         // Act
-        await Middleware(Postgres("42P01")).Invoke(context);
+        await Middleware(Postgres("42P01")).InvokeAsync(context);
 
         // Assert
         context.Response.StatusCode.Should().Be(500);
@@ -281,7 +319,7 @@ public class ExceptionMiddlewareTests
         var context = CreateContext();
 
         // Act
-        await Middleware(new InvalidOperationException("outer", Postgres("23505"))).Invoke(context);
+        await Middleware(new InvalidOperationException("outer", Postgres("23505"))).InvokeAsync(context);
 
         // Assert
         context.Response.StatusCode.Should().Be(409);
@@ -295,7 +333,7 @@ public class ExceptionMiddlewareTests
         var context = CreateContext();
 
         // Act
-        await Middleware(new InvalidOperationException("boom")).Invoke(context);
+        await Middleware(new InvalidOperationException("boom")).InvokeAsync(context);
 
         // Assert
         context.Response.StatusCode.Should().Be(500);
@@ -318,7 +356,7 @@ public class ExceptionMiddlewareTests
         context.Request.Headers["X-Client"] = "unit-test";
 
         // Act
-        await Middleware(new InvalidOperationException("boom"), loggerFactory).Invoke(context);
+        await Middleware(new InvalidOperationException("boom"), loggerFactory).InvokeAsync(context);
 
         // Assert
         context.Response.StatusCode.Should().Be(500);
@@ -338,7 +376,8 @@ public class ExceptionMiddlewareTests
     [InlineData("Proxy-Authorization")]
     [InlineData("Cookie")]
     [InlineData("Set-Cookie")]
-    public void RedactHeaders_ShouldMaskSensitiveHeaders_CaseInsensitively(string headerName)
+    [InlineData(BootstrapOptions.InitKeyHeaderName)]
+    public async Task RedactHeaders_ShouldMaskSensitiveHeaders_CaseInsensitively(string headerName)
     {
         // Arrange
         var headers = new HeaderDictionary
@@ -348,7 +387,7 @@ public class ExceptionMiddlewareTests
         };
 
         // Act
-        var redacted = RedactHeaders(headers);
+        var redacted = await RedactHeadersAsync(headers);
 
         // Assert
         redacted[headerName].Should().Be("***");
@@ -357,26 +396,173 @@ public class ExceptionMiddlewareTests
     }
 
     [Fact]
-    public void RedactHeaders_ShouldJoinMultiValueHeaders()
+    public async Task RedactHeaders_ShouldJoinMultiValueHeaders()
     {
         // Arrange
         var headers = new HeaderDictionary { ["Accept"] = new Microsoft.Extensions.Primitives.StringValues(["a", "b"]) };
 
         // Act
-        var redacted = RedactHeaders(headers);
+        var redacted = await RedactHeadersAsync(headers);
 
         // Assert
         redacted["Accept"].Should().Be("a,b");
     }
 
-    private static Dictionary<string, string> RedactHeaders(IHeaderDictionary headers)
+    [Theory]
+    [InlineData("X-Api-Key")]
+    [InlineData("X-Session-Id")]
+    [InlineData("Idempotency-Key")]
+    public async Task RedactHeaders_ShouldKeepTheValuesOfTheOtherHeaders(string headerName)
     {
-        var method = typeof(ExceptionMiddleware).GetMethod("RedactHeaders", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+        // Act
+        var redacted = await RedactHeadersAsync(new HeaderDictionary { [headerName] = "value" });
 
-        method.Should().NotBeNull("the middleware redacts headers in a private static RedactHeaders(IHeaderDictionary)");
-
-        return (Dictionary<string, string>)method.Invoke(null, [headers]);
+        // Assert
+        redacted[headerName].Should().Be("value");
     }
+
+    /// <summary>The headers as they are written to the log entry of a failed request.</summary>
+    private static async Task<Dictionary<string, string>> RedactHeadersAsync(IHeaderDictionary headers)
+    {
+        var provider = new CapturingLoggerProvider();
+        using var loggerFactory = new LoggerFactory([provider]);
+        var context = CreateContext();
+
+        foreach (var header in headers)
+            context.Request.Headers[header.Key] = header.Value;
+
+        await Middleware(new InvalidOperationException("boom"), loggerFactory).InvokeAsync(context);
+
+        return provider.LoggedRequest.Headers.Should().BeOfType<Dictionary<string, string>>().Subject;
+    }
+
+    [Fact]
+    public async Task Invoke_ShouldLogTheRequestAndTheException()
+    {
+        // Arrange
+        var provider = new CapturingLoggerProvider();
+        using var loggerFactory = new LoggerFactory([provider]);
+        var context = CreateContext();
+        var exception = Postgres("42P01", "relation does not exist");
+
+        context.Request.PathBase = "/base";
+        context.Request.QueryString = new QueryString("?token=abc&page=1");
+        context.Request.ContentLength = 12;
+
+        // Act: the provider's exception is logged, not the one that wraps it.
+        await Middleware(new InvalidOperationException("outer", exception), loggerFactory).InvokeAsync(context);
+
+        // Assert
+        var fields = provider.Fields.Should().ContainSingle().Subject;
+
+        fields["{OriginalFormat}"].Should().Be(LogTemplate.ExceptionWithRequest);
+        fields["message"].Should().Be(exception.Message);
+        fields["Severity"].Should().Be("Information");
+        fields["Timestamp"].Should().BeOfType<DateTimeOffset>();
+        fields["Method"].Should().Be("POST");
+        fields["Path"].Should().Be(context.Request.Path);
+        fields["@Exception"].Should().Be(exception.ToString());
+
+        provider.LoggedRequest.Method.Should().Be("POST");
+        provider.LoggedRequest.AbsoluteUri.Should().Be("https://api.test/base/api/v1.0/Users?token=abc&page=1");
+        provider.LoggedRequest.QueryString.Should().Be("?token=abc&page=1");
+        provider.LoggedRequest.ContentLength.Should().Be(12);
+        provider.LoggedRequest.Body.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(MessageKey.Forbidden)]
+    [InlineData(MessageKey.PostgreBasedException)]
+    public async Task Invoke_ShouldNotLog_ForUserFriendlyExceptions(string messageKey)
+    {
+        // Arrange: also when the key is answered with 500.
+        var provider = new CapturingLoggerProvider();
+        using var loggerFactory = new LoggerFactory([provider]);
+
+        // Act
+        await Middleware(new MilvaUserFriendlyException(messageKey), loggerFactory).InvokeAsync(CreateContext());
+
+        // Assert
+        provider.Entries.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Invoke_ShouldWrite500_ForAnUnreachableDatabase()
+    {
+        // Arrange: a connection failure is an NpgsqlException without a SQL state, not an answer of PostgreSQL.
+        var context = CreateContext();
+
+        // Act
+        await Middleware(new NpgsqlException("connection refused")).InvokeAsync(context);
+
+        // Assert
+        await AssertBodyAsync(context, 500, MessageKey.UnhandledException, MessageType.Error);
+    }
+
+    [Fact]
+    public async Task Invoke_ShouldWrite500_ForBadHttpRequestException()
+    {
+        // Arrange
+        var context = CreateContext();
+
+        // Act
+        await Middleware(new BadHttpRequestException("Request body too large.", StatusCodes.Status413PayloadTooLarge)).InvokeAsync(context);
+
+        // Assert
+        await AssertBodyAsync(context, 500, MessageKey.UnhandledException, MessageType.Error);
+    }
+
+    [Fact]
+    public async Task Invoke_ShouldWrite500_WhenTheClientAbortedTheRequest()
+    {
+        // Arrange: nobody reads the body, but the status code reaches the access logs and the metrics.
+        var provider = new CapturingLoggerProvider();
+        using var loggerFactory = new LoggerFactory([provider]);
+        var context = CreateContext();
+
+        context.RequestAborted = new CancellationToken(canceled: true);
+
+        // Act
+        await Middleware(new OperationCanceledException(), loggerFactory).InvokeAsync(context);
+
+        // Assert
+        context.Response.StatusCode.Should().Be(500);
+        provider.Entries.Should().ContainSingle(e => e.Level == LogLevel.Error);
+    }
+
+    [Theory]
+    [InlineData(null, null, 404, MessageKey.UserNotFound, MessageType.Warning)]
+    [InlineData("23505", null, 409, MessageKey.PostgreDuplicateDataException, MessageType.Warning)]
+    [InlineData("42P01", null, 500, MessageKey.PostgreBasedException, MessageType.Warning)]
+    [InlineData(null, "boom", 500, MessageKey.UnhandledException, MessageType.Error)]
+    public async Task Invoke_ShouldWriteTheSameBodyAsTheOtherFailures(string sqlState, string message, int statusCode, string messageKey, MessageType messageType)
+    {
+        // Arrange
+        var context = CreateContext();
+
+        Exception exception = sqlState != null ? Postgres(sqlState) : message != null ? new InvalidOperationException(message) : new MilvaUserFriendlyException(messageKey);
+
+        // Act
+        await Middleware(exception).InvokeAsync(context);
+
+        // Assert
+        await AssertBodyAsync(context, statusCode, messageKey, messageType);
+        context.Response.Headers.CacheControl.Should().BeEmpty();
+    }
+
+    /// <summary>Compares the whole body and its content type with the envelope <see cref="ErrorResponseWriter"/> writes. The key travels with the message.</summary>
+    private static async Task AssertBodyAsync(HttpContext context, int statusCode, string messageKey, MessageType messageType)
+    {
+        var expected = CreateContext();
+
+        await ErrorResponseWriter.WriteAsync(expected, messageKey, statusCode, messageType);
+
+        context.Response.StatusCode.Should().Be(statusCode);
+        context.Response.ContentType.Should().Be(expected.Response.ContentType);
+        ReadBody(context).Should().Be(ReadBody(expected)).And.Contain($"\"key\":\"{messageKey}\"");
+    }
+
+    private static string ReadBody(HttpContext context) => Encoding.UTF8.GetString(((MemoryStream)context.Response.Body).ToArray());
 
     [Fact]
     public async Task Invoke_ShouldNotLog_ForConstraintViolations()
@@ -387,31 +573,30 @@ public class ExceptionMiddlewareTests
         var context = CreateContext();
 
         // Act
-        await Middleware(Postgres("23505"), loggerFactory).Invoke(context);
+        await Middleware(Postgres("23505"), loggerFactory).InvokeAsync(context);
 
         // Assert
         provider.Entries.Should().NotContain(e => e.Level == LogLevel.Error);
     }
 
     [Fact]
-    public async Task Invoke_ShouldSkipNext_WhenResponseAlreadyStarted()
+    public async Task Invoke_ShouldNotRewriteTheResponse_WhenResponseAlreadyStarted()
     {
-        // Arrange: when a response already started nothing is rewritten (would throw mid-stream).
+        // Arrange: when a response already started nothing is rewritten (would throw mid-stream) and the request ends without an exception.
         var context = CreateContext();
-        var feature = new StartedResponseFeature(context.Response.Body);
-        context.Features.Set<IHttpResponseFeature>(feature);
-        var nextCalled = false;
-        var middleware = new ExceptionMiddleware(_ => { nextCalled = true; return Task.CompletedTask; }, NullLoggerFactory.Instance);
+        var body = context.Response.Body;
+        context.Features.Set<IHttpResponseFeature>(new StartedResponseFeature(body));
 
         // Act
-        await middleware.Invoke(context);
+        await Middleware(new InvalidOperationException("boom")).InvokeAsync(context);
 
         // Assert
-        nextCalled.Should().BeFalse();
+        context.Response.StatusCode.Should().Be(200);
+        body.Length.Should().Be(0);
     }
 
     [Fact]
-    public async Task RewriteResponseAsync_ShouldDoNothing_WhenResponseHasStarted()
+    public async Task ErrorResponseWriter_ShouldDoNothing_WhenResponseHasStarted()
     {
         // Arrange
         var context = CreateContext();
@@ -419,7 +604,7 @@ public class ExceptionMiddlewareTests
         context.Features.Set<IHttpResponseFeature>(new StartedResponseFeature(body));
 
         // Act
-        await ExceptionMiddleware.RewriteResponseAsync(context, MessageKey.Forbidden, 403);
+        await ErrorResponseWriter.WriteAsync(context, MessageKey.Forbidden, 403);
 
         // Assert
         body.Length.Should().Be(0);

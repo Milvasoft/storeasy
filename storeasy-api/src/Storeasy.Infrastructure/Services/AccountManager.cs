@@ -3,6 +3,7 @@ using Milvasoft.Core.Helpers;
 using Milvasoft.Identity.Abstract;
 using Milvasoft.Identity.Concrete;
 using Milvasoft.Identity.Concrete.Options;
+using Milvasoft.Middlewares.Http;
 using Storeasy.Application.Interfaces;
 using Storeasy.Application.Utils.Constants;
 using Storeasy.Application.Utils.Extensions;
@@ -78,7 +79,7 @@ public class AccountManager(IStoreasyRepositoryBase<UserSession> userSessionRepo
             RefreshToken = milvaToken.RefreshToken,
             ExpiryDate = DateTime.UtcNow.AddSeconds(milvaToken.RefreshTokenExpiresIn),
             DeviceId = deviceId,
-            IpAddress = _httpContextAccessor.HttpContext.GetIpAddress(),
+            IpAddress = _httpContextAccessor.HttpContext.GetClientIpAddress(alwaysMapToIPv4: true),
             UserAgent = TrimUserAgent(_httpContextAccessor.HttpContext?.Request.Headers.UserAgent.ToString())
         };
 

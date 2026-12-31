@@ -2,11 +2,13 @@
 using Microsoft.AspNetCore.Http;
 using Milvasoft.Core.Exceptions;
 using Milvasoft.Identity.Abstract;
+using Milvasoft.Middlewares.Http;
 using Storeasy.Application.Utils.Constants;
 using Storeasy.Application.Utils.Extensions;
 using Storeasy.Domain.Enums;
 using Storeasy.Infrastructure.Services;
 using Moq;
+using System.Net;
 using System.Security.Claims;
 
 namespace Storeasy.UnitTests.UtilsTests;
@@ -39,13 +41,16 @@ public class ExtensionsTests
         result.Should().BeTrue();
     }
 
-    [Fact]
-    public void GetTokenFromHeader_ShouldReturnToken_HeaderExists()
+    [Theory]
+    [InlineData("Bearer test-token")]
+    [InlineData("bearer test-token")]
+    [InlineData("test-token")]
+    public void GetTokenFromHeader_ShouldReturnToken_HeaderExists(string authorization)
     {
         // Arrange
         var headers = new HeaderDictionary
         {
-            { "Authorization", "Bearer test-token" }
+            { "Authorization", authorization }
         };
         var httpContext = new DefaultHttpContext();
 
@@ -57,10 +62,30 @@ public class ExtensionsTests
         var httpContextAccessor = new HttpContextAccessor { HttpContext = httpContext };
 
         // Act
-        var result = httpContextAccessor.GetTokenFromHeader();
+        var result = httpContextAccessor.GetTokenFromHeader(allowMissingScheme: true);
 
         // Assert
         result.Should().Be("test-token");
+    }
+
+    [Theory]
+    [InlineData("203.0.113.9", "203.0.113.9")]
+    [InlineData("::ffff:203.0.113.9", "203.0.113.9")]
+    [InlineData("::1", GlobalConstant.DefaultIp)]
+    [InlineData(null, null)]
+    public void GetClientIpAddress_ShouldReturnTheConnectionAddressAsIPv4(string remoteAddress, string expected)
+    {
+        // Arrange
+        var httpContext = new DefaultHttpContext();
+
+        httpContext.Request.Headers["X-Real-IP"] = "198.51.100.1";
+        httpContext.Connection.RemoteIpAddress = remoteAddress == null ? null : IPAddress.Parse(remoteAddress);
+
+        // Act
+        var result = httpContext.GetClientIpAddress(alwaysMapToIPv4: true);
+
+        // Assert
+        result.Should().Be(expected);
     }
 
     [Fact]

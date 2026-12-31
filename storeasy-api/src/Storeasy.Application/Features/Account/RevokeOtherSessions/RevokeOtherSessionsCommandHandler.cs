@@ -3,6 +3,7 @@ using Milvasoft.Components.CQRS.Command;
 using Milvasoft.Components.Rest.MilvaResponse;
 using Milvasoft.Core.Abstractions;
 using Milvasoft.Interception.Ef.Transaction;
+using Milvasoft.Middlewares.Http;
 
 namespace Storeasy.Application.Features.Account.RevokeOtherSessions;
 
@@ -34,7 +35,7 @@ public record RevokeOtherSessionsCommandHandler(IStoreasyRepositoryBase<UserSess
     public async Task<Response<int>> Handle(RevokeOtherSessionsCommand request, CancellationToken cancellationToken)
     {
         var userId = _currentUser.GetRequiredId();
-        var currentToken = _httpContextAccessor.GetTokenFromHeader();
+        var currentToken = _httpContextAccessor.GetTokenFromHeader(allowMissingScheme: true);
 
         var others = await _sessionRepository.GetAllAsync(s => s.UserId == userId && s.AccessToken != currentToken, UserSession.Projections.CurrentSession, cancellationToken: cancellationToken);
 

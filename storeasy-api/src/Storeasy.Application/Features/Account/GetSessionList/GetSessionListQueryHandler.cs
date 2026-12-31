@@ -2,6 +2,7 @@
 using Milvasoft.Components.CQRS.Query;
 using Milvasoft.Components.Rest.MilvaResponse;
 using Milvasoft.Core.Abstractions;
+using Milvasoft.Middlewares.Http;
 using Storeasy.Application.Dtos.AccountDtos;
 
 namespace Storeasy.Application.Features.Account.GetSessionList;
@@ -28,7 +29,7 @@ public class GetSessionListQueryHandler(IStoreasyRepositoryBase<UserSession> ses
     {
         var userId = _currentUser.GetRequiredId();
         var now = _timeProvider.GetUtcNow().UtcDateTime;
-        var currentToken = _httpContextAccessor.GetTokenFromHeader();
+        var currentToken = _httpContextAccessor.GetTokenFromHeader(allowMissingScheme: true);
 
         var sessions = await _sessionRepository.GetAllAsync(s => s.UserId == userId && s.ExpiryDate > now,
                                                             projection: s => new UserSession { Id = s.Id, AccessToken = s.AccessToken, DeviceId = s.DeviceId, UserAgent = s.UserAgent, IpAddress = s.IpAddress, CreationDate = s.CreationDate, ExpiryDate = s.ExpiryDate },

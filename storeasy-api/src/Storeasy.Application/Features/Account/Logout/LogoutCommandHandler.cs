@@ -3,6 +3,7 @@ using Milvasoft.Components.CQRS.Command;
 using Milvasoft.Components.Rest.MilvaResponse;
 using Milvasoft.Core.Abstractions;
 using Milvasoft.Interception.Ef.Transaction;
+using Milvasoft.Middlewares.Http;
 
 namespace Storeasy.Application.Features.Account.Logout;
 
@@ -26,7 +27,7 @@ public record LogoutCommandHandler(IStoreasyRepositoryBase<UserSession> UserSess
                                                                                  UserSession.Projections.CurrentSession,
                                                                                  cancellationToken: cancellationToken);
 
-        var currentToken = _httpContextAccessor.GetTokenFromHeader();
+        var currentToken = _httpContextAccessor.GetTokenFromHeader(allowMissingScheme: true);
 
         if (currentSession == null || currentSession.AccessToken != currentToken || !_httpContextAccessor.IsCurrentUser(currentSession.UserName))
             return Response.Error(MessageKey.Unauthorized);
