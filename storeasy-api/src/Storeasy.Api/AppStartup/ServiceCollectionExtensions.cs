@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Milvasoft.Components.OpenApi;
+using Milvasoft.Components.OpenApi.SchemaTransformers;
 using Milvasoft.Core.Exceptions;
 using Milvasoft.Core.MultiLanguage.Builder;
 using Milvasoft.Identity.Builder;
@@ -20,7 +21,6 @@ using Storeasy.Application.Utils.Models;
 using Storeasy.Domain;
 using Storeasy.Domain.Enums;
 using Storeasy.Infrastructure.Logging;
-using Storeasy.Infrastructure.Utils.OpenApi;
 using OpenTelemetry.Exporter;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
@@ -307,8 +307,21 @@ public static partial class StartupExtensions
         {
             // Specify the OpenAPI version to use
             options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_0;
-            options.AddDocumentTransformer<ApiInfoTransformer>();
-            options.AddSchemaTransformer<ExampleSchemaTransformer>();
+            options.AddMilvaApiInfo(new OpenApiInfo
+            {
+                Version = "v1", // GlobalConstant.DefaultApiVersion
+                Title = "Storeasy Api",
+                Description = "Storeasy api.",
+                TermsOfService = new Uri("https://www.milvasoft.com"),
+                Contact = new OpenApiContact
+                {
+                    Name = "Storeasy",
+                    Email = "info@milvasoft.com",
+                    Url = new Uri("https://www.milvasoft.com")
+                }
+            });
+
+            options.AddMilvaListRequestExamples();
 
             options.AddMilvaTransformers();
 

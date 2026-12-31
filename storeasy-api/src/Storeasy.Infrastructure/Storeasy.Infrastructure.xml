@@ -12577,33 +12577,6 @@
         <member name="M:Storeasy.Infrastructure.TestFlight.UpdateTestFlightJobHandler.ExecuteAsync(Storeasy.Application.Interfaces.IStoreJobContext,System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
-        <member name="T:Storeasy.Infrastructure.Utils.OpenApi.ApiInfoTransformer">
-            <summary>
-            Api info transformer to set metadata for the OpenAPI document.
-            </summary>
-        </member>
-        <member name="M:Storeasy.Infrastructure.Utils.OpenApi.ApiInfoTransformer.TransformAsync(Microsoft.OpenApi.OpenApiDocument,Microsoft.AspNetCore.OpenApi.OpenApiDocumentTransformerContext,System.Threading.CancellationToken)">
-            <inheritdoc/>
-        </member>
-        <member name="T:Storeasy.Infrastructure.Utils.OpenApi.ExampleSchemaTransformer">
-            <summary>
-            Example schema transformer to add examples to OpenAPI schemas.
-            </summary>
-        </member>
-        <member name="M:Storeasy.Infrastructure.Utils.OpenApi.ExampleSchemaTransformer.TransformAsync(Microsoft.OpenApi.OpenApiSchema,Microsoft.AspNetCore.OpenApi.OpenApiSchemaTransformerContext,System.Threading.CancellationToken)">
-            <inheritdoc/>
-        </member>
-        <member name="T:Storeasy.Infrastructure.Utils.OpenApi.NullableEnumSchemaTransformer">
-            <summary>
-            Gives an enum schema its "Value -> Name" list when the Milvasoft enum transformer left it out. That transformer only
-            recognizes a plain enum type; when the enum's shared component schema is first built from a nullable property
-            (<c>UserType?</c>, <c>NotificationType?</c>...), it stays a bare integer and the clients' generated types lose the
-            values. The list is written in the same format, so every enum reads alike.
-            </summary>
-        </member>
-        <member name="M:Storeasy.Infrastructure.Utils.OpenApi.NullableEnumSchemaTransformer.TransformAsync(Microsoft.OpenApi.OpenApiSchema,Microsoft.AspNetCore.OpenApi.OpenApiSchemaTransformerContext,System.Threading.CancellationToken)">
-            <inheritdoc/>
-        </member>
         <member name="T:System.Text.RegularExpressions.Generated.PlayDetailsLink_0">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the PlayDetailsLink method.</summary>
         </member>
@@ -13140,44 +13113,6 @@
         </member>
         <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_whitespace">
             <summary>Supports searching for characters in or not in "\t\n\v\f\r \u0085             \u2028\u2029  　".</summary>
-        </member>
-        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type)">
-            <summary>
-            Generates a documentation comment ID for a type.
-            Example: T:Namespace.Outer+Inner`1 becomes T:Namespace.Outer.Inner`1
-            </summary>
-        </member>
-        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.PropertyInfo)">
-            <summary>
-            Generates a documentation comment ID for a property.
-            Example: P:Namespace.ContainingType.PropertyName or for an indexer P:Namespace.ContainingType.Item(System.Int32)
-            </summary>
-        </member>
-        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.MethodInfo)">
-            <summary>
-            Generates a documentation comment ID for a method (or constructor).
-            For example:
-              M:Namespace.ContainingType.MethodName(ParamType1,ParamType2)~ReturnType
-              M:Namespace.ContainingType.#ctor(ParamType)
-            </summary>
-        </member>
-        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.GetTypeDocId(System.Type,System.Boolean,System.Boolean)">
-            <summary>
-            Generates a documentation ID string for a type.
-            This method handles nested types (replacing '+' with '.'),
-            generic types, arrays, pointers, by-ref types, and generic parameters.
-            The <paramref name="includeGenericArguments"/> flag controls whether
-            constructed generic type arguments are emitted, while <paramref name="omitGenericArity"/>
-            controls whether the generic arity marker (e.g. "`1") is appended.
-            </summary>
-        </member>
-        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.NormalizeDocId(System.String)">
-            <summary>
-            Normalizes a documentation comment ID to match the compiler-style format.
-            Strips the return type suffix for ordinary methods but retains it for conversion operators.
-            </summary>
-            <param name="docId">The documentation comment ID to normalize.</param>
-            <returns>The normalized documentation comment ID.</returns>
         </member>
     </members>
 </doc>

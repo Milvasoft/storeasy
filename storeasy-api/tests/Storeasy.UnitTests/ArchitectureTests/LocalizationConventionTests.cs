@@ -16,21 +16,11 @@ namespace Storeasy.UnitTests.ArchitectureTests;
 [Trait("Architecture Tests", "Localization rules.")]
 public partial class LocalizationConventionTests
 {
-    /// <summary>
-    /// Files whose Turkish literals are data, not user facing messages.
-    /// </summary>
-    private static readonly HashSet<string> _allowedFiles =
-    [
-        // OpenAPI example values.
-        "Storeasy.Infrastructure/Utils/OpenApi/ExampleSchemaTransformer.cs",
-    ];
-
     [Fact]
     public void StringLiterals_ShouldNotContainHardCodedTurkishText()
     {
         // Act
-        var violations = SourceCode.Files.Where(file => !_allowedFiles.Contains($"{file.Project}/{file.RelativePath}"))
-                                         .SelectMany(file => file.Root.DescendantTokens()
+        var violations = SourceCode.Files.SelectMany(file => file.Root.DescendantTokens()
                                                                       .Where(IsStringToken)
                                                                       .Where(token => TurkishCharacters().IsMatch(token.Text))
                                                                       .Select(token => $"{file.Location(token)}: {token.Text}"));

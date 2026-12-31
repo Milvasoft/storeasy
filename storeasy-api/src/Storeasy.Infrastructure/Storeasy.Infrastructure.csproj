@@ -39,7 +39,6 @@
 		<PackageReference Include="SkiaSharp.HarfBuzz" Version="4.159.0" />
 		<PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
 		<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
-		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
 	</ItemGroup>
 
 
