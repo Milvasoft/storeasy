@@ -140,12 +140,22 @@ function readRetryAfter(res: Response): number | null {
 }
 
 // ---- refresh -----------------------------------------------------------------
-let refreshPromise: Promise<boolean> | null = null
+// 'refused': the API says the session is over. 'unavailable': no usable answer (offline, page left, API restarting), so
+// the session may still be good and the stored token stays.
+type RefreshResult = 'refreshed' | 'refused' | 'unavailable'
 
-async function refreshTokens(): Promise<boolean> {
+const REFRESH_LOCK = 'token-refresh'
+
+let refreshPromise: Promise<RefreshResult> | null = null
+
+async function refreshTokens(failedToken: string | null): Promise<RefreshResult> {
   const current = tokenStore.get()
   if (!current?.refreshToken || !current.userName) {
-    return false
+    return 'refused'
+  }
+  // Another tab renewed the session while this one waited.
+  if (failedToken && current.accessToken !== failedToken) {
+    return 'refreshed'
   }
   try {
     // The refresh endpoint is anonymous but matches the current (expired) access token against the session row, so
@@ -160,9 +170,12 @@ async function refreshTokens(): Promise<boolean> {
       body: JSON.stringify({ UserName: current.userName, RefreshToken: current.refreshToken, DeviceId: getDeviceId() }),
     })
     const body = parseBody(await res.text().catch(() => '')) as ApiResponse<LoginResponseDto> | null
-    const token = body?.Data?.Token
-    if (!res.ok || !body?.IsSuccess || !token?.AccessToken) {
-      return false
+    if (!body || res.status >= 500 || res.status === 429) {
+      return 'unavailable'
+    }
+    const token = body.Data?.Token
+    if (!res.ok || !body.IsSuccess || !token?.AccessToken) {
+      return 'refused'
     }
     const next: AuthTokens = {
       ...current,
@@ -175,17 +188,24 @@ async function refreshTokens(): Promise<boolean> {
       userType: body.Data.UserType ?? current.userType,
     }
     tokenStore.set(next)
-    return true
+    return 'refreshed'
   } catch {
-    return false
+    return 'unavailable'
   }
 }
 
-// Concurrent 401s share one refresh: the backend rotates the refresh token, so a second refresh would fail. Exported
-// for the live hub, whose connection has to renew its token the same way.
-export function ensureRefresh(): Promise<boolean> {
+// The open tabs take turns: the backend rotates the refresh token, so a second refresh with the old one would fail. The
+// lock needs https or localhost; without it each tab refreshes on its own.
+async function refreshInTurn(failedToken: string | null): Promise<RefreshResult> {
+  const locks = navigator.locks as LockManager | undefined
+  return locks ? await locks.request(REFRESH_LOCK, () => refreshTokens(failedToken)) : await refreshTokens(failedToken)
+}
+
+// Concurrent 401s of this tab share one refresh. Exported for the live hub, whose connection has to renew its token the
+// same way.
+export function ensureRefresh(failedToken: string | null): Promise<RefreshResult> {
   if (!refreshPromise) {
-    refreshPromise = refreshTokens().finally(() => {
+    refreshPromise = refreshInTurn(failedToken).finally(() => {
       refreshPromise = null
     })
   }
@@ -194,14 +214,19 @@ export function ensureRefresh(): Promise<boolean> {
 
 /**
  * Renews an access token that ran out before an anonymous endpoint is asked: such an endpoint answers no 401, it just does
- * not know the member any more. A session that cannot be renewed ends here, as it does on a 401.
+ * not know the member any more. A renewal the API refuses ends the session here, as it does on a 401; one without an
+ * answer fails the call and keeps the session.
  */
 export async function ensureFreshSession(): Promise<void> {
   const tokens = tokenStore.get()
   if (!tokens?.accessToken || Date.now() < tokens.issuedAt + (tokens.expiresIn - 30) * 1000) {
     return
   }
-  if (!(await ensureRefresh())) {
+  const result = await ensureRefresh(tokens.accessToken)
+  if (result === 'unavailable') {
+    throw new ApiError('The session could not be renewed', 503)
+  }
+  if (result === 'refused') {
     tokenStore.clear()
     window.dispatchEvent(new CustomEvent(AUTH_LOST_EVENT))
   }
@@ -249,7 +274,7 @@ async function rawFetch(method: string, url: string, body: unknown, withAuth: bo
 }
 
 // Sends the request, and once more with a fresh token when the session expired (401, or 419 SessionTimeout). When the
-// token cannot be refreshed the session is over: the stored token is dropped and the app is told to sign out.
+// API refuses the refresh the session is over: the stored token is dropped and the app is told to sign out.
 async function fetchWithRefresh(
   method: string,
   path: string,
@@ -258,11 +283,14 @@ async function fetchWithRefresh(
   withAuth: boolean,
   idempotencyKey?: string,
 ): Promise<Response> {
+  const sentToken = tokenStore.get()?.accessToken ?? null
   let res = await rawFetch(method, url, body, withAuth, idempotencyKey)
   if ((res.status === 401 || res.status === 419) && withAuth && !isSessionPath(path)) {
-    const refreshed = await ensureRefresh()
-    if (refreshed) {
+    const result = await ensureRefresh(sentToken)
+    if (result === 'refreshed') {
       res = await rawFetch(method, url, body, true, idempotencyKey)
+    } else if (result === 'unavailable') {
+      throw new ApiError('The session could not be renewed', 503)
     } else {
       tokenStore.clear()
       window.dispatchEvent(new CustomEvent(AUTH_LOST_EVENT))
