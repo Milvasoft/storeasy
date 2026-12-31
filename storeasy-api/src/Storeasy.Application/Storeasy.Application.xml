@@ -43844,16 +43844,6 @@
             <param name="cancellationToken"></param>
             <returns></returns>
         </member>
-        <member name="M:Storeasy.Application.Interfaces.ISecurityStampStore.IsValidAsync(System.Int32,System.String,System.Threading.CancellationToken)">
-            <summary>
-            Validates a stamp presented by a token against the user's current stamp (Redis, with a
-            database fallback). Returns true when they match.
-            </summary>
-            <param name="userId"></param>
-            <param name="tokenStamp"></param>
-            <param name="cancellationToken"></param>
-            <returns></returns>
-        </member>
         <member name="T:Storeasy.Application.Interfaces.IStarterTemplateCatalog">
             <summary>
             The built in starter templates (original storeasy designs with sample captions) that new mockup templates copy.

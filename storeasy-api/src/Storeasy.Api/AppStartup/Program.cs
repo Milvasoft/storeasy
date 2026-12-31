@@ -166,7 +166,10 @@ try
     app.UseMiddleware<StoreasyTokenMiddleware>();
 
     // Token revocation: an authenticated request whose session stamp no longer matches the user's current one is a 401.
-    app.UseMiddleware<SecurityStampValidationMiddleware>();
+    app.UseMilvaSecurityStampValidation();
+
+    // A single signed out session (account/session) revokes its own access token.
+    app.UseMiddleware<TokenRevocationMiddleware>();
 
     app.UseAuthorization();
 

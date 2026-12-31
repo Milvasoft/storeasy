@@ -128,7 +128,7 @@ public class AccountManager(IStoreasyRepositoryBase<UserSession> userSessionRepo
 
     /// <summary>
     /// Builds the claims of an access token: user name, user id, permissions (as role claims), user type and the
-    /// revocation stamp. The stamp is assigned on first use and checked on every request (SecurityStampValidationMiddleware).
+    /// revocation stamp. The stamp is assigned on first use and checked on every request (UseMilvaSecurityStampValidation).
     /// </summary>
     /// <param name="user"></param>
     /// <param name="cancellationToken"></param>

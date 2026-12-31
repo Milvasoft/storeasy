@@ -5,6 +5,8 @@ using Storeasy.Application.Utils.Helpers;
 using Storeasy.Domain;
 using StackExchange.Redis;
 using System.Text.Json;
+using IMilvaSecurityStampStore = Milvasoft.Middlewares.SecurityStamp.ISecurityStampStore;
+using ISecurityStampStore = Storeasy.Application.Interfaces.ISecurityStampStore;
 
 namespace Storeasy.Infrastructure.Services;
 
@@ -22,6 +24,10 @@ namespace Storeasy.Infrastructure.Services;
 /// While Redis is disconnected the cache is skipped altogether: a command sent to a reconnecting multiplexer waits
 /// in its backlog until the timeout, which would hold every authenticated request for seconds.
 /// </para>
+/// <para>
+/// It is also the store of the stamp validation of Milvasoft.Middlewares. The Redis store of the package is not
+/// used: its keys and expiry differ, so a revocation during a rolling deployment would not reach the other version.
+/// </para>
 /// </summary>
 /// <para>
 /// A rotation also closes the user's live connections opened with the old stamp (<see cref="IRealtimeConnections"/>).
@@ -30,7 +36,7 @@ namespace Storeasy.Infrastructure.Services;
 /// <param name="userRepository"></param>
 /// <param name="cacheKeys"></param>
 /// <param name="realtimeConnections"></param>
-public class SecurityStampStore(IRedisAccessor cache, IStoreasyRepositoryBase<User> userRepository, CacheKeys cacheKeys, IRealtimeConnections realtimeConnections) : ISecurityStampStore
+public class SecurityStampStore(IRedisAccessor cache, IStoreasyRepositoryBase<User> userRepository, CacheKeys cacheKeys, IRealtimeConnections realtimeConnections) : ISecurityStampStore, IMilvaSecurityStampStore
 {
     private readonly IRealtimeConnections _realtimeConnections = realtimeConnections;
     private static readonly TimeSpan _cacheExpiry = TimeSpan.FromHours(12);
@@ -95,15 +101,25 @@ public class SecurityStampStore(IRedisAccessor cache, IStoreasyRepositoryBase<Us
         }
     }
 
-    /// <inheritdoc/>
-    public async Task<bool> IsValidAsync(int userId, string tokenStamp, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Returns the current stamp the request's token is compared with. An id that is not a user id has no stamp, so the token is rejected.
+    /// </summary>
+    /// <param name="userId"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    public async Task<string> GetAsync(string userId, CancellationToken cancellationToken = default)
+        => int.TryParse(userId, out var id) ? await GetCurrentAsync(id, cancellationToken) : null;
+
+    /// <summary>
+    /// Drops the cached stamp, the next read loads it from the database. Fails when the entry could not be dropped.
+    /// </summary>
+    /// <param name="userId"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    public async Task InvalidateAsync(string userId, CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrEmpty(tokenStamp))
-            return false;
-
-        var current = await GetCurrentAsync(userId, cancellationToken);
-
-        return !string.IsNullOrEmpty(current) && string.Equals(current, tokenStamp, StringComparison.Ordinal);
+        if (int.TryParse(userId, out var id) && !await TryRemoveCacheAsync(id))
+            throw new InvalidOperationException("The cached security stamp could not be removed. The old tokens may still be accepted; repeat the operation.");
     }
 
     /// <summary>
@@ -185,18 +201,21 @@ public class SecurityStampStore(IRedisAccessor cache, IStoreasyRepositoryBase<Us
         }
     }
 
-    private async Task TryRemoveCacheAsync(int userId)
+    // False when Redis is unavailable. The database remains the source of truth, so a login ignores it.
+    private async Task<bool> TryRemoveCacheAsync(int userId)
     {
         if (!_cache.IsConnected())
-            return;
+            return false;
 
         try
         {
             await _cache.RemoveAsync(_cacheKeys.SecurityStamp(userId));
+
+            return true;
         }
         catch
         {
-            // Redis unavailable: the database remains the source of truth; ignore.
+            return false;
         }
     }
 

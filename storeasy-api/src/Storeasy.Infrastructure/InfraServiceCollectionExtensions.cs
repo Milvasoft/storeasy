@@ -15,6 +15,7 @@ using Milvasoft.Interception.Decorator;
 using Milvasoft.Interception.Ef;
 using Milvasoft.JobScheduling;
 using Milvasoft.Middlewares.Idempotency;
+using Milvasoft.Middlewares.SecurityStamp;
 using Storeasy.Application;
 using Storeasy.Application.Interfaces;
 using Storeasy.Application.Utils.Aspects.UserActivityLogAspect;
@@ -56,6 +57,7 @@ using Storeasy.Infrastructure.Revenue;
 using Storeasy.Infrastructure.Stores.Microsoft;
 using Storeasy.Infrastructure.Utils;
 using Npgsql;
+using ISecurityStampStore = Storeasy.Application.Interfaces.ISecurityStampStore;
 
 namespace Storeasy.Infrastructure;
 
@@ -75,6 +77,17 @@ public static class InfraServiceCollectionExtensions
         services.AddScoped<IMilvaLogger, StoreasyDbLogger>();
         services.AddMilvaCurrentUser(options => options.UserIdClaimType = GlobalConstant.UserIdClaimName);
         services.AddScoped<ISecurityStampStore, SecurityStampStore>();
+
+        services.AddMilvaSecurityStampValidationWithStore<SecurityStampStore>(options =>
+        {
+            options.StampClaimType = GlobalConstant.SessionStampClaimName;
+
+            // A storeasy token (personal access, CI, upload) is not a session: its own revocation is checked when it is authenticated.
+            options.IsExempt = context => context.User.HasClaim(c => c.Type == TokenClaimNames.Kind);
+
+            // A stamp that cannot be read is answered (and logged) like any other failure of the database.
+            options.RethrowStoreExceptions = true;
+        });
         services.AddSingleton<ITokenRevocationList, TokenRevocationList>();
         services.AddScoped<IPermissionManager, PermissionManager>();
         services.AddScoped<IAccountManager, AccountManager>();

@@ -36,14 +36,4 @@ public interface ISecurityStampStore
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     Task RotateManyAsync(IReadOnlyCollection<int> userIds, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Validates a stamp presented by a token against the user's current stamp (Redis, with a
-    /// database fallback). Returns true when they match.
-    /// </summary>
-    /// <param name="userId"></param>
-    /// <param name="tokenStamp"></param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
-    Task<bool> IsValidAsync(int userId, string tokenStamp, CancellationToken cancellationToken = default);
 }

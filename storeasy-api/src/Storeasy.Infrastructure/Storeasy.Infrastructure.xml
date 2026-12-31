@@ -5824,7 +5824,7 @@
         <member name="M:Storeasy.Infrastructure.Services.AccountManager.BuildClaimsAsync(Storeasy.Domain.User,System.Threading.CancellationToken)">
             <summary>
             Builds the claims of an access token: user name, user id, permissions (as role claims), user type and the
-            revocation stamp. The stamp is assigned on first use and checked on every request (SecurityStampValidationMiddleware).
+            revocation stamp. The stamp is assigned on first use and checked on every request (UseMilvaSecurityStampValidation).
             </summary>
             <param name="user"></param>
             <param name="cancellationToken"></param>
@@ -6755,6 +6755,10 @@
             While Redis is disconnected the cache is skipped altogether: a command sent to a reconnecting multiplexer waits
             in its backlog until the timeout, which would hold every authenticated request for seconds.
             </para>
+            <para>
+            It is also the store of the stamp validation of Milvasoft.Middlewares. The Redis store of the package is not
+            used: its keys and expiry differ, so a revocation during a rolling deployment would not reach the other version.
+            </para>
             </summary>
             <para>
             A rotation also closes the user's live connections opened with the old stamp (<see cref="T:Storeasy.Application.Interfaces.IRealtimeConnections"/>).
@@ -6779,6 +6783,10 @@
             While Redis is disconnected the cache is skipped altogether: a command sent to a reconnecting multiplexer waits
             in its backlog until the timeout, which would hold every authenticated request for seconds.
             </para>
+            <para>
+            It is also the store of the stamp validation of Milvasoft.Middlewares. The Redis store of the package is not
+            used: its keys and expiry differ, so a revocation during a rolling deployment would not reach the other version.
+            </para>
             </summary>
             <para>
             A rotation also closes the user's live connections opened with the old stamp (<see cref="T:Storeasy.Application.Interfaces.IRealtimeConnections"/>).
@@ -6797,8 +6805,21 @@
         <member name="M:Storeasy.Infrastructure.Services.SecurityStampStore.RotateManyAsync(System.Collections.Generic.IReadOnlyCollection{System.Int32},System.Threading.CancellationToken)">
             <inheritdoc/>
         </member>
-        <member name="M:Storeasy.Infrastructure.Services.SecurityStampStore.IsValidAsync(System.Int32,System.String,System.Threading.CancellationToken)">
-            <inheritdoc/>
+        <member name="M:Storeasy.Infrastructure.Services.SecurityStampStore.GetAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Returns the current stamp the request's token is compared with. An id that is not a user id has no stamp, so the token is rejected.
+            </summary>
+            <param name="userId"></param>
+            <param name="cancellationToken"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Infrastructure.Services.SecurityStampStore.InvalidateAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Drops the cached stamp, the next read loads it from the database. Fails when the entry could not be dropped.
+            </summary>
+            <param name="userId"></param>
+            <param name="cancellationToken"></param>
+            <returns></returns>
         </member>
         <member name="M:Storeasy.Infrastructure.Services.SecurityStampStore.GetCurrentAsync(System.Int32,System.Threading.CancellationToken)">
             <summary>
