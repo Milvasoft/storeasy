@@ -1,9 +1,10 @@
-import { useEffect, useId, useRef, useState, type FocusEvent, type MouseEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type MouseEvent, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ArrowLeft, ChevronsUpDown } from 'lucide-react'
 import { AppAvatar } from '@/components/apps/AppAvatar'
 import type { AppDetailDto, StoreKind } from '@/lib/api/types'
 import { recordsOf } from '@/lib/apps/apps'
+import { PageTitleContext } from '@/components/ui/primitives'
 import { useFeature } from '@/lib/features/FeatureFlagsContext'
 import { useT } from '@/lib/i18n/I18nContext'
 import { cn } from '@/lib/utils/cn'
@@ -41,6 +42,13 @@ export function SubLinks({ items, label }: { items: SubLink[]; label: string }) 
   )
 }
 
+function sectionLabel(key: AppSection, t: ReturnType<typeof useP2>, base: ReturnType<typeof useT>): string {
+  if (key === 'eas') {
+    return 'EAS'
+  }
+  return key === 'overview' || key === 'builds' || key === 'jobs' ? base.app[key] : t.workspace[key]
+}
+
 interface AppMenuProps {
   app: AppDetailDto
   section: AppSection
@@ -69,12 +77,7 @@ function AppMenu({ app, section, sub, store, subs, subLabel }: AppMenuProps) {
 
   const stores = recordsOf(app).map((record) => record.Store)
   const groups = shownGroups(stores, easEnabled)
-  const labelOf = (key: AppSection) => {
-    if (key === 'eas') {
-      return 'EAS'
-    }
-    return key === 'overview' || key === 'builds' || key === 'jobs' ? base.app[key] : t.workspace[key]
-  }
+  const labelOf = (key: AppSection) => sectionLabel(key, t, base)
   const query = (target: StoreKind | null) => (target === null ? '' : `?store=${storeSlug(target)}`)
   const subItems = (SUBS[section] ?? []).filter((item) => store === null || item.stores.includes(store))
   // One sub part is the section itself; it needs no row of its own.
@@ -229,6 +232,11 @@ interface AppFrameProps extends AppMenuProps {
 export function AppFrame({ badges, meta, actions, children, ...menu }: AppFrameProps) {
   const base = useT()
   const { app, section } = menu
+  const t = useP2()
+  const [titles, setTitles] = useState(0)
+  const report = useCallback((present: boolean) => setTitles((count) => count + (present ? 1 : -1)), [])
+  // Until the section draws its own title (it loads, or it could not), the frame names it.
+  const pending = section !== 'overview' && titles === 0
   return (
     <>
       <header className="app-h" data-tour="app-header">
@@ -251,7 +259,16 @@ export function AppFrame({ badges, meta, actions, children, ...menu }: AppFrameP
       </header>
       <div className="app-b">
         <AppMenu {...menu} />
-        <div className="min-w-0">{children}</div>
+        <div className="min-w-0">
+          {pending ? (
+            <div className="pg-h">
+              <h1 className="pg-t">
+                {menu.subLabel ?? (menu.sub && menu.sub !== 'performance' ? t.sub[menu.sub] : sectionLabel(section, t, base))}
+              </h1>
+            </div>
+          ) : null}
+          <PageTitleContext.Provider value={report}>{children}</PageTitleContext.Provider>
+        </div>
       </div>
     </>
   )

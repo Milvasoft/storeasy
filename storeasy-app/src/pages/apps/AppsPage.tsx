@@ -400,15 +400,15 @@ export function AppsPage() {
       }
       entries={(
         [
-          ['google', StoreKind.Google, t.apps.addGoogle, setAdding],
-          ['microsoft', StoreKind.Microsoft, tm.addProduct.open, setAddingMs],
-          ['winget', StoreKind.Winget, tw.add.title, setAddingWinget],
-          ['chrome', StoreKind.Chrome, tc.add.title, setAddingChrome],
-          ['firefox', StoreKind.Firefox, tf.add.title, setAddingFirefox],
+          ['apps-add-google', StoreKind.Google, t.apps.addGoogle, setAdding],
+          ['apps-add-microsoft', StoreKind.Microsoft, tm.addProduct.open, setAddingMs],
+          ['apps-add-winget', StoreKind.Winget, tw.add.title, setAddingWinget],
+          ['apps-add-chrome', StoreKind.Chrome, tc.add.title, setAddingChrome],
+          ['apps-add-firefox', StoreKind.Firefox, tf.add.title, setAddingFirefox],
         ] as const
       ).map(([key, store, label, open]) => ({
         key,
-        tour: `apps-add-${key}`,
+        tour: key,
         icon: (
           <span aria-hidden>
             <StoreTag store={store} small codeOnly />

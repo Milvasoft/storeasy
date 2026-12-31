@@ -213,6 +213,7 @@ function Categories({ context }: { context: WorkspaceContext }) {
         </Field>
         <RadioGroup
           name="content-rights"
+          showLabel
           label={t.category.rights}
           value={draft.rights ?? data.ContentRightsDeclaration ?? ''}
           onChange={(value) => setDraft((d) => ({ ...d, rights: value }))}

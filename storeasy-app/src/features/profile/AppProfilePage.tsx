@@ -208,6 +208,7 @@ function ProfileForm({ context, t }: { context: WorkspaceContext; t: P2Dictionar
         <div className="grid gap-4 sm:grid-cols-2">
           <RadioGroup
             name="app-type"
+            showLabel
             label={t.profile.appType}
             value={appType}
             onChange={(value) => setAppType(value)}
@@ -219,6 +220,7 @@ function ProfileForm({ context, t }: { context: WorkspaceContext; t: P2Dictionar
           />
           <RadioGroup
             name="is-live"
+            showLabel
             label={t.profile.isLive}
             value={live}
             onChange={(value) => setLive(value)}

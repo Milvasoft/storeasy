@@ -132,8 +132,8 @@ describe('intake states', () => {
     expect((await screen.findAllByText('Kural yok')).length).toBeGreaterThan(0)
     expect(screen.getByText('Henüz paket yok')).toBeInTheDocument()
     expect(await screen.findByText("EAS webhook'u 1")).toBeInTheDocument()
-    expect(screen.getByText('Onay bekleyen').nextSibling).toHaveTextContent('1')
-    expect(screen.getByText('Bugün gelen paket').nextSibling).toHaveTextContent('3')
+    expect(screen.getByText('Onay bekleyen').parentElement?.nextSibling).toHaveTextContent('1')
+    expect(screen.getByText('Bugün gelen paket').parentElement?.nextSibling).toHaveTextContent('3')
     expect(requestsTo('/Artifacts/counts').map((request) => Object.keys(request.query).sort().join())).toContain('OrganizationId')
   })
 

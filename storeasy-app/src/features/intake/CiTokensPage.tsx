@@ -113,6 +113,7 @@ function CreateDialog({
         </div>
         <RadioGroup<number>
           name="ci-token-expiry"
+          showLabel
           label={t.ciTokenForm.expiry}
           value={days}
           options={CI_TOKEN_EXPIRY_DAYS.map((count) => ({

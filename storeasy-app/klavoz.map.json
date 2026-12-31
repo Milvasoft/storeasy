@@ -97,6 +97,445 @@
       "open": ["nav-ownStore"],
       "does": "Ziyaretçilerin gördüğü mağaza sayfasını yeni sekmede açar",
       "needs": "Mağaza oluşturulmuş olmalı"
+    },
+    {
+      "tour": "user-menu",
+      "label": "Hesap menüsü",
+      "does": "Hesap bilgileri, şifre, geliştirici sayfası, tema (açık, koyu), dil ve çıkış"
+    },
+    {
+      "tour": "bell",
+      "label": "Bildirimler",
+      "does": "Son bildirimleri açar; uyarılar, haberler, okunmamışlar"
+    },
+    {
+      "tour": "nav-apps",
+      "label": "Uygulamalar",
+      "does": "Mağazalardaki bütün uygulamaların listesi; uygulama bulma, açma, sıralama, gizleme"
+    },
+    {
+      "tour": "apps-add",
+      "label": "Uygulama ekle",
+      "route": "/apps",
+      "open": ["nav-apps"],
+      "does": "Uygulama ekleme yollarını açan menü; Google Play, Microsoft, winget, Chrome, Firefox",
+      "needs": "Editör veya üstü rol"
+    },
+    {
+      "tour": "apps-add-google",
+      "label": "Google Play uygulaması ekle",
+      "route": "/apps",
+      "open": ["nav-apps", "apps-add"],
+      "does": "Paket adıyla bir Android uygulaması ekler",
+      "needs": "Editör veya üstü rol"
+    },
+    {
+      "tour": "apps-add-microsoft",
+      "label": "MSI/EXE ürünü ekle",
+      "route": "/apps",
+      "open": ["nav-apps", "apps-add"],
+      "does": "Mağaza kimliğiyle bir Microsoft Store masaüstü ürünü ekler",
+      "needs": "Editör veya üstü rol"
+    },
+    {
+      "tour": "apps-add-winget",
+      "label": "winget paketi ekle",
+      "route": "/apps",
+      "open": ["nav-apps", "apps-add"],
+      "does": "Paket kimliğiyle bir winget paketi ekler",
+      "needs": "Editör veya üstü rol"
+    },
+    {
+      "tour": "apps-add-chrome",
+      "label": "Chrome Web Store öğesi ekle",
+      "route": "/apps",
+      "open": ["nav-apps", "apps-add"],
+      "does": "Uzantı kimliğiyle bir Chrome uzantısı ekler",
+      "needs": "Editör veya üstü rol"
+    },
+    {
+      "tour": "apps-add-firefox",
+      "label": "Firefox eklentisi ekle",
+      "route": "/apps",
+      "open": ["nav-apps", "apps-add"],
+      "does": "Bir Firefox eklentisi ekler veya var olan uygulamaya bağlar",
+      "needs": "Editör veya üstü rol"
+    },
+    {
+      "tour": "app-menu",
+      "label": "Uygulama bölümleri",
+      "route": "/apps/:appId",
+      "open": ["nav-apps"],
+      "does": "Dar ekranda uygulamanın bölüm menüsünü açar; geniş ekranda menü solda hep açıktır",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; ekran 1180 pikselden dar olmalı"
+    },
+    {
+      "tour": "app-store",
+      "label": "Mağaza",
+      "route": "/apps/:appId",
+      "open": ["nav-apps"],
+      "does": "Bölümün hangi mağazanın kaydını gösterdiğini seçer; App Store, Google Play arasında geçiş",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı ve mağazaya özel bir bölümde olunmalı"
+    },
+    {
+      "tour": "app-mute",
+      "label": "Sustur",
+      "route": "/apps/:appId",
+      "open": ["nav-apps"],
+      "does": "Uygulamanın uyarılarını kapatır veya yeniden açar; bildirim gelmesin, sessize al",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; editör veya üstü rol"
+    },
+    {
+      "tour": "app-sync",
+      "label": "Senkron",
+      "route": "/apps/:appId",
+      "open": ["nav-apps"],
+      "does": "Uygulamanın bilgilerini mağazadan yeniden çeker; yenile, güncelle",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; editör veya üstü rol"
+    },
+    {
+      "tour": "app-more",
+      "label": "Diğer işlemler",
+      "route": "/apps/:appId",
+      "open": ["nav-apps"],
+      "does": "Kayıt bağlama, gizleme ve silme işlemlerinin menüsü",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; editör veya üstü rol"
+    },
+    {
+      "tour": "app-link",
+      "label": "Kayıt eşle",
+      "route": "/apps/:appId",
+      "open": ["nav-apps", "app-more"],
+      "does": "Başka mağazadaki kaydı bu uygulamaya bağlar; iOS ve Android kaydını birleştirme",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; editör veya üstü rol"
+    },
+    {
+      "tour": "app-hide",
+      "label": "Gizle",
+      "route": "/apps/:appId",
+      "open": ["nav-apps", "app-more"],
+      "does": "Uygulamayı listeden gizler veya yeniden gösterir; mağazada bir şey değişmez",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; editör veya üstü rol"
+    },
+    {
+      "tour": "app-delete",
+      "label": "Sil",
+      "route": "/apps/:appId",
+      "open": ["nav-apps", "app-more"],
+      "does": "Uygulamayı storeasy kayıtlarından siler; mağazadan silmez",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; editör veya üstü rol; yalnız winget, Chrome ve Firefox uygulamalarında görünür"
+    },
+    {
+      "tour": "app-menu-overview",
+      "label": "Genel bakış",
+      "route": "/apps/:appId",
+      "open": ["nav-apps"],
+      "does": "Uygulamanın mağaza kayıtları, son derlemeleri ve durumu",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı"
+    },
+    {
+      "tour": "app-menu-builds",
+      "label": "Derlemeler",
+      "route": "/apps/:appId/builds",
+      "open": ["nav-apps"],
+      "does": "Yüklenmiş derlemeler; build, sürüm numarası, işlenme durumu",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı"
+    },
+    {
+      "tour": "app-menu-jobs",
+      "label": "İşler",
+      "route": "/apps/:appId/jobs",
+      "open": ["nav-apps"],
+      "does": "Uygulama için çalışan ve bitmiş işler; senkron, hata, tekrar deneme",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı"
+    },
+    {
+      "tour": "app-menu-eas",
+      "label": "EAS",
+      "route": "/apps/:appId/eas",
+      "open": ["nav-apps"],
+      "does": "Expo derlemeleri; EAS projesi bağlama, derleme başlatma, mağazaya gönderme",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; EAS özelliği açık olmalı"
+    },
+    {
+      "tour": "app-menu-listing",
+      "label": "Mağaza kaydı",
+      "route": "/apps/:appId/listing/texts",
+      "open": ["nav-apps"],
+      "does": "Mağaza sayfasının metinleri, kategorisi, yaş derecesi ve fiyatı",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı"
+    },
+    {
+      "tour": "app-menu-texts",
+      "label": "Metinler",
+      "route": "/apps/:appId/listing/texts",
+      "open": ["nav-apps", "app-menu-listing"],
+      "does": "Ad, alt başlık, açıklama, yenilikler; çeviri ve diller",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; App Store ya da Google Play kaydı olmalı"
+    },
+    {
+      "tour": "app-menu-details",
+      "label": "Uygulama ayrıntıları",
+      "route": "/apps/:appId/listing/details",
+      "open": ["nav-apps", "app-menu-listing"],
+      "does": "Google Play iletişim bilgileri ve varsayılan dil",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; uygulamanın Google Play kaydı olmalı"
+    },
+    {
+      "tour": "app-menu-category",
+      "label": "Kategori",
+      "route": "/apps/:appId/listing/category",
+      "open": ["nav-apps", "app-menu-listing"],
+      "does": "App Store kategorisi, telif satırı, içerik hakları",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; uygulamanın App Store kaydı olmalı"
+    },
+    {
+      "tour": "app-menu-age-rating",
+      "label": "Yaş derecelendirmesi",
+      "route": "/apps/:appId/listing/age-rating",
+      "open": ["nav-apps", "app-menu-listing"],
+      "does": "Yaş sınırı soruları; içerik derecesi",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; uygulamanın App Store kaydı olmalı"
+    },
+    {
+      "tour": "app-menu-pricing",
+      "label": "Fiyat",
+      "route": "/apps/:appId/listing/pricing",
+      "open": ["nav-apps", "app-menu-listing"],
+      "does": "Uygulamanın fiyatı ve satıldığı ülkeler",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; uygulamanın App Store kaydı olmalı"
+    },
+    {
+      "tour": "app-menu-keywords",
+      "label": "Anahtar kelimeler",
+      "route": "/apps/:appId/keywords",
+      "open": ["nav-apps"],
+      "does": "Arama kelimeleri, sıralama takibi, ASO araştırması",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; App Store ya da Google Play kaydı olmalı"
+    },
+    {
+      "tour": "app-menu-media",
+      "label": "Görseller",
+      "route": "/apps/:appId/listing/screenshots",
+      "open": ["nav-apps"],
+      "does": "Ekran görüntüleri ve videolar",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı"
+    },
+    {
+      "tour": "app-menu-screenshots",
+      "label": "Ekran görüntüleri",
+      "route": "/apps/:appId/listing/screenshots",
+      "open": ["nav-apps", "app-menu-media"],
+      "does": "Mağaza ekran görüntülerini yükleme ve sıralama",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; App Store ya da Google Play kaydı olmalı"
+    },
+    {
+      "tour": "app-menu-previews",
+      "label": "Önizleme videoları",
+      "route": "/apps/:appId/listing/previews",
+      "open": ["nav-apps", "app-menu-media"],
+      "does": "App Store tanıtım videoları",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; uygulamanın App Store kaydı olmalı"
+    },
+    {
+      "tour": "app-menu-experiments",
+      "label": "Deneyler",
+      "route": "/apps/:appId/experiments",
+      "open": ["nav-apps"],
+      "does": "Mağaza sayfası A/B testleri; varyant, sonuç",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı"
+    },
+    {
+      "tour": "app-menu-readiness",
+      "label": "Hazırlık",
+      "route": "/apps/:appId/readiness",
+      "open": ["nav-apps"],
+      "does": "Yayından önce eksik kalanların listesi",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı"
+    },
+    {
+      "tour": "app-menu-pre-review",
+      "label": "Ön inceleme",
+      "route": "/apps/:appId/pre-review",
+      "open": ["nav-apps"],
+      "does": "Göndermeden önce red ihtimalini ve sorunları denetler",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı"
+    },
+    {
+      "tour": "app-menu-release",
+      "label": "Yayın",
+      "route": "/apps/:appId/release/versions",
+      "open": ["nav-apps"],
+      "does": "Sürüm çıkarma, incelemeye gönderme, kademeli dağıtım",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı"
+    },
+    {
+      "tour": "app-menu-versions",
+      "label": "Sürümler ve track'ler",
+      "route": "/apps/:appId/release/versions",
+      "open": ["nav-apps", "app-menu-release"],
+      "does": "Sürüme build bağlama, incelemeye gönderme, yayına alma, durdurma",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; App Store ya da Google Play kaydı olmalı"
+    },
+    {
+      "tour": "app-menu-testers",
+      "label": "Test kullanıcıları",
+      "route": "/apps/:appId/release/testers",
+      "open": ["nav-apps", "app-menu-release"],
+      "does": "Google Play test gruplarının e-posta listeleri",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; uygulamanın Google Play kaydı olmalı"
+    },
+    {
+      "tour": "app-menu-testflight",
+      "label": "TestFlight",
+      "route": "/apps/:appId/release/testflight",
+      "open": ["nav-apps", "app-menu-release"],
+      "does": "iOS beta testi; gruplar, davet, herkese açık bağlantı",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; uygulamanın App Store kaydı olmalı"
+    },
+    {
+      "tour": "app-menu-review-info",
+      "label": "İnceleme bilgileri",
+      "route": "/apps/:appId/release/review-info",
+      "open": ["nav-apps", "app-menu-release"],
+      "does": "App Store inceleme ekibi için iletişim ve deneme hesabı",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; uygulamanın App Store kaydı olmalı"
+    },
+    {
+      "tour": "app-menu-rejections",
+      "label": "Red kayıtları",
+      "route": "/apps/:appId/rejections",
+      "open": ["nav-apps"],
+      "does": "Mağaza redleri, nedenleri ve çözüm adımları",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı"
+    },
+    {
+      "tour": "app-menu-store-performance",
+      "label": "Mağaza performansı",
+      "route": "/apps/:appId/store-performance",
+      "open": ["nav-apps"],
+      "does": "Gösterim, sayfa görüntüleme, indirme, dönüşüm ve gelir",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; ölçüm sunan bir mağaza kaydı olmalı"
+    },
+    {
+      "tour": "app-menu-performance",
+      "label": "Genel bakış",
+      "route": "/apps/:appId/store-performance",
+      "open": ["nav-apps", "app-menu-store-performance"],
+      "does": "Mağaza sayfası sayıları ve günlük grafik",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; ölçüm sunan bir mağaza kaydı olmalı"
+    },
+    {
+      "tour": "app-menu-impact",
+      "label": "Etki",
+      "route": "/apps/:appId/store-performance/impact",
+      "open": ["nav-apps", "app-menu-store-performance"],
+      "does": "Bir mağaza sayfası değişikliğinin indirmelere etkisi; önce ve sonra",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; ölçüm sunan bir mağaza kaydı olmalı"
+    },
+    {
+      "tour": "app-menu-reviews",
+      "label": "Yorumlar",
+      "route": "/apps/:appId/reviews",
+      "open": ["nav-apps"],
+      "does": "Uygulamanın yorumları ve puanları; yanıtlama",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı"
+    },
+    {
+      "tour": "app-menu-money",
+      "label": "Para",
+      "route": "/apps/:appId/money/subscriptions",
+      "open": ["nav-apps"],
+      "does": "Abonelikler, uygulama içi ürünler ve satın alma ayarları",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; App Store ya da Google Play kaydı olmalı"
+    },
+    {
+      "tour": "app-menu-subscriptions",
+      "label": "Abonelikler",
+      "route": "/apps/:appId/money/subscriptions",
+      "open": ["nav-apps", "app-menu-money"],
+      "does": "Abonelik grupları, planlar, fiyatlar, teklifler",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; App Store ya da Google Play kaydı olmalı"
+    },
+    {
+      "tour": "app-menu-iap",
+      "label": "Uygulama içi ürünler",
+      "route": "/apps/:appId/money/iap",
+      "open": ["nav-apps", "app-menu-money"],
+      "does": "Tek seferlik ürünler ve fiyatları",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; App Store ya da Google Play kaydı olmalı"
+    },
+    {
+      "tour": "app-menu-purchase-settings",
+      "label": "Satın alma ayarları",
+      "route": "/apps/:appId/money/settings",
+      "open": ["nav-apps", "app-menu-money"],
+      "does": "Satın alma bildirim adresi ve deneme hesapları",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; App Store ya da Google Play kaydı olmalı"
+    },
+    {
+      "tour": "app-menu-profile",
+      "label": "Profil",
+      "route": "/apps/:appId/settings/profile",
+      "open": ["nav-apps"],
+      "does": "Uygulamanın platformları, özellikleri ve bölgeleri; hazırlık denetimi bunları kullanır",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı"
+    },
+    {
+      "tour": "app-menu-answers",
+      "label": "Kayıtlı cevaplar",
+      "route": "/apps/:appId/answers",
+      "open": ["nav-apps"],
+      "does": "Mağaza formlarında yeniden kullanılan cevaplar",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı"
+    },
+    {
+      "tour": "app-menu-assisted",
+      "label": "Asistanlı adımlar",
+      "route": "/apps/:appId/assisted",
+      "open": ["nav-apps"],
+      "does": "API ile yapılamayan, mağaza panelinde elle yapılacak adımlar",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı"
+    },
+    {
+      "tour": "app-menu-compliance",
+      "label": "Uyum",
+      "route": "/apps/:appId/compliance",
+      "open": ["nav-apps"],
+      "does": "Uygulamanın mağaza kuralı tarihleri ve eksikleri",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı"
+    },
+    {
+      "tour": "app-menu-microsoft",
+      "label": "Microsoft Store",
+      "route": "/apps/:appId/ms/product",
+      "open": ["nav-apps"],
+      "does": "Microsoft Store ürünü; paketler, kayıtlar, gönderimler",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; uygulamanın Microsoft Store kaydı olmalı"
+    },
+    {
+      "tour": "app-menu-winget",
+      "label": "winget",
+      "route": "/apps/:appId/winget",
+      "open": ["nav-apps"],
+      "does": "winget paketinin sürümleri ve yeni sürüm isteği",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; winget kaydı olmalı"
+    },
+    {
+      "tour": "app-menu-chrome",
+      "label": "Chrome Web Store",
+      "route": "/apps/:appId/chrome",
+      "open": ["nav-apps"],
+      "does": "Chrome uzantısının paketi ve yayını",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; Chrome kaydı olmalı"
+    },
+    {
+      "tour": "app-menu-firefox",
+      "label": "Firefox Eklentileri",
+      "route": "/apps/:appId/firefox",
+      "open": ["nav-apps"],
+      "does": "Firefox eklentisinin paketi, kaydı ve yayını",
+      "needs": "Önce Uygulamalar listesinden bir uygulama açılmış olmalı; Firefox kaydı olmalı"
     }
   ]
 }

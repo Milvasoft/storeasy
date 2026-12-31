@@ -21,10 +21,10 @@ function HatArt() {
           <path d="M346 518 H470" />
           <path d="M346 518 C 410 518, 400 690, 470 690" />
         </g>
-        <text x="250" y="168" className="disp" fontWeight="800" fontSize="56" letterSpacing="-2" fill="rgb(var(--fg))">
+        <text x="250" y="196" fontWeight="650" fontSize="30" letterSpacing="-0.4" fill="rgb(var(--fg))">
           {t.auth.artLine1}
         </text>
-        <text x="250" y="228" className="disp" fontWeight="800" fontSize="56" letterSpacing="-2" fill="rgb(var(--accent-text))">
+        <text x="250" y="234" fontWeight="650" fontSize="30" letterSpacing="-0.4" fill="rgb(var(--accent-text))">
           {t.auth.artLine2}
         </text>
         <text x="252" y="268" fontSize="15" fill="rgb(var(--fg-2))">
@@ -36,21 +36,21 @@ function HatArt() {
             <path key={path.d} d={path.d} fill="rgb(var(--accent-fg))" opacity={index === 1 ? 0.55 : 1} />
           ))}
         </g>
-        <g className="mono" fontSize="11" letterSpacing="1">
-          <rect x="470" y="300" width="220" height="92" rx="20" fill="rgb(var(--bg))" stroke="rgb(var(--border-strong))" />
+        <g fontSize="13">
+          <rect x="470" y="300" width="220" height="92" rx="12" fill="rgb(var(--bg))" stroke="rgb(var(--border-strong))" />
           <text x="490" y="334" fill="rgb(var(--fg-3))">
             {t.auth.artStoreApple}
           </text>
-          <rect x="470" y="472" width="220" height="92" rx="20" fill="rgb(var(--bg))" stroke="rgb(var(--border-strong))" />
+          <rect x="470" y="472" width="220" height="92" rx="12" fill="rgb(var(--bg))" stroke="rgb(var(--border-strong))" />
           <text x="490" y="506" fill="rgb(var(--fg-3))">
             {t.auth.artStoreGoogle}
           </text>
-          <rect x="470" y="644" width="220" height="92" rx="20" fill="rgb(var(--bg))" stroke="rgb(var(--border-strong))" />
+          <rect x="470" y="644" width="220" height="92" rx="12" fill="rgb(var(--bg))" stroke="rgb(var(--border-strong))" />
           <text x="490" y="678" fill="rgb(var(--fg-3))">
             {t.auth.artStoreMicrosoft}
           </text>
         </g>
-        <g className="disp" fontWeight="700" fontSize="18" fill="rgb(var(--fg))">
+        <g fontWeight="600" fontSize="17" fill="rgb(var(--fg))">
           <text x="490" y="364">
             {t.auth.artApple}
           </text>
@@ -61,7 +61,7 @@ function HatArt() {
             {t.auth.artMicrosoft}
           </text>
         </g>
-        <text x="252" y="790" className="mono" fontSize="11" fill="rgb(var(--fg-3))">
+        <text x="252" y="790" fontSize="13" fill="rgb(var(--fg-3))">
           {t.auth.artFooter}
         </text>
         {reduced ? (

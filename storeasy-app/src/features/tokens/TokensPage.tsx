@@ -139,6 +139,7 @@ function CreateTokenDialog({
         </div>
         <RadioGroup<number>
           name="token-expiry"
+          showLabel
           label={t.form.expiry}
           value={days}
           options={PAT_EXPIRY_DAYS.map((count) => ({ value: count, label: interpolate(t.form.days, { count }) }))}

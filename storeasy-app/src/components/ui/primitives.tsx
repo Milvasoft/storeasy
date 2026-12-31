@@ -1,7 +1,10 @@
 import {
   cloneElement,
+  createContext,
   forwardRef,
+  useContext,
   useId,
+  useLayoutEffect,
   useState,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
@@ -210,15 +213,23 @@ export function RadioGroup<T extends string | number>({
   options,
   onChange,
   label,
+  showLabel,
 }: {
   name: string
   value: T
   options: RadioOption<T>[]
   onChange: (value: T) => void
   label: string
+  // Writes the label above the choices, where no heading says what is chosen.
+  showLabel?: boolean
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="grid gap-1">
+    <div role="radiogroup" aria-label={label} className="grid content-start gap-1">
+      {showLabel ? (
+        <span className="lbl" aria-hidden>
+          {label}
+        </span>
+      ) : null}
       {options.map((option) => (
         <label
           key={String(option.value)}
@@ -410,6 +421,9 @@ export function EmptyState({
 }
 
 // The page heading row: the title, what the page is for in the "i" next to it, and the screen's actions.
+// A frame that names its screen itself until the screen's own PageHeader is there (loading, error).
+export const PageTitleContext = createContext<((present: boolean) => void) | null>(null)
+
 export function PageHeader({
   title,
   subtitle,
@@ -428,6 +442,11 @@ export function PageHeader({
   // The guided tour's anchor (data-tour) for this page.
   tour?: string
 }) {
+  const report = useContext(PageTitleContext)
+  useLayoutEffect(() => {
+    report?.(true)
+    return () => report?.(false)
+  }, [report])
   return (
     <div className="pg-h" data-tour={tour}>
       <div>

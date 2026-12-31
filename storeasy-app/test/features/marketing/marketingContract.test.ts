@@ -38,14 +38,19 @@ describe('tour map', () => {
       places: Array<{ tour: string; open?: string[] }>
     }
     // The screens tagged so far; a place on another screen adds its folder here.
-    const source = ['src/features/marketing', 'src/features/own-store']
+    const source = ['src/features/marketing', 'src/features/own-store', 'src/features/common', 'src/pages/apps', 'src/components/layout']
       .map((folder) => resolve(process.cwd(), folder))
-      .flatMap((folder) => readdirSync(folder).map((file) => readFileSync(resolve(folder, file), 'utf-8')))
+      .flatMap((folder) =>
+        readdirSync(folder)
+          .filter((file) => /\.tsx?$/.test(file))
+          .map((file) => readFileSync(resolve(folder, file), 'utf-8')),
+      )
       .join('\n')
     const names = map.places.map((place) => place.tour)
     for (const place of map.places) {
       if (!place.tour.startsWith('nav-')) {
-        expect(source).toContain(`data-tour="${place.tour}"`)
+        // Written on the control, or given to the menu that writes it.
+        expect(source).toMatch(new RegExp(`(data-tour="|tour: '|\\[')${place.tour}['"]`))
       }
       expect(names).toEqual(expect.arrayContaining(place.open ?? []))
     }

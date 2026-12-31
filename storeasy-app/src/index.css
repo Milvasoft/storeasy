@@ -1114,7 +1114,9 @@ body {
     border: 0;
     border-radius: var(--r-lg);
     background: rgb(var(--surface));
-    overflow: hidden;
+    /* A wide table scrolls inside itself; relative keeps its hidden labels from widening the page. */
+    position: relative;
+    overflow: auto hidden;
     min-width: 0;
     box-shadow: var(--sh-ring);
   }
@@ -1321,6 +1323,7 @@ body {
 
   /* Filter chips: they wrap, on a phone they stay one row that scrolls inside itself. */
   .chips-x {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
@@ -2512,6 +2515,12 @@ body {
       padding: 12px 14px;
       margin-bottom: 10px;
     }
+    .card .tbl-w.cards .tbl tr {
+      box-shadow: none;
+      background: rgb(var(--well));
+      border-radius: var(--r-md);
+      margin: 0 12px 8px;
+    }
     .tbl-w.cards .tbl td {
       display: flex;
       justify-content: space-between;
@@ -2550,16 +2559,6 @@ body {
 }
 
 /* ---------- Motion ---------- */
-@keyframes tour-rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 @keyframes kit-spin {
   to {
     transform: rotate(360deg);

@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -192,6 +193,7 @@ function GroupCard({
     <section className="card" id={`group-${group.Id}`} aria-label={group.ReferenceName ?? ''}>
       <div className="card-h flex-wrap">
         <h2 className="h3">{group.ReferenceName}</h2>
+        <InfoTip text={t.subscriptions.levelHint} />
         <span className="mono text-xs text-fg3">{interpolate(t.subscriptions.groupId, { id: group.ExternalId ?? '-' })}</span>
         {editor ? (
           <Button size="sm" className="ml-auto" onClick={() => setAdding(true)}>
@@ -245,7 +247,6 @@ function GroupCard({
             </li>
           ))}
         </ol>
-        <p className="m-0 text-xs text-fg3">{t.subscriptions.levelHint}</p>
         {levels.errorBox}
         {order && moved.length > 0 ? (
           <div className="flex flex-wrap gap-2">

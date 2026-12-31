@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ExternalLink, Plus, Rocket, Search, Trash2 } from 'lucide-react'
@@ -604,7 +605,10 @@ export function ReleaseSection({ scope, canEdit }: { scope: ReleaseScope; canEdi
 
   return (
     <section aria-label={t.release.title} className="grid gap-4">
-      <p className="text-fg2">{t.release.intro}</p>
+      <span className="inline-flex items-center gap-1.5">
+        <h2 className="h3">{t.release.title}</h2>
+        <InfoTip text={t.release.intro} />
+      </span>
       {!data.GitHubConnected ? <Callout tone="info">{t.release.githubMissing}</Callout> : null}
       {data.FromGroup && data.PackageGroupName ? (
         <Callout tone="info">{interpolate(t.release.fromGroup, { name: data.PackageGroupName })}</Callout>

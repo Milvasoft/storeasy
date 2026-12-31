@@ -68,7 +68,7 @@ function StoreBar({ store, apps, onQr }: { store: StorefrontDto; apps: Storefron
     { label: t.store.downloadsAll, value: apps.reduce((sum, app) => sum + app.Downloads, 0) },
   ]
   return (
-    <section className="flex flex-wrap items-center gap-x-10 gap-y-5 rounded-lg bg-surface p-5" aria-label={store.Title}>
+    <section className="flex flex-wrap items-center gap-x-10 gap-y-5 rounded-lg bg-surface p-4 shadow-ring" aria-label={store.Title}>
       <div className="grid min-w-0 flex-1 basis-[320px] gap-2.5">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="h3">{store.Title}</h2>
@@ -105,7 +105,7 @@ function AppCard({ app }: { app: StorefrontAppDto }) {
   const t = useOwnStoreText()
   const format = useFormat()
   return (
-    <li className="relative grid content-start gap-4 rounded-lg bg-surface p-5 transition-colors duration-1 focus-within:bg-bg2 hover:bg-bg2">
+    <li className="relative grid content-start gap-4 rounded-lg bg-surface p-4 shadow-ring transition-colors duration-1 focus-within:bg-bg2 hover:bg-bg2">
       <div className="flex items-start gap-3.5">
         <StoreAppIcon name={app.Name} slug={app.Slug} url={app.IconUrl} className="l" />
         <div className="grid min-w-0 flex-1 gap-1">

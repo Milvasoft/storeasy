@@ -523,34 +523,36 @@ export function EasTab({ appId }: { appId: number }) {
           </Link>
         </Callout>
       ) : null}
-      <article className="card" aria-label={t.link.title}>
-        <div className="card-h">
-          <h2 className="h3 mr-auto">{t.link.title}</h2>
-          {data.Link && canEdit ? (
-            <Button variant="ghost" onClick={() => sync.mutate()} loading={sync.isPending}>
-              <RefreshCw aria-hidden />
-              {t.link.sync}
-            </Button>
-          ) : null}
-          {data.Link?.GitHubRepository && canRelease ? (
-            <Button variant="primary" onClick={() => setStarting(true)}>
-              <Hammer aria-hidden />
-              {t.start.open}
-            </Button>
-          ) : null}
-        </div>
-        <div className="card-b grid gap-2">
-          {data.Connected || data.Link ? <LinkProject appId={appId} data={data} canEdit={canEdit && data.Connected} /> : null}
-          {data.Link?.SyncedDate ? (
-            <p className="text-fg3">{interpolate(t.link.synced, { time: format.relative(data.Link.SyncedDate) })}</p>
-          ) : null}
-          {data.Link?.SyncError ? <Callout tone="danger">{data.Link.SyncError}</Callout> : null}
-          {data.Link && !canRelease ? <p className="text-fg3">{t.start.needsPermission}</p> : null}
-          {usage.data ? <UsageSummary usage={usage.data} /> : null}
-          {usage.isError ? <p className="text-fg3">{t.usage.unread}</p> : null}
-          {data.Link ? <ChainDefaults key={JSON.stringify(data.Link.Chain)} data={data} canEdit={canEdit} /> : null}
-        </div>
-      </article>
+      {data.Connected || data.Link || usage.data || usage.isError ? (
+        <article className="card" aria-label={t.link.title}>
+          <div className="card-h">
+            <h2 className="h3 mr-auto">{t.link.title}</h2>
+            {data.Link && canEdit ? (
+              <Button variant="ghost" onClick={() => sync.mutate()} loading={sync.isPending}>
+                <RefreshCw aria-hidden />
+                {t.link.sync}
+              </Button>
+            ) : null}
+            {data.Link?.GitHubRepository && canRelease ? (
+              <Button variant="primary" onClick={() => setStarting(true)}>
+                <Hammer aria-hidden />
+                {t.start.open}
+              </Button>
+            ) : null}
+          </div>
+          <div className="card-b grid gap-2">
+            {data.Connected || data.Link ? <LinkProject appId={appId} data={data} canEdit={canEdit && data.Connected} /> : null}
+            {data.Link?.SyncedDate ? (
+              <p className="text-fg3">{interpolate(t.link.synced, { time: format.relative(data.Link.SyncedDate) })}</p>
+            ) : null}
+            {data.Link?.SyncError ? <Callout tone="danger">{data.Link.SyncError}</Callout> : null}
+            {data.Link && !canRelease ? <p className="text-fg3">{t.start.needsPermission}</p> : null}
+            {usage.data ? <UsageSummary usage={usage.data} /> : null}
+            {usage.isError ? <p className="text-fg3">{t.usage.unread}</p> : null}
+            {data.Link ? <ChainDefaults key={JSON.stringify(data.Link.Chain)} data={data} canEdit={canEdit} /> : null}
+          </div>
+        </article>
+      ) : null}
       {data.Link ? (
         <section aria-label={t.builds.title} className="grid gap-2">
           <h2 className="h3">{t.builds.title}</h2>
