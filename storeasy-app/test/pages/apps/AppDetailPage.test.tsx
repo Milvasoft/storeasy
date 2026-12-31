@@ -146,7 +146,8 @@ describe('AppDetailPage', () => {
     const { user } = render()
     await screen.findByRole('heading', { name: 'Pusula', level: 1 })
 
-    await user.click(screen.getByRole('button', { name: 'Kayıt eşle' }))
+    await user.click(screen.getByRole('button', { name: 'Diğer işlemler' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Kayıt eşle' }))
     const dialog = await screen.findByRole('dialog', { name: 'Pusula ile bir mağaza kaydı eşle' })
     await user.click(await within(dialog).findByRole('button', { name: 'Mağaza kaydı' }))
     expect(screen.queryByRole('option', { name: /Halka/ })).not.toBeInTheDocument()
@@ -172,7 +173,15 @@ describe('AppDetailPage', () => {
     testState.appDetail = appDetail({
       Builds: [
         build({ PackageSessionId: 77 }),
-        build({ Id: 9003, StoreAppId: 202, Store: StoreKind.Google, ExternalId: '42', Version: '1.0.0', BuildNumber: '42', Tracks: 'internal' }),
+        build({
+          Id: 9003,
+          StoreAppId: 202,
+          Store: StoreKind.Google,
+          ExternalId: '42',
+          Version: '1.0.0',
+          BuildNumber: '42',
+          Tracks: 'internal',
+        }),
         build({ Id: 9004, ExternalId: 'b-9004', BuildNumber: '400' }),
       ],
     })
@@ -223,7 +232,8 @@ describe('AppDetailPage', () => {
     const { user } = render()
     await screen.findByRole('heading', { name: 'Pusula', level: 1 })
 
-    await user.click(screen.getByRole('button', { name: 'Gizle' }))
+    await user.click(screen.getByRole('button', { name: 'Diğer işlemler' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Gizle' }))
 
     await waitFor(() => expect(lastRequestTo('/Apps/app/hidden')?.body).toEqual({ OrganizationId: 7, AppId: 101, Hidden: true }))
     expect(await screen.findByText('Pusula gizlendi. Gizli uygulamalar altında duruyor.')).toBeInTheDocument()
@@ -235,7 +245,8 @@ describe('AppDetailPage', () => {
     await screen.findByRole('heading', { name: 'Pusula', level: 1 })
 
     expect(screen.getByText('Gizli')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Göster' }))
+    await user.click(screen.getByRole('button', { name: 'Diğer işlemler' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Göster' }))
 
     await waitFor(() => expect(lastRequestTo('/Apps/app/hidden')?.body).toEqual({ OrganizationId: 7, AppId: 101, Hidden: false }))
   })
@@ -247,7 +258,9 @@ describe('AppDetailPage', () => {
     await user.click(screen.getByRole('button', { name: 'Sustur' }))
 
     await waitFor(() => expect(lastRequestTo('/Apps/app/alerts-muted')?.body).toEqual({ OrganizationId: 7, AppId: 101, Muted: true }))
-    expect(await screen.findByText('Pusula susturuldu. Listelerde kalıyor; canlı akış ve bildirimler onu dışarıda bırakıyor.')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Pusula susturuldu. Listelerde kalıyor; canlı akış ve bildirimler onu dışarıda bırakıyor.'),
+    ).toBeInTheDocument()
   })
 
   it('marks a muted app and turns its alerts on again from its header', async () => {
@@ -270,6 +283,7 @@ describe('AppDetailPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'Pusula', level: 1 })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Senkron' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Diğer işlemler' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Kayıt işlemleri' })).not.toBeInTheDocument()
   })
 })

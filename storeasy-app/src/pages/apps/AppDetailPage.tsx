@@ -1,31 +1,16 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  ArrowLeft,
-  Bell,
-  BellOff,
-  Boxes,
-  Download,
-  ExternalLink,
-  Eye,
-  EyeOff,
-  Link2,
-  MoreHorizontal,
-  RefreshCw,
-  Trash2,
-} from 'lucide-react'
+import { Bell, BellOff, Boxes, Download, ExternalLink, Eye, EyeOff, Link2, MoreHorizontal, RefreshCw, Trash2 } from 'lucide-react'
 import { LinkRecordDialog } from '@/components/apps/AppDialogs'
-import { AppAvatar } from '@/components/apps/AppAvatar'
 import { useDeleteApp } from '@/components/apps/useDeleteApp'
 import { useSetAppAlertsMuted } from '@/components/apps/useSetAppAlertsMuted'
 import { useSetAppHidden } from '@/components/apps/useSetAppHidden'
 import { useConfirm } from '@/components/ui/ConfirmProvider'
 import { Badge, StoreTag, storeName } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { Menu } from '@/components/ui/Menu'
+import { Menu, type MenuEntry } from '@/components/ui/Menu'
 import { ScreenState } from '@/components/ui/ScreenState'
-import { Tabs } from '@/components/ui/Tabs'
 import { Button, Chip, EmptyState, IconButton, PageHeader, PageSkeleton } from '@/components/ui/primitives'
 import { useActivity } from '@/lib/activity/ActivityContext'
 import { isActive } from '@/lib/activity/hatState'
@@ -52,12 +37,12 @@ import { showToast } from '@/lib/toast/toast'
 import { APP_NAMES_REQUEST } from '@/lib/activity/ActivityContext'
 import { JobsPage } from '@/pages/activity/JobsPages'
 import { JobRow } from '@/pages/ActivityPage'
-import { workspaceTabs } from '@/features/common/AppWorkspace'
-import { useP2 } from '@/features/common/i18n/useP2'
+import { AppFrame } from '@/features/common/AppFrame'
+import type { AppTab } from '@/features/common/appSections'
 import { EasTab } from '@/features/eas/EasTab'
 import { useFeature } from '@/lib/features/FeatureFlagsContext'
 
-export type AppTab = 'overview' | 'builds' | 'jobs' | 'eas'
+export type { AppTab }
 
 const STATES = Object.values(BuildProcessingState)
 
@@ -199,7 +184,6 @@ function BuildsTab({ app }: { app: AppDetailDto }) {
             {buildStateView(value, t).label} · {builds.filter((build) => build.ProcessingState === value).length}
           </Chip>
         ))}
-        <span className="ml-auto text-xs text-fg3">{t.builds.limitNote}</span>
       </div>
       {shown.length === 0 ? (
         <p className="text-[13px] text-fg3">{t.builds.noMatch}</p>
@@ -440,7 +424,6 @@ function Overview({ app, connections, started }: { app: AppDetailDto; connection
 export function AppDetailPage({ tab }: { tab: AppTab }) {
   const easEnabled = useFeature('EasBuilds')
   const t = useT()
-  const p2 = useP2()
   const format = useFormat()
   const { appId: rawId = '' } = useParams()
   const appId = Number(rawId)
@@ -486,108 +469,124 @@ export function AppDetailPage({ tab }: { tab: AppTab }) {
   }
   const data = app.data
 
+  const askDelete = async () => {
+    const ok = await confirm({
+      title: interpolate(t.apps.deleteTitle, { app: data.Name }),
+      message: interpolate(t.apps.deleteBody, { app: data.Name }),
+      confirmLabel: t.apps.delete,
+      danger: true,
+    })
+    if (ok) {
+      deleteApp.mutate(data)
+    }
+  }
+  const hidden = !!data.HiddenDate
+  const muted = !!data.AlertsMutedDate
+  const more: MenuEntry[] = [
+    { key: 'link', icon: <Link2 aria-hidden />, label: t.app.link, tour: 'app-link', onSelect: () => setLinking(true) },
+    {
+      key: 'hide',
+      icon: hidden ? <Eye aria-hidden /> : <EyeOff aria-hidden />,
+      label: hidden ? t.apps.unhide : t.apps.hide,
+      tour: 'app-hide',
+      disabled: setHidden.isPending,
+      onSelect: () => setHidden.mutate({ app: data, hidden: !hidden }),
+    },
+    ...(isDeletable(data)
+      ? [
+          { key: 'delete-separator', separator: true as const },
+          {
+            key: 'delete',
+            icon: <Trash2 aria-hidden />,
+            label: t.apps.delete,
+            tour: 'app-delete',
+            danger: true,
+            disabled: deleteApp.isPending,
+            onSelect: () => void askDelete(),
+          },
+        ]
+      : []),
+  ]
+
   return (
     <>
-      <Link className="lnk mb-3 inline-flex items-center gap-1 text-[13px]" to="/apps">
-        <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
-        {t.app.back}
-      </Link>
-      <div className="mb-1 flex items-start gap-4" data-tour="app-header">
-        <AppAvatar app={data} size="l" />
-        <div className="min-w-0 flex-1">
-          <PageHeader
-            title={data.Name}
-            subtitle={
-              <span className="flex flex-wrap items-center gap-2">
-                {recordsOf(data).map((record) => (
-                  <StoreTag key={record.StoreAppId} store={record.Store} connectionId={record.StoreConnectionId} small codeOnly />
-                ))}
-                <span>{interpolate(t.app.addedOn, { date: format.date(data.CreationDate) })}</span>
-                {data.HiddenDate ? (
-                  <Badge tone="neutral" small>
-                    {t.apps.hiddenBadge}
-                  </Badge>
-                ) : null}
-                {data.AlertsMutedDate ? (
-                  <Badge tone="neutral" small>
-                    <BellOff className="h-3 w-3" aria-hidden />
-                    {t.apps.mutedBadge}
-                  </Badge>
-                ) : null}
-              </span>
-            }
-            actions={
-              editor ? (
-                <>
-                  <Button loading={setHidden.isPending} onClick={() => setHidden.mutate({ app: data, hidden: !data.HiddenDate })}>
-                    {data.HiddenDate ? <Eye aria-hidden /> : <EyeOff aria-hidden />}
-                    {data.HiddenDate ? t.apps.unhide : t.apps.hide}
-                  </Button>
-                  <Button
-                    data-tour="app-mute"
-                    loading={setMuted.isPending}
-                    aria-pressed={!!data.AlertsMutedDate}
-                    onClick={() => setMuted.mutate({ app: data, muted: !data.AlertsMutedDate })}
-                  >
-                    {data.AlertsMutedDate ? <Bell aria-hidden /> : <BellOff aria-hidden />}
-                    {data.AlertsMutedDate ? t.apps.unmuteAlerts : t.apps.muteAlerts}
-                  </Button>
-                  <Button onClick={() => setLinking(true)}>
-                    <Link2 aria-hidden />
-                    {t.app.link}
-                  </Button>
-                  <Button
-                    loading={sync.isPending}
-                    onClick={() => (connectionIds.length > 0 ? sync.mutate(connectionIds) : showToast(t.app.syncNoConnection, 'info'))}
-                  >
-                    <RefreshCw aria-hidden />
-                    {t.app.sync}
-                  </Button>
-                  {isDeletable(data) ? (
-                    <Button
-                      loading={deleteApp.isPending}
-                      onClick={async () => {
-                        const ok = await confirm({
-                          title: interpolate(t.apps.deleteTitle, { app: data.Name }),
-                          message: interpolate(t.apps.deleteBody, { app: data.Name }),
-                          confirmLabel: t.apps.delete,
-                          danger: true,
-                        })
-                        if (ok) {
-                          deleteApp.mutate(data)
-                        }
-                      }}
-                    >
-                      <Trash2 aria-hidden />
-                      {t.apps.delete}
-                    </Button>
-                  ) : null}
-                </>
-              ) : undefined
-            }
-          />
-        </div>
-      </div>
-      <div data-tour="app-tabs">
-        <Tabs
-          label={t.app.sections}
-          items={[
-            { value: 'overview', label: t.app.overview, to: `/apps/${data.Id}` },
-            { value: 'builds', label: t.app.builds, to: `/apps/${data.Id}/builds`, count: (data.Builds ?? []).length },
-            { value: 'jobs', label: t.app.jobs, to: `/apps/${data.Id}/jobs` },
-            ...(easEnabled ? [{ value: 'eas', label: 'EAS', to: `/apps/${data.Id}/eas` }] : []),
-            ...workspaceTabs(
-              data.Id,
-              p2,
-              (data.Stores ?? []).map((record) => record.Store),
-            ),
-          ]}
-        />
-      </div>
-      {tab === 'overview' ? <Overview app={data} connections={connections.data ?? []} started={started} /> : null}
-      {tab === 'builds' ? <BuildsTab app={data} /> : null}
-      {tab === 'jobs' ? <JobsPage appId={data.Id} /> : null}
-      {tab === 'eas' && easEnabled ? <EasTab appId={data.Id} /> : null}
+      <AppFrame
+        app={data}
+        section={tab}
+        store={null}
+        badges={
+          <>
+            {hidden ? (
+              <Badge tone="neutral" small>
+                {t.apps.hiddenBadge}
+              </Badge>
+            ) : null}
+            {muted ? (
+              <Badge tone="neutral" small>
+                <BellOff className="h-3 w-3" aria-hidden />
+                {t.apps.mutedBadge}
+              </Badge>
+            ) : null}
+          </>
+        }
+        meta={
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-fg2">
+            {recordsOf(data).map((record) => (
+              <StoreTag key={record.StoreAppId} store={record.Store} connectionId={record.StoreConnectionId} small codeOnly />
+            ))}
+            <span className="max-sm:hidden">{interpolate(t.app.addedOn, { date: format.date(data.CreationDate) })}</span>
+          </span>
+        }
+        actions={
+          editor ? (
+            <div className="flex items-center gap-2 max-sm:w-full">
+              <Button
+                data-tour="app-mute"
+                className="max-sm:flex-1"
+                loading={setMuted.isPending}
+                aria-pressed={muted}
+                onClick={() => setMuted.mutate({ app: data, muted: !muted })}
+              >
+                {muted ? <Bell aria-hidden /> : <BellOff aria-hidden />}
+                {muted ? t.apps.unmuteAlerts : t.apps.muteAlerts}
+              </Button>
+              <Button
+                data-tour="app-sync"
+                className="max-sm:flex-1"
+                loading={sync.isPending}
+                onClick={() => (connectionIds.length > 0 ? sync.mutate(connectionIds) : showToast(t.app.syncNoConnection, 'info'))}
+              >
+                <RefreshCw aria-hidden />
+                {t.app.sync}
+              </Button>
+              <Menu
+                label={t.app.more}
+                trigger={
+                  <IconButton label={t.app.more} data-tour="app-more">
+                    <MoreHorizontal aria-hidden />
+                  </IconButton>
+                }
+                entries={more}
+              />
+            </div>
+          ) : undefined
+        }
+      >
+        {tab === 'overview' ? <Overview app={data} connections={connections.data ?? []} started={started} /> : null}
+        {tab === 'builds' ? (
+          <>
+            <PageHeader title={t.app.builds} subtitle={(data.Builds ?? []).length > 0 ? t.builds.limitNote : undefined} />
+            <BuildsTab app={data} />
+          </>
+        ) : null}
+        {tab === 'jobs' ? (
+          <>
+            <PageHeader title={t.app.jobs} />
+            <JobsPage appId={data.Id} />
+          </>
+        ) : null}
+        {tab === 'eas' && easEnabled ? <EasTab appId={data.Id} /> : null}
+      </AppFrame>
       {editor ? <LinkRecordDialog app={data} others={others.data?.Data ?? []} open={linking} onClose={() => setLinking(false)} /> : null}
     </>
   )

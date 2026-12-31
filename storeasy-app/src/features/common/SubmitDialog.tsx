@@ -93,7 +93,7 @@ export function SubmitDialog({
       <Field
         label={interpolate(t.submit.typeLabel, { text: expected })}
         error={typed.trim() && !matches ? t.submit.mismatch : null}
-        hint={matches ? t.submit.match : undefined}
+        note={matches ? t.submit.match : undefined}
       >
         <Input value={typed} onChange={(event) => setTyped(event.target.value)} autoComplete="off" spellCheck={false} />
       </Field>

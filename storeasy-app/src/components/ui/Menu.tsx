@@ -13,6 +13,8 @@ export interface MenuItem {
   disabled?: boolean
   // A selected choice (theme, language): shown with a check-like highlight and aria-checked.
   checked?: boolean
+  // The row's fixed name for the guided tour and Klavoz (data-tour).
+  tour?: string
 }
 
 export type MenuEntry =
@@ -117,6 +119,7 @@ function MenuRow({ item, onDone }: { item: MenuItem; onDone: () => void }) {
       aria-checked={checkable ? item.checked : undefined}
       aria-disabled={item.disabled || undefined}
       tabIndex={-1}
+      data-tour={item.tour}
       className={cn('mi', item.danger && 'dng', item.checked && 'on')}
       onClick={() => {
         if (item.disabled) {

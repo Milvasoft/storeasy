@@ -10,8 +10,8 @@ import { useActivity } from '@/lib/activity/ActivityContext'
 import { OrgPermission, StoreKind } from '@/lib/api/types'
 import { interpolate } from '@/lib/i18n/interpolate'
 import { showToast } from '@/lib/toast/toast'
-import { cn } from '@/lib/utils/cn'
 import { plansApi } from '@/features/common/api'
+import { SubLinks } from '@/features/common/AppFrame'
 import { AppWorkspace, type WorkspaceContext } from '@/features/common/AppWorkspace'
 import { useP2 } from '@/features/common/i18n/useP2'
 import { permissionLabel } from '@/features/common/labels'
@@ -227,7 +227,7 @@ export function MsSubmitDialog({
       <Field
         label={interpolate(t.submit.typeLabel, { id: expected })}
         error={typed.trim() && !matches ? t.submit.mismatch : null}
-        hint={matches ? t.submit.match : undefined}
+        note={matches ? t.submit.match : undefined}
       >
         <Input mono value={typed} autoComplete="off" spellCheck={false} onChange={(event) => setTyped(event.target.value)} />
       </Field>
@@ -327,9 +327,44 @@ function RulesPanel({ context }: { context: MsContext }) {
   )
 }
 
+/** The product's screens in the app's menu, under "Microsoft Store"; the product type decides which there are. */
+function MsMenuRows({
+  organizationId,
+  storeAppId,
+  appId,
+  storeQuery,
+  sub,
+}: {
+  organizationId: number
+  storeAppId: number
+  appId: number
+  storeQuery: string
+  sub: MsSub
+}) {
+  const t = useMs()
+  const product = useQuery({
+    queryKey: msKeys.product(organizationId, storeAppId),
+    queryFn: () => msApi.product(organizationId, storeAppId),
+  })
+  // Until the product is read only the open screen is certain.
+  const subs = product.data ? (SUBS_OF[product.data.Kind] ?? SUBS_OF[MsProductKind.Msix]) : [sub]
+  return (
+    <SubLinks
+      label={t.section}
+      items={subs.map((item) => ({
+        key: item,
+        label: t.sub[item],
+        to: `/apps/${appId}/${SUB_PATHS[item]}${storeQuery}`,
+        on: item === sub,
+        tour: `app-menu-ms-${item}`,
+      }))}
+    />
+  )
+}
+
 function MsFrame({ context, sub, children }: { context: WorkspaceContext; sub: MsSub; children: (context: MsContext) => ReactNode }) {
   const t = useMs()
-  const { organizationId, record, app, storeQuery } = context
+  const { organizationId, record } = context
   const product = useQuery({
     queryKey: msKeys.product(organizationId, record.StoreAppId),
     queryFn: () => msApi.product(organizationId, record.StoreAppId),
@@ -348,18 +383,6 @@ function MsFrame({ context, sub, children }: { context: WorkspaceContext; sub: M
   const ms: MsContext = { ...context, product: data, lock, editable: context.editor && canPlan(lock) }
   return (
     <>
-      <nav className="toolbar mb-3" aria-label={t.section}>
-        {subs.map((item) => (
-          <Link
-            key={item}
-            to={`/apps/${app.Id}/${SUB_PATHS[item]}${storeQuery}`}
-            className={cn('chip', item === sub && 'on')}
-            aria-current={item === sub ? 'page' : undefined}
-          >
-            {t.sub[item]}
-          </Link>
-        ))}
-      </nav>
       <RulesPanel context={ms} />
       {subs.includes(sub) ? (
         children(ms)
@@ -375,8 +398,18 @@ function MsFrame({ context, sub, children }: { context: WorkspaceContext; sub: M
 
 /** A Microsoft Store screen: the app workspace on its Microsoft record, then the product frame. */
 export function MsWorkspace({ sub, children }: { sub: MsSub; children: (context: MsContext) => ReactNode }) {
+  const t = useMs()
   return (
-    <AppWorkspace section="microsoft" stores={[StoreKind.Microsoft]}>
+    <AppWorkspace
+      section="microsoft"
+      stores={[StoreKind.Microsoft]}
+      subLabel={t.sub[sub]}
+      menuSubs={({ organizationId, appId, record, storeQuery }) =>
+        record.Store === StoreKind.Microsoft ? (
+          <MsMenuRows organizationId={organizationId} storeAppId={record.StoreAppId} appId={appId} storeQuery={storeQuery} sub={sub} />
+        ) : null
+      }
+    >
       {(context) => (
         <MsFrame context={context} sub={sub}>
           {children}

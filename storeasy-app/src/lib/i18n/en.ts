@@ -326,7 +326,7 @@ export const en = {
     label: 'Main menu',
     home: 'storeasy, home',
     openMenu: 'Open the menu',
-    breadcrumb: 'Breadcrumb',
+    skip: 'Skip to content',
     groups: {
       main: 'Main',
       delivery: 'Delivery',
@@ -980,7 +980,7 @@ export const en = {
     connection: 'Connection',
     versionState: 'Status',
     versionStateNone: 'No store version seen yet.',
-    versionStateGoogle: 'Google Play does not report review states; see the Release tab for tracks.',
+    versionStateGoogle: 'Google Play does not report review states; see Release for tracks.',
     lastSync: 'Last sync',
     notSynced: 'Waiting for the first sync',
     unlink: 'Split into its own app',
@@ -1011,6 +1011,7 @@ export const en = {
     allBuilds: 'All builds',
     noBuilds: 'No builds yet.',
     recordMenu: 'Record actions',
+    more: 'More actions',
   },
   builds: {
     title: 'Builds',

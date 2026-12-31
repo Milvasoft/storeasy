@@ -3,6 +3,14 @@
 export const p2en = {
   workspace: {
     sections: 'App sections',
+    groups: {
+      app: 'App',
+      storePage: 'Store page',
+      publish: 'Getting published',
+      results: 'Results',
+      info: 'App information',
+      stores: 'Stores',
+    },
     readiness: 'Readiness',
     preReview: 'Pre-review',
     experiments: 'Experiments',
@@ -26,7 +34,6 @@ export const p2en = {
     noRecord: 'This app has no {store} record.',
     notForStore: 'This part is not available for {store}.',
     readOnly: 'You can view this screen; changes need the Editor role or above.',
-    back: 'App overview',
   },
   sub: {
     texts: 'Texts',

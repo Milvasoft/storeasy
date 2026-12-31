@@ -3,6 +3,14 @@ import type { P2Dictionary } from './en'
 export const p2tr: P2Dictionary = {
   workspace: {
     sections: 'Uygulama bölümleri',
+    groups: {
+      app: 'Uygulama',
+      storePage: 'Mağaza sayfası',
+      publish: 'Yayına hazırlık',
+      results: 'Sonuçlar',
+      info: 'Bilgiler',
+      stores: 'Mağazalar',
+    },
     readiness: 'Hazırlık',
     preReview: 'Ön inceleme',
     keywords: 'Anahtar kelimeler',
@@ -26,7 +34,6 @@ export const p2tr: P2Dictionary = {
     noRecord: 'Bu uygulamanın {store} kaydı yok.',
     notForStore: 'Bu bölüm {store} için yok.',
     readOnly: 'Bu ekranı görebilirsin; değişiklik için Editor ya da üstü rol gerekir.',
-    back: 'Genel bakış',
   },
   sub: {
     texts: 'Metinler',

@@ -129,7 +129,14 @@ export const listingsApi = {
 
   // An AI suggestion for one listing text with the organization's key (editors). Nothing is saved or planned; audited
   // with the tokens and the cost. 409 AiKeyNotSet; 400 AiSuggestionNotSupported / AiSuggestionLocaleNotFound.
-  suggest: (organizationId: number, storeAppId: number, versionId: string | null, locale: string, field: string, instruction?: string | null) =>
+  suggest: (
+    organizationId: number,
+    storeAppId: number,
+    versionId: string | null,
+    locale: string,
+    field: string,
+    instruction?: string | null,
+  ) =>
     apiPost<ListingSuggestionDto>('/Listings/suggest', {
       OrganizationId: organizationId,
       StoreAppId: storeAppId,

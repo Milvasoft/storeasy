@@ -327,7 +327,7 @@ export const tr: Dictionary = {
     label: 'Ana menü',
     home: 'storeasy, ana sayfa',
     openMenu: 'Menüyü aç',
-    breadcrumb: 'Sayfa yolu',
+    skip: 'İçeriğe geç',
     groups: {
       main: 'Ana',
       delivery: 'Teslim',
@@ -980,7 +980,7 @@ export const tr: Dictionary = {
     connection: 'Bağlantı',
     versionState: 'Durum',
     versionStateNone: 'Henüz mağaza sürümü görülmedi.',
-    versionStateGoogle: "Google Play inceleme durumu vermiyor; track'ler için Yayın sekmesine bakın.",
+    versionStateGoogle: "Google Play inceleme durumu vermiyor; track'ler için Yayın bölümüne bak.",
     lastSync: 'Son senkron',
     notSynced: 'İlk senkron bekleniyor',
     unlink: 'Ayrı uygulama yap',
@@ -1011,6 +1011,7 @@ export const tr: Dictionary = {
     allBuilds: "Bütün build'ler",
     noBuilds: 'Henüz build yok.',
     recordMenu: 'Kayıt işlemleri',
+    more: 'Diğer işlemler',
   },
   builds: {
     title: 'Derlemeler',

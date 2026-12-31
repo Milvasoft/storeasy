@@ -58,7 +58,7 @@ describe('AsoImpactPage', () => {
   it('is a part of Store performance next to its overview', async () => {
     render()
 
-    const parts = await screen.findByRole('group', { name: 'Mağaza performansı' })
+    const parts = await screen.findByRole('list', { name: 'Mağaza performansı' })
     expect(within(parts).getByRole('link', { name: 'Genel bakış' })).toHaveAttribute('href', '/apps/101/store-performance?store=apple')
     expect(within(parts).getByRole('link', { name: 'Etki' })).toHaveAttribute('aria-current', 'page')
   })

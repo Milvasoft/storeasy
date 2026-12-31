@@ -9,7 +9,7 @@ import { Callout, FormErrors } from '@/components/ui/Feedback'
 import { Modal } from '@/components/ui/Modal'
 import { ScreenState } from '@/components/ui/ScreenState'
 import { Select } from '@/components/ui/Select'
-import { Button, CardSkeleton, Checkbox, Field, Input } from '@/components/ui/primitives'
+import { Button, CardSkeleton, Checkbox, Field, Input, PageHeader } from '@/components/ui/primitives'
 import { apiErrorMessage } from '@/lib/api/http'
 import { OrgPermission } from '@/lib/api/types'
 import { useFormat, useT } from '@/lib/i18n/I18nContext'
@@ -513,7 +513,7 @@ export function EasTab({ appId }: { appId: number }) {
 
   return (
     <section aria-label={t.title} className="grid gap-4">
-      <p className="text-fg2">{t.intro}</p>
+      <PageHeader title={t.title} subtitle={t.intro} />
       {!data.Connected ? (
         <Callout tone="info">
           {t.notConnected}{' '}

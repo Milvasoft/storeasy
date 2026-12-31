@@ -66,7 +66,7 @@ describe('Microsoft Store product', () => {
     )
     expect(screen.getByRole('link', { name: 'Adımı aç' })).toHaveAttribute('href', '/apps/101/assisted/5601')
     expect(lastRequestTo('/ms/product')?.query).toMatchObject({ StoreAppId: String(MS_STORE_APP_ID) })
-    const nav = screen.getByRole('navigation', { name: 'Microsoft Store' })
+    const nav = screen.getByRole('list', { name: 'Microsoft Store' })
     expect(within(nav).getByRole('link', { name: 'Paket uçuşları' })).toBeInTheDocument()
     expect(within(nav).queryByRole('link', { name: 'Yükleyiciler' })).not.toBeInTheDocument()
   })

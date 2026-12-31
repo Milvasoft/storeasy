@@ -129,7 +129,8 @@ describe('phase 7 routes', () => {
     await renderApp({ route: '/apps/101/money/subscriptions?store=apple' })
 
     expect(await screen.findByRole('list', { name: 'Seviyeler' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Para', current: 'page' })).toHaveAttribute('href', '/apps/101/money/subscriptions?store=apple')
+    expect(screen.getByRole('link', { name: 'Para', current: true })).toHaveAttribute('href', '/apps/101/money/subscriptions?store=apple')
+    expect(screen.getByRole('link', { name: 'Abonelikler', current: 'page' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Uygulama içi ürünler' })).toHaveAttribute('href', '/apps/101/money/iap?store=apple')
     expect(screen.getByRole('link', { name: 'Satın alma ayarları' })).toHaveAttribute('href', '/apps/101/money/settings?store=apple')
   })
