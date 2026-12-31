@@ -395,7 +395,7 @@ function RolloutDialog({
           <Textarea rows={2} value={reason} onChange={(event) => setReason(event.target.value)} />
         </Field>
       ) : (
-        <Field label={t.rolloutDialog.percent} error={error} hint={interpolate(t.release.fraction, { percent: current })}>
+        <Field label={t.rolloutDialog.percent} error={error} note={interpolate(t.release.fraction, { percent: current })}>
           <Input inputMode="decimal" value={percent} onChange={(event) => setPercent(event.target.value)} />
         </Field>
       )}

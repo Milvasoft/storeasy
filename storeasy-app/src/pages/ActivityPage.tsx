@@ -380,7 +380,8 @@ export function ActivityPage() {
     <>
       <PageHeader
         title={t.activity.title}
-        subtitle={reduced ? t.activity.reducedSubtitle : t.activity.subtitle}
+        subtitle={t.activity.subtitle}
+        meta={reduced ? t.activity.reducedSubtitle : undefined}
         actions={
           <>
             <LiveBadge />

@@ -105,9 +105,10 @@ export const PasswordInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HT
 
 interface FieldProps {
   label: string
-  // What the field means, in the "i" before the label.
-  info?: string
-  hint?: ReactNode
+  // What the field means: in the "i" before the label, and read with the field by screen readers.
+  hint?: string
+  // What is true right now (a count, a match, a missing choice): always visible under the field.
+  note?: ReactNode
   error?: string | null
   optional?: boolean
   // A character counter in the label row: warning from 90 % of the limit, error above it.
@@ -117,23 +118,24 @@ interface FieldProps {
 
 // Wraps one input with its label, hint and error. The label element makes getByLabelText work; the error is tied to the
 // input through aria-describedby so a screen reader reads it.
-export function Field({ label, info, hint, error, optional, counter, children }: FieldProps) {
+export function Field({ label, hint, note, error, optional, counter, children }: FieldProps) {
   const t = useT()
   const inputId = useId()
   const messageId = useId()
+  const hintId = useId()
   const childProps = children.props as { id?: string; className?: string }
   const id = childProps.id ?? inputId
   const input = cloneElement(children as ReactElement<Record<string, unknown>>, {
     id,
     'aria-invalid': error ? true : undefined,
-    'aria-describedby': error || hint ? messageId : undefined,
+    'aria-describedby': [error || note ? messageId : null, hint ? hintId : null].filter(Boolean).join(' ') || undefined,
     className: cn(childProps.className, error && 'err'),
   })
   const counterClass = counter ? (counter.value > counter.max ? 'over' : counter.value >= counter.max * 0.9 ? 'near' : '') : ''
   return (
     <div className="fld">
       <span className="lbl">
-        {info ? <InfoTip text={info} /> : null}
+        {hint ? <InfoTip text={hint} /> : null}
         <label htmlFor={id}>{label}</label>
         {optional ? <span className="opt">{t.common.optional}</span> : null}
         {counter ? (
@@ -147,8 +149,13 @@ export function Field({ label, info, hint, error, optional, counter, children }:
         <span id={messageId} className="err-t">
           {error}
         </span>
-      ) : hint ? (
+      ) : note ? (
         <span id={messageId} className="hint">
+          {note}
+        </span>
+      ) : null}
+      {hint ? (
+        <span id={hintId} className="sr-only">
           {hint}
         </span>
       ) : null}
@@ -402,16 +409,20 @@ export function EmptyState({
   )
 }
 
-// The page heading row: title, subtitle and the screen's actions.
+// The page heading row: the title, what the page is for in the "i" next to it, and the screen's actions.
 export function PageHeader({
   title,
   subtitle,
+  meta,
   actions,
   badge,
   tour,
 }: {
   title: string
-  subtitle?: ReactNode
+  // The explanation of the page, in the "i".
+  subtitle?: string
+  // What the page's subject is right now (a version, a count): a visible line under the title.
+  meta?: ReactNode
   actions?: ReactNode
   badge?: ReactNode
   // The guided tour's anchor (data-tour) for this page.
@@ -420,11 +431,12 @@ export function PageHeader({
   return (
     <div className="pg-h" data-tour={tour}>
       <div>
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <h1 className="pg-t">{title}</h1>
+          {subtitle ? <InfoTip text={subtitle} /> : null}
           {badge}
         </div>
-        {subtitle ? <p className="pg-s">{subtitle}</p> : null}
+        {meta ? <div className="pg-s">{meta}</div> : null}
       </div>
       {actions ? <div className="pg-a">{actions}</div> : null}
     </div>

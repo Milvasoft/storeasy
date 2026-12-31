@@ -183,7 +183,7 @@ function SavedReplyDialog({ reply, onClose }: { reply: SavedReplyDto | null; onC
         <Field
           label={interpolate(t.saved.text, { locale: current?.Locale ?? '' })}
           error={textError}
-          hint={interpolate(t.saved.characters, { count: graphemeCount(text) })}
+          note={interpolate(t.saved.characters, { count: graphemeCount(text) })}
         >
           <Textarea rows={6} value={text} onChange={(event) => setText(event.target.value)} />
         </Field>

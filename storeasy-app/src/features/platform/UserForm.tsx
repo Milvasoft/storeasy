@@ -96,7 +96,15 @@ export function sessionChanges(
 }
 
 /** Design 17.12 (create) and 17.13 (edit): a modal form; 409 and validation messages stay above the form. */
-export function UserFormModal({ user, onClose, onSaved }: { user: UserDetailDto | null; onClose: () => void; onSaved?: (id: number) => void }) {
+export function UserFormModal({
+  user,
+  onClose,
+  onSaved,
+}: {
+  user: UserDetailDto | null
+  onClose: () => void
+  onSaved?: (id: number) => void
+}) {
   const t = usePlatformText()
   const base = useT()
   const confirm = useConfirm()
@@ -205,7 +213,8 @@ export function UserFormModal({ user, onClose, onSaved }: { user: UserDetailDto 
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((current) => ({ ...current, [key]: value }))
   const failure = save.error
-  const failureMessages = failure instanceof ApiError && failure.messages.length > 0 ? failure.messages : [apiErrorMessage(failure, base.common.error)]
+  const failureMessages =
+    failure instanceof ApiError && failure.messages.length > 0 ? failure.messages : [apiErrorMessage(failure, base.common.error)]
   const rolesChanged = editing && !!command?.RoleIdList
 
   return (
@@ -280,15 +289,15 @@ export function UserFormModal({ user, onClose, onSaved }: { user: UserDetailDto 
             {t.users.form.roles} <span className="text-xs text-fg3">· {t.users.form.rolesHint}</span>
           </legend>
           {roleOptions.length === 0 && !roles.isLoading ? (
-            <p className="text-[13px] text-fg3">{roles.isError ? apiErrorMessage(roles.error, base.common.error) : t.users.form.noRoleOptions}</p>
+            <p className="text-[13px] text-fg3">
+              {roles.isError ? apiErrorMessage(roles.error, base.common.error) : t.users.form.noRoleOptions}
+            </p>
           ) : (
             roleOptions.map((role) => (
               <Checkbox
                 key={role.Id}
                 checked={draft.roleIds.includes(role.Id)}
-                onChange={(checked) =>
-                  set('roleIds', checked ? [...draft.roleIds, role.Id] : draft.roleIds.filter((id) => id !== role.Id))
-                }
+                onChange={(checked) => set('roleIds', checked ? [...draft.roleIds, role.Id] : draft.roleIds.filter((id) => id !== role.Id))}
               >
                 {role.Name}
               </Checkbox>

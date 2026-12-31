@@ -434,7 +434,7 @@ function Detail({ context, id }: { context: WorkspaceContext; id: number }) {
       <PageHeader
         title={data.Name}
         badge={<ExperimentStatusChip status={data.Status} />}
-        subtitle={
+        meta={
           <>
             {kindLabel(data.Kind, t)}
             {data.TrafficProportion != null ? `, ${interpolate(t.trafficValue, { value: data.TrafficProportion })}` : null}

@@ -112,9 +112,9 @@ export function ReplaceKeyDialog({
             ? wingetSecret(winget)
             : store === StoreKind.Chrome
               ? chromeSecret(chrome)
-            : store === StoreKind.Firefox
-              ? firefoxSecret(firefox)
-              : key.text.trim(),
+              : store === StoreKind.Firefox
+                ? firefoxSecret(firefox)
+                : key.text.trim(),
         store === StoreKind.Winget && wingetExpiry ? expiryInstant(wingetExpiry) : null,
       ),
     meta: { silentError: true },

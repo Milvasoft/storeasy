@@ -10,17 +10,7 @@ export function initialOf(name: string): string {
  * An organization's uploaded logo, else its initial on the ink tile (design 5.26). The initial also comes back when the
  * logo does not load (an expired link, the storage unreachable); a new logo URL is tried again.
  */
-export function OrgAvatar({
-  name,
-  logoUrl,
-  size,
-  className,
-}: {
-  name: string
-  logoUrl?: string | null
-  size?: 'l'
-  className?: string
-}) {
+export function OrgAvatar({ name, logoUrl, size, className }: { name: string; logoUrl?: string | null; size?: 'l'; className?: string }) {
   const [brokenUrl, setBrokenUrl] = useState<string | null>(null)
   if (logoUrl && brokenUrl !== logoUrl) {
     return <img className={cn('oav oimg', size, className)} src={logoUrl} alt="" onError={() => setBrokenUrl(logoUrl)} />

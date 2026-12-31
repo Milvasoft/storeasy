@@ -36,7 +36,11 @@ function PreviewDetails({ preview }: { preview: InvitationPreviewDto }) {
         <dt>{access.invitePreview.organization}</dt>
         <dd className="flex min-w-0 items-center gap-2">
           {preview.OrganizationName ? (
-            <OrgAvatar name={preview.OrganizationName} logoUrl={preview.OrganizationLogoUrl} className="!h-6 !w-6 !rounded-md !text-[11px]" />
+            <OrgAvatar
+              name={preview.OrganizationName}
+              logoUrl={preview.OrganizationLogoUrl}
+              className="!h-6 !w-6 !rounded-md !text-[11px]"
+            />
           ) : null}
           <span className="min-w-0">
             <b>{preview.OrganizationName}</b>

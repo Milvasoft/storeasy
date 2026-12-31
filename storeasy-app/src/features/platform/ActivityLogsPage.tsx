@@ -95,7 +95,13 @@ function LogDetail({ log, onClose }: { log: ActivityLogListDto; onClose: () => v
   const t = usePlatformText()
   const format = useFormat()
   return (
-    <Modal open onClose={onClose} variant="drawer" title={activityLabel(log.Activity, t)} description={interpolate(t.logs.detailTitle, { id: log.Id })}>
+    <Modal
+      open
+      onClose={onClose}
+      variant="drawer"
+      title={activityLabel(log.Activity, t)}
+      description={interpolate(t.logs.detailTitle, { id: log.Id })}
+    >
       <div className="grid gap-4">
         <dl className="kv">
           <dt>{t.logs.date}</dt>
@@ -109,7 +115,11 @@ function LogDetail({ log, onClose }: { log: ActivityLogListDto; onClose: () => v
             <RelatedRecord log={log} />
           </dd>
         </dl>
-        {log.RelatedData ? <CodeBlock label={t.logs.data}>{log.RelatedData}</CodeBlock> : <p className="text-[13px] text-fg3">{t.logs.noData}</p>}
+        {log.RelatedData ? (
+          <CodeBlock label={t.logs.data}>{log.RelatedData}</CodeBlock>
+        ) : (
+          <p className="text-[13px] text-fg3">{t.logs.noData}</p>
+        )}
       </div>
     </Modal>
   )

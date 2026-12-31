@@ -200,7 +200,7 @@ function Rollout({ context, content, flight }: { context: MsContext; content: Ms
               <div className="grid gap-2">
                 <Field
                   label={t.packages.newPercent}
-                  hint={interpolate(t.packages.current, { percent: percentText(rollout.Percentage, t) })}
+                  note={interpolate(t.packages.current, { percent: percentText(rollout.Percentage, t) })}
                   error={percent === undefined ? t.packages.rolloutInvalid : null}
                 >
                   <Input inputMode="decimal" value={value} disabled={!allowed} onChange={(event) => setValue(event.target.value)} />

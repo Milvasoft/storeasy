@@ -568,7 +568,7 @@ function ProposalDetail() {
             </Badge>
           </span>
         }
-        subtitle={`#${proposal.Id} · ${proposal.CatalogVersionFrom ?? '-'} → ${proposal.CatalogVersionTo ?? '-'} · ${format.dateTime(proposal.CreationDate)}`}
+        meta={`#${proposal.Id} · ${proposal.CatalogVersionFrom ?? '-'} → ${proposal.CatalogVersionTo ?? '-'} · ${format.dateTime(proposal.CreationDate)}`}
         actions={
           pending ? (
             <>

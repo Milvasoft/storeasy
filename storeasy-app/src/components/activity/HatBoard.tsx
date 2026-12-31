@@ -48,7 +48,12 @@ function AttentionCard({ item }: { item: AttentionItem }) {
   const { appInfo } = useActivity()
   const app = appInfo(item.appId)
   const name = app?.Name ?? item.appName ?? t.activity.line.unknownApp
-  const Icon = item.tone === 'danger' ? CircleX : item.kind === 'expiry' || item.kind === 'deadline' || item.kind === 'unverified' ? Clock3 : TriangleExclamationPoint
+  const Icon =
+    item.tone === 'danger'
+      ? CircleX
+      : item.kind === 'expiry' || item.kind === 'deadline' || item.kind === 'unverified'
+        ? Clock3
+        : TriangleExclamationPoint
   return (
     <li className={cn('att', item.tone)}>
       <Icon className="att-ic" aria-hidden />

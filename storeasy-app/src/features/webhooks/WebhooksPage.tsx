@@ -257,7 +257,7 @@ function EndpointDialog({ onClose, onCreated }: { onClose: () => void; onCreated
         />
         {source === WebhookSource.AppStoreConnect ? (
           <>
-            <Field label={t.endpoints.connection} hint={apple.length === 0 ? t.endpoints.noConnection : undefined}>
+            <Field label={t.endpoints.connection} note={apple.length === 0 ? t.endpoints.noConnection : undefined}>
               <Select<number>
                 value={connectionId}
                 placeholder={t.endpoints.pickConnection}

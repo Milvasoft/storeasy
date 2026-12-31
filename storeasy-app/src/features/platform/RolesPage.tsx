@@ -214,14 +214,21 @@ function RoleFormModal({ role, onClose }: { role: RoleDetailDto | null; onClose:
           <Button variant="ghost" onClick={() => void close()}>
             {base.common.cancel}
           </Button>
-          <Button variant="primary" loading={save.isPending} disabled={(touched && !!nameError) || (!!role && !dirty)} onClick={() => submit()}>
+          <Button
+            variant="primary"
+            loading={save.isPending}
+            disabled={(touched && !!nameError) || (!!role && !dirty)}
+            onClick={() => submit()}
+          >
             {base.common.save}
           </Button>
         </>
       }
     >
       <form className="grid gap-3" onSubmit={submit} noValidate>
-        {failure ? <FormErrors ref={errorsRef} title={role ? t.common.saveFailed : t.roles.form.createFailed} messages={failureMessages} /> : null}
+        {failure ? (
+          <FormErrors ref={errorsRef} title={role ? t.common.saveFailed : t.roles.form.createFailed} messages={failureMessages} />
+        ) : null}
         <Field label={t.roles.form.name} error={touched ? nameError : null}>
           <Input value={name} onChange={(event) => setName(event.target.value)} />
         </Field>
@@ -275,7 +282,11 @@ function RoleFormModal({ role, onClose }: { role: RoleDetailDto | null; onClose:
                 {visibleGroups.map((group) => {
                   const chosen = group.permissions.filter((permission) => ids.includes(permission.Id)).length
                   return (
-                    <fieldset key={group.key} className="card grid gap-2 p-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]" disabled={superOn}>
+                    <fieldset
+                      key={group.key}
+                      className="card grid gap-2 p-3 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]"
+                      disabled={superOn}
+                    >
                       <legend className="sr-only">{group.label}</legend>
                       <div className="grid content-start gap-1">
                         <b className="text-[13.5px]">{group.label}</b>
@@ -478,7 +489,11 @@ function RolesList() {
   const [draft, setDraft] = useState(params.get('q') ?? '')
   const [form, setForm] = useState<{ role: RoleDetailDto | null } | null>(null)
   const request = rolesRequest(params)
-  const roles = useQuery({ queryKey: platformKeys.roles(request), queryFn: () => platformApi.roles(request), placeholderData: keepPreviousData })
+  const roles = useQuery({
+    queryKey: platformKeys.roles(request),
+    queryFn: () => platformApi.roles(request),
+    placeholderData: keepPreviousData,
+  })
   const openRoleId = Number(rawRoleId)
   const canDetail = global.has(PlatformPermission.RoleDetail)
 
@@ -598,7 +613,11 @@ function RolesList() {
         </>
       )}
       {canDetail && Number.isInteger(openRoleId) && openRoleId > 0 && !form ? (
-        <RoleDrawer roleId={openRoleId} onClose={() => navigate({ pathname: '/admin/roles', search: params.toString() })} onEdit={(role) => setForm({ role })} />
+        <RoleDrawer
+          roleId={openRoleId}
+          onClose={() => navigate({ pathname: '/admin/roles', search: params.toString() })}
+          onEdit={(role) => setForm({ role })}
+        />
       ) : null}
       {form ? <RoleFormModal role={form.role} onClose={() => setForm(null)} /> : null}
     </>

@@ -70,7 +70,7 @@ export function ConnectionForm({
       }}
       onClose={onClose}
     >
-      <Field label={t.connectionForm.address} info={t.connectionForm.addressInfo} error={required(missing.baseUrl)}>
+      <Field label={t.connectionForm.address} hint={t.connectionForm.addressInfo} error={required(missing.baseUrl)}>
         <Input
           type="url"
           inputMode="url"
@@ -82,7 +82,7 @@ export function ConnectionForm({
           onChange={(event) => setBaseUrl(event.target.value)}
         />
       </Field>
-      <Field label={t.connectionForm.clientId} info={t.connectionForm.clientIdInfo} error={required(missing.clientId)}>
+      <Field label={t.connectionForm.clientId} hint={t.connectionForm.clientIdInfo} error={required(missing.clientId)}>
         <Input
           mono
           autoComplete="off"
@@ -92,7 +92,7 @@ export function ConnectionForm({
           onChange={(event) => setClientId(event.target.value)}
         />
       </Field>
-      <Field label={t.connectionForm.clientSecret} info={t.connectionForm.clientSecretInfo} error={required(missing.secret)}>
+      <Field label={t.connectionForm.clientSecret} hint={t.connectionForm.clientSecretInfo} error={required(missing.secret)}>
         <PasswordInput
           autoComplete="new-password"
           value={secret}
@@ -204,7 +204,7 @@ export function SiteForm({
         </div>
       ) : null}
       {projects.isSuccess && options.length === 0 ? <Callout tone="info">{t.siteForm.noProjects}</Callout> : null}
-      <Field label={t.siteForm.project} info={t.siteForm.projectInfo} error={tried && !projectId ? t.required : undefined}>
+      <Field label={t.siteForm.project} hint={t.siteForm.projectInfo} error={tried && !projectId ? t.required : undefined}>
         <Select<string>
           value={projectId || null}
           options={options}
@@ -217,7 +217,7 @@ export function SiteForm({
         />
       </Field>
       {projectChanged ? <Callout tone="warning">{t.siteForm.projectChanged}</Callout> : null}
-      <Field label={t.siteForm.app} info={t.siteForm.appInfo}>
+      <Field label={t.siteForm.app} hint={t.siteForm.appInfo}>
         <Select<number>
           value={app}
           options={appOptions}

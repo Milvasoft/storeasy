@@ -68,7 +68,8 @@ export const firefoxEn = {
     readError: 'The live read failed ({error}); the values of the last sync are shown.',
     developerDisabled: 'The developer disabled the add-on: its versions are not offered.',
     mozillaDisabled: 'Mozilla disabled the add-on; the Developer Hub shows why and how to appeal.',
-    statsNote: 'AMO has no statistics API: daily users and weekly downloads come from the add-on page; the charts stay in the Developer Hub.',
+    statsNote:
+      'AMO has no statistics API: daily users and weekly downloads come from the add-on page; the charts stay in the Developer Hub.',
   },
   listing: {
     title: 'Listing',
@@ -111,7 +112,8 @@ export const firefoxEn = {
     approvalNotes: 'Notes to the reviewer',
     approvalNotesHint: 'Build instructions for the source code, a test account, anything the reviewer needs.',
     license: 'License',
-    licenseHint: 'An AMO license slug (MPL-2.0, MIT, all-rights-reserved). Needed for the first listed version; empty keeps the previous one.',
+    licenseHint:
+      'An AMO license slug (MPL-2.0, MIT, all-rights-reserved). Needed for the first listed version; empty keeps the previous one.',
     source: 'Source code asset',
     sourceHint: 'Id of an uploaded asset with the source archive; AMO requires it for minified, bundled or transpiled code.',
     plan: 'Plan',

@@ -38,7 +38,7 @@ function Product({ context }: { context: MsContext }) {
     <>
       <PageHeader
         title={product.Name ?? t.product.title}
-        subtitle={msiExe ? t.kind.msiExe : t.kind.msix}
+        meta={msiExe ? t.kind.msiExe : t.kind.msix}
         actions={
           msiExe && product.IsReady ? (
             <SubmitButton

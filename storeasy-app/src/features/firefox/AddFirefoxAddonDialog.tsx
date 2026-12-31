@@ -24,7 +24,15 @@ const APPS_REQUEST = { PageNumber: 1, RowCount: 100 }
  * add-on of the account on its own). The answer carries the sync job that reads the add-on; it is followed on the live
  * stream.
  */
-export function AddFirefoxAddonDialog({ open, onClose, onAdded }: { open: boolean; onClose: () => void; onAdded?: (appId: number) => void }) {
+export function AddFirefoxAddonDialog({
+  open,
+  onClose,
+  onAdded,
+}: {
+  open: boolean
+  onClose: () => void
+  onAdded?: (appId: number) => void
+}) {
   const base = useT()
   const t = useFirefox()
   const organization = useCurrentOrganization()
@@ -103,7 +111,13 @@ export function AddFirefoxAddonDialog({ open, onClose, onAdded }: { open: boolea
           <Button variant="ghost" onClick={close}>
             {base.common.cancel}
           </Button>
-          <Button type="submit" form="add-firefox-addon-form" variant="primary" loading={add.isPending} disabled={empty || connectionId === null}>
+          <Button
+            type="submit"
+            form="add-firefox-addon-form"
+            variant="primary"
+            loading={add.isPending}
+            disabled={empty || connectionId === null}
+          >
             {t.add.submit}
           </Button>
         </>

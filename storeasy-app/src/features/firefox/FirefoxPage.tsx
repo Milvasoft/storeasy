@@ -6,7 +6,7 @@ import { Callout, FormErrors } from '@/components/ui/Feedback'
 import { Timeline } from '@/components/ui/Progress'
 import { ScreenState } from '@/components/ui/ScreenState'
 import { Select } from '@/components/ui/Select'
-import { Button, CardSkeleton, Checkbox, EmptyState, Field, Input, Textarea } from '@/components/ui/primitives'
+import { Button, CardSkeleton, Checkbox, EmptyState, Field, Input, PageHeader, Textarea } from '@/components/ui/primitives'
 import { useActivity } from '@/lib/activity/ActivityContext'
 import { apiErrorMessage } from '@/lib/api/http'
 import { StoreKind } from '@/lib/api/types'
@@ -14,6 +14,7 @@ import { useFormat } from '@/lib/i18n/I18nContext'
 import { interpolate } from '@/lib/i18n/interpolate'
 import { showToast } from '@/lib/toast/toast'
 import { AppWorkspace, type WorkspaceContext } from '@/features/common/AppWorkspace'
+import { useP2 } from '@/features/common/i18n/useP2'
 import { PlanDialog } from '@/features/common/PlanView'
 import type { ChangePlanDto } from '@/features/common/types'
 import { firefoxApi } from './api'
@@ -53,7 +54,11 @@ function useFirefoxPlan(context: WorkspaceContext) {
   const element = (
     <>
       {error ? <FormErrors title={error} messages={[]} /> : null}
-      <PlanDialog plan={plan} onClose={() => setPlan(null)} onDecided={() => void queryClient.invalidateQueries({ queryKey: firefoxKeys.all })} />
+      <PlanDialog
+        plan={plan}
+        onClose={() => setPlan(null)}
+        onDecided={() => void queryClient.invalidateQueries({ queryKey: firefoxKeys.all })}
+      />
     </>
   )
   return { make: (change: FirefoxChangeInput) => make.mutate(change), pending: make.isPending, element }
@@ -82,7 +87,12 @@ function AddonCard({ context, data }: { context: WorkspaceContext; data: Firefox
           </a>
         ) : null}
         {data.DeveloperHubUrl ? (
-          <a className="lnk inline-flex items-center gap-1 text-[13px]" href={data.DeveloperHubUrl} target="_blank" rel="noopener noreferrer">
+          <a
+            className="lnk inline-flex items-center gap-1 text-[13px]"
+            href={data.DeveloperHubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <ExternalLink className="h-3.5 w-3.5" aria-hidden />
             {t.addon.openHub}
           </a>
@@ -115,14 +125,18 @@ function AddonCard({ context, data }: { context: WorkspaceContext; data: Firefox
                 <Badge tone={fileStatusTone(data.LatestFileStatus)} dot>
                   {t.file[fileStatusKey(data.LatestFileStatus)]}
                 </Badge>
-                <span className="text-fg3">{data.LatestChannel === FirefoxVersionChannel.Unlisted ? t.channel.unlisted : t.channel.listed}</span>
+                <span className="text-fg3">
+                  {data.LatestChannel === FirefoxVersionChannel.Unlisted ? t.channel.unlisted : t.channel.listed}
+                </span>
               </span>
             ) : (
               '-'
             )}
           </dd>
           <dt>{t.addon.rating}</dt>
-          <dd>{data.Rating != null ? interpolate(t.addon.ratingValue, { rating: data.Rating.toFixed(1), count: data.RatingCount ?? 0 }) : '-'}</dd>
+          <dd>
+            {data.Rating != null ? interpolate(t.addon.ratingValue, { rating: data.Rating.toFixed(1), count: data.RatingCount ?? 0 }) : '-'}
+          </dd>
           <dt>{t.addon.users}</dt>
           <dd>{data.AverageDailyUsers != null ? format.number(data.AverageDailyUsers) : '-'}</dd>
           <dt>{t.addon.downloads}</dt>
@@ -227,7 +241,9 @@ function ListingCard({ context, data }: { context: WorkspaceContext; data: Firef
             variant="primary"
             loading={plan.pending}
             disabled={!context.editor || (pending.length === 0 && !categoriesChanged)}
-            onClick={() => plan.make({ Kind: FirefoxChangeKind.Listing, Listing: pending, Categories: categoriesChanged ? nextCategories : null })}
+            onClick={() =>
+              plan.make({ Kind: FirefoxChangeKind.Listing, Listing: pending, Categories: categoriesChanged ? nextCategories : null })
+            }
           >
             {t.listing.plan}
           </Button>
@@ -373,7 +389,9 @@ function VersionsCard({ context, data }: { context: WorkspaceContext; data: Fire
                   <Badge small tone={fileStatusTone(version.FileStatus)} dot>
                     {t.file[fileStatusKey(version.FileStatus)]}
                   </Badge>
-                  <span className="text-fg3">{version.Channel === FirefoxVersionChannel.Unlisted ? t.channel.unlisted : t.channel.listed}</span>
+                  <span className="text-fg3">
+                    {version.Channel === FirefoxVersionChannel.Unlisted ? t.channel.unlisted : t.channel.listed}
+                  </span>
                   {version.License ? <span className="mono text-fg3">{version.License}</span> : null}
                   {version.HasSource ? <Badge small>{t.versions.source}</Badge> : null}
                   {version.Created ? <span className="text-fg3">{format.dateTime(version.Created)}</span> : null}
@@ -402,7 +420,11 @@ function VersionsCard({ context, data }: { context: WorkspaceContext; data: Fire
             aria-label={interpolate(t.versions.notesTitle, { version: editing })}
             onSubmit={(event) => {
               event.preventDefault()
-              plan.make({ Kind: FirefoxChangeKind.ReleaseNotes, Version: editing, ReleaseNotes: [{ Locale: locale, Value: notes.trim() || null }] })
+              plan.make({
+                Kind: FirefoxChangeKind.ReleaseNotes,
+                Version: editing,
+                ReleaseNotes: [{ Locale: locale, Value: notes.trim() || null }],
+              })
             }}
           >
             <Field label={interpolate(t.versions.notesTitle, { version: editing })}>
@@ -562,9 +584,15 @@ function FirefoxBody({ context }: { context: WorkspaceContext }) {
 
 /** The Firefox Add-ons screen of an app: the app workspace on its Firefox record. */
 export function FirefoxPage() {
+  const p2 = useP2()
   return (
     <AppWorkspace section="firefox" stores={[StoreKind.Firefox]}>
-      {(context) => <FirefoxBody context={context} />}
+      {(context) => (
+        <>
+          <PageHeader title={p2.workspace.firefox} />
+          <FirefoxBody context={context} />
+        </>
+      )}
     </AppWorkspace>
   )
 }

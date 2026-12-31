@@ -154,7 +154,7 @@ export function Modal({
       >
         {bare ? children : null}
         {!bare && (title || dismissible) ? (
-          <div className={cn('mdl-h', drawer && 'border-b border-border pb-4')}>
+          <div className="mdl-h">
             <div className="min-w-0 flex-1">
               {title ? (
                 <h2 id={titleId} className="h2">

@@ -72,7 +72,7 @@ export function StoreForm({
       }}
       onClose={onClose}
     >
-      <Field label={t.storeForm.name} info={t.storeForm.nameInfo} error={tried && !title.trim() ? t.required : undefined}>
+      <Field label={t.storeForm.name} hint={t.storeForm.nameInfo} error={tried && !title.trim() ? t.required : undefined}>
         <Input
           autoComplete="off"
           value={title}
@@ -83,8 +83,8 @@ export function StoreForm({
       </Field>
       <Field
         label={t.storeForm.address}
-        info={t.storeForm.addressInfo}
-        hint={store && slug.trim() !== store.Slug ? t.storeForm.changeWarning : `/store/${slug.trim() || '…'}`}
+        hint={t.storeForm.addressInfo}
+        note={store && slug.trim() !== store.Slug ? t.storeForm.changeWarning : `/store/${slug.trim() || '…'}`}
         error={tried && slugWrong ? t.storeForm.addressInvalid : undefined}
       >
         <Input
@@ -98,7 +98,7 @@ export function StoreForm({
           onChange={(event) => setSlug(event.target.value.toLowerCase())}
         />
       </Field>
-      <Field label={t.storeForm.description} info={t.storeForm.descriptionInfo} optional>
+      <Field label={t.storeForm.description} hint={t.storeForm.descriptionInfo} optional>
         <Textarea
           rows={3}
           value={description}
@@ -199,7 +199,7 @@ export function AppForm({
       onClose={onClose}
     >
       {!app && choices.length > 0 ? (
-        <Field label={t.appForm.source} info={t.appForm.sourceInfo}>
+        <Field label={t.appForm.source} hint={t.appForm.sourceInfo}>
           <Select<number>
             value={appId}
             options={[{ value: NEW_APP, label: t.appForm.newApp }, ...choices.map((choice) => ({ value: choice.id, label: choice.name }))]}
@@ -218,7 +218,7 @@ export function AppForm({
       </Field>
       <Field
         label={t.appForm.summary}
-        info={t.appForm.summaryInfo}
+        hint={t.appForm.summaryInfo}
         counter={{ value: summary.length, max: STOREFRONT_LIMITS.summary }}
         optional
       >
@@ -316,7 +316,7 @@ export function ReleaseForm({
       onSubmit={() => save.mutate()}
       onClose={onClose}
     >
-      <Field label={t.publishForm.notes} info={t.publishForm.notesInfo} optional>
+      <Field label={t.publishForm.notes} hint={t.publishForm.notesInfo} optional>
         <Textarea
           rows={7}
           value={notes}

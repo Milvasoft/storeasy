@@ -17,7 +17,7 @@ import type { AccountNotificationDto } from './types'
 const LIVE_TYPES = [RecordEventType.NotificationCreated]
 
 /**
- * The bell of the top bar (design 14.19): the unread counter (refreshed by notification.created and every minute), the
+ * The notification bell (design 14.19): the unread counter (refreshed by notification.created and every minute), the
  * newest eight notifications, "mark all as read" and the way to the center and the preferences.
  */
 export function NotificationCenterBell() {
@@ -114,9 +114,9 @@ export function NotificationCenterBell() {
   return (
     <Menu
       label={t.title}
-      className="w-[360px]"
+      className="w-[360px] max-w-[calc(100vw-16px)]"
       trigger={
-        <IconButton label={label} className="relative">
+        <IconButton label={label} ghost className="relative" data-tour="bell">
           <Bell aria-hidden />
           {count > 0 ? (
             <span

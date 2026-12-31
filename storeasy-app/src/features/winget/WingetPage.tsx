@@ -6,7 +6,7 @@ import { Callout, FormErrors } from '@/components/ui/Feedback'
 import { Timeline } from '@/components/ui/Progress'
 import { ScreenState } from '@/components/ui/ScreenState'
 import { Select } from '@/components/ui/Select'
-import { Button, CardSkeleton, Checkbox, EmptyState, Field, Input, Textarea } from '@/components/ui/primitives'
+import { Button, CardSkeleton, Checkbox, EmptyState, Field, Input, PageHeader, Textarea } from '@/components/ui/primitives'
 import { useActivity } from '@/lib/activity/ActivityContext'
 import { apiErrorMessage } from '@/lib/api/http'
 import { StoreKind } from '@/lib/api/types'
@@ -14,6 +14,7 @@ import { useFormat } from '@/lib/i18n/I18nContext'
 import { interpolate } from '@/lib/i18n/interpolate'
 import { showToast } from '@/lib/toast/toast'
 import { AppWorkspace, type WorkspaceContext } from '@/features/common/AppWorkspace'
+import { useP2 } from '@/features/common/i18n/useP2'
 import { PlanDialog } from '@/features/common/PlanView'
 import type { ChangePlanDto } from '@/features/common/types'
 import { wingetApi } from './api'
@@ -575,9 +576,15 @@ function WingetBody({ context }: { context: WorkspaceContext }) {
 
 /** The winget screen of an app: the app workspace on its winget record. */
 export function WingetPage() {
+  const p2 = useP2()
   return (
     <AppWorkspace section="winget" stores={[StoreKind.Winget]}>
-      {(context) => <WingetBody context={context} />}
+      {(context) => (
+        <>
+          <PageHeader title={p2.workspace.winget} />
+          <WingetBody context={context} />
+        </>
+      )}
     </AppWorkspace>
   )
 }

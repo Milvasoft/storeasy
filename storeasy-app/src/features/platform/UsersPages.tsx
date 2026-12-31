@@ -328,9 +328,7 @@ function UsersList() {
         </>
       )}
       {form ? <UserFormModal user={form.user} onClose={() => setForm(null)} onSaved={(id) => navigate(`/admin/users/${id}`)} /> : null}
-      {editId !== null && editing.data ? (
-        <UserFormModal user={editing.data} onClose={() => setEditId(null)} />
-      ) : null}
+      {editId !== null && editing.data ? <UserFormModal user={editing.data} onClose={() => setEditId(null)} /> : null}
     </>
   )
 }

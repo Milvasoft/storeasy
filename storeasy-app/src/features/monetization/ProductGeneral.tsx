@@ -398,7 +398,7 @@ function AvailabilityModal({
       <div className="grid gap-4">
         <Field
           label={t.detail.territoryCodes}
-          hint={interpolate(t.detail.territoryCount, { count: codes.length })}
+          note={interpolate(t.detail.territoryCount, { count: codes.length })}
           error={invalid.length > 0 ? interpolate(t.detail.territoryInvalid, { codes: invalid.join(', ') }) : null}
         >
           <Textarea mono rows={5} value={text} onChange={(event) => setText(event.target.value)} />

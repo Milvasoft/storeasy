@@ -307,9 +307,8 @@ export function MembersPage() {
       <PageHeader
         tour="members"
         title={t.members.title}
-        subtitle={
-          members.data ? interpolate(t.members.summary, { members: all.length, invitations: invitations?.length ?? 0 }) : t.members.subtitle
-        }
+        subtitle={t.members.subtitle}
+        meta={members.data ? interpolate(t.members.summary, { members: all.length, invitations: invitations?.length ?? 0 }) : undefined}
         actions={inviteButton}
       />
       <MembersTabs members={members.data ? all.length : undefined} />

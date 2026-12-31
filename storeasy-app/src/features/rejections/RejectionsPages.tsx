@@ -585,14 +585,15 @@ function ReplyStep({ item, editable }: { item: RejectionCaseDto; editable: boole
           label={t.reply.label}
           counter={{ value: length, max: REJECTION_REPLY_MAX }}
           error={over ? interpolate(t.reply.over, { count: length - REJECTION_REPLY_MAX }) : null}
-          hint={
+          hint={t.reply.hint}
+          note={
             draft?.UpdatedDate
               ? interpolate(t.reply.lastSaved, {
                   date: format.dateTime(draft.UpdatedDate),
                   name: draft.ByUserName ?? '-',
                   channel: draft.Channel ? channelLabel(draft.Channel, p2) : '-',
                 })
-              : t.reply.hint
+              : undefined
           }
         >
           <Textarea rows={10} value={body} onChange={(event) => setBody(event.target.value)} />
@@ -724,7 +725,7 @@ function CaseDetail({ context }: { context: WorkspaceContext }) {
             <Badge small>{kindLabel(item.Kind, t)}</Badge>
           </span>
         }
-        subtitle={interpolate(t.detail.subtitle, {
+        meta={interpolate(t.detail.subtitle, {
           guidelines: guidelines.length > 0 ? guidelines.join(', ') : '-',
           date: format.dateTime(item.OpenedDate),
           via: sourceLabel(item.OpenedVia, t),

@@ -133,7 +133,7 @@ export function UploadDialog({ initialAppId, onClose }: { initialAppId?: number 
       }
     >
       <div className="grid gap-3">
-        <Field label={t.upload.app} hint={apps.data?.length === 0 ? t.upload.noApps : undefined}>
+        <Field label={t.upload.app} note={apps.data?.length === 0 ? t.upload.noApps : undefined}>
           <Select<number>
             value={appId}
             disabled={busy}

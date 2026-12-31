@@ -417,7 +417,8 @@ function ReviewLoginForm({ context, set, answers }: FormProps) {
           {input('DemoAccountName', t.reviewInfo.demoName)}
           <Field
             label={t.answers.demoPassword}
-            hint={`${set.DemoPasswordSet ? t.answers.demoPasswordSet : t.answers.demoPasswordNotSet} ${t.answers.demoPasswordNote}`}
+            hint={t.answers.demoPasswordNote}
+            note={set.DemoPasswordSet ? t.answers.demoPasswordSet : t.answers.demoPasswordNotSet}
           >
             <PasswordInput
               value={password}

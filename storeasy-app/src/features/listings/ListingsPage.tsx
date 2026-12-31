@@ -112,12 +112,8 @@ export function ListingField({
       <Field
         label={label}
         error={over ? `${interpolate(t.listing.overLimit, { field: label })} ${counter ?? ''}` : null}
-        hint={
-          <>
-            {counter}
-            {field.Key === 'keywords' && field.MaxBytes ? <span className="block">{t.listing.keywordsHint}</span> : null}
-          </>
-        }
+        hint={field.Key === 'keywords' && field.MaxBytes ? t.listing.keywordsHint : undefined}
+        note={counter}
       >
         {long ? (
           <Textarea
@@ -194,7 +190,7 @@ export function ListingSuggestion({
         <Field
           label={label}
           error={over ? interpolate(t.listing.overLimit, { field: label }) : null}
-          hint={
+          note={
             <>
               {counterText(value, limits, t)}
               {suggestion.Shortened ? <span className="block">{t.listing.suggestionShortened}</span> : null}
@@ -295,7 +291,7 @@ function Texts({ context }: { context: WorkspaceContext }) {
     <form onSubmit={submit} noValidate>
       <PageHeader
         title={t.listing.title}
-        subtitle={data.VersionString ? interpolate(t.listing.version, { version: data.VersionString }) : undefined}
+        meta={data.VersionString ? interpolate(t.listing.version, { version: data.VersionString }) : undefined}
         badge={data.VersionState ? <Badge small>{data.VersionState}</Badge> : undefined}
       />
       {!data.VersionEditable && context.store === StoreKind.Apple ? (

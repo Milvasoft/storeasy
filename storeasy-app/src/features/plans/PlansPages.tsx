@@ -93,11 +93,8 @@ export function PlansPage() {
   const rows = plans.data?.Data ?? []
   return (
     <>
-      <PageHeader title={base.activity.title} subtitle={base.activity.subtitle} />
+      <PageHeader title={base.activity.title} subtitle={t.plans.subtitle} tour="plans" />
       <ActivityTabs />
-      <p className="my-3 text-[13px] text-fg2" data-tour="plans">
-        {t.plans.subtitle}
-      </p>
       <div className="toolbar mb-3" role="group" aria-label={t.plans.status}>
         <Chip
           selected={pendingOnly}
@@ -179,7 +176,7 @@ export function PlanDetailPage() {
   return (
     <>
       {back}
-      <PageHeader title={data.Title ?? planKindLabel(data.Kind, t)} subtitle={data.AppName ?? undefined} />
+      <PageHeader title={data.Title ?? planKindLabel(data.Kind, t)} meta={data.AppName ?? undefined} />
       <div className="card">
         <div className="card-b">
           <PlanBody plan={data} />

@@ -174,7 +174,7 @@ export function RegisterPage() {
             onChange={(event) => set('email')(event.target.value)}
           />
         </Field>
-        <Field label={t.fields.password} error={errors.password} hint={<PasswordPolicy value={form.password} />}>
+        <Field label={t.fields.password} error={errors.password} note={<PasswordPolicy value={form.password} />}>
           <PasswordInput
             autoComplete="new-password"
             value={form.password}

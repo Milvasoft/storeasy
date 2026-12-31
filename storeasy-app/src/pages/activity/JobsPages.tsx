@@ -431,7 +431,7 @@ export function JobDetailPage() {
             <JobStatusBadge t={t} status={status} retrying={live?.retrying} stopping={data.CancelRequested && active} />
           </>
         }
-        subtitle={
+        meta={
           <span className="mono text-xs">
             {[duration !== null ? formatDuration(duration, t) : null, interpolate(t.jobs.jobNumber, { id: data.Id })]
               .filter(Boolean)

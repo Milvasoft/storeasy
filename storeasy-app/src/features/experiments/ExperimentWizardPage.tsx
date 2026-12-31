@@ -131,7 +131,7 @@ function ExportPicker({
     return null
   }
   return (
-    <Field label={t.wizard.fromExport} hint={finished.length > 0 ? t.wizard.fromExportHint : t.wizard.noExports}>
+    <Field label={t.wizard.fromExport} hint={t.wizard.fromExportHint} note={finished.length > 0 ? undefined : t.wizard.noExports}>
       <Select<number>
         value={null}
         disabled={finished.length === 0 || pick.isPending}

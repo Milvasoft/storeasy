@@ -110,7 +110,7 @@ export function PricePointSelect({
       description: point.Proceeds ? interpolate(t.price.proceeds, { amount: priceText(point.Proceeds, point.Currency) }) : undefined,
     }))
   return (
-    <Field label={label} hint={points.isError ? t.price.pointsFailed : t.price.pointsHint}>
+    <Field label={label} hint={t.price.pointsHint} note={points.isError ? t.price.pointsFailed : undefined}>
       <Select
         value={value}
         searchable

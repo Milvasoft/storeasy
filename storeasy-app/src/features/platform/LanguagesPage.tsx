@@ -121,13 +121,22 @@ function LanguagesList() {
         </div>
       ) : null}
       {languages.isLoading ? (
-        <TableSkeleton columns={[t.languages.language, t.languages.code, t.languages.supported, t.languages.isDefault]} label={base.common.loading} />
+        <TableSkeleton
+          columns={[t.languages.language, t.languages.code, t.languages.supported, t.languages.isDefault]}
+          label={base.common.loading}
+        />
       ) : languages.isError ? (
         <ScreenState error={languages.error} onRetry={() => void languages.refetch()} />
       ) : rows.length === 0 ? (
         <EmptyState icon={<Languages aria-hidden />} title={t.languages.empty} />
       ) : (
-        <DataTable caption={t.languages.title} columns={columns} rows={rows} rowKey={(language) => language.Id} busy={languages.isFetching} />
+        <DataTable
+          caption={t.languages.title}
+          columns={columns}
+          rows={rows}
+          rowKey={(language) => language.Id}
+          busy={languages.isFetching}
+        />
       )}
       <p className="mt-3 text-xs text-fg3">{t.languages.note}</p>
     </>

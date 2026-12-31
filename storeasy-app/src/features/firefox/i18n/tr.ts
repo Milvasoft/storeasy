@@ -70,7 +70,8 @@ export const firefoxTr: FirefoxDictionary = {
     readError: 'Anlık okuma başarısız ({error}); son eşitlemenin değerleri gösteriliyor.',
     developerDisabled: 'Geliştirici eklentiyi devre dışı bıraktı: sürümleri sunulmuyor.',
     mozillaDisabled: "Mozilla eklentiyi devre dışı bıraktı; nedeni ve itiraz yolu Developer Hub'da.",
-    statsNote: "AMO'nun istatistik API'si yok: günlük kullanıcı ve haftalık indirme eklenti sayfasından gelir; grafikler Developer Hub'da kalır.",
+    statsNote:
+      "AMO'nun istatistik API'si yok: günlük kullanıcı ve haftalık indirme eklenti sayfasından gelir; grafikler Developer Hub'da kalır.",
   },
   listing: {
     title: 'Mağaza sayfası',
@@ -113,7 +114,8 @@ export const firefoxTr: FirefoxDictionary = {
     approvalNotes: 'İncelemeci notları',
     approvalNotesHint: 'Kaynak kodun derleme talimatı, test hesabı, incelemecinin ihtiyaç duyduğu her şey.',
     license: 'Lisans',
-    licenseHint: "AMO lisans kısa adı (MPL-2.0, MIT, all-rights-reserved). İlk listelenen sürümde gerekir; boş bırakılırsa önceki lisans kalır.",
+    licenseHint:
+      'AMO lisans kısa adı (MPL-2.0, MIT, all-rights-reserved). İlk listelenen sürümde gerekir; boş bırakılırsa önceki lisans kalır.',
     source: 'Kaynak kodu varlığı',
     sourceHint: 'Kaynak arşivinin yüklendiği varlığın kimliği; AMO küçültülmüş, paketlenmiş veya dönüştürülmüş kod için ister.',
     plan: 'Planla',

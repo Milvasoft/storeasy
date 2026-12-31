@@ -264,10 +264,11 @@ function SystemStatus() {
     <>
       <PageHeader
         title={t.system.title}
-        subtitle={
+        subtitle={t.system.subtitle}
+        meta={
           info?.Version
             ? `storeasy ${interpolate(t.system.apiVersionValue, { version: info.Version, commit: info.Commit ?? '-' })}${info.Environment ? ` · ${info.Environment}` : ''}`
-            : t.system.subtitle
+            : undefined
         }
         badge={
           report ? (

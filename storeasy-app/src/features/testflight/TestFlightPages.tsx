@@ -723,7 +723,7 @@ function GroupDetail({ context }: { context: WorkspaceContext }) {
             {group.IsInternal ? t.groups.internal : t.groups.external}
           </Badge>
         }
-        subtitle={interpolate(t.groups.testerCount, { count: group.TesterCount })}
+        meta={interpolate(t.groups.testerCount, { count: group.TesterCount })}
         actions={
           canWrite ? (
             <>
@@ -943,7 +943,7 @@ function BuildDetail({ context }: { context: WorkspaceContext }) {
       <PageHeader
         title={buildLabel(build)}
         badge={build.Expired ? <Badge small>{t.builds.expired}</Badge> : null}
-        subtitle={interpolate(t.builds.detailSubtitle, {
+        meta={interpolate(t.builds.detailSubtitle, {
           uploaded: build.UploadedDate ? format.date(build.UploadedDate) : '-',
           expires: build.ExpirationDate ? format.date(build.ExpirationDate) : '-',
           groups: memberOf.length,

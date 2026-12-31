@@ -426,7 +426,7 @@ function PackageDetail({ packageId }: { packageId: number }) {
       <div className="mb-2">{back}</div>
       <PageHeader
         title={item.Name}
-        subtitle={`${registryLabel(item.Registry)} · ${item.LatestVersion ?? '-'}`}
+        meta={`${registryLabel(item.Registry)} · ${item.LatestVersion ?? '-'}`}
         badge={<ProvenanceBadge row={item} t={t} />}
         actions={
           canEdit ? (

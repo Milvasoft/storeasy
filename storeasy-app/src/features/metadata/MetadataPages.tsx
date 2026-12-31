@@ -90,7 +90,9 @@ function CategorySuggestion({
     <div className="text-[13px]">
       <span className="text-fg3">{label}: </span>
       <b>{labelOf(value)}</b>
-      {value !== now ? <span className="ml-2 text-xs text-fg3">({interpolate(t.category.suggestionNow, { value: labelOf(now) })})</span> : null}
+      {value !== now ? (
+        <span className="ml-2 text-xs text-fg3">({interpolate(t.category.suggestionNow, { value: labelOf(now) })})</span>
+      ) : null}
     </div>
   )
   return (
@@ -614,7 +616,8 @@ function ReviewInfo({ context }: { context: WorkspaceContext }) {
             </Field>
             <Field
               label={t.reviewInfo.demoPassword}
-              hint={`${data.DemoPasswordSet || data.StorePasswordSet ? t.reviewInfo.demoPasswordSet : t.reviewInfo.demoPasswordNotSet} ${t.reviewInfo.demoPasswordNote}`}
+              hint={t.reviewInfo.demoPasswordNote}
+              note={data.DemoPasswordSet || data.StorePasswordSet ? t.reviewInfo.demoPasswordSet : t.reviewInfo.demoPasswordNotSet}
             >
               <PasswordInput
                 value={password}

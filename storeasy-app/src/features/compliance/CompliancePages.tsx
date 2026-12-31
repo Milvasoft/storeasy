@@ -51,7 +51,9 @@ function ComplianceRow({ item, showApp }: { item: ComplianceItemDto; showApp: bo
         <div className="flex flex-wrap items-center gap-2">
           <StoreTag store={item.Store} small codeOnly />
           <b className="min-w-0 flex-1 text-[14px]">{item.Title ?? item.RuleId}</b>
-          {typeof item.DaysLeft === 'number' && item.Status !== ComplianceStatus.Done ? <DaysLeft days={item.DaysLeft} status={item.Status} /> : null}
+          {typeof item.DaysLeft === 'number' && item.Status !== ComplianceStatus.Done ? (
+            <DaysLeft days={item.DaysLeft} status={item.Status} />
+          ) : null}
           <Badge tone={view.tone} dot>
             {view.label}
           </Badge>

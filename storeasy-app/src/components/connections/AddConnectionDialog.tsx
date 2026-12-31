@@ -149,9 +149,9 @@ export function AddConnectionDialog({
               ? wingetSecret(winget)
               : store === StoreKind.Chrome
                 ? chromeSecret(chrome)
-              : store === StoreKind.Firefox
-                ? firefoxSecret(firefox)
-                : key.text.trim()
+                : store === StoreKind.Firefox
+                  ? firefoxSecret(firefox)
+                  : key.text.trim()
       const credentialExpiry = microsoft ? expiry : isWinget ? wingetExpiry : null
       const id = await connectionsApi.create(organizationId, {
         Store: store,

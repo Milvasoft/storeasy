@@ -118,7 +118,7 @@ function Listings({ context, listings }: { context: MsContext; listings: MsListi
                   label={label}
                   counter={{ value: charCount(value), max: MS_TEXT_LIMIT[field] }}
                   error={over ? interpolate(t.listings.overLimit, { field: label }) : null}
-                  hint={readOnly ? t.listings.titleReadOnly : undefined}
+                  note={readOnly ? t.listings.titleReadOnly : undefined}
                 >
                   {long ? (
                     <Textarea

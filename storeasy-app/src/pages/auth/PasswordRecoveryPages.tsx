@@ -173,7 +173,7 @@ export function ResetPasswordPage() {
       <AuthLead title={t.reset.title} />
       <form className="grid gap-4" onSubmit={submit} noValidate>
         {server ? <FormErrors ref={errorRef} title={server.title} messages={server.messages} /> : null}
-        <Field label={t.reset.newPassword} error={errors.password} hint={<PasswordPolicy value={password} />}>
+        <Field label={t.reset.newPassword} error={errors.password} note={<PasswordPolicy value={password} />}>
           <PasswordInput
             autoComplete="new-password"
             value={password}

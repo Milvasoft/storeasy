@@ -159,7 +159,7 @@ function ServerNotifications({
         <Field
           label={t.settings.sandboxUrl}
           error={sandboxError}
-          hint={data.SandboxVersion ? interpolate(t.settings.version, { version: data.SandboxVersion }) : undefined}
+          note={data.SandboxVersion ? interpolate(t.settings.version, { version: data.SandboxVersion }) : undefined}
         >
           <Input mono type="url" value={sandboxUrl} disabled={!allowed} onChange={(event) => setSandboxUrl(event.target.value)} />
         </Field>

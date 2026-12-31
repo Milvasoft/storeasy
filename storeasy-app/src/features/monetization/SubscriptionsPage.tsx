@@ -82,7 +82,7 @@ function AppleGroups({ context, data, synced, onPlanned }: ListProps) {
     <>
       <PageHeader
         title={t.subscriptions.title}
-        subtitle={synced}
+        meta={synced}
         actions={
           <>
             <SyncButton organizationId={organizationId} storeAppId={record.StoreAppId} editor={editor} />
@@ -562,7 +562,7 @@ function PlaySubscriptions({ context, data, synced, onPlanned }: ListProps) {
     <>
       <PageHeader
         title={t.subscriptions.title}
-        subtitle={synced}
+        meta={synced}
         actions={
           <>
             <SyncButton organizationId={organizationId} storeAppId={record.StoreAppId} editor={editor} />

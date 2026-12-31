@@ -74,7 +74,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
           <Field
             label={interpolate(t.common.typeToConfirm, { text: pending.typeToConfirm })}
             error={typed.trim() && !matches ? t.common.typeToConfirmMismatch : null}
-            hint={matches && typed ? t.common.typeToConfirmMatch : undefined}
+            note={matches && typed ? t.common.typeToConfirmMatch : undefined}
           >
             <Input value={typed} onChange={(event) => setTyped(event.target.value)} autoComplete="off" spellCheck={false} />
           </Field>

@@ -357,7 +357,7 @@ export function ExportJobPage() {
   return (
     <>
       {back}
-      <PageHeader title={succeeded ? s.job.resultTitle : s.job.runningTitle} subtitle={succeeded ? undefined : s.job.runningBody} />
+      <PageHeader title={succeeded ? s.job.resultTitle : s.job.runningTitle} meta={succeeded ? undefined : s.job.runningBody} />
       {body}
     </>
   )

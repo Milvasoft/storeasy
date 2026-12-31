@@ -105,7 +105,7 @@ export function NotificationsPage() {
     <>
       <PageHeader
         title={t.title}
-        subtitle={interpolate(t.subtitle, { count: unreadCount })}
+        meta={interpolate(t.subtitle, { count: unreadCount })}
         actions={
           <>
             <Link className="btn" to="/account/notifications">

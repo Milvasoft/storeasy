@@ -31,7 +31,8 @@ export function AppOrderHandle({
     if (!event.altKey) {
       return
     }
-    const offset = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : 0
+    const offset =
+      event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : 0
     if (offset === 0) {
       return
     }

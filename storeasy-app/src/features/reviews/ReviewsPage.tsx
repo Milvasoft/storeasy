@@ -499,7 +499,8 @@ function ReviewInbox({ fixedAppId }: { fixedAppId: number | null }) {
       <PageHeader
         tour="reviews"
         title={t.title}
-        subtitle={reviews.data ? interpolate(t.subtitle, { total: reviews.data.TotalDataCount ?? rows.length, unread }) : t.subtitleEmpty}
+        subtitle={t.subtitleEmpty}
+        meta={reviews.data ? interpolate(t.subtitle, { total: reviews.data.TotalDataCount ?? rows.length, unread }) : undefined}
         actions={
           <>
             <Link className="btn" to="/reviews/saved-replies">

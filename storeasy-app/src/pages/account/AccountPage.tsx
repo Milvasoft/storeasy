@@ -207,7 +207,7 @@ export function SecurityPage() {
                 onChange={(event) => setForm({ ...form, current: event.target.value })}
               />
             </Field>
-            <Field label={t.reset.newPassword} error={errors.next} hint={<PasswordPolicy value={form.next} />}>
+            <Field label={t.reset.newPassword} error={errors.next} note={<PasswordPolicy value={form.next} />}>
               <PasswordInput
                 autoComplete="new-password"
                 value={form.next}

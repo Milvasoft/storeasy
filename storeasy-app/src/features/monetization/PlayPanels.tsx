@@ -651,7 +651,7 @@ function BasePlanPrices({ context }: { context: WorkspaceContext }) {
       </Link>
       <PageHeader
         title={durationLabel(basePlan.BillingPeriod, t)}
-        subtitle={<span className="mono">{`${product.ProductId} · ${basePlanId} · ${basePlan.BillingPeriod ?? '-'}`}</span>}
+        meta={<span className="mono">{`${product.ProductId} · ${basePlanId} · ${basePlan.BillingPeriod ?? '-'}`}</span>}
         badge={<StateBadge state={basePlan.State} />}
         actions={
           editor && rows ? (
