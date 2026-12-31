@@ -136,6 +136,10 @@ body {
   .pg-h > :first-child {
     flex: 1 1 auto;
     min-width: 0;
+    /* A header without buttons keeps the height of one with them, so titles do not jump between pages. */
+    min-height: 34px;
+    display: grid;
+    align-content: center;
   }
   .pg-t {
     font: 650 20px/28px var(--font-body);
@@ -610,6 +614,7 @@ body {
   }
   .seg {
     display: inline-flex;
+    justify-self: start;
     border: 0;
     border-radius: var(--r-md);
     padding: 2px;
@@ -1274,6 +1279,66 @@ body {
     gap: 8px;
     flex-wrap: wrap;
     margin-bottom: 14px;
+  }
+
+  /* Settings screens: cards side by side on a wide screen; .wide takes the whole row. */
+  .cols {
+    display: grid;
+    gap: 14px;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* A form's fields two by two; everything else in it, and a long text, takes the whole row. */
+  .form-g {
+    display: grid;
+    gap: 16px;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 1280px) {
+    .cols {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .cols > .wide {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 768px) {
+    .form-g {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .form-g > :not(.fld),
+    .form-g > .fld:has(textarea) {
+      grid-column: 1 / -1;
+    }
+  }
+  /* A gap already separates these, a margin would double it. */
+  .grid > .pg-h,
+  .card-h .toolbar,
+  .flex > .toolbar {
+    margin-bottom: 0;
+  }
+
+  /* Filter chips: they wrap, on a phone they stay one row that scrolls inside itself. */
+  .chips-x {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+  }
+  @media (max-width: 639px) {
+    .chips-x {
+      flex-wrap: nowrap;
+      width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      /* Room for the focus ring, which the scroll area would cut. */
+      padding: 3px;
+      margin: -3px;
+    }
+    .chips-x > * {
+      flex: none;
+    }
   }
 
   /* ---------- Empty, skeleton, state ---------- */
@@ -1977,6 +2042,7 @@ body {
     margin-top: auto;
     padding-top: 8px;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
   }
   .side-me {

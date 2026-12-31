@@ -271,6 +271,7 @@ function OptionPriceModal({
   )
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={interpolate(t.play.priceTitle, { name: option.BasePlanId ?? '' })}

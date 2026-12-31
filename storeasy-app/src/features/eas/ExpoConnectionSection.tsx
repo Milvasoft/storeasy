@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Trash2 } from 'lucide-react'
@@ -51,6 +52,7 @@ function TokenDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={t.connection.add}
@@ -100,7 +102,7 @@ function PaidBuildsSetting() {
   }
 
   return (
-    <div className="flex items-center justify-between gap-4 border-t border-border pt-3">
+    <div className="flex items-center justify-between gap-4 pt-2">
       <span>
         <b className="block">{t.settings.blockPaid}</b>
         <span className="text-xs text-fg3">{t.settings.blockPaidHint}</span>
@@ -165,7 +167,10 @@ function Section() {
   return (
     <section aria-label={t.connection.title} className="card mt-6">
       <div className="card-h flex-wrap">
-        <h2 className="h3 mr-auto">{t.connection.title}</h2>
+        <span className="inline-flex min-w-0 items-center gap-1.5 mr-auto">
+          <h2 className="h3">{t.connection.title}</h2>
+          <InfoTip text={t.connection.intro} />
+        </span>
         <Button variant="outline" onClick={() => setAdding(true)}>
           <Plus aria-hidden />
           {connection.data ? t.connection.replace : t.connection.add}
@@ -177,7 +182,6 @@ function Section() {
         ) : null}
       </div>
       <div className="card-b grid gap-2">
-        <p className="text-fg2">{t.connection.intro}</p>
         {body}
         {connection.data ? <PaidBuildsSetting /> : null}
       </div>

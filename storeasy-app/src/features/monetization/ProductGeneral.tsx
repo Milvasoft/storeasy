@@ -377,6 +377,7 @@ function AvailabilityModal({
   const invalid = codes.filter((code) => !/^[A-Z]{3}$/.test(code))
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={t.detail.editTerritories}

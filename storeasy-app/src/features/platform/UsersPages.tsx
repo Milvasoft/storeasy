@@ -363,7 +363,7 @@ function RecentActivity({ userId }: { userId: number }) {
   return (
     <section className="card grid gap-2 p-4" aria-label={t.users.detail.recent}>
       <div className="flex items-center gap-2">
-        <h2 className="mr-auto text-[15px] font-semibold">{t.users.detail.recent}</h2>
+        <h2 className="mr-auto h3">{t.users.detail.recent}</h2>
         <Link className="lnk text-[13px]" to={`/admin/activity-logs?related=${userId}`}>
           {t.users.detail.seeAll}
         </Link>
@@ -488,7 +488,7 @@ function UserDetail() {
       {seed ? <p className="mb-3 text-[13px] text-fg3">{t.users.detail.systemBody}</p> : null}
       <div className="grid gap-3 lg:grid-cols-2">
         <section className="card grid gap-2 p-4" aria-label={t.users.detail.identity}>
-          <h2 className="text-[15px] font-semibold">{t.users.detail.identity}</h2>
+          <h2 className="h3">{t.users.detail.identity}</h2>
           <dl className="kv">
             <dt>{t.users.userName}</dt>
             <dd>{user.UserName}</dd>
@@ -503,7 +503,7 @@ function UserDetail() {
           </dl>
         </section>
         <section className="card grid content-start gap-3 p-4" aria-label={t.users.detail.security}>
-          <h2 className="text-[15px] font-semibold">{t.users.detail.security}</h2>
+          <h2 className="h3">{t.users.detail.security}</h2>
           <div className="grid gap-1">
             <b className="text-[13.5px]">{user.IsLocked ? t.users.detail.lockedTitle : t.users.lock}</b>
             <p className="text-[13px] text-fg2">
@@ -538,7 +538,7 @@ function UserDetail() {
           </div>
         </section>
         <section className="card grid content-start gap-2 p-4" aria-label={t.users.detail.roles}>
-          <h2 className="text-[15px] font-semibold">{t.users.detail.roles}</h2>
+          <h2 className="h3">{t.users.detail.roles}</h2>
           {roles.length === 0 ? (
             <p className="text-[13px] text-fg3">{t.users.detail.noRoles}</p>
           ) : (

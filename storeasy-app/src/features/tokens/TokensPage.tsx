@@ -95,6 +95,7 @@ function CreateTokenDialog({
   const ready = name.trim().length > 0 && name.trim().length <= PAT_NAME_MAX && organization !== null
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={t.form.title}

@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -228,6 +229,7 @@ function EndpointDialog({ onClose, onCreated }: { onClose: () => void; onCreated
         : name.trim().length > 0
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={t.endpoints.addTitle}
@@ -605,7 +607,10 @@ function Inbound({ params, update }: { params: URLSearchParams; update: (changes
   return (
     <>
       <div className="mb-3 flex items-center gap-2">
-        <p className="mr-auto text-[13px] text-fg2">{t.endpoints.intro}</p>
+        <span className="mr-auto inline-flex min-w-0 items-center gap-1.5">
+          <h2 className="h3">{t.endpoints.title}</h2>
+          <InfoTip text={t.endpoints.intro} />
+        </span>
         <Button variant="primary" onClick={() => setAdding(true)}>
           <Plus aria-hidden />
           {t.endpoints.add}
@@ -624,7 +629,7 @@ function Inbound({ params, update }: { params: URLSearchParams; update: (changes
           ))}
         </ul>
       )}
-      <h2 className="mb-2 mt-5 text-[15px] font-semibold">{t.events.title}</h2>
+      <h2 className="mb-2 mt-5 h3">{t.events.title}</h2>
       {events.isLoading ? (
         <CardSkeleton />
       ) : events.isError ? (
@@ -714,6 +719,7 @@ function SubscriptionDialog({
   })
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={subscription ? t.subscriptions.editTitle : t.subscriptions.addTitle}
@@ -971,7 +977,10 @@ function Outgoing({ params, update }: { params: URLSearchParams; update: (change
   return (
     <>
       <div className="mb-3 flex items-center gap-2">
-        <p className="mr-auto text-[13px] text-fg2">{t.subscriptions.intro}</p>
+        <span className="mr-auto inline-flex min-w-0 items-center gap-1.5">
+          <h2 className="h3">{t.subscriptions.title}</h2>
+          <InfoTip text={t.subscriptions.intro} />
+        </span>
         <Button variant="primary" onClick={() => setDialog('new')}>
           <Plus aria-hidden />
           {t.subscriptions.add}
@@ -987,7 +996,7 @@ function Outgoing({ params, update }: { params: URLSearchParams; update: (change
         <DataTable caption={t.subscriptions.title} columns={subscriptionColumns} rows={list} rowKey={(item) => item.Id} />
       )}
       <div className="mb-2 mt-5 flex flex-wrap items-center gap-2">
-        <h2 className="mr-auto text-[15px] font-semibold">{t.delivery.title}</h2>
+        <h2 className="mr-auto h3">{t.delivery.title}</h2>
         <span className="w-full sm:w-56">
           <Select
             aria-label={t.delivery.subscription}

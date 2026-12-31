@@ -156,7 +156,7 @@ export function NotificationsPage() {
       ) : (
         <div className="card relative overflow-hidden" aria-busy={list.isFetching || undefined}>
           {list.isFetching ? <div className="topline" aria-hidden /> : null}
-          <div className="border-b border-border px-3 py-2">
+          <div className="px-3 py-2">
             <Checkbox checked={allSelected} onChange={(checked) => setSelected(checked ? rows.map((row) => row.Id) : [])}>
               {t.selectAll}
             </Checkbox>
@@ -165,10 +165,7 @@ export function NotificationsPage() {
             {rows.map((notification) => {
               const target = actionPath(notification.ActionLink)
               return (
-                <li
-                  key={notification.Id}
-                  className={cn('flex items-start gap-3 border-b border-border px-3 py-2.5', !notification.IsSeen && 'bg-bg2')}
-                >
+                <li key={notification.Id} className={cn('flex items-start gap-3 px-3 py-2.5', !notification.IsSeen && 'bg-bg2')}>
                   <Checkbox
                     checked={selected.includes(notification.Id)}
                     onChange={(checked) =>

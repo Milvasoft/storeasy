@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ExternalLink, Package, RefreshCw } from 'lucide-react'
@@ -200,10 +201,12 @@ function SubmitCard({ context, data }: { context: WorkspaceContext; data: Chrome
   return (
     <article className="card" aria-label={t.packages.title}>
       <div className="card-h">
-        <h2 className="h3">{t.packages.title}</h2>
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <h2 className="h3">{t.packages.title}</h2>
+          <InfoTip text={t.packages.body} />
+        </span>
       </div>
       <div className="card-b grid gap-3">
-        <p className="m-0 text-[13px] text-fg2">{t.packages.body}</p>
         {packages.length === 0 ? (
           <EmptyState icon={<Package aria-hidden />} title={t.packages.empty} />
         ) : (
@@ -233,8 +236,10 @@ function SubmitCard({ context, data }: { context: WorkspaceContext; data: Chrome
           </ul>
         )}
         <form className="grid gap-3" onSubmit={submit} aria-label={t.submit.title}>
-          <h3 className="h3">{t.submit.title}</h3>
-          <p className="m-0 text-[13px] text-fg2">{t.submit.body}</p>
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <h3 className="h3">{t.submit.title}</h3>
+            <InfoTip text={t.submit.body} />
+          </span>
           {pending ? <Callout tone="warning">{interpolate(t.submit.pending, { version: data.SubmittedVersion ?? '-' })}</Callout> : null}
           <Field label={t.submit.package}>
             <Select

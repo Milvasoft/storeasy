@@ -370,7 +370,7 @@ function ReviewDetail({ review }: { review: ReviewListDto }) {
           <b>{review.AuthorName ?? base.common.all}</b>
           <Stars rating={review.Rating} />
         </div>
-        {review.Title ? <h2 className="text-[15px] font-semibold">{review.Title}</h2> : null}
+        {review.Title ? <h2 className="h3">{review.Title}</h2> : null}
         <p className="whitespace-pre-wrap text-[13.5px] text-fg2">{review.Body}</p>
       </div>
       {reply}
@@ -382,7 +382,7 @@ function PublishedReply({ review, action, body }: { review: ReviewListDto; actio
   const t = useReviewsText()
   const format = useFormat()
   return (
-    <section className="grid gap-1.5 rounded-md border border-border p-3" aria-label={t.reply.current}>
+    <section className="grid gap-1.5 rounded-md bg-well p-3" aria-label={t.reply.current}>
       <div className="flex flex-wrap items-center gap-2">
         <b className="text-[13px]">{t.reply.current}</b>
         <ReplyStateBadge state={review.ReplyState} />
@@ -404,7 +404,7 @@ function ReviewRow({ review, selected, onSelect }: { review: ReviewListDto; sele
     <li>
       <button
         type="button"
-        className={cn('grid w-full gap-1 border-b border-border px-3 py-2.5 text-left hover:bg-bg2', selected && 'bg-bg2')}
+        className={cn('grid w-full gap-1 px-3 py-2.5 text-left hover:bg-bg2', selected && 'bg-bg2')}
         aria-current={selected ? 'true' : undefined}
         onClick={onSelect}
       >

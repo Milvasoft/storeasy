@@ -10,7 +10,7 @@ import { canReplaceKey, ReplaceKeyButton, ReplaceKeyDialog } from '@/components/
 import { StoreTag } from '@/components/ui/Badge'
 import { useConfirm } from '@/components/ui/ConfirmProvider'
 import { ScreenState, StateView } from '@/components/ui/ScreenState'
-import { Button, CardSkeleton, EmptyState, PageHeader } from '@/components/ui/primitives'
+import { IconButton, Button, CardSkeleton, EmptyState, PageHeader } from '@/components/ui/primitives'
 import { connectionsApi } from '@/lib/api/endpoints'
 import { ConnectionStatus, OrgPermission, StoreKind, type StoreConnectionDto } from '@/lib/api/types'
 import { useFormat, useT } from '@/lib/i18n/I18nContext'
@@ -175,10 +175,16 @@ function ConnectionCard({
         </Button>
         {connection.Store === StoreKind.Microsoft ? <RenewSecretButton onClick={() => onRenew(connection)} /> : null}
         {canReplaceKey(connection) ? <ReplaceKeyButton onClick={() => onReplaceKey(connection)} /> : null}
-        <Button size="sm" variant="danger-outline" className="ml-auto" loading={remove.isPending} onClick={() => void askRemove()}>
+        <IconButton
+          label={t.connections.remove}
+          size="sm"
+          ghost
+          className="ml-auto text-danger"
+          disabled={remove.isPending}
+          onClick={() => void askRemove()}
+        >
           <Trash2 aria-hidden />
-          {t.connections.remove}
-        </Button>
+        </IconButton>
       </div>
     </article>
   )
@@ -262,7 +268,7 @@ export function ConnectionsPage() {
           <StoreNeeds />
         </EmptyState>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-3.5 md:grid-cols-[repeat(auto-fit,minmax(360px,1fr))]">
           {list.map((connection) => (
             <ConnectionCard
               key={connection.Id}

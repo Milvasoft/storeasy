@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Trash2 } from 'lucide-react'
@@ -75,6 +76,7 @@ function CredentialDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={t.credentials.add}
@@ -204,7 +206,10 @@ export function RegistryCredentials({ canManage }: { canManage: boolean }) {
   return (
     <section aria-label={t.credentials.title} className="mt-6 grid gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="mr-auto text-[15px] font-semibold">{t.credentials.title}</h2>
+        <span className="inline-flex min-w-0 items-center gap-1.5 mr-auto">
+          <h2 className="h3">{t.credentials.title}</h2>
+          <InfoTip text={t.credentials.intro} />
+        </span>
         {canManage ? (
           <Button variant="outline" onClick={() => setAdding(true)}>
             <Plus aria-hidden />
@@ -212,7 +217,6 @@ export function RegistryCredentials({ canManage }: { canManage: boolean }) {
           </Button>
         ) : null}
       </div>
-      <p className="text-fg2">{t.credentials.intro}</p>
       {!canManage ? <p className="text-fg3">{t.credentials.readOnly}</p> : null}
       {body}
       {adding ? <CredentialDialog onClose={() => setAdding(false)} /> : null}

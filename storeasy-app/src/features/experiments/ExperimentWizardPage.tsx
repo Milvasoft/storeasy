@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -285,7 +286,7 @@ function Wizard({ context, existing }: { context: WorkspaceContext; existing: As
         />
       ) : null}
 
-      <div className="grid max-w-xl gap-4">
+      <div className="card card-b form-g">
         <Field label={t.wizard.name}>
           <Input value={name} placeholder={t.wizard.namePlaceholder} maxLength={200} onChange={(event) => setName(event.target.value)} />
         </Field>
@@ -300,8 +301,10 @@ function Wizard({ context, existing }: { context: WorkspaceContext; existing: As
       </div>
 
       <section aria-label={t.wizard.locales} className="grid gap-2">
-        <h2 className="m-0 text-[15px] font-semibold">{t.wizard.locales}</h2>
-        <p className="m-0 text-xs text-fg3">{t.wizard.localesHint}</p>
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <h2 className="m-0 h3">{t.wizard.locales}</h2>
+          <InfoTip text={t.wizard.localesHint} />
+        </span>
         <div className="toolbar" role="group" aria-label={t.wizard.locales}>
           {listingLocales.map((item) => (
             <Chip key={item.Locale} selected={locales.includes(item.Locale)} onClick={() => toggleLocale(item.Locale)}>
@@ -313,7 +316,7 @@ function Wizard({ context, existing }: { context: WorkspaceContext; existing: As
 
       <section aria-label={t.wizard.variants} className="grid gap-3">
         <div className="flex items-center gap-2">
-          <h2 className="m-0 flex-1 text-[15px] font-semibold">{t.wizard.variants}</h2>
+          <h2 className="m-0 flex-1 h3">{t.wizard.variants}</h2>
           <Button
             variant="outline"
             size="sm"
@@ -337,7 +340,7 @@ function Wizard({ context, existing }: { context: WorkspaceContext; existing: As
                 </IconButton>
               ) : null}
             </div>
-            <div className="grid max-w-xl gap-3">
+            <div className="form-g">
               <Field label={t.wizard.variantName}>
                 <Input
                   value={variant.Name}
@@ -368,7 +371,7 @@ function Wizard({ context, existing }: { context: WorkspaceContext; existing: As
               }
             />
             {variant.Locales.map((locale) => (
-              <fieldset key={locale.Locale} className="grid gap-3 rounded border border-line p-3">
+              <fieldset key={locale.Locale} className="grid gap-3 rounded-md bg-well p-3">
                 <legend className="mono px-1 text-xs">{locale.Locale}</legend>
                 {textFields.map((field) => {
                   const max = limits[field] ?? 0
@@ -401,7 +404,7 @@ function Wizard({ context, existing }: { context: WorkspaceContext; existing: As
       </section>
 
       <section aria-label={t.wizard.preview} className="grid gap-2">
-        <h2 className="m-0 text-[15px] font-semibold">{t.wizard.preview}</h2>
+        <h2 className="m-0 h3">{t.wizard.preview}</h2>
         <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${variants.length + 1}, minmax(0, 1fr))` }}>
           <div className="card grid content-start gap-2 p-3" aria-label={t.wizard.current}>
             <b>{t.wizard.current}</b>

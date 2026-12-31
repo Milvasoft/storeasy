@@ -67,6 +67,7 @@ function CreateDialog({
   const ready = name.trim().length > 0 && (allApps || appIds.length > 0)
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={t.ciTokenForm.title}

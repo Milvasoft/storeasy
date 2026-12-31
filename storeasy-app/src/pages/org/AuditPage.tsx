@@ -89,7 +89,7 @@ function AuditDetail({ log, onClose }: { log: StoreAuditLogDto | null; onClose: 
             <section className="grid gap-2">
               <h3 className="h3">{t.audit.details}</h3>
               {fields ? (
-                <dl className="kv rounded-md border border-border p-3">
+                <dl className="kv rounded-md bg-well p-3">
                   {fields.map(([key, value]) => (
                     <div key={key} className="contents">
                       <dt className="mono text-xs">{key}</dt>

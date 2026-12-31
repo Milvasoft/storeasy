@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ExternalLink, Package, RefreshCw } from 'lucide-react'
@@ -177,10 +178,12 @@ function ListingCard({ context, data }: { context: WorkspaceContext; data: Firef
   return (
     <article className="card" aria-label={t.listing.title}>
       <div className="card-h">
-        <h2 className="h3">{t.listing.title}</h2>
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <h2 className="h3">{t.listing.title}</h2>
+          <InfoTip text={t.listing.body} />
+        </span>
       </div>
       <div className="card-b grid gap-3">
-        <p className="m-0 text-[13px] text-fg2">{t.listing.body}</p>
         {listing.length === 0 ? (
           <p className="m-0 text-[13px] text-fg3">{t.listing.empty}</p>
         ) : (
@@ -285,10 +288,12 @@ function SubmitCard({ context, data }: { context: WorkspaceContext; data: Firefo
   return (
     <article className="card" aria-label={t.packages.title}>
       <div className="card-h">
-        <h2 className="h3">{t.packages.title}</h2>
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <h2 className="h3">{t.packages.title}</h2>
+          <InfoTip text={t.packages.body} />
+        </span>
       </div>
       <div className="card-b grid gap-3">
-        <p className="m-0 text-[13px] text-fg2">{t.packages.body}</p>
         {packages.length === 0 ? (
           <EmptyState icon={<Package aria-hidden />} title={t.packages.empty} />
         ) : (
@@ -313,8 +318,10 @@ function SubmitCard({ context, data }: { context: WorkspaceContext; data: Firefo
           </ul>
         )}
         <form className="grid gap-3" onSubmit={submit} aria-label={t.submit.title}>
-          <h3 className="h3">{t.submit.title}</h3>
-          <p className="m-0 text-[13px] text-fg2">{t.submit.body}</p>
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <h3 className="h3">{t.submit.title}</h3>
+            <InfoTip text={t.submit.body} />
+          </span>
           {candidates.length === 0 ? <Callout tone="info">{t.submit.noPackage}</Callout> : null}
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t.submit.package}>
@@ -452,10 +459,12 @@ function MediaCard({ context, data }: { context: WorkspaceContext; data: Firefox
   return (
     <article className="card" aria-label={t.media.title}>
       <div className="card-h">
-        <h2 className="h3">{t.media.title}</h2>
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <h2 className="h3">{t.media.title}</h2>
+          <InfoTip text={t.media.body} />
+        </span>
       </div>
       <div className="card-b grid gap-3">
-        <p className="m-0 text-[13px] text-fg2">{t.media.body}</p>
         {plan.element}
         {previews.length === 0 ? (
           <p className="m-0 text-[13px] text-fg3">{t.media.empty}</p>

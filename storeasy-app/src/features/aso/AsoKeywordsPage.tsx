@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -430,10 +431,12 @@ function ResearchCard({ context, country, onCountry }: { context: WorkspaceConte
   return (
     <section className="card" aria-label={t.research.title}>
       <div className="card-h">
-        <h2 className="h3">{t.research.title}</h2>
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <h2 className="h3">{t.research.title}</h2>
+          <InfoTip text={t.research.hint} />
+        </span>
       </div>
       <div className="card-b grid gap-3">
-        <p className="m-0 text-[13px] text-fg2">{t.research.hint}</p>
         <div className="grid gap-3 md:grid-cols-[120px_minmax(0,1fr)]">
           <Field label={t.country} hint={t.countryHint} error={validCountry ? null : t.countryHint}>
             <Input value={country} maxLength={2} mono onChange={(event) => onCountry(event.target.value.toUpperCase())} />
@@ -592,7 +595,7 @@ function ResearchCard({ context, country, onCountry }: { context: WorkspaceConte
 
 function CoverageLocale({ item, t }: { item: AsoKeywordCoverageDto; t: AsoDictionary }) {
   return (
-    <section className="grid gap-2 border-t border-border py-3 first:border-t-0" aria-label={item.Locale}>
+    <section className="grid gap-2 py-3" aria-label={item.Locale}>
       <div className="flex flex-wrap items-center gap-2">
         <b className="mono">{item.Locale}</b>
         <Badge small tone={item.Remaining < 0 ? 'danger' : item.Remaining < 10 ? 'warning' : 'neutral'}>
@@ -642,10 +645,12 @@ function CoverageCard({ context }: { context: WorkspaceContext }) {
   return (
     <section className="card" aria-label={t.coverage.title}>
       <div className="card-h">
-        <h2 className="h3">{t.coverage.title}</h2>
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <h2 className="h3">{t.coverage.title}</h2>
+          <InfoTip text={t.coverage.hint} />
+        </span>
       </div>
       <div className="card-b grid gap-1">
-        <p className="m-0 text-xs text-fg3">{t.coverage.hint}</p>
         {coverage.isLoading ? (
           <CardSkeleton count={1} />
         ) : coverage.isError ? (

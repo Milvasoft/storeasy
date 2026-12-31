@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Badge } from '@/components/ui/Badge'
@@ -172,10 +173,12 @@ export function LinkedAccountsCard() {
   return (
     <section className="card" aria-label={t.linked.title}>
       <div className="card-h">
-        <h2 className="h3">{t.linked.title}</h2>
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <h2 className="h3">{t.linked.title}</h2>
+          <InfoTip text={t.linked.body} />
+        </span>
       </div>
       <div className="card-b grid gap-2">
-        <p className="m-0 text-[13px] text-fg2">{t.linked.body}</p>
         <div className="flex flex-wrap items-center gap-2 text-[13px]">
           <b className="mr-auto">{t.linked.google}</b>
           <Badge small dot tone={linked ? 'success' : undefined}>

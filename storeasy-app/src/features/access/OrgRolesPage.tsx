@@ -92,7 +92,7 @@ function PermissionList({
       </div>
       {groups.length === 0 ? <p className="m-0 text-[13px] text-fg3">{interpolate(t.roles.noMatch, { term: query.trim() })}</p> : null}
       {groups.map((group) => (
-        <fieldset key={group.key} className="grid gap-1 rounded-md border border-border p-3">
+        <fieldset key={group.key} className="grid gap-1 rounded-md bg-well p-3">
           <legend className="flex w-full items-center gap-2 px-1 text-[13px] font-semibold">
             {t.roles.groups[group.key]}
             <span className="text-xs font-normal text-fg3">

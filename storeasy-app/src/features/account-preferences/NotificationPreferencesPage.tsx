@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Lock } from 'lucide-react'
@@ -110,10 +111,12 @@ export function NotificationPreferencesPage() {
     <>
       <PageHeader title={base.account.title} subtitle={base.account.subtitle} />
       <Tabs label={base.account.title} items={accountTabItems(base.account, t.prefs.tab)} />
-      <div className="mt-4 grid max-w-3xl gap-3">
+      <div className="mt-4 grid gap-3.5">
         <div>
-          <h2 className="h3">{t.prefs.title}</h2>
-          <p className="text-[13px] text-fg2">{t.prefs.subtitle}</p>
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <h2 className="h3">{t.prefs.title}</h2>
+            <InfoTip text={t.prefs.subtitle} />
+          </span>
         </div>
         <PushCard />
         {preferences.isLoading ? (

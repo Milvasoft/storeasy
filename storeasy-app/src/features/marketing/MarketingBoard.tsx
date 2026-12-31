@@ -56,7 +56,7 @@ export function MarketingBoard({
               key={item}
               className={cn(
                 'relative grid content-start gap-1 rounded-[10px] p-3 transition-colors duration-150 sm:p-3.5',
-                metric === item ? 'bg-accent/10' : 'bg-bg2/70 hover:bg-bg2',
+                metric === item ? 'bg-accent/10' : 'hover:bg-bg2',
                 // An odd last tile fills its row on a phone.
                 metrics.length > 1 && metrics.length % 2 === 1 && index === metrics.length - 1 && 'max-lg:col-span-2',
               )}
@@ -67,7 +67,7 @@ export function MarketingBoard({
                 </span>
                 {t.metric[item]}
               </span>
-              <b className={cn('break-words tabular-nums', compact ? 'text-lg' : 'text-xl sm:text-2xl')}>{value}</b>
+              <b className={cn('break-words tabular-nums', 'font-semibold', compact ? 'text-lg' : 'text-[20px] leading-7')}>{value}</b>
               {figure.Value == null ? (
                 <span className="text-xs text-fg3">{t.noSource[item]}</span>
               ) : (

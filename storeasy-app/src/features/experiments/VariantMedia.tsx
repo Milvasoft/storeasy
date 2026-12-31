@@ -64,7 +64,7 @@ export function VariantMedia({
   return (
     <div className="grid gap-3">
       {value.map((media, index) => (
-        <section key={classKeyOf(media)} className="rounded border border-line p-3" aria-label={labelOf(media)}>
+        <section key={classKeyOf(media)} className="rounded-md bg-well p-3" aria-label={labelOf(media)}>
           <div className="mb-2 flex items-center gap-2">
             <b className="flex-1 text-[13px]">{labelOf(media)}</b>
             {!disabled ? (

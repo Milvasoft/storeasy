@@ -370,6 +370,7 @@ function BasePriceModal({ context, onClose, onPlanned }: PriceModalProps) {
   }
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       size="lg"

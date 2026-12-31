@@ -51,7 +51,7 @@ describe('app revenue section', () => {
     render()
 
     const revenueCat = await screen.findByRole('region', { name: 'RevenueCat' })
-    expect(within(revenueCat).getByText('Mağaza raporlarından ayrı gösterilir, onlara eklenmez.')).toBeInTheDocument()
+    expect(within(revenueCat).getByRole('button', { name: 'Mağaza raporlarından ayrı gösterilir, onlara eklenmez.' })).toBeInTheDocument()
     expect(within(revenueCat).getByText('412')).toBeInTheDocument()
     expect(within(revenueCat).getByText(/Kaynak: RevenueCat/)).toBeInTheDocument()
     expect(within(revenueCat).getByText("Proje bağlamak için panodan RevenueCat'i bağla.")).toBeInTheDocument()

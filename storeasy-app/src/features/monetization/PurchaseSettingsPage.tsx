@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -45,7 +46,7 @@ function PurchaseSettings({ context }: { context: WorkspaceContext }) {
     queryFn: () => purchaseSettingsApi.serverNotifications(organizationId, record.StoreAppId),
   })
   return (
-    <div className="grid max-w-4xl gap-4">
+    <div className="grid gap-3.5">
       <PageHeader title={t.settings.title} subtitle={t.settings.subtitle} />
       {notifications.isLoading ? (
         <CardSkeleton count={1} />
@@ -75,7 +76,10 @@ function AssistedNotifications({ context, data }: { context: WorkspaceContext; d
   return (
     <section className="card" aria-label={t.settings.notifications}>
       <div className="card-h">
-        <h2 className="h3">{t.settings.playNotifications}</h2>
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <h2 className="h3">{t.settings.playNotifications}</h2>
+          <InfoTip text={t.settings.playNotificationsBody} />
+        </span>
         {status ? (
           <Badge tone={status.tone} small dot>
             {status.label}
@@ -83,7 +87,6 @@ function AssistedNotifications({ context, data }: { context: WorkspaceContext; d
         ) : null}
       </div>
       <div className="card-b grid gap-3 text-[13px]">
-        <p className="m-0 text-fg2">{t.settings.playNotificationsBody}</p>
         {data.AssistedStepId ? (
           <div>
             <Link className="btn" to={`/apps/${app.Id}/assisted/${data.AssistedStepId}${storeQuery}`}>
@@ -139,7 +142,10 @@ function ServerNotifications({
   return (
     <section className="card" aria-label={t.settings.notifications}>
       <div className="card-h">
-        <h2 className="h3">{t.settings.notifications}</h2>
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <h2 className="h3">{t.settings.notifications}</h2>
+          <InfoTip text={t.settings.notificationsBody} />
+        </span>
       </div>
       <form
         className="card-b grid gap-4"
@@ -151,7 +157,6 @@ function ServerNotifications({
           }
         }}
       >
-        <p className="m-0 text-[13px] text-fg2">{t.settings.notificationsBody}</p>
         {errorBox}
         <Field label={t.settings.productionUrl} error={urlError} hint={t.settings.urlHint}>
           <Input mono type="url" value={url} disabled={!allowed} onChange={(event) => setUrl(event.target.value)} />
@@ -247,11 +252,13 @@ function SandboxTesters({ context, onPlanned }: { context: WorkspaceContext; onP
   return (
     <section className="card" aria-label={t.settings.sandbox}>
       <div className="card-h">
-        <h2 className="h3">{t.settings.sandbox}</h2>
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <h2 className="h3">{t.settings.sandbox}</h2>
+          <InfoTip text={t.settings.sandboxBody} />
+        </span>
         <Badge small>{rows.length}</Badge>
       </div>
       <div className="card-b grid gap-3">
-        <p className="m-0 text-[13px] text-fg2">{t.settings.sandboxBody}</p>
         {clear.errorBox}
         {testers.isLoading ? (
           <TableSkeleton columns={[t.settings.tester, t.settings.territory]} rows={3} label={t.settings.sandbox} />
@@ -302,6 +309,7 @@ function TesterModal({
   )
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={interpolate(t.settings.editTitle, { name: tester.AccountName ?? '' })}

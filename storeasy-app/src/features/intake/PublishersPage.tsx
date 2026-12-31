@@ -84,6 +84,7 @@ function PublisherDialog({ onClose, initialAppId }: { onClose: () => void; initi
 
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       size="lg"
@@ -241,7 +242,7 @@ function DiagnosisDrawer({ ruleId, onClose }: { ruleId: number; onClose: () => v
               {Object.entries(rule.ExpectedClaims ?? {}).map(([claim, expected]) => {
                 const actual = last?.find((item) => item.Name === claim)?.Value
                 return (
-                  <tr key={claim} className="border-t border-border">
+                  <tr key={claim}>
                     <td className="py-1 pr-2">{claim}</td>
                     <td className="break-all py-1 pr-2">{expected}</td>
                     {last ? <td className="break-all py-1">{actual ?? '-'}</td> : null}
@@ -312,7 +313,7 @@ function DiagnosisDrawer({ ruleId, onClose }: { ruleId: number; onClose: () => v
                     </thead>
                     <tbody className="mono">
                       {(test.data.Claims ?? []).map((claim) => (
-                        <tr key={claim.Claim} className={claim.Matches ? 'border-t border-border' : 'border-t border-border text-danger'}>
+                        <tr key={claim.Claim} className={claim.Matches ? undefined : 'text-danger'}>
                           <td className="py-1 pr-2">{claim.Claim}</td>
                           <td className="break-all py-1 pr-2">{claim.Expected}</td>
                           <td className="break-all py-1">{claim.Actual ?? '-'}</td>

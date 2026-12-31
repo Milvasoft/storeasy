@@ -102,6 +102,7 @@ export function AddWingetPackageDialog({
 
   return (
     <Modal
+      variant="drawer"
       open={open}
       onClose={close}
       title={t.add.title}

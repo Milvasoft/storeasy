@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type HTMLAttributes, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ArrowLeft, EyeOff, LayoutGrid, Plus, RefreshCw, SearchX, Table2 } from 'lucide-react'
+import { ArrowLeft, ChevronDown, EyeOff, LayoutGrid, Plus, RefreshCw, SearchX, Table2 } from 'lucide-react'
 import { AddGoogleAppDialog } from '@/components/apps/AppDialogs'
 import { AppAvatar } from '@/components/apps/AppAvatar'
 import { AppOrderHandle, type OrderFocus } from '@/components/apps/AppOrderHandle'
@@ -10,6 +10,8 @@ import { MutedAlertsIcon } from '@/components/apps/MutedAlertsIcon'
 import { inOrder, useReorderApps } from '@/components/apps/useReorderApps'
 import { Badge, StoreTag, storeName } from '@/components/ui/Badge'
 import { DataTable, Pagination, type Column } from '@/components/ui/DataTable'
+import { InfoTip } from '@/components/ui/InfoTip'
+import { Menu } from '@/components/ui/Menu'
 import { ScreenState } from '@/components/ui/ScreenState'
 import { SegmentedControl } from '@/components/ui/Tabs'
 import { Button, CardSkeleton, Chip, EmptyState, PageHeader, TableSkeleton } from '@/components/ui/primitives'
@@ -385,11 +387,45 @@ export function AppsPage() {
       : []),
   ]
 
+  // Every way to add an app that a store cannot list by itself, behind one button.
+  const addMenu = (
+    <Menu
+      label={t.apps.add}
+      trigger={
+        <Button data-tour="apps-add">
+          <Plus aria-hidden />
+          {t.apps.add}
+          <ChevronDown aria-hidden />
+        </Button>
+      }
+      entries={(
+        [
+          ['google', StoreKind.Google, t.apps.addGoogle, setAdding],
+          ['microsoft', StoreKind.Microsoft, tm.addProduct.open, setAddingMs],
+          ['winget', StoreKind.Winget, tw.add.title, setAddingWinget],
+          ['chrome', StoreKind.Chrome, tc.add.title, setAddingChrome],
+          ['firefox', StoreKind.Firefox, tf.add.title, setAddingFirefox],
+        ] as const
+      ).map(([key, store, label, open]) => ({
+        key,
+        tour: `apps-add-${key}`,
+        icon: (
+          <span aria-hidden>
+            <StoreTag store={store} small codeOnly />
+          </span>
+        ),
+        label,
+        onSelect: () => open(true),
+      }))}
+    />
+  )
+
   const header = (
     <PageHeader
       tour="apps"
       title={showHidden ? t.apps.hiddenTitle : t.apps.title}
       subtitle={showHidden ? t.apps.hiddenSubtitle : t.apps.subtitle}
+      meta={lastSync ? interpolate(t.apps.lastSync, { time: format.relative(lastSync) }) : all.length > 0 ? t.apps.neverSynced : null}
       actions={
         <>
           {showHidden ? (
@@ -403,53 +439,9 @@ export function AppsPage() {
               {interpolate(t.apps.hiddenLink, { count: hiddenCount })}
             </Button>
           ) : null}
-          <SegmentedControl
-            label={t.apps.view}
-            value={view}
-            onChange={(value) => update({ view: value === 'table' ? 'table' : null }, false)}
-            options={[
-              {
-                value: 'grid',
-                label: (
-                  <span className="inline-flex items-center gap-1.5">
-                    <LayoutGrid className="h-3.5 w-3.5" aria-hidden />
-                    <span className="sr-only sm:not-sr-only">{t.apps.gridView}</span>
-                  </span>
-                ),
-              },
-              {
-                value: 'table',
-                label: (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Table2 className="h-3.5 w-3.5" aria-hidden />
-                    <span className="sr-only sm:not-sr-only">{t.apps.tableView}</span>
-                  </span>
-                ),
-              },
-            ]}
-          />
           {editor && !showHidden ? (
             <>
-              <Button onClick={() => setAdding(true)}>
-                <Plus aria-hidden />
-                {t.apps.addGoogle}
-              </Button>
-              <Button onClick={() => setAddingMs(true)}>
-                <Plus aria-hidden />
-                {tm.addProduct.open}
-              </Button>
-              <Button onClick={() => setAddingWinget(true)}>
-                <Plus aria-hidden />
-                {tw.add.title}
-              </Button>
-              <Button onClick={() => setAddingChrome(true)}>
-                <Plus aria-hidden />
-                {tc.add.title}
-              </Button>
-              <Button onClick={() => setAddingFirefox(true)}>
-                <Plus aria-hidden />
-                {tf.add.title}
-              </Button>
+              {addMenu}
               <Button variant="primary" loading={sync.isPending} disabled={noConnections} onClick={() => sync.mutate(null)}>
                 <RefreshCw aria-hidden />
                 {t.apps.sync}
@@ -538,11 +530,7 @@ export function AppsPage() {
               <Button variant="primary" loading={sync.isPending} onClick={() => sync.mutate(null)}>
                 {t.apps.sync}
               </Button>
-              <Button onClick={() => setAdding(true)}>{t.apps.addGoogle}</Button>
-              <Button onClick={() => setAddingMs(true)}>{tm.addProduct.open}</Button>
-              <Button onClick={() => setAddingWinget(true)}>{tw.add.title}</Button>
-              <Button onClick={() => setAddingChrome(true)}>{tc.add.title}</Button>
-              <Button onClick={() => setAddingFirefox(true)}>{tf.add.title}</Button>
+              {addMenu}
             </>
           ) : undefined
         }
@@ -621,7 +609,7 @@ export function AppsPage() {
     <>
       {header}
       <div className="toolbar">
-        <span className="w-full sm:w-72">
+        <span className="min-w-0 flex-1 sm:max-w-72">
           <input
             className="inp"
             type="search"
@@ -631,7 +619,35 @@ export function AppsPage() {
             onChange={(event) => setSearch(event.target.value)}
           />
         </span>
-        <span role="group" aria-label={t.activity.storeFilter} className="flex flex-wrap gap-2">
+        <span className="ml-auto flex items-center gap-2">
+          {reorderNote && !apps.isLoading && !apps.isError ? <InfoTip text={reorderNote} /> : null}
+          <SegmentedControl
+            label={t.apps.view}
+            value={view}
+            onChange={(value) => update({ view: value === 'table' ? 'table' : null }, false)}
+            options={[
+              {
+                value: 'grid',
+                label: (
+                  <span className="inline-flex items-center gap-1.5">
+                    <LayoutGrid className="h-3.5 w-3.5" aria-hidden />
+                    <span className="sr-only">{t.apps.gridView}</span>
+                  </span>
+                ),
+              },
+              {
+                value: 'table',
+                label: (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Table2 className="h-3.5 w-3.5" aria-hidden />
+                    <span className="sr-only">{t.apps.tableView}</span>
+                  </span>
+                ),
+              },
+            ]}
+          />
+        </span>
+        <span role="group" aria-label={t.activity.storeFilter} className="chips-x w-full">
           <Chip selected={!storeFilter} onClick={() => update({ store: null })}>
             {t.activity.allStores}
           </Chip>
@@ -647,11 +663,7 @@ export function AppsPage() {
             </Chip>
           ))}
         </span>
-        <span className="ml-auto text-xs text-fg3">
-          {lastSync ? interpolate(t.apps.lastSync, { time: format.relative(lastSync) }) : all.length > 0 ? t.apps.neverSynced : null}
-        </span>
       </div>
-      {reorderNote && !apps.isLoading && !apps.isError ? <p className="mb-3 mt-0 text-xs text-fg3">{reorderNote}</p> : null}
       <p className="sr-only" role="status" aria-live="polite">
         {announcement}
       </p>

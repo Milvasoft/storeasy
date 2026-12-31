@@ -73,76 +73,78 @@ function Pricing({ context, pricing, pricingV2 }: { context: MsContext; pricing:
   }
 
   return (
-    <form className="grid max-w-2xl gap-4" noValidate onSubmit={submit}>
+    <form className="grid gap-3.5" noValidate onSubmit={submit}>
       <PageHeader title={t.pricing.title} subtitle={t.pricing.lead} />
       {plan.element}
-      {msiExe ? (
-        <>
-          <Field label={t.pricing.markets} hint={t.pricing.marketsHint}>
-            <Input mono value={draft.Markets} disabled={!editable} onChange={(event) => set('Markets')(event.target.value)} />
-          </Field>
-          <Field label={t.pricing.discoverability}>
-            <Select
-              aria-label={t.pricing.discoverability}
-              value={draft.Discoverability || null}
-              disabled={!editable}
-              options={options(DISCOVERABILITIES)}
-              onChange={set('Discoverability')}
-            />
-          </Field>
-          <Field label={t.pricing.pricingModel}>
-            <Select
-              aria-label={t.pricing.pricingModel}
-              value={draft.PricingModel || null}
-              disabled={!editable}
-              options={options(PRICING_MODELS)}
-              onChange={set('PricingModel')}
-            />
-          </Field>
-          <Field label={t.pricing.freeTrial}>
-            <Select
-              aria-label={t.pricing.freeTrial}
-              value={draft.FreeTrial || null}
-              disabled={!editable}
-              options={options(FREE_TRIALS)}
-              onChange={set('FreeTrial')}
-            />
-          </Field>
-        </>
-      ) : (
-        <>
-          {pricingV2 ? (
-            <Callout tone="info" title={t.pricing.v2Title}>
-              <span className="block">{t.pricing.v2Body}</span>
-              <Link className="lnk mt-1 inline-block" to={`/apps/${app.Id}/assisted?store=microsoft`}>
-                {t.plan.openAssisted}
-              </Link>
-            </Callout>
-          ) : (
-            <Field label={t.pricing.price} hint={t.pricing.priceHint}>
-              <Input mono value={draft.PriceId} disabled={!editable} onChange={(event) => set('PriceId')(event.target.value)} />
+      <div className="card card-b form-g">
+        {msiExe ? (
+          <>
+            <Field label={t.pricing.markets} hint={t.pricing.marketsHint}>
+              <Input mono value={draft.Markets} disabled={!editable} onChange={(event) => set('Markets')(event.target.value)} />
             </Field>
-          )}
-          <Field label={t.pricing.trial}>
-            <Select
-              aria-label={t.pricing.trial}
-              value={draft.TrialPeriod || null}
-              disabled={!editable}
-              options={options(TRIAL_PERIODS)}
-              onChange={set('TrialPeriod')}
-            />
-          </Field>
-          <Field label={t.pricing.visibility}>
-            <Select
-              aria-label={t.pricing.visibility}
-              value={draft.Visibility || null}
-              disabled={!editable}
-              options={options(VISIBILITIES)}
-              onChange={set('Visibility')}
-            />
-          </Field>
-        </>
-      )}
+            <Field label={t.pricing.discoverability}>
+              <Select
+                aria-label={t.pricing.discoverability}
+                value={draft.Discoverability || null}
+                disabled={!editable}
+                options={options(DISCOVERABILITIES)}
+                onChange={set('Discoverability')}
+              />
+            </Field>
+            <Field label={t.pricing.pricingModel}>
+              <Select
+                aria-label={t.pricing.pricingModel}
+                value={draft.PricingModel || null}
+                disabled={!editable}
+                options={options(PRICING_MODELS)}
+                onChange={set('PricingModel')}
+              />
+            </Field>
+            <Field label={t.pricing.freeTrial}>
+              <Select
+                aria-label={t.pricing.freeTrial}
+                value={draft.FreeTrial || null}
+                disabled={!editable}
+                options={options(FREE_TRIALS)}
+                onChange={set('FreeTrial')}
+              />
+            </Field>
+          </>
+        ) : (
+          <>
+            {pricingV2 ? (
+              <Callout tone="info" title={t.pricing.v2Title}>
+                <span className="block">{t.pricing.v2Body}</span>
+                <Link className="lnk mt-1 inline-block" to={`/apps/${app.Id}/assisted?store=microsoft`}>
+                  {t.plan.openAssisted}
+                </Link>
+              </Callout>
+            ) : (
+              <Field label={t.pricing.price} hint={t.pricing.priceHint}>
+                <Input mono value={draft.PriceId} disabled={!editable} onChange={(event) => set('PriceId')(event.target.value)} />
+              </Field>
+            )}
+            <Field label={t.pricing.trial}>
+              <Select
+                aria-label={t.pricing.trial}
+                value={draft.TrialPeriod || null}
+                disabled={!editable}
+                options={options(TRIAL_PERIODS)}
+                onChange={set('TrialPeriod')}
+              />
+            </Field>
+            <Field label={t.pricing.visibility}>
+              <Select
+                aria-label={t.pricing.visibility}
+                value={draft.Visibility || null}
+                disabled={!editable}
+                options={options(VISIBILITIES)}
+                onChange={set('Visibility')}
+              />
+            </Field>
+          </>
+        )}
+      </div>
       {editable ? (
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" variant="primary" disabled={!change} loading={plan.pending}>

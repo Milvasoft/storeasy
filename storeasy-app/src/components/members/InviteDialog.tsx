@@ -137,6 +137,7 @@ export function InviteDialog({
 
   return (
     <Modal
+      variant="drawer"
       open={open}
       onClose={close}
       title={t.members.inviteTitle}

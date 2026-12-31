@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Callout } from '@/components/ui/Feedback'
 import { ScreenState } from '@/components/ui/ScreenState'
+import { InfoTip } from '@/components/ui/InfoTip'
+import { Stat, StatGrid } from '@/components/ui/Stats'
 import { Select } from '@/components/ui/Select'
 import { CardSkeleton } from '@/components/ui/primitives'
 import { apiErrorMessage } from '@/lib/api/http'
@@ -159,9 +161,9 @@ export function RevenueSection({ context, range, store }: { context: WorkspaceCo
 
   return (
     <section className="mt-4 grid gap-4" aria-label={t.revenue.title}>
-      <div className="flex flex-wrap items-baseline gap-2">
+      <div className="flex items-center gap-1.5">
         <h2 className="h2 m-0">{t.revenue.title}</h2>
-        <span className="text-xs text-fg3">{interpolate(t.revenue.subtitle, { currency })}</span>
+        <InfoTip text={interpolate(t.revenue.subtitle, { currency })} />
       </div>
       {report.isLoading ? (
         <CardSkeleton count={1} />
@@ -178,31 +180,20 @@ export function RevenueSection({ context, range, store }: { context: WorkspaceCo
             </Callout>
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-                <section className="card" aria-label={t.revenue.proceeds}>
-                  <div className="card-b grid gap-1">
-                    <span className="text-xs text-fg2">{t.revenue.proceeds}</span>
-                    <b className="text-2xl tabular-nums">{formatMoney(data.Proceeds, currency, lang)}</b>
+              <div className="card card-b">
+                <StatGrid className="grid-cols-2 lg:grid-cols-3">
+                  <Stat
+                    region
+                    label={t.revenue.proceeds}
+                    value={formatMoney(data.Proceeds, currency, lang)}
+                    info={data.Estimated ? `${t.notes.estimated} ${t.source.stores}` : t.source.stores}
+                  >
                     <ChangeBadge change={data.ProceedsChange} />
-                    <span className="text-xs text-fg3">{t.source.stores}</span>
-                  </div>
-                </section>
-                <section className="card" aria-label={t.revenue.sales}>
-                  <div className="card-b grid gap-1">
-                    <span className="text-xs text-fg2">{t.revenue.sales}</span>
-                    <b className="text-2xl tabular-nums">{formatMoney(data.Sales, currency, lang)}</b>
-                    <span className="text-xs text-fg3">{t.source.stores}</span>
-                  </div>
-                </section>
-                <section className="card" aria-label={t.revenue.units}>
-                  <div className="card-b grid gap-1">
-                    <span className="text-xs text-fg2">{t.revenue.units}</span>
-                    <b className="text-2xl tabular-nums">{formatCount(data.Units, lang)}</b>
-                    <span className="text-xs text-fg3">{t.source.stores}</span>
-                  </div>
-                </section>
+                  </Stat>
+                  <Stat region label={t.revenue.sales} value={formatMoney(data.Sales, currency, lang)} info={t.source.stores} />
+                  <Stat region label={t.revenue.units} value={formatCount(data.Units, lang)} info={t.source.stores} />
+                </StatGrid>
               </div>
-              {data.Estimated ? <p className="m-0 text-xs text-fg3">{t.notes.estimated}</p> : null}
               {data.Unconverted.length > 0 ? (
                 <p className="m-0 text-xs text-warning">{interpolate(t.notes.unconverted, { currencies: data.Unconverted.join(', ') })}</p>
               ) : null}
@@ -238,9 +229,9 @@ export function RevenueSection({ context, range, store }: { context: WorkspaceCo
           )}
           {data.Subscriptions ? <SubscriptionsCard figures={data.Subscriptions} currency={currency} heading="h3" /> : null}
           <section className="card" aria-label={t.revenueCat.title}>
-            <div className="card-h flex flex-wrap items-center gap-2">
+            <div className="card-h flex items-center gap-1.5">
               <h3 className="h3">{t.revenueCat.title}</h3>
-              <span className="text-xs text-fg3">{t.revenueCat.apart}</span>
+              <InfoTip text={t.revenueCat.apart} />
             </div>
             <div className="card-b grid gap-3">
               {revenueCat ? <RevenueCatFigures figures={revenueCat} currency={currency} /> : null}

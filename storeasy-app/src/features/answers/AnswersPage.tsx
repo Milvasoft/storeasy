@@ -473,6 +473,7 @@ function CopyDialog({ context, set, onClose }: { context: WorkspaceContext; set:
   })
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={t.answers.copyTitle}

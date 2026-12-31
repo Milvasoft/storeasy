@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -71,6 +72,7 @@ function GroupDialog({ draft, onClose }: { draft: GroupDraft; onClose: () => voi
 
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={form.id ? t.groups.edit : t.groups.add}
@@ -259,8 +261,10 @@ function Groups() {
         ))}
         {(suggestions.data ?? []).length > 0 ? (
           <section aria-label={t.groups.suggestions} className="grid gap-2">
-            <h2 className="text-[15px] font-semibold">{t.groups.suggestions}</h2>
-            <p className="text-fg2">{t.groups.suggestionsBody}</p>
+            <span className="inline-flex min-w-0 items-center gap-1.5">
+              <h2 className="h3">{t.groups.suggestions}</h2>
+              <InfoTip text={t.groups.suggestionsBody} />
+            </span>
             {(suggestions.data ?? []).map((suggestion) => (
               <div key={suggestion.Name} className="card card-b flex flex-wrap items-center gap-2">
                 <span className="mono mr-auto">{suggestion.Name}</span>

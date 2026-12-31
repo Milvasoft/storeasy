@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ExternalLink } from 'lucide-react'
 import { Badge, type BadgeTone } from '@/components/ui/Badge'
 import { Callout } from '@/components/ui/Feedback'
+import { Stat, StatGrid } from '@/components/ui/Stats'
 import { ScreenState } from '@/components/ui/ScreenState'
 import { CardSkeleton } from '@/components/ui/primitives'
 import { MetricChart } from '@/features/store-metrics/MetricChart'
@@ -18,15 +19,6 @@ import { DownloadScope, ListingCheckStatus } from './types'
 
 // The Downloads and Listing tabs of a package page (docs/package-registries.md). The README (ReadmeView) is previewed as Markdown or shown as text:
 // registry HTML is never rendered.
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="card card-b">
-      <div className="text-fg3 text-[13px]">{label}</div>
-      <div className="mono text-[20px] font-semibold">{value}</div>
-    </div>
-  )
-}
 
 /** Downloads and usage of a package: totals, the daily chart and the per version counts. */
 export function DownloadsTab({ packageId }: { packageId: number }) {
@@ -77,10 +69,12 @@ export function DownloadsTab({ packageId }: { packageId: number }) {
           : t.downloads.never}
       </p>
       {stats.length > 0 ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {stats.map((stat) => (
-            <Stat key={stat.label} label={stat.label} value={stat.value} />
-          ))}
+        <div className="card card-b">
+          <StatGrid>
+            {stats.map((stat) => (
+              <Stat key={stat.label} label={stat.label} value={stat.value} />
+            ))}
+          </StatGrid>
         </div>
       ) : null}
       {series.length > 1 ? (
@@ -97,9 +91,7 @@ export function DownloadsTab({ packageId }: { packageId: number }) {
       )}
       {versions.length > 0 ? (
         <section aria-label={t.downloads.versions} className="grid gap-2">
-          <h3 className="text-[15px] font-semibold">
-            {downloads.VersionScope === DownloadScope.LastWeek ? t.downloads.scopeLastWeek : t.downloads.scopeTotal}
-          </h3>
+          <h3 className="h3">{downloads.VersionScope === DownloadScope.LastWeek ? t.downloads.scopeLastWeek : t.downloads.scopeTotal}</h3>
           <ul className="grid gap-1">
             {versions.slice(0, 20).map((version) => (
               <li key={version.Version} className="flex justify-between gap-2">

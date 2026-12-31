@@ -1,3 +1,4 @@
+import { Stat, StatGrid } from '@/components/ui/Stats'
 import { useFormat, useI18n } from '@/lib/i18n/I18nContext'
 import { interpolate } from '@/lib/i18n/interpolate'
 import { useDashboardText } from './i18n'
@@ -6,7 +7,7 @@ import type { RevenueCatFiguresDto } from './types'
 
 // RevenueCat's own figures (MRR, subscriptions, trials), labelled by their source and kept apart from the store reports.
 
-/** The RevenueCat figures as a row of small tiles; a figure RevenueCat did not report is left out. */
+/** The RevenueCat figures side by side; a figure RevenueCat did not report is left out. */
 export function RevenueCatFigures({ figures, currency }: { figures: RevenueCatFiguresDto; currency: string }) {
   const t = useDashboardText()
   const { lang } = useI18n()
@@ -42,15 +43,12 @@ export function RevenueCatFigures({ figures, currency }: { figures: RevenueCatFi
   const shown = items.filter((item) => item.value != null)
 
   return (
-    <div className="grid gap-2">
-      <dl className="m-0 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+    <div className="grid gap-3">
+      <StatGrid className="grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
         {shown.map((item) => (
-          <div key={item.key} className="grid gap-0.5">
-            <dt className="text-xs text-fg2">{item.label}</dt>
-            <dd className="m-0 text-lg font-semibold tabular-nums">{item.value}</dd>
-          </div>
+          <Stat key={item.key} label={item.label} value={item.value} />
         ))}
-      </dl>
+      </StatGrid>
       <span className="text-xs text-fg3">
         {t.source.revenueCat}
         {figures.Date ? ` · ${interpolate(t.revenueCat.asOf, { date: format.date(figures.Date) })}` : null}

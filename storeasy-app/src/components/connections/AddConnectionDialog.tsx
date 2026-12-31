@@ -266,6 +266,7 @@ export function AddConnectionDialog({
 
   return (
     <Modal
+      variant="drawer"
       open={open}
       onClose={close}
       title={title}

@@ -25,6 +25,7 @@ export const webhooksEn = {
     pending: 'Waiting for registration',
   },
   endpoints: {
+    title: 'Endpoints',
     intro:
       'App Store Connect version, build and beta review events, and Google Play purchase notifications. Microsoft Store states come with the periodic sync.',
     add: 'Add endpoint',
@@ -176,6 +177,7 @@ export const webhooksTr: WebhooksDictionary = {
     pending: 'Kayıt bekleniyor',
   },
   endpoints: {
+    title: 'Uçlar',
     intro:
       'App Store Connect sürüm, build ve beta inceleme olayları ile Google Play satın alma bildirimleri. Microsoft Store durumu periyodik senkronla gelir.',
     add: 'Uç ekle',

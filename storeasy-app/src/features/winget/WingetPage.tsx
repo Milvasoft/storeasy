@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useMemo, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ExternalLink, GitPullRequest, Plus, RefreshCw, Trash2 } from 'lucide-react'
@@ -325,10 +326,12 @@ function NewVersionCard({ context, data }: { context: WorkspaceContext; data: Wi
   return (
     <article className="card" aria-label={t.newVersion.title}>
       <div className="card-h">
-        <h2 className="h3">{t.newVersion.title}</h2>
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <h2 className="h3">{t.newVersion.title}</h2>
+          <InfoTip text={t.newVersion.body} />
+        </span>
       </div>
       <form className="card-b grid gap-4" onSubmit={submit} noValidate>
-        <p className="m-0 text-[13px] text-fg2">{t.newVersion.body}</p>
         <Field label={t.newVersion.version} hint={t.newVersion.versionHint} error={submitted ? errors.version : null}>
           <Input mono value={version} maxLength={128} onChange={(event) => setVersion(event.target.value)} />
         </Field>
@@ -350,7 +353,7 @@ function NewVersionCard({ context, data }: { context: WorkspaceContext; data: Wi
           </ul>
         ) : null}
         {installers.map((installer, index) => (
-          <fieldset key={index} className="grid gap-3 rounded-sm border border-border p-3">
+          <fieldset key={index} className="grid gap-3 rounded-md bg-well p-3">
             <legend className="lbl px-1">{interpolate(t.newVersion.installer, { index: index + 1 })}</legend>
             <Field label={t.newVersion.url} hint={t.newVersion.urlHint}>
               <Input mono value={installer.Url} maxLength={2048} onChange={(event) => set(index, { Url: event.target.value })} />
@@ -481,10 +484,12 @@ function ListingCard({ context, data, manifest }: { context: WorkspaceContext; d
   return (
     <article className="card" aria-label={t.listing.title}>
       <div className="card-h">
-        <h2 className="h3">{t.listing.title}</h2>
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <h2 className="h3">{t.listing.title}</h2>
+          <InfoTip text={t.listing.body} />
+        </span>
       </div>
       <form className="card-b grid gap-4" onSubmit={submit} noValidate>
-        <p className="m-0 text-[13px] text-fg2">{t.listing.body}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label={t.listing.locale}>
             <Select

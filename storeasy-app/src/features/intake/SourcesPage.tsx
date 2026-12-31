@@ -83,6 +83,7 @@ function SourceDialog({
   const ready = appId !== null && list.length > 0 && !bad && platforms.length > 0
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={source ? t.sourceForm.editTitle : t.sourceForm.title}

@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -5,6 +6,7 @@ import { CloudUpload } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Callout } from '@/components/ui/Feedback'
+import { Stat, StatGrid } from '@/components/ui/Stats'
 import { ScreenState } from '@/components/ui/ScreenState'
 import { CardSkeleton, EmptyState } from '@/components/ui/primitives'
 import { connectionsApi } from '@/lib/api/endpoints'
@@ -203,23 +205,23 @@ export function IntakeOverviewPage() {
             </EmptyState>
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                {[
-                  { label: t.overview.today, value: counters.today, detail: counters.todaySources },
-                  { label: t.overview.delivered, value: counters.delivered },
-                  { label: t.overview.rejected, value: counters.rejected },
-                  { label: t.overview.held, value: counters.held },
-                ].map((item) => (
-                  <div key={item.label} className="card grid gap-1 p-4">
-                    <span className="text-xs text-fg3">{item.label}</span>
-                    <b className="text-[22px] tabular-nums">{format.number(item.value)}</b>
-                    {item.detail ? <span className="text-xs text-fg3">{item.detail}</span> : null}
-                  </div>
-                ))}
+              <div className="card card-b">
+                <StatGrid className="grid-cols-2 md:grid-cols-4">
+                  {[
+                    { label: t.overview.today, value: counters.today, detail: counters.todaySources },
+                    { label: t.overview.delivered, value: counters.delivered },
+                    { label: t.overview.rejected, value: counters.rejected },
+                    { label: t.overview.held, value: counters.held },
+                  ].map((item) => (
+                    <Stat key={item.label} label={item.label} value={format.number(item.value)}>
+                      {item.detail ? <span className="text-xs text-fg3">{item.detail}</span> : null}
+                    </Stat>
+                  ))}
+                </StatGrid>
               </div>
               <section className="grid gap-2">
                 <span className="flex items-center justify-between gap-2">
-                  <h2 className="text-[15px] font-semibold">{t.overview.lastTitle}</h2>
+                  <h2 className="h3">{t.overview.lastTitle}</h2>
                   <Link className="lnk text-[13px]" to="/intake/sessions">
                     {t.overview.allSessions}
                   </Link>
@@ -236,8 +238,10 @@ export function IntakeOverviewPage() {
           )}
           <section className="grid gap-2">
             <span className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-[15px] font-semibold">{t.overview.waysTitle}</h2>
-              <span className="text-xs text-fg3">{t.overview.waysHint}</span>
+              <span className="inline-flex min-w-0 items-center gap-1.5">
+                <h2 className="h3">{t.overview.waysTitle}</h2>
+                <InfoTip text={t.overview.waysHint} />
+              </span>
             </span>
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {ways.map((way) => (

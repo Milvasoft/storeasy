@@ -6,6 +6,8 @@ import { Badge, StoreTag } from '@/components/ui/Badge'
 import { Callout } from '@/components/ui/Feedback'
 import { ScreenState } from '@/components/ui/ScreenState'
 import { Select } from '@/components/ui/Select'
+import { InfoTip } from '@/components/ui/InfoTip'
+import { Stat, StatGrid } from '@/components/ui/Stats'
 import { Button, CardSkeleton, EmptyState, PageHeader } from '@/components/ui/primitives'
 import { apiErrorMessage } from '@/lib/api/http'
 import { OrgPermission, StoreJobKind, type DateOnly } from '@/lib/api/types'
@@ -35,82 +37,71 @@ const LIVE_TYPES = ['job.succeeded', 'job.failed'] as const
 
 type ChartMetric = 'revenue' | 'downloads'
 
-function KpiTile({
+function Kpi({
   label,
   value,
   figure,
-  source,
-  hint,
+  info,
+  note,
 }: {
   label: string
   value: string
   figure?: DashboardFigureDto
-  source: string
-  hint?: string
+  info: string
+  note?: string
 }) {
   return (
-    <section className="card" aria-label={label}>
-      <div className="card-b grid gap-1">
-        <span className="text-xs text-fg2" title={hint}>
-          {label}
-        </span>
-        <b className="text-2xl tabular-nums">{value}</b>
-        {figure ? figure.Value != null ? <ChangeBadge change={figure.Change} /> : <span className="text-xs text-fg3">-</span> : null}
-        <span className="text-xs text-fg3">{source}</span>
-      </div>
-    </section>
+    <Stat region label={label} value={value} info={info}>
+      {figure?.Value != null ? <ChangeBadge change={figure.Change} /> : null}
+      {note ? <span className="text-xs text-fg3">{note}</span> : null}
+    </Stat>
   )
 }
 
+/** The period's figures in one card; the source of each is in its "i", a missing source stays visible. */
 function KpiTiles({ data }: { data: DashboardDto }) {
   const t = useDashboardText()
   const { lang } = useI18n()
   const revenue = data.HasRevenueSource ? formatMoney(data.Revenue.Value ?? 0, data.Currency, lang) : '-'
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-      <KpiTile
-        label={t.kpi.revenue}
-        value={revenue}
-        figure={data.HasRevenueSource ? data.Revenue : undefined}
-        source={data.HasRevenueSource ? t.source.stores : t.kpi.noRevenueSource}
-        hint={interpolate(t.kpi.revenueHint, { currency: data.Currency })}
-      />
-      <KpiTile label={t.kpi.units} value={formatCount(data.Units.Value, lang)} figure={data.Units} source={t.source.stores} />
-      <KpiTile
-        label={t.kpi.downloads}
-        value={formatCount(data.Downloads.Value, lang)}
-        figure={data.Downloads}
-        source={t.source.storeMetrics}
-      />
-      <KpiTile
-        label={t.kpi.pageViews}
-        value={formatCount(data.PageViews.Value, lang)}
-        figure={data.PageViews}
-        source={t.source.storeMetrics}
-      />
-      <KpiTile
-        label={t.kpi.conversion}
-        value={formatShare(data.Conversion.Value, lang)}
-        figure={data.Conversion}
-        source={t.source.storeMetrics}
-      />
-      <KpiTile
-        label={t.kpi.rating}
-        value={formatRating(data.AverageRating.Value, lang)}
-        figure={data.AverageRating}
-        source={t.source.reviews}
-      />
-      <KpiTile
-        label={t.kpi.newReviews}
-        value={formatCount(data.NewReviews.Value, lang)}
-        figure={data.NewReviews}
-        source={t.source.reviews}
-      />
-      <KpiTile
-        label={t.kpi.activeSubscriptions}
-        value={formatCount(data.RevenueCat ? data.RevenueCat.ActiveSubscriptions : data.Subscriptions?.ActiveSubscriptions, lang)}
-        source={data.RevenueCat ? t.source.revenueCat : data.Subscriptions ? t.source.subscriptions : t.revenueCat.none}
-      />
+    <div className="card card-b">
+      <StatGrid className="grid-cols-2 md:grid-cols-4">
+        <Kpi
+          label={t.kpi.revenue}
+          value={revenue}
+          figure={data.HasRevenueSource ? data.Revenue : undefined}
+          info={[
+            interpolate(t.kpi.revenueHint, { currency: data.Currency }),
+            data.RevenueEstimated ? t.notes.estimated : null,
+            data.HasRevenueSource ? t.source.stores : null,
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          note={data.HasRevenueSource ? undefined : t.kpi.noRevenueSource}
+        />
+        <Kpi label={t.kpi.units} value={formatCount(data.Units.Value, lang)} figure={data.Units} info={t.source.stores} />
+        <Kpi label={t.kpi.downloads} value={formatCount(data.Downloads.Value, lang)} figure={data.Downloads} info={t.source.storeMetrics} />
+        <Kpi label={t.kpi.pageViews} value={formatCount(data.PageViews.Value, lang)} figure={data.PageViews} info={t.source.storeMetrics} />
+        <Kpi
+          label={t.kpi.conversion}
+          value={formatShare(data.Conversion.Value, lang)}
+          figure={data.Conversion}
+          info={t.source.storeMetrics}
+        />
+        <Kpi
+          label={t.kpi.rating}
+          value={formatRating(data.AverageRating.Value, lang)}
+          figure={data.AverageRating}
+          info={t.source.reviews}
+        />
+        <Kpi label={t.kpi.newReviews} value={formatCount(data.NewReviews.Value, lang)} figure={data.NewReviews} info={t.source.reviews} />
+        <Kpi
+          label={t.kpi.activeSubscriptions}
+          value={formatCount(data.RevenueCat ? data.RevenueCat.ActiveSubscriptions : data.Subscriptions?.ActiveSubscriptions, lang)}
+          info={data.RevenueCat || !data.Subscriptions ? t.source.revenueCat : t.source.subscriptions}
+          note={data.RevenueCat || data.Subscriptions ? undefined : t.revenueCat.none}
+        />
+      </StatGrid>
     </div>
   )
 }
@@ -330,11 +321,11 @@ function AttentionList({ items }: { items: AttentionItemDto[] }) {
       {items.length === 0 ? (
         <div className="card-b text-[13px] text-fg2">{t.attention.empty}</div>
       ) : (
-        <ul className="card-b m-0 grid max-h-[480px] list-none gap-0 overflow-y-auto p-0 px-4">
+        <ul className="m-0 grid max-h-[480px] list-none gap-0.5 overflow-y-auto px-2 pb-2 pt-0">
           {items.map((item, index) => {
             const text = attentionText(item, t, base, (value) => format.date(value))
             return (
-              <li key={`${item.Kind}-${item.Link}-${index}`} className="flex items-start gap-2 border-b border-border py-2 last:border-b-0">
+              <li key={`${item.Kind}-${item.Link}-${index}`} className="flex items-start gap-2 rounded-md px-2 py-2 hover:bg-bg2">
                 <AlertTriangle
                   className={cn('mt-0.5 h-4 w-4 shrink-0', item.Severity === 'danger' ? 'text-danger' : 'text-warning')}
                   aria-hidden
@@ -389,7 +380,7 @@ export function DashboardPage() {
     <>
       <PageHeader
         title={t.title}
-        subtitle={t.subtitle}
+        subtitle={`${t.subtitle} ${t.delayNote}`}
         actions={
           <Button
             loading={sync.isPending}
@@ -402,9 +393,18 @@ export function DashboardPage() {
           </Button>
         }
       />
-      <p className="mb-3 mt-0 text-xs text-fg3">{t.delayNote}</p>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      <div className="mb-3.5 flex flex-wrap items-center gap-2">
         <RangePicker value={range} onChange={setRange} />
+        {data ? (
+          <InfoTip
+            text={interpolate(t.showing, {
+              from: format.date(data.From),
+              to: format.date(data.To),
+              previousFrom: format.date(data.PreviousFrom),
+              previousTo: format.date(data.PreviousTo),
+            })}
+          />
+        ) : null}
       </div>
 
       {dashboard.isLoading ? (
@@ -412,26 +412,17 @@ export function DashboardPage() {
       ) : dashboard.isError || !data ? (
         <ScreenState error={dashboard.error} onRetry={() => void dashboard.refetch()} />
       ) : (
-        <div className="grid gap-4">
-          <p className="m-0 text-xs text-fg3">
-            {interpolate(t.showing, {
-              from: format.date(data.From),
-              to: format.date(data.To),
-              previousFrom: format.date(data.PreviousFrom),
-              previousTo: format.date(data.PreviousTo),
-            })}
-          </p>
+        <div className="grid gap-3.5">
           {!data.HasRevenueSource ? <Callout tone="info">{t.notes.noSource}</Callout> : null}
           <KpiTiles data={data} />
-          {data.RevenueEstimated ? <p className="m-0 text-xs text-fg3">{t.notes.estimated}</p> : null}
           {data.Unconverted.length > 0 ? (
             <p className="m-0 text-xs text-warning">{interpolate(t.notes.unconverted, { currencies: data.Unconverted.join(', ') })}</p>
           ) : null}
           {data.RevenueCat ? (
             <section className="card" aria-label={t.revenueCat.title}>
-              <div className="card-h flex flex-wrap items-center gap-2">
+              <div className="card-h flex items-center gap-1.5">
                 <h2 className="h3">{t.revenueCat.title}</h2>
-                <span className="text-xs text-fg3">{t.revenueCat.apart}</span>
+                <InfoTip text={t.revenueCat.apart} />
               </div>
               <div className="card-b">
                 <RevenueCatFigures figures={data.RevenueCat} currency={data.Currency} />
@@ -446,7 +437,7 @@ export function DashboardPage() {
               apps={data.Apps.flatMap((app) => (app.Subscriptions ? [{ id: app.AppId, name: app.Name, figures: app.Subscriptions }] : []))}
             />
           ) : null}
-          <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <div className="grid items-start gap-3.5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <DailyChart data={data} />
             <AttentionList items={data.Attention} />
           </div>
@@ -467,7 +458,7 @@ export function DashboardPage() {
         </div>
       )}
 
-      <div className="mt-4">
+      <div className="mt-3.5">
         <RevenueSources organizationId={organization.Id} can={can} appName={appName} />
       </div>
     </>

@@ -91,6 +91,7 @@ function LinkBuildDialog({
 
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={interpolate(exportOnly ? t.linkBuild.exportTitle : t.linkBuild.title, { version: version.VersionString ?? '-' })}
@@ -190,6 +191,7 @@ function ReleaseSettingsDialog({
   }
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={interpolate(t.releaseSettings.title, { version: version.VersionString ?? '-' })}
@@ -281,6 +283,7 @@ function AssignTrackDialog({
 
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       size="lg"
@@ -587,7 +590,7 @@ function PlayTracks({ context, tracks, plan }: { context: WorkspaceContext; trac
                 const allowed = allowedFor(track.Track)
                 const percent = release.UserFraction ? Math.round(release.UserFraction * 100) : null
                 return (
-                  <div key={`${release.Name}-${index}`} className="grid gap-1.5 border-b border-border pb-3 last:border-0 last:pb-0">
+                  <div key={`${release.Name}-${index}`} className="grid gap-1.5 pb-2 last:pb-0">
                     <div className="flex flex-wrap items-center gap-2 text-[13px]">
                       <b>{release.Name ?? '-'}</b>
                       <span className="mono text-fg2">{(release.VersionCodes ?? []).join(', ')}</span>

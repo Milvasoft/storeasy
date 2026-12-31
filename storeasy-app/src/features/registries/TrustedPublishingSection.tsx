@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Copy, ExternalLink } from 'lucide-react'
@@ -180,7 +181,7 @@ export function TrustedPublishingSection({ packageId, canEdit }: { packageId: nu
   if (providers.length === 0) {
     return (
       <section aria-label={t.setup.title} className="grid gap-2">
-        <h2 className="text-[15px] font-semibold">{t.setup.title}</h2>
+        <h2 className="h3">{t.setup.title}</h2>
         <Callout tone="info">{interpolate(t.setup.unsupported, { registry: registryLabel(wizard.Registry) })}</Callout>
       </section>
     )
@@ -208,10 +209,12 @@ export function TrustedPublishingSection({ packageId, canEdit }: { packageId: nu
   return (
     <section aria-label={t.setup.title} className="grid gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-[15px] font-semibold">{t.setup.title}</h2>
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <h2 className="h3">{t.setup.title}</h2>
+          <InfoTip text={t.setup.intro} />
+        </span>
         {wizard.Check ? <Badge tone={checkTone(wizard.Check.Status)}>{checkLabel(wizard.Check.Status, t)}</Badge> : null}
       </div>
-      <p className="text-fg2">{t.setup.intro}</p>
       <form className="card card-b grid gap-3" onSubmit={showPreview} noValidate aria-label={t.setup.title}>
         {server ? <FormErrors title={server} /> : null}
         <div className="grid gap-3 sm:grid-cols-2">

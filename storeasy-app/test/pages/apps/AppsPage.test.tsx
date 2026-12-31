@@ -37,7 +37,11 @@ describe('AppsPage', () => {
       connection({ Id: 14, Name: 'Second key', Icon: 'appstore' }),
       connection({ Id: 12, Store: StoreKind.Google, Name: 'Play', Icon: null }),
     ]
-    testState.apps = [app({ Stores: [storeRecord({ StoreConnectionId: 14 }), storeRecord({ StoreAppId: 202, Store: StoreKind.Google, StoreConnectionId: 12 })] })]
+    testState.apps = [
+      app({
+        Stores: [storeRecord({ StoreConnectionId: 14 }), storeRecord({ StoreAppId: 202, Store: StoreKind.Google, StoreConnectionId: 12 })],
+      }),
+    ]
 
     render()
 
@@ -163,7 +167,8 @@ describe('AppsPage', () => {
     const { user } = render()
     await screen.findByRole('link', { name: 'Pusula' })
 
-    await user.click(screen.getByRole('button', { name: 'Google Play uygulaması ekle' }))
+    await user.click(screen.getByRole('button', { name: 'Uygulama ekle' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Google Play uygulaması ekle' }))
     const dialog = await screen.findByRole('dialog', { name: 'Google Play uygulaması ekle' })
     await user.type(within(dialog).getByLabelText('Paket adı'), 'kasa')
     await user.click(within(dialog).getByRole('button', { name: 'Uygulamayı ekle' }))
@@ -186,7 +191,8 @@ describe('AppsPage', () => {
     const { user } = render()
     await screen.findByRole('link', { name: 'Pusula' })
 
-    await user.click(screen.getByRole('button', { name: 'Google Play uygulaması ekle' }))
+    await user.click(screen.getByRole('button', { name: 'Uygulama ekle' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Google Play uygulaması ekle' }))
     const dialog = await screen.findByRole('dialog', { name: 'Google Play uygulaması ekle' })
     await user.type(within(dialog).getByLabelText('Paket adı'), 'dev.kuzeylab.pusula')
     await user.click(within(dialog).getByRole('button', { name: 'Uygulamayı ekle' }))
@@ -198,7 +204,8 @@ describe('AppsPage', () => {
     const { user } = render()
     await screen.findByRole('link', { name: 'Pusula' })
 
-    await user.click(screen.getByRole('button', { name: 'Google Play uygulaması ekle' }))
+    await user.click(screen.getByRole('button', { name: 'Uygulama ekle' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Google Play uygulaması ekle' }))
 
     const dialog = await screen.findByRole('dialog', { name: 'Google Play uygulaması ekle' })
     expect(await within(dialog).findByText(/Önce bir Google Play bağlantısı ekle/)).toBeInTheDocument()
@@ -212,7 +219,7 @@ describe('AppsPage', () => {
 
     expect(await screen.findByRole('link', { name: 'Pusula' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Mağazadan çek' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Google Play uygulaması ekle' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Uygulama ekle' })).not.toBeInTheDocument()
   })
 
   it('marks an app whose alerts are muted with a bell-off beside its name', async () => {
@@ -307,7 +314,7 @@ describe('AppsPage', () => {
     testState.apps = [app(), halka, kasa]
     const { user } = render()
     await screen.findByRole('link', { name: 'Kasa' })
-    expect(screen.getByText(/^Kartları sürükleyerek sırala/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Kartları sürükleyerek sırala/ })).toBeInTheDocument()
 
     screen.getByRole('button', { name: 'Kasa uygulamasını taşı' }).focus()
     await user.keyboard('{Alt>}{ArrowLeft}{/Alt}')
@@ -382,7 +389,7 @@ describe('AppsPage', () => {
     testState.apps = [app(), halka, kasa]
     const searching = render('/apps?q=a')
     await screen.findByRole('link', { name: 'Kasa' })
-    expect(screen.getByText('Sırayı değiştirmek için aramayı ve mağaza filtresini kaldır.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sırayı değiştirmek için aramayı ve mağaza filtresini kaldır.' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Kasa uygulamasını taşı' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Kasa' }).closest('article')).not.toHaveAttribute('draggable')
     searching.unmount()
@@ -390,7 +397,7 @@ describe('AppsPage', () => {
     server.use(endpoint('patch', '/Apps', () => HttpResponse.json(listEnvelope(testState.apps, 1, 25, 2))))
     const paged = render()
     await screen.findByRole('link', { name: 'Kasa' })
-    expect(screen.getByText('Sırayı değiştirmek için tüm uygulamaları tek sayfada göster.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sırayı değiştirmek için tüm uygulamaları tek sayfada göster.' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Kasa uygulamasını taşı' })).not.toBeInTheDocument()
     paged.unmount()
     server.resetHandlers()
@@ -404,7 +411,7 @@ describe('AppsPage', () => {
     render()
     await screen.findByRole('link', { name: 'Kasa' })
     expect(screen.queryByRole('button', { name: 'Kasa uygulamasını taşı' })).not.toBeInTheDocument()
-    expect(screen.queryByText(/^Kartları sürükleyerek sırala/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Kartları sürükleyerek sırala/ })).not.toBeInTheDocument()
   })
 
   it('shows the error state with a retry when the list cannot be read', async () => {

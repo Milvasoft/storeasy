@@ -204,7 +204,7 @@ function GroupCard({
         {rows.length === 0 ? <p className="m-0 text-[13px] text-fg3">{t.subscriptions.groupEmpty}</p> : null}
         <ol className="m-0 grid list-none gap-2 p-0" aria-label={t.subscriptions.levels}>
           {rows.map((item, index) => (
-            <li key={item.Id} className="flex flex-wrap items-center gap-3 rounded-lg border border-border p-2.5">
+            <li key={item.Id} className="flex flex-wrap items-center gap-3 rounded-md bg-well p-2.5">
               <Badge small>{interpolate(t.subscriptions.level, { level: index + 1 })}</Badge>
               <span className="grid min-w-0 flex-1 gap-0.5">
                 <Link className="lnk font-semibold" to={`/apps/${app.Id}/money/subscriptions/${item.Id}${storeQuery}`}>
@@ -356,6 +356,7 @@ function CreateGroupModal({ context, onClose, onPlanned }: ModalProps) {
   const nameError = touched && !name.trim() ? t.common.required : null
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={t.subscriptions.createGroup}
@@ -437,6 +438,7 @@ function CreateSubscriptionModal({
   const valid = productId.trim() && name.trim()
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={t.subscriptions.addSubscription}
@@ -516,6 +518,7 @@ function GroupLocalizationModal({
   )
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={t.subscriptions.localizationTitle}
@@ -638,6 +641,7 @@ function PlaySubscriptionModal({ context, onClose, onPlanned }: ModalProps) {
   )
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={t.play.addSubscription}

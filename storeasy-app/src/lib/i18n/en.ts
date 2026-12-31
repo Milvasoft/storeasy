@@ -920,6 +920,7 @@ export const en = {
     view: 'View',
     search: 'Search app names',
     storeChip: '{store} · {count}',
+    add: 'Add app',
     addGoogle: 'Add a Google Play app',
     app: 'App',
     added: 'Added',

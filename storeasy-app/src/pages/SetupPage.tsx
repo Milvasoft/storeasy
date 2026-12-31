@@ -47,7 +47,7 @@ export function SetupPage() {
 
   return (
     <div className="flex min-h-full flex-col bg-bg">
-      <header className="flex h-16 flex-none items-center gap-3 border-b border-border px-4 sm:px-7">
+      <header className="flex h-16 flex-none items-center gap-3 px-4 sm:px-7">
         <Brand className="!p-0" />
         <span className="text-[13px] text-fg3 max-sm:hidden">{t.setup.label}</span>
         {user ? (
@@ -115,7 +115,7 @@ export function SetupPage() {
                 <Callout tone="info">{t.sections.apps.askAdmin}</Callout>
               )}
               <Callout>{t.connections.encryptedNote}</Callout>
-              <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
+              <div className="flex flex-wrap items-center gap-2 pt-1">
                 <Link className="btn ghost" to={HOME_PATH}>
                   {t.setup.later}
                 </Link>

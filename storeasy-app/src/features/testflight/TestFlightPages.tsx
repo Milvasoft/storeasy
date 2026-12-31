@@ -228,6 +228,7 @@ function GroupDialog({ context, group, onClose }: { context: WorkspaceContext; g
   const external = group ? !group.IsInternal : !internal
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={group ? t.groups.editTitle : t.groups.createTitle}
@@ -309,6 +310,7 @@ function LocalizationDialog({
   })
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={localization ? interpolate(t.localizations.editTitle, { locale: localization.Locale ?? '' }) : t.localizations.addTitle}
@@ -429,7 +431,7 @@ function Overview({ context }: { context: WorkspaceContext }) {
       ) : (
         <DataTable caption={t.builds.title} columns={columns} rows={buildList} rowKey={(build) => build.BuildId} />
       )}
-      <h2 className="mb-2 mt-5 text-[15px] font-semibold">{t.groups.title}</h2>
+      <h2 className="mb-2 mt-5 h3">{t.groups.title}</h2>
       {groupList.length === 0 ? (
         <EmptyState icon={<Users aria-hidden />} title={t.groups.emptyTitle} description={t.groups.emptyBody} />
       ) : (
@@ -466,7 +468,7 @@ function Overview({ context }: { context: WorkspaceContext }) {
         </ul>
       )}
       <div className="mb-2 mt-5 flex items-center gap-2">
-        <h2 className="mr-auto text-[15px] font-semibold">{t.localizations.title}</h2>
+        <h2 className="mr-auto h3">{t.localizations.title}</h2>
         {canWrite ? (
           <Button size="sm" onClick={() => setLocalizationDialog('new')}>
             <Plus aria-hidden />
@@ -547,6 +549,7 @@ function AddTesterDialog({ context, group, onClose }: { context: WorkspaceContex
   })
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={t.testers.addTitle}
@@ -593,7 +596,7 @@ function GroupBuilds({ context, group, builds }: { context: WorkspaceContext; gr
   })
   return (
     <section className="card grid gap-2 p-4" aria-label={t.groups.builds}>
-      <h2 className="text-[15px] font-semibold">{t.groups.builds}</h2>
+      <h2 className="h3">{t.groups.builds}</h2>
       {inGroup.length === 0 ? <p className="text-[13px] text-fg3">{t.groups.noBuilds}</p> : null}
       <ul className="grid gap-1.5">
         {inGroup.map((build) => (
@@ -767,7 +770,7 @@ function GroupDetail({ context }: { context: WorkspaceContext }) {
         <div className="grid content-start gap-3">
           {!group.IsInternal ? (
             <section className="card grid gap-1.5 p-4" aria-label={t.groups.publicLink}>
-              <h2 className="text-[15px] font-semibold">{t.groups.publicLink}</h2>
+              <h2 className="h3">{t.groups.publicLink}</h2>
               {group.PublicLinkEnabled && group.PublicLink ? (
                 <>
                   <code className="mono break-all text-[13px]">{group.PublicLink}</code>
@@ -818,7 +821,7 @@ function WhatToTest({ context, build, locales }: { context: WorkspaceContext; bu
   })
   return (
     <section className="card grid gap-2 p-4" aria-label={t.whatToTest.title}>
-      <h2 className="text-[15px] font-semibold">{t.whatToTest.title}</h2>
+      <h2 className="h3">{t.whatToTest.title}</h2>
       <div className="toolbar" role="group" aria-label={t.whatToTest.locales}>
         {(known.length > 0 ? known : [locale]).map((item) => (
           <Chip key={item} selected={item === locale} onClick={() => setLocale(item)}>
@@ -869,7 +872,7 @@ function BetaReview({ context, build }: { context: WorkspaceContext; build: Beta
     (build.BetaReviewState === BetaReviewState.NotSubmitted || build.BetaReviewState === BetaReviewState.Rejected)
   return (
     <section className="card grid gap-2 p-4" aria-label={t.review.title}>
-      <h2 className="text-[15px] font-semibold">{t.review.title}</h2>
+      <h2 className="h3">{t.review.title}</h2>
       <div>
         <ReviewBadge state={build.BetaReviewState} />
       </div>
@@ -961,7 +964,7 @@ function BuildDetail({ context }: { context: WorkspaceContext }) {
         <div className="grid content-start gap-3">
           <BetaReview context={context} build={build} />
           <section className="card grid gap-2 p-4" aria-label={t.builds.groups}>
-            <h2 className="text-[15px] font-semibold">{t.builds.groups}</h2>
+            <h2 className="h3">{t.builds.groups}</h2>
             <span className="text-[13px]">{memberOf.map((group) => group.Name).join(', ') || '-'}</span>
             {canWrite && others.length > 0 ? (
               <Select<number>

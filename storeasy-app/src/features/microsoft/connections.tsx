@@ -268,6 +268,7 @@ export function RenewSecretDialog({
 
   return (
     <Modal
+      variant="drawer"
       open={!!connection}
       onClose={close}
       size="lg"

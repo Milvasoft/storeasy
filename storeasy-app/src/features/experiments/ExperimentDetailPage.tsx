@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -41,7 +42,7 @@ function Variants({ experiment, organizationId }: { experiment: AsoExperimentDto
   const t = useExperimentsText()
   return (
     <section aria-label={t.detail.variants} className="grid gap-2">
-      <h2 className="m-0 text-[15px] font-semibold">{t.detail.variants}</h2>
+      <h2 className="m-0 h3">{t.detail.variants}</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {experiment.Variants.map((variant) => (
           <article
@@ -104,8 +105,10 @@ function Actions({ experiment, context }: { experiment: AsoExperimentDto; contex
   return (
     <section aria-label={t.detail.actions} className="card grid gap-3 p-4">
       <div>
-        <h2 className="m-0 text-[15px] font-semibold">{t.detail.actions}</h2>
-        <p className="m-0 mt-1 text-xs text-fg3">{t.detail.actionsHint}</p>
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <h2 className="m-0 h3">{t.detail.actions}</h2>
+          <InfoTip text={t.detail.actionsHint} />
+        </span>
       </div>
       {operations.length === 0 ? <p className="m-0 text-[13px] text-fg2">{t.detail.noActions}</p> : null}
       {operations.includes(AsoExperimentOperation.Submit) ? (
@@ -168,13 +171,15 @@ function AssistedChecklist({ experiment, context }: { experiment: AsoExperimentD
   return (
     <section aria-label={t.assisted.title} className="card grid gap-3 p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="m-0 flex-1 text-[15px] font-semibold">{t.assisted.title}</h2>
+        <span className="inline-flex min-w-0 items-center gap-1.5 flex-1">
+          <h2 className="m-0 h3">{t.assisted.title}</h2>
+          <InfoTip text={t.assisted.hint} />
+        </span>
         <a className="btn pri" href={assisted.Url} target="_blank" rel="noreferrer noopener">
           <ExternalLink className="h-4 w-4" aria-hidden />
           {t.assisted.open}
         </a>
       </div>
-      <p className="m-0 text-xs text-fg3">{t.assisted.hint}</p>
       <ol className="m-0 grid list-none gap-2 p-0">
         {assisted.Steps.map((step, index) => (
           <li key={index}>
@@ -222,8 +227,10 @@ function ExportPanel({ experiment, organizationId }: { experiment: AsoExperiment
   })
   return (
     <section aria-label={t.exportPanel.title} className="card grid gap-3 p-4">
-      <h2 className="m-0 text-[15px] font-semibold">{t.exportPanel.title}</h2>
-      <p className="m-0 text-xs text-fg3">{t.exportPanel.hint}</p>
+      <span className="inline-flex min-w-0 items-center gap-1.5">
+        <h2 className="m-0 h3">{t.exportPanel.title}</h2>
+        <InfoTip text={t.exportPanel.hint} />
+      </span>
       {!open ? (
         <div>
           <Button variant="outline" onClick={() => setOpen(true)}>
@@ -318,8 +325,10 @@ function ResultForm({ experiment, context }: { experiment: AsoExperimentDto; con
   const disabled = !context.editor
   return (
     <form aria-label={t.result.title} className="card grid gap-3 p-4" noValidate onSubmit={submit}>
-      <h2 className="m-0 text-[15px] font-semibold">{t.result.title}</h2>
-      <p className="m-0 text-xs text-fg3">{t.result.hint}</p>
+      <span className="inline-flex min-w-0 items-center gap-1.5">
+        <h2 className="m-0 h3">{t.result.title}</h2>
+        <InfoTip text={t.result.hint} />
+      </span>
       {assisted ? (
         <>
           <Field label={t.result.status}>
@@ -498,7 +507,7 @@ function Detail({ context, id }: { context: WorkspaceContext; id: number }) {
           <ResultForm key={`${data.Id}-${data.WinnerVariantKey}-${data.ResultSummary}`} experiment={data} context={context} />
         </div>
         <section aria-label={t.detail.timeline} className="card grid content-start gap-3 p-4">
-          <h2 className="m-0 text-[15px] font-semibold">{t.detail.timeline}</h2>
+          <h2 className="m-0 h3">{t.detail.timeline}</h2>
           {timeline.length === 0 ? (
             <p className="m-0 text-[13px] text-fg3">{t.detail.noTimeline}</p>
           ) : (

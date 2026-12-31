@@ -119,6 +119,7 @@ export function UploadDialog({ initialAppId, onClose }: { initialAppId?: number 
   const busy = state.kind === 'hashing' || state.kind === 'uploading'
   return (
     <Modal
+      variant="drawer"
       open
       onClose={() => {
         controller.current?.abort()

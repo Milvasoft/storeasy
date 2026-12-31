@@ -31,7 +31,7 @@ function PreviewDetails({ preview }: { preview: InvitationPreviewDto }) {
   const format = useFormat()
   const role = preview.Role ? roleLabel(preview.Role, t, preview.CustomRoleName) : null
   return (
-    <div className="grid gap-3 rounded-md border border-border bg-bg2/50 p-4 text-left text-[13px]">
+    <div className="grid gap-3 rounded-md bg-well p-4 text-left text-[13px]">
       <dl className="kv">
         <dt>{access.invitePreview.organization}</dt>
         <dd className="flex min-w-0 items-center gap-2">
@@ -230,7 +230,7 @@ export function InvitePage() {
         ) : (
           <>
             <p className="m-0 text-sm text-fg2">{t.invite.body}</p>
-            <ul className="m-0 grid list-none gap-1.5 rounded-md border border-border bg-bg2/50 p-4 text-left text-[13px] text-fg2">
+            <ul className="m-0 grid list-none gap-1.5 rounded-md bg-well p-4 text-left text-[13px] text-fg2">
               {t.invite.points.map((point) => (
                 <li key={point}>{point}</li>
               ))}
@@ -240,7 +240,7 @@ export function InvitePage() {
         {outcome?.kind === 'error' ? <FormErrors title={outcome.message} /> : null}
         {status === 'authed' && user ? (
           <>
-            <div className="flex items-center gap-2.5 rounded-md border border-border p-3 text-left">
+            <div className="flex items-center gap-2.5 rounded-md bg-well p-3 text-left">
               <Avatar initials={initialsOf(displayName(user))} />
               <span className="min-w-0 text-[13px]">
                 <span className="block text-fg3">{t.invite.signedInLabel}</span>

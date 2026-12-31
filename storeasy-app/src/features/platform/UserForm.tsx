@@ -219,6 +219,7 @@ export function UserFormModal({
 
   return (
     <Modal
+      variant="drawer"
       open
       onClose={() => void close()}
       title={editing ? t.users.form.editTitle : t.users.form.createTitle}

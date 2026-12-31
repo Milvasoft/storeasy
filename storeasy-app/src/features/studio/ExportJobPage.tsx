@@ -225,7 +225,7 @@ function StepRow({ step }: { step: StoreJobStepDto }) {
   const done = step.Progress ?? 0
   const label = step.Message || step.Name
   return (
-    <li className="grid gap-1 border-b border-border py-2 last:border-b-0">
+    <li className="grid gap-1 py-2">
       <div className="flex gap-2 text-[13px]">
         <span className="min-w-0 flex-1 truncate">{label}</span>
         <span className="mono tabular-nums text-fg2">{total > 0 ? `${done} / ${total}` : (s.job.stepStatus[step.Status] ?? '')}</span>

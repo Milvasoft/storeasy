@@ -102,6 +102,7 @@ export function AddFirefoxAddonDialog({
 
   return (
     <Modal
+      variant="drawer"
       open={open}
       onClose={close}
       title={t.add.title}

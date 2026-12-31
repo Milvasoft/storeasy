@@ -80,6 +80,7 @@ export function AddGoogleAppDialog({ open, onClose, onAdded }: { open: boolean; 
 
   return (
     <Modal
+      variant="drawer"
       open={open}
       onClose={close}
       title={t.addGoogle.title}
@@ -170,6 +171,7 @@ export function LinkRecordDialog({
 
   return (
     <Modal
+      variant="drawer"
       open={open}
       onClose={close}
       title={interpolate(t.app.linkTitle, { app: app.Name })}

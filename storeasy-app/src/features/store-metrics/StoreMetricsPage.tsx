@@ -5,6 +5,7 @@ import { BarChart3, RefreshCw } from 'lucide-react'
 import { Badge, StoreTag, storeName } from '@/components/ui/Badge'
 import { useConfirm } from '@/components/ui/ConfirmProvider'
 import { Callout } from '@/components/ui/Feedback'
+import { Stat, StatGrid } from '@/components/ui/Stats'
 import { ScreenState } from '@/components/ui/ScreenState'
 import { Select } from '@/components/ui/Select'
 import { Button, CardSkeleton, EmptyState, Field, Input, PageHeader } from '@/components/ui/primitives'
@@ -54,25 +55,23 @@ function KpiTiles({ totals, changes }: { totals: StoreMetricValuesDto; changes: 
     ConversionRate: t.metricHint.conversionRate,
   }
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {METRIC_KEYS.map((metric) => {
-        const value = metricValue(totals, metric)
-        return (
-          <section key={metric} className="card" aria-label={metricLabel(metric, t)}>
-            <div className="card-b grid gap-1">
-              <span className="text-xs text-fg2" title={hints[metric]}>
-                {metricLabel(metric, t)}
-              </span>
-              <b className="text-2xl tabular-nums">{value == null ? t.notReported : formatMetric(metric, value, lang)}</b>
-              {value == null ? (
-                <span className="text-xs text-fg3">{hints[metric]}</span>
-              ) : (
-                <ChangeBadge change={metricValue(changes, metric)} />
-              )}
-            </div>
-          </section>
-        )
-      })}
+    <div className="card card-b">
+      <StatGrid>
+        {METRIC_KEYS.map((metric) => {
+          const value = metricValue(totals, metric)
+          return (
+            <Stat
+              key={metric}
+              region
+              label={metricLabel(metric, t)}
+              value={value == null ? t.notReported : formatMetric(metric, value, lang)}
+              info={hints[metric]}
+            >
+              {value == null ? null : <ChangeBadge change={metricValue(changes, metric)} />}
+            </Stat>
+          )
+        })}
+      </StatGrid>
     </div>
   )
 }
@@ -251,7 +250,7 @@ function FeedRow({
   }
 
   return (
-    <li className="grid gap-2 border-b border-border py-3 last:border-b-0">
+    <li className="grid gap-2 rounded-md bg-well p-3">
       <div className="flex flex-wrap items-center gap-2">
         <StoreTag store={feed.Store} connectionId={feed.ConnectionId} small />
         {feed.ConnectionName ? <span className="text-xs text-fg3">{feed.ConnectionName}</span> : null}
@@ -381,7 +380,7 @@ function StoreMetrics({ context }: { context: WorkspaceContext }) {
     <>
       <PageHeader
         title={t.title}
-        subtitle={t.subtitle}
+        subtitle={`${t.subtitle} ${t.delayNote}`}
         actions={
           <Button
             loading={sync.isPending}
@@ -394,7 +393,6 @@ function StoreMetrics({ context }: { context: WorkspaceContext }) {
           </Button>
         }
       />
-      <p className="mb-3 mt-0 text-xs text-fg3">{t.delayNote}</p>
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <RangePicker

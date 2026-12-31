@@ -192,6 +192,7 @@ export function ReplaceKeyDialog({
 
   return (
     <Modal
+      variant="drawer"
       open={!!connection}
       onClose={close}
       size="lg"

@@ -324,7 +324,7 @@ function Overview() {
           />
         </>
       )}
-      <h2 className="mb-2 mt-5 text-[15px] font-semibold">{t.sources.title}</h2>
+      <h2 className="mb-2 mt-5 h3">{t.sources.title}</h2>
       {sources.isLoading ? (
         <CardSkeleton />
       ) : sources.isError ? (
@@ -490,6 +490,7 @@ function PrepareDialog({ proposal, onClose }: { proposal: RuleProposalDetailDto;
   })
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       size="xl"
@@ -602,7 +603,7 @@ function ProposalDetail() {
           <section className="card grid gap-2 p-4" aria-label={t.detail.source}>
             <div className="flex flex-wrap items-center gap-2">
               <StoreTag store={proposal.Store} small codeOnly />
-              <h2 className="mr-auto text-[15px] font-semibold">{t.detail.source}</h2>
+              <h2 className="mr-auto h3">{t.detail.source}</h2>
               {proposal.SourceUrl ? (
                 <a className="btn sm" href={proposal.SourceUrl} target="_blank" rel="noopener noreferrer">
                   <ExternalLink aria-hidden />
@@ -622,7 +623,7 @@ function ProposalDetail() {
             )}
           </section>
           <section className="card grid gap-2 p-4" aria-label={t.detail.catalog}>
-            <h2 className="text-[15px] font-semibold">{t.detail.catalog}</h2>
+            <h2 className="h3">{t.detail.catalog}</h2>
             <span className="mono text-xs text-fg3">{(proposal.RuleIds ?? []).join(', ') || '-'}</span>
             {proposal.CatalogPatch ? (
               <CodeBlock label={t.detail.catalog}>{proposal.CatalogPatch}</CodeBlock>
@@ -633,7 +634,7 @@ function ProposalDetail() {
         </div>
         <div className="grid content-start gap-3">
           <section className="card grid gap-2 p-4" aria-label={t.impact.title}>
-            <h2 className="text-[15px] font-semibold">{t.impact.title}</h2>
+            <h2 className="h3">{t.impact.title}</h2>
             {impact.length === 0 ? (
               <p className="text-[13px] text-fg3">{t.impact.none}</p>
             ) : (
@@ -655,7 +656,7 @@ function ProposalDetail() {
           </section>
           {proposal.PreparerNote ? (
             <section className="card grid gap-1 p-4" aria-label={t.detail.note}>
-              <h2 className="text-[15px] font-semibold">{t.detail.note}</h2>
+              <h2 className="h3">{t.detail.note}</h2>
               <p className="whitespace-pre-wrap text-[13px]">{proposal.PreparerNote}</p>
               <span className="text-xs text-fg3">{proposal.PreparedByUserName ?? preparerLabel(proposal, t)}</span>
             </section>

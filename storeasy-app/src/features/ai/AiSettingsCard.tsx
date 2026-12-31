@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -41,10 +42,12 @@ export function AiSettingsCard() {
     <section ref={section} className="card" id={AI_SETTINGS_ANCHOR} aria-label={t.settings.title}>
       <div className="card-h">
         <Sparkles className="h-4 w-4 text-fg3" aria-hidden />
-        <h2 className="h3">{t.settings.title}</h2>
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <h2 className="h3">{t.settings.title}</h2>
+          <InfoTip text={t.settings.intro} />
+        </span>
       </div>
       <div className="card-b grid gap-4">
-        <p className="m-0 text-[13px] text-fg2">{t.settings.intro}</p>
         {settings.isLoading ? (
           <Skeleton className="h-16" />
         ) : settings.isError ? (
@@ -243,9 +246,11 @@ function ModelsForm({ settings }: { settings: AiSettingsDto }) {
   const changed = replyDrafts !== (settings.ReplyDraftModel ?? settings.Model ?? '') || preReview !== (settings.PreReviewModel ?? '')
 
   return (
-    <div className="grid gap-3 border-t border-border pt-4">
-      <h3 className="h4 m-0">{t.models.title}</h3>
-      <p className="m-0 text-[13px] text-fg2">{t.models.intro}</p>
+    <div className="grid gap-3 pt-2">
+      <span className="inline-flex min-w-0 items-center gap-1.5">
+        <h3 className="h4 m-0">{t.models.title}</h3>
+        <InfoTip text={t.models.intro} />
+      </span>
       {!editable ? (
         <>
           <span className="text-xs text-fg3">

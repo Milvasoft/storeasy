@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -42,7 +43,7 @@ export function McpSetupPage() {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
         <div className="grid content-start gap-4">
           <section className="card grid gap-3 p-4" aria-label={t.server.title}>
-            <h2 className="text-[15px] font-semibold">{t.server.title}</h2>
+            <h2 className="h3">{t.server.title}</h2>
             <dl className="grid gap-2 text-[13px]">
               <div className="grid gap-0.5">
                 <dt className="text-xs text-fg3">{t.server.address}</dt>
@@ -99,23 +100,29 @@ export function McpSetupPage() {
           </section>
 
           <section className="card grid gap-3 p-4" aria-label={t.desktop.title}>
-            <h2 className="text-[15px] font-semibold">{t.desktop.title}</h2>
-            <p className="text-[13px] text-fg2">{t.desktop.body}</p>
+            <span className="inline-flex min-w-0 items-center gap-1.5">
+              <h2 className="h3">{t.desktop.title}</h2>
+              <InfoTip text={t.desktop.body} />
+            </span>
             <Snippet title={t.desktop.login} code={loginCommand()} copyLabel={t.desktop.copyLogin} />
             <Snippet title={t.desktop.config} code={claudeDesktopJson()} copyLabel={t.desktop.copyConfig} />
           </section>
 
           <section className="card grid gap-3 p-4" aria-label={t.bridge.title}>
-            <h2 className="text-[15px] font-semibold">{t.bridge.title}</h2>
-            <p className="text-[13px] text-fg2">{t.bridge.body}</p>
+            <span className="inline-flex min-w-0 items-center gap-1.5">
+              <h2 className="h3">{t.bridge.title}</h2>
+              <InfoTip text={t.bridge.body} />
+            </span>
             <Snippet title="Claude Code" code={claudeCodeBridge(placeholder)} copyLabel={t.bridge.copy} />
           </section>
         </div>
 
         <div className="grid content-start gap-4">
           <section className="card grid gap-2 p-4" aria-label={t.rules.title}>
-            <h2 className="text-[15px] font-semibold">{t.rules.title}</h2>
-            <p className="text-[13px] text-fg2">{t.rules.body}</p>
+            <span className="inline-flex min-w-0 items-center gap-1.5">
+              <h2 className="h3">{t.rules.title}</h2>
+              <InfoTip text={t.rules.body} />
+            </span>
             <ul className="grid list-disc gap-1.5 pl-5 text-[13px]">
               <li>{t.rules.reads}</li>
               <li>{t.rules.plans}</li>
@@ -127,7 +134,7 @@ export function McpSetupPage() {
           </section>
 
           <section className="card grid gap-2 p-4" aria-label={t.groups.title}>
-            <h2 className="text-[15px] font-semibold">{t.groups.title}</h2>
+            <h2 className="h3">{t.groups.title}</h2>
             <ul className="grid gap-2.5">
               {groups.map((group) => (
                 <li key={group.name} className="grid gap-0.5">
@@ -144,7 +151,7 @@ export function McpSetupPage() {
           </section>
 
           <section className="card grid gap-2 p-4" aria-label={t.troubleshooting.title}>
-            <h2 className="text-[15px] font-semibold">{t.troubleshooting.title}</h2>
+            <h2 className="h3">{t.troubleshooting.title}</h2>
             <ul className="grid list-disc gap-1.5 pl-5 text-[13px]">
               <li>{t.troubleshooting.unauthorized}</li>
               <li>{t.troubleshooting.forbidden}</li>

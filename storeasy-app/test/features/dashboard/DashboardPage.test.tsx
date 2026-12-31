@@ -31,13 +31,15 @@ describe('DashboardPage', () => {
 
     const revenue = await screen.findByRole('region', { name: 'Gelir (net)' })
     expect(within(revenue).getByText('$2.450,50')).toBeInTheDocument()
-    expect(within(revenue).getByText('Kaynak: mağaza satış raporları')).toBeInTheDocument()
-    expect(within(screen.getByRole('region', { name: 'İndirme' })).getByText('Kaynak: mağaza performansı')).toBeInTheDocument()
+    expect(within(revenue).getByRole('button', { name: /Kaynak: mağaza satış raporları/ })).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('region', { name: 'İndirme' })).getByRole('button', { name: /Kaynak: mağaza performansı/ }),
+    ).toBeInTheDocument()
     expect(within(screen.getByRole('region', { name: 'Ortalama puan' })).getByText('4,6')).toBeInTheDocument()
     const subscriptions = screen.getByRole('region', { name: 'Aktif abonelik' })
     expect(within(subscriptions).getByText('412')).toBeInTheDocument()
-    expect(within(subscriptions).getByText('Kaynak: RevenueCat')).toBeInTheDocument()
-    expect(screen.getByText(/Google Play gelirinin bir kısmı/)).toBeInTheDocument()
+    expect(within(subscriptions).getByRole('button', { name: /Kaynak: RevenueCat/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Google Play gelirinin bir kısmı/ })).toBeInTheDocument()
     expect(lastRequestTo('/dashboard/summary')?.query).toMatchObject({ OrganizationId: '7', Days: '30' })
   })
 
@@ -45,7 +47,7 @@ describe('DashboardPage', () => {
     render()
 
     const revenueCat = await screen.findByRole('region', { name: 'RevenueCat' })
-    expect(within(revenueCat).getByText('Mağaza raporlarından ayrı gösterilir, onlara eklenmez.')).toBeInTheDocument()
+    expect(within(revenueCat).getByRole('button', { name: 'Mağaza raporlarından ayrı gösterilir, onlara eklenmez.' })).toBeInTheDocument()
     expect(within(revenueCat).getByText('MRR')).toBeInTheDocument()
     expect(within(revenueCat).getByText('$1.250,00')).toBeInTheDocument()
     expect(within(revenueCat).getByText('37')).toBeInTheDocument()
@@ -85,7 +87,7 @@ describe('DashboardPage', () => {
     render()
 
     const card = await screen.findByRole('region', { name: 'App Store abonelikleri' })
-    expect(within(card).getByText(/Onlara eklenmez/)).toBeInTheDocument()
+    expect(within(card).getByRole('button', { name: /Onlara eklenmez/ })).toBeInTheDocument()
     expect(within(card).getByText('$910,50')).toBeInTheDocument()
     expect(within(card).getByText('$1.300,75')).toBeInTheDocument()
     expect(within(card).getByText('%45')).toBeInTheDocument()
@@ -100,7 +102,7 @@ describe('DashboardPage', () => {
     expect(within(card).getByText('Renew')).toBeInTheDocument()
     const tile = screen.getByRole('region', { name: 'Aktif abonelik' })
     expect(within(tile).getByText('220')).toBeInTheDocument()
-    expect(within(tile).getByText('Kaynak: App Store abonelik raporları')).toBeInTheDocument()
+    expect(within(tile).getByRole('button', { name: /Kaynak: App Store abonelik raporları/ })).toBeInTheDocument()
     expect(within(screen.getByRole('region', { name: 'Gelir (net)' })).getByText('$2.450,50')).toBeInTheDocument()
   })
 

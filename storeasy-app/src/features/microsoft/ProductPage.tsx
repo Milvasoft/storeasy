@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ExternalLink } from 'lucide-react'
@@ -91,14 +92,16 @@ function Product({ context }: { context: MsContext }) {
       </div>
       <section className="card mt-4" aria-label={t.product.assisted}>
         <div className="card-h">
-          <h2 className="h3">{t.product.assisted}</h2>
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <h2 className="h3">{t.product.assisted}</h2>
+            <InfoTip text={t.product.assistedLead} />
+          </span>
         </div>
         <div className="card-b grid gap-3">
-          <p className="m-0 text-[13px] text-fg2">{t.product.assistedLead}</p>
           {steps.length === 0 ? <p className="m-0 text-[13px] text-fg3">{t.product.noSteps}</p> : null}
           <ul className="m-0 grid list-none gap-2 p-0">
             {steps.map((step) => (
-              <li key={step.Key} className="flex flex-wrap items-center gap-2 rounded-md border border-border p-3 text-[13px]">
+              <li key={step.Key} className="flex flex-wrap items-center gap-2 rounded-md bg-well p-3 text-[13px]">
                 <b className="min-w-0 flex-1">{step.Title ?? step.Key}</b>
                 {step.Reason ? <Badge small>{reasonLabel(step.Reason, t)}</Badge> : null}
                 <Badge small tone={step.Pending ? 'warning' : 'success'}>

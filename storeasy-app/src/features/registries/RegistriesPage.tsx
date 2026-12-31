@@ -516,7 +516,7 @@ function PackageDetail({ packageId }: { packageId: number }) {
         {tab === 'listing' ? <ListingTab packageId={item.Id} /> : null}
         {tab === 'overview' ? (
           <section aria-label={t.detail.alerts} className="grid gap-2">
-            <h2 className="text-[15px] font-semibold">{t.detail.alerts}</h2>
+            <h2 className="h3">{t.detail.alerts}</h2>
             {alerts.length === 0 ? (
               <p className="text-fg3">{t.detail.noAlerts}</p>
             ) : (
@@ -526,7 +526,7 @@ function PackageDetail({ packageId }: { packageId: number }) {
         ) : null}
         {tab === 'versions' ? (
           <section aria-label={t.detail.versions} className="grid gap-2">
-            <h2 className="text-[15px] font-semibold">{t.detail.versions}</h2>
+            <h2 className="h3">{t.detail.versions}</h2>
             <DataTable caption={t.detail.versions} columns={versionColumns} rows={versions} rowKey={(row) => row.Version} />
           </section>
         ) : null}

@@ -64,6 +64,7 @@ export function EditConnectionDialog({
 
   return (
     <Modal
+      variant="drawer"
       open={!!connection}
       onClose={onClose}
       title={interpolate(t.connections.editTitle, { name: connection?.Name ?? '' })}

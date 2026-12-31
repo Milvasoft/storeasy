@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -87,6 +88,7 @@ function CreateFlightDialog({
   ]
   return (
     <Modal
+      variant="drawer"
       open={open}
       onClose={close}
       title={t.flights.createTitle}
@@ -171,7 +173,7 @@ function GroupRow({ group, context, allowed }: { group: MsFlightGroupDto; contex
     },
   })
   return (
-    <li className="grid gap-2 rounded-md border border-border p-3 sm:grid-cols-[1fr_120px_auto] sm:items-end">
+    <li className="grid gap-2 rounded-md bg-well p-3 sm:grid-cols-[1fr_120px_auto] sm:items-end">
       <Field label={`${t.flights.groupName} · ${group.Id}`} error={error}>
         <Input value={name} disabled={!allowed} onChange={(event) => setName(event.target.value)} />
       </Field>
@@ -282,13 +284,15 @@ function Flights({ context }: { context: MsContext }) {
       )}
       <section className="card" aria-label={t.flights.groupsTitle}>
         <div className="card-h">
-          <h2 className="h3 flex-1">{t.flights.groupsTitle}</h2>
+          <span className="inline-flex min-w-0 items-center gap-1.5 flex-1">
+            <h2 className="h3">{t.flights.groupsTitle}</h2>
+            <InfoTip text={t.flights.groupsLead} />
+          </span>
           <Badge small tone="warning">
             {t.addons.assisted}
           </Badge>
         </div>
         <div className="card-b grid gap-3">
-          <p className="m-0 text-[13px] text-fg2">{t.flights.groupsLead}</p>
           <ul className="m-0 grid list-none gap-2 p-0">
             {groups.map((group) => (
               <GroupRow key={group.Id} group={group} context={context} allowed={editor && allowed} />

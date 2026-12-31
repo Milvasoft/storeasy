@@ -156,9 +156,9 @@ export function SwitchRow({ label, checked, onChange }: { label: string; checked
 
 export function PanelSection({ title, children, actions }: { title: string; children: ReactNode; actions?: ReactNode }) {
   return (
-    <section className="grid gap-3 border-b border-border pb-4 last:border-b-0" aria-label={title}>
+    <section className="grid gap-3 pb-3" aria-label={title}>
       <div className="flex items-center gap-2">
-        <h3 className="text-[13px] font-semibold uppercase tracking-wide text-fg3">{title}</h3>
+        <h3 className="h3">{title}</h3>
         {actions ? <div className="ml-auto flex gap-1">{actions}</div> : null}
       </div>
       {children}

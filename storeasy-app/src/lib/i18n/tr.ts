@@ -920,6 +920,7 @@ export const tr: Dictionary = {
     view: 'Görünüm',
     search: 'Uygulama adında ara',
     storeChip: '{store} · {count}',
+    add: 'Uygulama ekle',
     addGoogle: 'Google Play uygulaması ekle',
     app: 'Uygulama',
     added: 'Eklendi',

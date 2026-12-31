@@ -437,7 +437,7 @@ function Details({ context }: { context: WorkspaceContext }) {
   }
   return (
     <form
-      className="grid max-w-xl gap-4"
+      className="grid gap-3.5"
       noValidate
       onSubmit={(event) => {
         event.preventDefault()
@@ -447,16 +447,18 @@ function Details({ context }: { context: WorkspaceContext }) {
       }}
     >
       <PageHeader title={t.listing.detailsTitle} subtitle={t.listing.detailsHint} />
-      {DETAIL_FIELDS.map((field) => (
-        <Field key={field} label={fieldLabel(field, t)} hint={field === 'defaultLanguage' ? t.listing.defaultLanguageHint : undefined}>
-          <Input
-            value={draft[field] ?? current[field]}
-            disabled={!editor}
-            type={field === 'contactEmail' ? 'email' : field === 'contactPhone' ? 'tel' : field === 'contactWebsite' ? 'url' : 'text'}
-            onChange={(event) => setDraft((value) => ({ ...value, [field]: event.target.value }))}
-          />
-        </Field>
-      ))}
+      <div className="card card-b form-g">
+        {DETAIL_FIELDS.map((field) => (
+          <Field key={field} label={fieldLabel(field, t)} hint={field === 'defaultLanguage' ? t.listing.defaultLanguageHint : undefined}>
+            <Input
+              value={draft[field] ?? current[field]}
+              disabled={!editor}
+              type={field === 'contactEmail' ? 'email' : field === 'contactPhone' ? 'tel' : field === 'contactWebsite' ? 'url' : 'text'}
+              onChange={(event) => setDraft((value) => ({ ...value, [field]: event.target.value }))}
+            />
+          </Field>
+        ))}
+      </div>
       {editor ? (
         <div>
           <Button type="submit" variant="primary" disabled={changes.length === 0} loading={makePlan.isPending}>

@@ -110,6 +110,7 @@ function SavedReplyDialog({ reply, onClose }: { reply: SavedReplyDto | null; onC
 
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       size="lg"
@@ -195,7 +196,7 @@ function SavedReplyDialog({ reply, onClose }: { reply: SavedReplyDto | null; onC
             </Chip>
           ))}
         </div>
-        <div className="rounded-md border border-border p-3 text-[13px]">
+        <div className="rounded-md bg-well p-3 text-[13px]">
           <b className="block text-xs text-fg3">{t.saved.preview}</b>
           <p className="whitespace-pre-wrap">{preview}</p>
           <span className="mt-1 block text-xs text-fg3 tabular-nums">

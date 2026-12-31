@@ -155,7 +155,7 @@ export function ConnectionKeyInput({
         {error ? <span className="err-t">{error}</span> : null}
       </div>
       {google && (google.clientEmail || google.projectId) ? (
-        <dl className="kv rounded-md border border-border p-3">
+        <dl className="kv rounded-md bg-well p-3">
           <dt>{t.connections.serviceAccount}</dt>
           <dd className="mono">{google.clientEmail ?? '-'}</dd>
           <dt>{t.connections.project}</dt>

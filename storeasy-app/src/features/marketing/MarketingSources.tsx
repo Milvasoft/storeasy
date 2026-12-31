@@ -56,7 +56,7 @@ function ConnectionRow({
   if (!connection) {
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="m-0 text-[13px] font-medium">{t.sources.openPanel}</h3>
+        <h3 className="m-0 h3">{t.sources.openPanel}</h3>
         <Badge small>{t.sources.notConnected}</Badge>
         {canManage ? (
           <Button size="sm" className="ml-auto" onClick={onChange}>
@@ -70,7 +70,7 @@ function ConnectionRow({
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="m-0 text-[13px] font-medium">{t.sources.openPanel}</h3>
+        <h3 className="m-0 h3">{t.sources.openPanel}</h3>
         <Badge small tone={connection.Status === ConnectionStatus.Verified ? 'success' : 'warning'}>
           {connectionStatusLabel(connection.Status, base)}
         </Badge>
@@ -242,7 +242,7 @@ export function MarketingSources({
               onChange={() => onConnect(sources.data.Connection)}
             />
             <div className="grid gap-2">
-              <h3 className="m-0 text-[13px] font-medium">{t.sources.sites}</h3>
+              <h3 className="m-0 h3">{t.sources.sites}</h3>
               {sources.data.Sites.length === 0 ? (
                 <p className="m-0 text-xs text-fg3">{t.sources.noSites}</p>
               ) : (

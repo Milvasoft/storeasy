@@ -161,72 +161,74 @@ function ProfileForm({ context, t }: { context: WorkspaceContext; t: P2Dictionar
 
   const disabled = !editor
   return (
-    <form className="grid max-w-3xl gap-5" onSubmit={submit} noValidate>
+    <form className="grid gap-3.5" onSubmit={submit} noValidate>
       <Callout tone="info">{t.profile.unknownNote}</Callout>
-      <ChoiceGroup
-        legend={t.profile.platforms}
-        options={PLATFORMS}
-        selected={platforms}
-        onToggle={(value) => setPlatforms(toggle(platforms, value))}
-        disabled={disabled}
-      />
-      <ChoiceGroup
-        legend={t.profile.deviceFamilies}
-        options={DEVICE_FAMILIES}
-        selected={families}
-        onToggle={(value) => setFamilies(toggle(families, value))}
-        disabled={disabled}
-      />
-      <ChoiceGroup
-        legend={t.profile.features}
-        options={FEATURES}
-        selected={features}
-        onToggle={(value) => setFeatures(toggle(features, value))}
-        disabled={disabled}
-      />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t.profile.regions} hint={t.profile.regionsHint} error={errors.regions} optional>
-          <Input value={regions} onChange={(event) => setRegions(event.target.value)} disabled={disabled} mono />
-        </Field>
-        <Field label={t.profile.developerRegion} error={errors.developerRegion} optional>
-          <Input
-            value={developerRegion}
-            maxLength={2}
-            onChange={(event) => setDeveloperRegion(event.target.value)}
-            disabled={disabled}
-            mono
+      <div className="card card-b grid gap-5">
+        <ChoiceGroup
+          legend={t.profile.platforms}
+          options={PLATFORMS}
+          selected={platforms}
+          onToggle={(value) => setPlatforms(toggle(platforms, value))}
+          disabled={disabled}
+        />
+        <ChoiceGroup
+          legend={t.profile.deviceFamilies}
+          options={DEVICE_FAMILIES}
+          selected={families}
+          onToggle={(value) => setFamilies(toggle(families, value))}
+          disabled={disabled}
+        />
+        <ChoiceGroup
+          legend={t.profile.features}
+          options={FEATURES}
+          selected={features}
+          onToggle={(value) => setFeatures(toggle(features, value))}
+          disabled={disabled}
+        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t.profile.regions} hint={t.profile.regionsHint} error={errors.regions} optional>
+            <Input value={regions} onChange={(event) => setRegions(event.target.value)} disabled={disabled} mono />
+          </Field>
+          <Field label={t.profile.developerRegion} error={errors.developerRegion} optional>
+            <Input
+              value={developerRegion}
+              maxLength={2}
+              onChange={(event) => setDeveloperRegion(event.target.value)}
+              disabled={disabled}
+              mono
+            />
+          </Field>
+          <Field label={t.profile.buildSdk} hint={t.profile.buildSdkHint} optional>
+            <Input value={buildSdk} onChange={(event) => setBuildSdk(event.target.value)} disabled={disabled} mono />
+          </Field>
+          <Field label={t.profile.targetSdk} error={errors.targetSdk} optional>
+            <Input value={targetSdk} inputMode="numeric" onChange={(event) => setTargetSdk(event.target.value)} disabled={disabled} mono />
+          </Field>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <RadioGroup
+            name="app-type"
+            label={t.profile.appType}
+            value={appType}
+            onChange={(value) => setAppType(value)}
+            options={[
+              { value: 'unknown', label: t.profile.unknown, disabled },
+              { value: 'app', label: t.profile.appTypeApp, disabled },
+              { value: 'game', label: t.profile.appTypeGame, disabled },
+            ]}
           />
-        </Field>
-        <Field label={t.profile.buildSdk} hint={t.profile.buildSdkHint} optional>
-          <Input value={buildSdk} onChange={(event) => setBuildSdk(event.target.value)} disabled={disabled} mono />
-        </Field>
-        <Field label={t.profile.targetSdk} error={errors.targetSdk} optional>
-          <Input value={targetSdk} inputMode="numeric" onChange={(event) => setTargetSdk(event.target.value)} disabled={disabled} mono />
-        </Field>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <RadioGroup
-          name="app-type"
-          label={t.profile.appType}
-          value={appType}
-          onChange={(value) => setAppType(value)}
-          options={[
-            { value: 'unknown', label: t.profile.unknown, disabled },
-            { value: 'app', label: t.profile.appTypeApp, disabled },
-            { value: 'game', label: t.profile.appTypeGame, disabled },
-          ]}
-        />
-        <RadioGroup
-          name="is-live"
-          label={t.profile.isLive}
-          value={live}
-          onChange={(value) => setLive(value)}
-          options={[
-            { value: 'auto', label: t.profile.isLiveAuto, disabled },
-            { value: 'yes', label: t.profile.isLiveYes, disabled },
-            { value: 'no', label: t.profile.isLiveNo, disabled },
-          ]}
-        />
+          <RadioGroup
+            name="is-live"
+            label={t.profile.isLive}
+            value={live}
+            onChange={(value) => setLive(value)}
+            options={[
+              { value: 'auto', label: t.profile.isLiveAuto, disabled },
+              { value: 'yes', label: t.profile.isLiveYes, disabled },
+              { value: 'no', label: t.profile.isLiveNo, disabled },
+            ]}
+          />
+        </div>
       </div>
       {editor ? (
         <div>

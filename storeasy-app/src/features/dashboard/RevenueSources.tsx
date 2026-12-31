@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Badge, StoreTag } from '@/components/ui/Badge'
 import { useConfirm } from '@/components/ui/ConfirmProvider'
 import { Callout } from '@/components/ui/Feedback'
+import { InfoTip } from '@/components/ui/InfoTip'
 import { ScreenState } from '@/components/ui/ScreenState'
 import { Select } from '@/components/ui/Select'
 import { Button, CardSkeleton, Field, Input } from '@/components/ui/primitives'
@@ -95,7 +96,7 @@ function FeedRow({ feed, organizationId, canManage }: { feed: RevenueFeedDto; or
   const hint = feedHint(feed, t)
   const warn = feed.Status === MetricFeedStatus.AccessDenied || feed.Status === MetricFeedStatus.Failed
   return (
-    <li className="grid gap-2 border-b border-border py-3 last:border-b-0">
+    <li className="grid gap-2 rounded-md bg-well p-3">
       <div className="flex flex-wrap items-center gap-2">
         <StoreTag store={feed.Store} connectionId={feed.ConnectionId} small />
         <span className="text-xs text-fg3">{feed.ConnectionName}</span>
@@ -308,7 +309,7 @@ function RevenueCatConnectionRow({
   }
 
   return (
-    <li className="grid gap-2 border-b border-border py-3 last:border-b-0" aria-label={connection.Name}>
+    <li className="grid gap-2 rounded-md bg-well p-3" aria-label={connection.Name}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-[13px] font-medium">{connection.Name}</span>
         <span className="mono text-xs text-fg2">
@@ -385,11 +386,11 @@ function RevenueCatSource({
   const connections = sources.RevenueCatConnections
 
   return (
-    <div className="grid gap-3 border-t border-border pt-3">
-      <div className="flex flex-wrap items-start gap-2">
-        <div className="grid min-w-0 flex-1 gap-1">
+    <div className="mt-2 grid gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5">
           <h3 className="h3 m-0">{t.revenueCatSource.title}</h3>
-          <p className="m-0 text-xs text-fg2">{t.revenueCatSource.hint}</p>
+          <InfoTip text={t.revenueCatSource.hint} />
         </div>
         {canManage && connections.length > 0 && open !== 'new' ? (
           <Button size="sm" data-tour="dashboard-revenuecat-add" onClick={() => setOpen('new')}>
@@ -398,7 +399,7 @@ function RevenueCatSource({
         ) : null}
       </div>
       {connections.length > 0 ? (
-        <ul className="m-0 grid list-none p-0">
+        <ul className="m-0 grid list-none gap-2 p-0">
           {connections.map((connection) => (
             <RevenueCatConnectionRow
               key={connection.Id}
@@ -457,7 +458,7 @@ export function RevenueSources({
             {sources.data.Feeds.length === 0 ? (
               <p className="m-0 text-xs text-fg3">{t.sources.noFeeds}</p>
             ) : (
-              <ul className="m-0 grid list-none p-0">
+              <ul className="m-0 grid list-none gap-2 p-0">
                 {sources.data.Feeds.map((feed) => (
                   <FeedRow key={feed.ConnectionId} feed={feed} organizationId={organizationId} canManage={canManage} />
                 ))}

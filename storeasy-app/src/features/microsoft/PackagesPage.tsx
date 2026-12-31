@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Badge } from '@/components/ui/Badge'
@@ -176,7 +177,10 @@ function Rollout({ context, content, flight }: { context: MsContext; content: Ms
   return (
     <section className="card" aria-label={t.packages.rollout}>
       <div className="card-h">
-        <h2 className="h3 flex-1">{t.packages.rollout}</h2>
+        <span className="inline-flex min-w-0 items-center gap-1.5 flex-1">
+          <h2 className="h3">{t.packages.rollout}</h2>
+          <InfoTip text={t.packages.rolloutLead} />
+        </span>
         {rollout?.IsPackageRollout ? <Badge tone="info">{rolloutLabel(rollout.Status, t)}</Badge> : null}
       </div>
       <div className="card-b grid gap-3">
@@ -185,7 +189,6 @@ function Rollout({ context, content, flight }: { context: MsContext; content: Ms
           <p className="m-0 text-[13px] text-fg3">{t.packages.noRollout}</p>
         ) : (
           <>
-            <p className="m-0 text-[13px] text-fg2">{t.packages.rolloutLead}</p>
             <div className="grid gap-1">
               <b className="text-2xl">{percentText(rollout.Percentage, t)}</b>
               <Progress value={rollout.Percentage} max={100} label={t.packages.rollout} />

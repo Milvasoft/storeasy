@@ -31,7 +31,7 @@ function Welcome({ canCreate, manager, onCreate }: { canCreate: boolean; manager
   return (
     <section className="grid gap-8 rounded-lg bg-surface p-6 sm:p-10">
       <div className="grid max-w-[62ch] gap-4">
-        <h2 className="h2 text-balance !text-[26px]">{t.create.title}</h2>
+        <h2 className="h2 text-balance">{t.create.title}</h2>
         <p className="m-0 text-[15px] text-fg2">{t.create.body}</p>
         {canCreate && manager ? (
           <span>
@@ -93,7 +93,7 @@ function StoreBar({ store, apps, onQr }: { store: StorefrontDto; apps: Storefron
         {figures.map((figure) => (
           <div key={figure.label} className="grid gap-0.5">
             <dt className="text-xs text-fg2">{figure.label}</dt>
-            <dd className="m-0 font-display text-[24px] font-bold leading-tight tabular-nums">{format.number(figure.value)}</dd>
+            <dd className="m-0 text-[20px] font-semibold leading-7 tabular-nums">{format.number(figure.value)}</dd>
           </div>
         ))}
       </dl>

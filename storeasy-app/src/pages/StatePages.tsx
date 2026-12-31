@@ -59,7 +59,7 @@ export function NoAccessPage() {
           {t.noAccess.create}
         </Link>
         {user ? (
-          <div className="flex items-center gap-2.5 rounded-md border border-border p-3 text-left">
+          <div className="flex items-center gap-2.5 rounded-md bg-well p-3 text-left">
             <Avatar initials={initialsOf(displayName(user))} />
             <span className="min-w-0 flex-1 text-[13px]">
               <span className="block text-fg3">{t.invite.signedInLabel}</span>

@@ -204,6 +204,7 @@ function RoleFormModal({ role, onClose }: { role: RoleDetailDto | null; onClose:
 
   return (
     <Modal
+      variant="drawer"
       open
       size="lg"
       onClose={() => void close()}

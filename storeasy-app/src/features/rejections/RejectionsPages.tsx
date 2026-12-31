@@ -148,6 +148,7 @@ function OpenCaseDialog({ context, onClose }: { context: WorkspaceContext; onClo
   })
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={t.open.title}
@@ -217,7 +218,7 @@ function History({ context }: { context: WorkspaceContext }) {
   const repeated = data.RepeatedGuidelines ?? []
   return (
     <section className="card mt-4 grid gap-3 p-4" aria-label={t.history.title}>
-      <h2 className="text-[15px] font-semibold">{t.history.title}</h2>
+      <h2 className="h3">{t.history.title}</h2>
       <ol className="flex flex-wrap gap-2">
         {(data.Submissions ?? []).map((submission, index) => {
           const rejected = (submission.Rejections ?? []).length > 0
@@ -343,7 +344,7 @@ export function RejectionsPage() {
 function Step({ number, title, children, muted }: { number: number; title: string; children: ReactNode; muted?: boolean }) {
   return (
     <section className={muted ? 'card grid gap-3 p-4 opacity-60' : 'card grid gap-3 p-4'} aria-label={title}>
-      <h2 className="flex items-center gap-2 text-[15px] font-semibold">
+      <h2 className="flex items-center gap-2 h3">
         <span className="grid h-6 w-6 place-items-center rounded-full bg-bg2 text-xs" aria-hidden>
           {number}
         </span>
@@ -459,7 +460,7 @@ function ChecklistStep({ item, editable }: { item: RejectionCaseDto; editable: b
           <ul className="grid gap-1.5">
             {items.map((entry, index) =>
               (entry.GuidelineCode ?? '') === group ? (
-                <li key={entry.Id ?? index} className="flex flex-wrap items-center gap-2 rounded-md border border-border px-3 py-2">
+                <li key={entry.Id ?? index} className="flex flex-wrap items-center gap-2 rounded-md bg-well px-3 py-2">
                   <span className="min-w-0 flex-1 text-[13px]">{entry.Text}</span>
                   {entry.FixRoute ? (
                     <Link className="lnk text-xs" to={`/apps/${item.AppId}/${entry.FixRoute}`}>
@@ -787,7 +788,7 @@ function CaseDetail({ context }: { context: WorkspaceContext }) {
           </Step>
         </div>
         <aside className="card grid content-start gap-3 p-4" aria-label={t.detail.timeline}>
-          <h2 className="text-[15px] font-semibold">{t.detail.timeline}</h2>
+          <h2 className="h3">{t.detail.timeline}</h2>
           {(item.Timeline ?? []).length === 0 ? (
             <p className="text-[13px] text-fg3">-</p>
           ) : (

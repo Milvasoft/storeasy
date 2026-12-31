@@ -73,7 +73,7 @@ function SlotScreenshots({ editor, order, canEdit }: { editor: TemplateEditor; o
         const used = slotAsset(draft.Slots, order, family, locale)
         const label = familyLabel(family, s)
         return (
-          <div key={family} className="grid gap-1.5 rounded-md border border-border p-2.5" aria-label={label} role="group">
+          <div key={family} className="grid gap-1.5 rounded-md bg-well p-2.5" aria-label={label} role="group">
             <div className="flex items-center gap-2 text-[13px]">
               <b>{label}</b>
               {used ? (
@@ -455,7 +455,7 @@ export function DesignEditor({ editor, frames, canEdit }: { editor: TemplateEdit
           </div>
         )}
         <section aria-label={s.preview.warnings} className="grid gap-2">
-          <h3 className="text-[13px] font-semibold">{interpolate(s.preview.warningsCount, { count: warnings.length })}</h3>
+          <h3 className="h3">{interpolate(s.preview.warningsCount, { count: warnings.length })}</h3>
           {warnings.length === 0 ? <p className="text-xs text-fg3">{s.preview.noWarnings}</p> : null}
           <ul className="grid gap-1.5">
             {warnings.map((warning, index) => (

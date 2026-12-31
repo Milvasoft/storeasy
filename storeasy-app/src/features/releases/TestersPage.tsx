@@ -66,7 +66,7 @@ function Testers({ context }: { context: WorkspaceContext }) {
   }
 
   return (
-    <div className="grid max-w-2xl gap-4">
+    <div className="grid gap-3.5">
       <PageHeader title={t.testers.title} subtitle={t.testers.subtitle} />
       <div className="toolbar" role="group" aria-label={t.testers.track}>
         {choices.map((choice) => (

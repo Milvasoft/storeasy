@@ -76,10 +76,10 @@ export function AccountPage() {
       {detail.isError ? (
         <ScreenState error={detail.error} onRetry={() => void detail.refetch()} />
       ) : (
-        <div className="grid max-w-3xl gap-5">
+        <div className="cols">
           {account ? (
             <>
-              <div className="flex items-center gap-3">
+              <div className="wide flex items-center gap-3">
                 <Avatar initials={initialsOf(name)} size="l" />
                 <div className="min-w-0">
                   <b className="block truncate text-[15px]">{name}</b>
@@ -90,7 +90,7 @@ export function AccountPage() {
               <ProfileForm key={`${account.Name ?? ''}|${account.Surname ?? ''}|${account.PreferredLanguage ?? ''}`} account={account} />
             </>
           ) : (
-            <Skeleton shape="b" className="h-48 w-full" />
+            <Skeleton shape="b" className="wide h-48 w-full" />
           )}
           <section className="card">
             <div className="card-h">
@@ -192,7 +192,7 @@ export function SecurityPage() {
     <>
       <PageHeader title={t.account.title} subtitle={t.account.subtitle} />
       <AccountTabs />
-      <div className="grid max-w-3xl gap-5">
+      <div className="cols">
         <form className="card" onSubmit={(event) => void submit(event)} noValidate>
           <div className="card-h">
             <h2 className="h3">{t.security.passwordTitle}</h2>

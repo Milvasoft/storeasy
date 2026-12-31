@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { InfoTip } from '@/components/ui/InfoTip'
+import { Stat, StatGrid } from '@/components/ui/Stats'
 import { useFormat, useI18n } from '@/lib/i18n/I18nContext'
 import { interpolate } from '@/lib/i18n/interpolate'
 import { ChangeBadge } from '@/features/store-metrics/RangeControls'
@@ -11,19 +13,13 @@ import type { SubscriptionFiguresDto, SubscriptionProductDto } from './types'
 
 function Tiles({ items }: { items: Array<{ key: string; label: string; value: string; hint?: string; note?: ReactNode }> }) {
   return (
-    <dl className="m-0 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+    <StatGrid className="grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
       {items.map((item) => (
-        <div key={item.key} className="grid content-start gap-0.5">
-          <dt className="text-xs text-fg2" title={item.hint}>
-            {item.label}
-          </dt>
-          <dd className="m-0 grid gap-0.5">
-            <span className="text-lg font-semibold tabular-nums">{item.value}</span>
-            {item.note}
-          </dd>
-        </div>
+        <Stat key={item.key} label={item.label} value={item.value} info={item.hint}>
+          {item.note}
+        </Stat>
       ))}
-    </dl>
+    </StatGrid>
   )
 }
 
@@ -137,11 +133,11 @@ export function SubscriptionsCard({
 
   return (
     <section className="card" aria-label={t.subscriptions.title}>
-      <div className="card-h flex flex-wrap items-center gap-2">
+      <div className="card-h flex items-center gap-1.5">
         <Heading className="h3">{t.subscriptions.title}</Heading>
-        <span className="text-xs text-fg3">{t.subscriptions.apart}</span>
+        <InfoTip text={t.subscriptions.apart} />
       </div>
-      <div className="card-b grid gap-4">
+      <div className="card-b grid gap-5">
         {figures.Date ? (
           <Tiles
             items={[

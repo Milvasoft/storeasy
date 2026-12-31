@@ -85,6 +85,7 @@ export function AddPackageDialog({ open, onClose }: { open: boolean; onClose: ()
 
   return (
     <Modal
+      variant="drawer"
       open={open}
       onClose={close}
       title={t.add.title}

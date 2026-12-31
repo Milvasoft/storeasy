@@ -69,6 +69,7 @@ function CreateAddonDialog({ open, onClose, onPlan }: { open: boolean; onClose: 
 
   return (
     <Modal
+      variant="drawer"
       open={open}
       onClose={close}
       title={t.addons.createTitle}
@@ -140,6 +141,7 @@ function EditAddonDialog({
   })
   return (
     <Modal
+      variant="drawer"
       open={!!addon}
       onClose={onClose}
       size="lg"
@@ -217,7 +219,7 @@ function AddonContentForm({
     >
       {listings.length === 0 ? <p className="m-0 text-[13px] text-fg3">{t.addons.noContent}</p> : null}
       {listings.map((listing, index) => (
-        <fieldset key={listing.Locale} className="grid gap-3 rounded-md border border-border p-3">
+        <fieldset key={listing.Locale} className="grid gap-3 rounded-md bg-well p-3">
           <legend className="mono px-1 text-[13px]">{listing.Locale}</legend>
           <Field
             label={`${t.addons.titleField} · ${listing.Locale}`}

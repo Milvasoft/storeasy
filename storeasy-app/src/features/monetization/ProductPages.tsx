@@ -350,6 +350,7 @@ function CreateIapModal({
   const valid = productId.trim() && name.trim() && (!play || (description.trim() && price.amount.trim()))
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={t.iap.createTitle}

@@ -175,7 +175,7 @@ function Categories({ context }: { context: WorkspaceContext }) {
     }
   }
   return (
-    <form className="grid max-w-xl gap-4" noValidate onSubmit={submit}>
+    <form className="grid gap-3.5" noValidate onSubmit={submit}>
       <PageHeader title={t.category.title} />
       {canSuggest ? (
         <CategorySuggestion
@@ -185,42 +185,44 @@ function Categories({ context }: { context: WorkspaceContext }) {
           onApply={(nextPrimary, nextSecondary) => setDraft((d) => ({ ...d, primary: nextPrimary, secondary: nextSecondary }))}
         />
       ) : null}
-      <Field label={t.category.primary}>
-        <Select
-          value={primary}
-          options={options}
-          searchable
-          disabled={!editor}
-          onChange={(value) => setDraft((d) => ({ ...d, primary: value }))}
+      <div className="card card-b form-g">
+        <Field label={t.category.primary}>
+          <Select
+            value={primary}
+            options={options}
+            searchable
+            disabled={!editor}
+            onChange={(value) => setDraft((d) => ({ ...d, primary: value }))}
+          />
+        </Field>
+        <Field label={t.category.secondary} error={sameError} optional>
+          <Select
+            value={secondary}
+            options={[{ value: '', label: t.category.secondaryNone }, ...options]}
+            searchable
+            disabled={!editor}
+            onChange={(value) => setDraft((d) => ({ ...d, secondary: value }))}
+          />
+        </Field>
+        <Field label={t.category.copyright} hint={t.category.copyrightHint}>
+          <Input
+            value={draft.copyright ?? data.Copyright ?? ''}
+            disabled={!editor}
+            onChange={(event) => setDraft((d) => ({ ...d, copyright: event.target.value }))}
+          />
+        </Field>
+        <RadioGroup
+          name="content-rights"
+          label={t.category.rights}
+          value={draft.rights ?? data.ContentRightsDeclaration ?? ''}
+          onChange={(value) => setDraft((d) => ({ ...d, rights: value }))}
+          options={RIGHTS.map((value) => ({
+            value,
+            label: value === RIGHTS[0] ? t.category.rightsNone : t.category.rightsUses,
+            disabled: !editor,
+          }))}
         />
-      </Field>
-      <Field label={t.category.secondary} error={sameError} optional>
-        <Select
-          value={secondary}
-          options={[{ value: '', label: t.category.secondaryNone }, ...options]}
-          searchable
-          disabled={!editor}
-          onChange={(value) => setDraft((d) => ({ ...d, secondary: value }))}
-        />
-      </Field>
-      <Field label={t.category.copyright} hint={t.category.copyrightHint}>
-        <Input
-          value={draft.copyright ?? data.Copyright ?? ''}
-          disabled={!editor}
-          onChange={(event) => setDraft((d) => ({ ...d, copyright: event.target.value }))}
-        />
-      </Field>
-      <RadioGroup
-        name="content-rights"
-        label={t.category.rights}
-        value={draft.rights ?? data.ContentRightsDeclaration ?? ''}
-        onChange={(value) => setDraft((d) => ({ ...d, rights: value }))}
-        options={RIGHTS.map((value) => ({
-          value,
-          label: value === RIGHTS[0] ? t.category.rightsNone : t.category.rightsUses,
-          disabled: !editor,
-        }))}
-      />
+      </div>
       <SaveBar editor={editor} disabled={!changed || !!sameError} loading={makePlan.isPending} />
       <PlanDialog plan={plan} onClose={() => setPlan(null)} onDecided={() => setDraft({})} />
     </form>
@@ -326,7 +328,7 @@ function AgeRating({ context }: { context: WorkspaceContext }) {
   const assisted = answers.filter((answer) => answer.Assisted)
   return (
     <form
-      className="grid max-w-3xl gap-4"
+      className="grid gap-3.5"
       noValidate
       onSubmit={(event) => {
         event.preventDefault()
@@ -395,7 +397,7 @@ function Pricing({ context }: { context: WorkspaceContext }) {
   const setAll = (value: boolean) => setTerritories(list.map((item) => ({ ...item, Available: value })))
   return (
     <form
-      className="grid max-w-3xl gap-4"
+      className="grid gap-3.5"
       noValidate
       onSubmit={(event) => {
         event.preventDefault()
@@ -405,7 +407,7 @@ function Pricing({ context }: { context: WorkspaceContext }) {
       }}
     >
       <PageHeader title={t.pricing.title} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="card card-b form-g">
         <Field label={t.pricing.base}>
           <Select
             value={baseTerritory}
@@ -565,7 +567,7 @@ function ReviewInfo({ context }: { context: WorkspaceContext }) {
   const changed = Object.keys(draft).length > 0 || password.length > 0
   return (
     <form
-      className="grid max-w-2xl gap-4"
+      className="grid gap-3.5"
       noValidate
       autoComplete="off"
       onSubmit={(event) => {
@@ -629,9 +631,11 @@ function ReviewInfo({ context }: { context: WorkspaceContext }) {
           </div>
         ) : null}
       </section>
-      <Field label={t.reviewInfo.notes} counter={{ value: value('Notes').length, max: 4000 }} optional>
-        <Textarea rows={5} value={value('Notes')} disabled={!editor} onChange={set('Notes')} />
-      </Field>
+      <div className="card card-b">
+        <Field label={t.reviewInfo.notes} counter={{ value: value('Notes').length, max: 4000 }} optional>
+          <Textarea rows={5} value={value('Notes')} disabled={!editor} onChange={set('Notes')} />
+        </Field>
+      </div>
       <SaveBar editor={editor} disabled={!changed} loading={makePlan.isPending} />
       <PlanDialog plan={plan} onClose={() => setPlan(null)} onDecided={() => setDraft({})} />
     </form>

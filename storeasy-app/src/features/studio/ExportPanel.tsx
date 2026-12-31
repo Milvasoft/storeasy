@@ -31,7 +31,7 @@ function PlanRow({
   const format = useFormat()
   const requirement = requirementView(item.Status, s)
   return (
-    <li className="flex flex-wrap items-start gap-3 border-b border-border py-2.5 last:border-b-0">
+    <li className="flex flex-wrap items-start gap-3 py-2.5">
       <Checkbox checked={item.Selected} disabled={disabled} onChange={onToggle}>
         <span className="font-medium text-fg">{classLabel(item, lang)}</span>
       </Checkbox>
@@ -136,7 +136,7 @@ export function ExportPanel({ editor, canEdit }: { editor: TemplateEditor; canEd
         {items.length === 0 ? <Callout tone="info">{s.export.noClasses}</Callout> : null}
         {rejected.length > 0 ? (
           <section className="card p-4" aria-label={s.export.rejected}>
-            <h3 className="mb-2 text-[13px] font-semibold">{s.export.rejected}</h3>
+            <h3 className="mb-2 h3">{s.export.rejected}</h3>
             <ul className="grid gap-2">
               {rejected.map((item) => (
                 <li key={`${item.ClassKey}-${item.Width}x${item.Height}`} className="text-[13px]">
@@ -155,7 +155,7 @@ export function ExportPanel({ editor, canEdit }: { editor: TemplateEditor; canEd
         ) : null}
       </div>
       <aside className="card grid content-start gap-3 p-4" aria-label={s.export.summary}>
-        <h3 className="text-[13px] font-semibold uppercase tracking-wide text-fg3">{s.export.willProduce}</h3>
+        <h3 className="h3">{s.export.willProduce}</h3>
         <p className="font-display text-3xl font-semibold" role="status">
           {interpolate(s.export.images, { count: plan.data.Total })}
         </p>

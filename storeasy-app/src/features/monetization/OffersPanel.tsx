@@ -162,7 +162,7 @@ function OfferSection({ title, note, onAdd, children }: { title: string; note: s
 
 function OfferRow({ title, state, action, children }: { title: string; state?: string | null; action?: ReactNode; children: ReactNode }) {
   return (
-    <li className="flex flex-wrap items-start gap-2 rounded-lg border border-border p-2.5 text-[13px]">
+    <li className="flex flex-wrap items-start gap-2 rounded-md bg-well p-2.5 text-[13px]">
       <span className="grid min-w-0 flex-1 gap-0.5">
         <b>{title}</b>
         <span className="text-fg2">{children}</span>
@@ -338,6 +338,7 @@ function OfferModal({
 
   return (
     <Modal
+      variant="drawer"
       open
       size="lg"
       onClose={onClose}

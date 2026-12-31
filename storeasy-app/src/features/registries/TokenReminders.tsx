@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Trash2 } from 'lucide-react'
@@ -77,6 +78,7 @@ function ReminderDialog({ value, onClose }: { value: TokenReminderInput | null; 
 
   return (
     <Modal
+      variant="drawer"
       open={value !== null}
       onClose={onClose}
       title={form.Id ? t.reminders.edit : t.reminders.add}
@@ -221,7 +223,10 @@ export function TokenReminders({ canEdit }: { canEdit: boolean }) {
   return (
     <section aria-label={t.reminders.title} className="mt-6 grid gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="mr-auto text-[15px] font-semibold">{t.reminders.title}</h2>
+        <span className="inline-flex min-w-0 items-center gap-1.5 mr-auto">
+          <h2 className="h3">{t.reminders.title}</h2>
+          <InfoTip text={t.reminders.intro} />
+        </span>
         {canEdit ? (
           <Button variant="outline" onClick={() => setEditing(EMPTY)}>
             <Plus aria-hidden />
@@ -229,7 +234,6 @@ export function TokenReminders({ canEdit }: { canEdit: boolean }) {
           </Button>
         ) : null}
       </div>
-      <p className="text-fg2">{t.reminders.intro}</p>
       {body}
       {editing ? <ReminderDialog value={editing} onClose={() => setEditing(null)} /> : null}
     </section>

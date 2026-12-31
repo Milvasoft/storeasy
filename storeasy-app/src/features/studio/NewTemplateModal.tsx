@@ -118,6 +118,7 @@ export function NewTemplateModal({
 
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={s.create.title}

@@ -166,8 +166,8 @@ export function IntakeSettingsPage() {
       ) : settings.isError ? (
         <ScreenState error={settings.error} onRetry={() => void settings.refetch()} />
       ) : (
-        <section className="card grid max-w-[520px] gap-3 p-4" aria-label={t.settings.title}>
-          <h2 className="text-[15px] font-semibold">{t.settings.title}</h2>
+        <section className="card card-b form-g" aria-label={t.settings.title}>
+          <h2 className="h3">{t.settings.title}</h2>
           <Field label={t.settings.retention} hint={t.settings.retentionHint} error={days && !daysValid ? t.settings.invalid : null}>
             <Input type="number" min={1} max={365} value={days} disabled={!manage} onChange={(event) => setDays(event.target.value)} />
           </Field>

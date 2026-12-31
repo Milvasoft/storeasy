@@ -75,7 +75,7 @@ function ProbeCard({ title, path, loading, children }: { title: string; path: st
   return (
     <section className="card grid content-start gap-1.5 p-4" aria-label={title}>
       <span className="flex items-center gap-2">
-        <h2 className="mr-auto text-[15px] font-semibold">{title}</h2>
+        <h2 className="mr-auto h3">{title}</h2>
         {loading ? <Skeleton className="h-5 w-16" /> : children}
       </span>
       <span className="mono text-xs text-fg3">{path}</span>
@@ -197,7 +197,7 @@ function RegistrationCard() {
     return (
       <section className="card grid content-start gap-2 p-4 md:col-span-2 xl:col-span-1" aria-label={t.system.registration}>
         <span className="flex items-center gap-2">
-          <h2 className="mr-auto text-[15px] font-semibold">{t.system.registration}</h2>
+          <h2 className="mr-auto h3">{t.system.registration}</h2>
           <span className="mono text-xs text-fg3">{t.system.registrationKey}</span>
         </span>
         <Callout tone="info">{t.system.registrationSingleTeam}</Callout>
@@ -207,7 +207,7 @@ function RegistrationCard() {
   return (
     <section className="card grid content-start gap-2 p-4 md:col-span-2 xl:col-span-1" aria-label={t.system.registration}>
       <span className="flex items-center gap-2">
-        <h2 className="mr-auto text-[15px] font-semibold">{t.system.registration}</h2>
+        <h2 className="mr-auto h3">{t.system.registration}</h2>
         <span className="mono text-xs text-fg3">{t.system.registrationKey}</span>
       </span>
       {!canChange ? <Callout tone="info">{t.system.registrationReadOnly}</Callout> : null}
@@ -314,7 +314,7 @@ function SystemStatus() {
           </span>
         </ProbeCard>
         <section className="card grid content-start gap-2 p-4" aria-label={t.system.checks}>
-          <h2 className="text-[15px] font-semibold">{t.system.checks}</h2>
+          <h2 className="h3">{t.system.checks}</h2>
           {health.isLoading ? (
             <Skeleton className="h-5 w-full" />
           ) : !report ? (
@@ -339,7 +339,7 @@ function SystemStatus() {
           )}
         </section>
         <section className="card grid content-start gap-2 p-4" aria-label={t.system.services}>
-          <h2 className="text-[15px] font-semibold">{t.system.services}</h2>
+          <h2 className="h3">{t.system.services}</h2>
           {status.isLoading ? (
             <Skeleton className="h-5 w-full" />
           ) : !info ? (
@@ -372,7 +372,7 @@ function SystemStatus() {
           )}
         </section>
         <section className="card grid content-start gap-2 p-4" aria-label={t.system.jobs}>
-          <h2 className="text-[15px] font-semibold">{t.system.jobs}</h2>
+          <h2 className="h3">{t.system.jobs}</h2>
           {info ? (
             <dl className="kv">
               <dt>{t.system.jobsQueued}</dt>
@@ -393,7 +393,7 @@ function SystemStatus() {
           )}
         </section>
         <section className="card grid content-start gap-2 p-4" aria-label={t.system.features}>
-          <h2 className="text-[15px] font-semibold">{t.system.features}</h2>
+          <h2 className="h3">{t.system.features}</h2>
           <ul className="grid gap-1.5">
             {features.map((feature) => (
               <li key={feature.key} className="flex items-center gap-2 text-[13px]">
@@ -406,7 +406,7 @@ function SystemStatus() {
           </ul>
         </section>
         <section className="card grid content-start gap-2 p-4" aria-label={t.system.versions}>
-          <h2 className="text-[15px] font-semibold">{t.system.versions}</h2>
+          <h2 className="h3">{t.system.versions}</h2>
           <dl className="kv">
             <dt>{t.system.webVersion}</dt>
             <dd className="mono">v{APP_VERSION}</dd>

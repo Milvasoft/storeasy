@@ -98,7 +98,7 @@ export function PlayBasePlans({
           const id = plan.BasePlanId ?? ''
           const active = plan.State === ProductState.Active
           return (
-            <li key={id} className="grid gap-2 rounded-lg border border-border p-2.5">
+            <li key={id} className="grid gap-2 rounded-md bg-well p-2.5">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="grid min-w-0 flex-1 gap-0.5">
                   <b>{durationLabel(plan.BillingPeriod, t)}</b>
@@ -275,6 +275,7 @@ function BasePlanModal({ context, productId, onClose, onPlanned }: PlayModalProp
   )
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={t.play.addBasePlan}
@@ -360,6 +361,7 @@ function PlayOfferModal({ context, productId, plan, onClose, onPlanned }: PlayMo
   const ready = code.trim() && (phase === 'free' || price.amount.trim())
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={interpolate(t.play.addOffer, { name: plan.BasePlanId ?? '' })}

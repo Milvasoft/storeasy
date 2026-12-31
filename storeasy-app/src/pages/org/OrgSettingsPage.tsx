@@ -112,8 +112,12 @@ export function OrgSettingsPage() {
   return (
     <>
       <PageHeader title={singleTeam ? t.settings.teamTitle : t.settings.title} subtitle={t.settings.subtitle} />
-      <div className="grid max-w-3xl gap-5">
-        {!editable ? <Callout tone="info">{t.settings.readOnly}</Callout> : null}
+      <div className="cols">
+        {!editable ? (
+          <div className="wide">
+            <Callout tone="info">{t.settings.readOnly}</Callout>
+          </div>
+        ) : null}
         <form className="card" onSubmit={submit} noValidate aria-label={t.settings.general}>
           <div className="card-h">
             <h2 className="h3">{t.settings.general}</h2>

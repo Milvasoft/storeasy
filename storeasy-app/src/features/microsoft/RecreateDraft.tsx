@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Download, RotateCcw } from 'lucide-react'
@@ -227,10 +228,12 @@ export function SavedDrafts({
   return (
     <section className="card mt-4" aria-label={t.savedDrafts.title} data-tour="ms-saved-drafts">
       <div className="card-h">
-        <h3 className="h3">{t.savedDrafts.title}</h3>
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <h3 className="h3">{t.savedDrafts.title}</h3>
+          <InfoTip text={t.savedDrafts.lead} />
+        </span>
       </div>
       <div className="card-b grid gap-3">
-        <p className="m-0 text-[13px] text-fg2">{t.savedDrafts.lead}</p>
         <ul className="m-0 grid list-none gap-2 p-0">
           {list.map((draft) => {
             const name = interpolate(t.savedDrafts.name, { id: draft.OldSubmissionId ?? '-' })

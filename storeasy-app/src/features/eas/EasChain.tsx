@@ -255,7 +255,7 @@ export function Submissions({ submissions }: { submissions: EasSubmissionDto[] }
 
   return (
     <section aria-label={t.submissions.title} className="grid gap-2">
-      <h2 className="text-[15px] font-semibold">{t.submissions.title}</h2>
+      <h2 className="h3">{t.submissions.title}</h2>
       {submissions.length === 0 ? (
         <p className="text-fg3">{t.submissions.empty}</p>
       ) : (

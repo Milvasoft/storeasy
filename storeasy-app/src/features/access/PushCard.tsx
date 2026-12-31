@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/ui/InfoTip'
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { BellRing } from 'lucide-react'
@@ -102,7 +103,10 @@ export function PushCard() {
     <section className="card" aria-label={t.push.title}>
       <div className="card-h flex-wrap">
         <BellRing className="h-4 w-4 text-fg3" aria-hidden />
-        <h2 className="h3">{t.push.title}</h2>
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <h2 className="h3">{t.push.title}</h2>
+          <InfoTip text={t.push.body} />
+        </span>
         {state === 'on' ? (
           <Badge small dot tone="success">
             {t.push.on}
@@ -110,7 +114,6 @@ export function PushCard() {
         ) : null}
       </div>
       <div className="card-b grid gap-3">
-        <p className="m-0 text-[13px] text-fg2">{t.push.body}</p>
         {state === 'unsupported' ? <Callout tone="info">{t.push.unsupported}</Callout> : null}
         {state === 'notConfigured' ? <Callout tone="info">{t.push.notConfigured}</Callout> : null}
         {state === 'denied' ? <Callout tone="warning">{t.push.denied}</Callout> : null}

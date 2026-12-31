@@ -22,7 +22,7 @@ export function toRange(choice: RangeChoice): MetricRange {
 export function RangePicker({ value, onChange }: { value: RangeChoice; onChange: (value: RangeChoice) => void }) {
   const t = useStoreMetricsText()
   return (
-    <div className="toolbar" role="group" aria-label={t.range.label}>
+    <div className="toolbar !mb-0" role="group" aria-label={t.range.label}>
       {PRESET_DAYS.map((days) => (
         <button
           key={days}

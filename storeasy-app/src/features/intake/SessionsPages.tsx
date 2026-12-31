@@ -481,7 +481,7 @@ export function IntakeSessionPage() {
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
           <div className="grid content-start gap-4">
             <section className="card grid gap-3 p-4" aria-label={t.detail.steps}>
-              <h3 className="text-[14px] font-semibold">{t.detail.steps}</h3>
+              <h3 className="h3">{t.detail.steps}</h3>
               <Timeline
                 items={(session.Steps ?? []).map((step) => ({
                   id: step.Kind,
@@ -492,7 +492,7 @@ export function IntakeSessionPage() {
             </section>
             {session.Package ? (
               <section className="card grid gap-2 p-4" aria-label={t.detail.package}>
-                <h3 className="text-[14px] font-semibold">{t.detail.package}</h3>
+                <h3 className="h3">{t.detail.package}</h3>
                 <dl className="grid gap-2 text-[13px] sm:grid-cols-2">
                   <Row label={t.detail.identifier}>
                     <span className="mono">{session.Package.Identifier ?? '-'}</span>
@@ -522,7 +522,7 @@ export function IntakeSessionPage() {
             ) : null}
             {checks.length > 0 ? (
               <section className="card grid gap-2 p-4">
-                <h3 className="text-[14px] font-semibold">{interpolate(t.detail.checks, { ok: okChecks, total: checks.length })}</h3>
+                <h3 className="h3">{interpolate(t.detail.checks, { ok: okChecks, total: checks.length })}</h3>
                 <Checklist
                   items={checks.map((check, index) => ({
                     id: `${check.Key ?? index}`,
@@ -536,7 +536,7 @@ export function IntakeSessionPage() {
             ) : null}
             {rule ? (
               <section className="card grid gap-1 p-4">
-                <h3 className="text-[14px] font-semibold">{t.detail.applied}</h3>
+                <h3 className="h3">{t.detail.applied}</h3>
                 <span className="text-[13px]">
                   {platformLabel(rule.Platform, t)} → {rule.Target === DeliveryTarget.None ? t.rules.none : target}
                   {rule.RolloutFraction ? ` · %${Math.round(rule.RolloutFraction * 100)}` : ''}
@@ -553,7 +553,7 @@ export function IntakeSessionPage() {
 
           <div className="grid content-start gap-4">
             <section className="card grid gap-2 p-4" aria-label={t.detail.sourceTitle}>
-              <h3 className="text-[14px] font-semibold">{t.detail.sourceTitle}</h3>
+              <h3 className="h3">{t.detail.sourceTitle}</h3>
               <dl className="grid gap-2 text-[13px]">
                 <Row label={t.sessions.source}>{sourceText(session, t)}</Row>
                 {ref?.RunUrl ? (
@@ -578,7 +578,7 @@ export function IntakeSessionPage() {
             </section>
             <section className="card grid gap-2 p-4" aria-label={t.detail.ciTitle}>
               <span className="flex items-center justify-between gap-2">
-                <h3 className="text-[14px] font-semibold">{t.detail.ciTitle}</h3>
+                <h3 className="h3">{t.detail.ciTitle}</h3>
                 {session.CiResult ? (
                   <Badge small tone={session.CiResult.ExitCode === 0 ? 'success' : 'danger'}>
                     {interpolate(t.detail.exit, { code: session.CiResult.ExitCode })}

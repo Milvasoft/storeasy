@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { BarChart3, History } from 'lucide-react'
 import { Badge, StoreTag } from '@/components/ui/Badge'
 import { Callout } from '@/components/ui/Feedback'
+import { StatGrid } from '@/components/ui/Stats'
 import { ScreenState } from '@/components/ui/ScreenState'
 import { Select } from '@/components/ui/Select'
 import { CardSkeleton, EmptyState, Input, PageHeader } from '@/components/ui/primitives'
@@ -71,7 +72,7 @@ function Timeline({
             const on = event.Id === selected
             const awaiting = event.DateSource === ImpactDateSource.AwaitingRelease
             return (
-              <li key={event.Id} className="border-b border-border last:border-b-0">
+              <li key={event.Id}>
                 <button
                   type="button"
                   className={cn('grid w-full gap-1 px-4 py-2.5 text-left hover:bg-bg2', on && 'bg-bg2')}
@@ -114,50 +115,48 @@ function KpiCard({ metric, report, t }: { metric: AsoImpactMetricDto; report: As
   const signal = signalView(report.Conversion.Signal, t)
   const label = metricLabel(key, store)
   return (
-    <section className="card" aria-label={label}>
-      <div className="card-b grid gap-1">
-        <span className="text-xs text-fg2">
-          {label}
-          {rate ? null : ` (${t.kpi.perDay})`}
+    <section className="grid min-w-0 content-start gap-0.5" aria-label={label}>
+      <span className="text-xs text-fg2">
+        {label}
+        {rate ? null : ` (${t.kpi.perDay})`}
+      </span>
+      <span className="flex flex-wrap items-baseline gap-2">
+        <span className="text-sm tabular-nums text-fg3" title={t.kpi.before}>
+          {formatMetric(key, metric.Before, lang)}
         </span>
-        <span className="flex flex-wrap items-baseline gap-2">
-          <span className="text-sm tabular-nums text-fg3" title={t.kpi.before}>
-            {formatMetric(key, metric.Before, lang)}
-          </span>
-          <span aria-hidden className="text-fg3">
-            →
-          </span>
-          <b className="text-2xl tabular-nums" title={t.kpi.after}>
-            {formatMetric(key, metric.After, lang)}
-          </b>
+        <span aria-hidden className="text-fg3">
+          →
         </span>
-        <span className="sr-only">
-          {t.kpi.before}: {formatMetric(key, metric.Before, lang)}, {t.kpi.after}: {formatMetric(key, metric.After, lang)}
+        <b className="text-[20px] font-semibold leading-7 tabular-nums" title={t.kpi.after}>
+          {formatMetric(key, metric.After, lang)}
+        </b>
+      </span>
+      <span className="sr-only">
+        {t.kpi.before}: {formatMetric(key, metric.Before, lang)}, {t.kpi.after}: {formatMetric(key, metric.After, lang)}
+      </span>
+      <ChangeArrow change={metric.RelativeChange} />
+      {rate && metric.AbsoluteChange != null ? (
+        <span className="text-xs text-fg3">
+          {interpolate(t.kpi.points, {
+            value: new Intl.NumberFormat(lang === 'tr' ? 'tr-TR' : 'en-US', {
+              maximumFractionDigits: 2,
+              signDisplay: 'exceptZero',
+            }).format(metric.AbsoluteChange * 100),
+          })}
         </span>
-        <ChangeArrow change={metric.RelativeChange} />
-        {rate && metric.AbsoluteChange != null ? (
-          <span className="text-xs text-fg3">
-            {interpolate(t.kpi.points, {
-              value: new Intl.NumberFormat(lang === 'tr' ? 'tr-TR' : 'en-US', {
-                maximumFractionDigits: 2,
-                signDisplay: 'exceptZero',
-              }).format(metric.AbsoluteChange * 100),
-            })}
-          </span>
-        ) : null}
-        {rate ? (
-          <span className="flex flex-wrap items-center gap-1.5" title={t.signal.hint}>
-            <Badge small tone={signal.tone}>
-              {signal.label}
-            </Badge>
-            {report.Conversion.PValue != null && report.Conversion.Signal !== ImpactSignal.InsufficientData ? (
-              <span className="text-xs tabular-nums text-fg3">
-                {interpolate(t.signal.pValue, { value: report.Conversion.PValue.toFixed(3) })}
-              </span>
-            ) : null}
-          </span>
-        ) : null}
-      </div>
+      ) : null}
+      {rate ? (
+        <span className="flex flex-wrap items-center gap-1.5" title={t.signal.hint}>
+          <Badge small tone={signal.tone}>
+            {signal.label}
+          </Badge>
+          {report.Conversion.PValue != null && report.Conversion.Signal !== ImpactSignal.InsufficientData ? (
+            <span className="text-xs tabular-nums text-fg3">
+              {interpolate(t.signal.pValue, { value: report.Conversion.PValue.toFixed(3) })}
+            </span>
+          ) : null}
+        </span>
+      ) : null}
     </section>
   )
 }
@@ -451,10 +450,12 @@ function Report({
 
       {metrics.length > 0 && report.Status !== ImpactStatus.AwaitingRelease ? (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {metrics.map((metric) => (
-              <KpiCard key={metric.Metric} metric={metric} report={report} t={t} />
-            ))}
+          <div className="card card-b">
+            <StatGrid>
+              {metrics.map((metric) => (
+                <KpiCard key={metric.Metric} metric={metric} report={report} t={t} />
+              ))}
+            </StatGrid>
           </div>
           <section className="card" aria-label={t.chart.title}>
             <div className="card-h flex flex-wrap items-center gap-2">

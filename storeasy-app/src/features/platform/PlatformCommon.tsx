@@ -96,7 +96,7 @@ export function AuditCard({ audit }: { audit?: AuditDto | null }) {
   const format = useFormat()
   return (
     <section className="card grid gap-2 p-4" aria-label={t.common.audit}>
-      <h2 className="text-[15px] font-semibold">{t.common.audit}</h2>
+      <h2 className="h3">{t.common.audit}</h2>
       <dl className="kv">
         <dt>{t.common.createdBy}</dt>
         <dd>{audit?.CreatorUserName ?? '-'}</dd>

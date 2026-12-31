@@ -84,6 +84,7 @@ export function AddMsProductDialog({ open, onClose, onAdded }: { open: boolean; 
 
   return (
     <Modal
+      variant="drawer"
       open={open}
       onClose={close}
       title={t.addProduct.title}

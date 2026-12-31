@@ -242,6 +242,7 @@ function StartDialog({ data, onClose }: { data: EasAppDto; onClose: () => void }
 
   return (
     <Modal
+      variant="drawer"
       open
       onClose={onClose}
       title={t.start.title}
@@ -552,7 +553,7 @@ export function EasTab({ appId }: { appId: number }) {
       </article>
       {data.Link ? (
         <section aria-label={t.builds.title} className="grid gap-2">
-          <h2 className="text-[15px] font-semibold">{t.builds.title}</h2>
+          <h2 className="h3">{t.builds.title}</h2>
           <Builds data={data} canRelease={canRelease} />
         </section>
       ) : null}
