@@ -38,7 +38,7 @@ const exactPath = (path: string) => new RegExp(`^[^?#]*${path}$`)
 
 /**
  * Clicks every sidebar link of a single team administrator and checks, for each one, the address and the page's heading
- * right away and again once the page loaded its data (no redirect after the first paint), and the breadcrumb.
+ * right away and again once the page loaded its data (no redirect after the first paint), and that the menu marks it as the open page.
  */
 export async function expectEverySidebarLinkToOpenItsPage(page: Page) {
   const nav = sidebar(page).getByRole('navigation', { name: 'Ana menü' })
@@ -53,6 +53,6 @@ export async function expectEverySidebarLinkToOpenItsPage(page: Page) {
     await page.waitForLoadState('networkidle')
     await expect(page, item.path).toHaveURL(exactPath(item.path))
     await expect(heading, item.path).toBeVisible()
-    await expect(page.getByRole('navigation', { name: 'Sayfa yolu' }), item.path).toContainText(item.label)
+    await expect(nav.locator(`a[href="${item.path}"]`), item.path).toHaveAttribute('aria-current', 'page')
   }
 }

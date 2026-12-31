@@ -124,14 +124,45 @@ describe('app shell and routing', () => {
     await waitFor(() => expect(lastRequestTo('/Organizations/members')?.query).toEqual({ OrganizationId: '8' }))
   })
 
-  it('changes the theme from the top bar', async () => {
+  it('changes the theme from the account menu', async () => {
     const { user } = await renderApp({ route: '/apps' })
 
     await screen.findByRole('heading', { name: 'Uygulamalar', level: 1 })
-    await user.click(screen.getByRole('button', { name: 'Tema' }))
+    await user.click(within(menu()).getByRole('button', { name: 'Hesap menüsü' }))
     await user.click(screen.getByRole('menuitemradio', { name: 'Koyu' }))
 
     expect(document.documentElement).toHaveClass('dark')
+  })
+
+  it('keeps the bell at the foot of the menu, with no top bar', async () => {
+    await renderApp({ route: '/apps' })
+
+    await screen.findByRole('heading', { name: 'Uygulamalar', level: 1 })
+    expect(screen.getAllByRole('button', { name: /^Bildirimler/ })).toHaveLength(1)
+    expect(within(menu()).getByRole('button', { name: /^Bildirimler/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Menüyü aç' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'İçeriğe geç' })).toHaveAttribute('href', '#main')
+  })
+
+  it('moves the menu to a drawer behind a slim bar on a narrow screen, still with one bell', async () => {
+    const wide = window.matchMedia
+    window.matchMedia = (query) => ({ ...wide(query), matches: query.includes('max-width') })
+    try {
+      const { user } = await renderApp({ route: '/apps' })
+
+      await screen.findByRole('heading', { name: 'Uygulamalar', level: 1 })
+      expect(screen.queryByRole('complementary', { name: 'Ana menü' })).not.toBeInTheDocument()
+      expect(screen.getByTestId('page-name')).toHaveTextContent('Uygulamalar')
+      await user.click(screen.getByRole('button', { name: 'Menüyü aç' }))
+      const drawer = await screen.findByRole('dialog', { name: 'Ana menü' })
+      expect(screen.getAllByRole('button', { name: /^Bildirimler/, hidden: true })).toHaveLength(1)
+      await user.click(within(drawer).getByRole('link', { name: 'Üyeler' }))
+
+      expect(await screen.findByRole('heading', { name: 'Üyeler', level: 1 })).toBeInTheDocument()
+      expect(screen.queryByRole('dialog', { name: 'Ana menü' })).not.toBeInTheDocument()
+    } finally {
+      window.matchMedia = wide
+    }
   })
 
   it('signs out from the account menu', async () => {

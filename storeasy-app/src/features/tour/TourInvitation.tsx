@@ -9,7 +9,7 @@ import { useTourText } from './i18n'
 const GAIN_ICONS: LucideIcon[] = [Layers, ShieldCheck, Activity]
 
 /**
- * The first visit invitation: the whole screen, one question. It never starts the tour by itself; either answer is
+ * The first visit invitation: one question over the page. It never starts the tour by itself; either answer is
  * final (the invitation does not come back), and "not now" says where the tour waits.
  */
 export function TourInvitation({ stepCount, onStart, onLater }: { stepCount: number; onStart: () => void; onLater: () => void }) {
@@ -61,49 +61,40 @@ export function TourInvitation({ stepCount, onStart, onLater }: { stepCount: num
       aria-labelledby={titleId}
       aria-describedby={bodyId}
     >
-      <LogoMark size={560} className="mk-bg" />
-      <div className="relative mx-auto flex min-h-full max-w-[880px] flex-col justify-center px-6 py-14 sm:px-10">
-        <div className="tour-invite-in grid gap-6 sm:gap-7">
-          <div className="flex items-center gap-3">
-            <LogoMark size={40} />
-            <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-text">{t.invite.eyebrow}</span>
+      <div className="tour-invite-in animate-scale-in">
+        <div className="flex items-start gap-3">
+          <LogoMark size={32} />
+          <div className="grid gap-1">
+            <h2 id={titleId} className="pg-t">
+              {t.invite.title}
+            </h2>
+            <p id={bodyId} className="m-0 text-fg2">
+              {t.invite.body}
+            </p>
           </div>
-          <h1
-            id={titleId}
-            className="m-0 font-display text-[40px] font-extrabold leading-[1.02] tracking-[-0.03em] text-fg sm:text-[64px] lg:text-[76px]"
-          >
-            {t.invite.title}
-          </h1>
-          <p id={bodyId} className="m-0 max-w-[620px] text-[17px] leading-relaxed text-fg2 sm:text-[19px]">
-            {t.invite.body}
-          </p>
-          <ul className="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-3 sm:gap-3">
-            {t.invite.gains.map((gain, index) => {
-              const Icon = GAIN_ICONS[index] ?? Layers
-              return (
-                <li
-                  key={gain}
-                  className="flex items-center gap-3 rounded-md border border-border bg-surface/70 px-3.5 py-3 text-[14px] font-medium"
-                >
-                  <span className="grid h-8 w-8 flex-none place-items-center rounded-sm bg-accent/10 text-accent-text">
-                    <Icon className="h-4 w-4" aria-hidden />
-                  </span>
-                  {gain}
-                </li>
-              )
-            })}
-          </ul>
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Button ref={startRef} variant="primary" className="!h-12 !px-6 !text-[16px]" onClick={onStart}>
-              {t.invite.start}
-              <ArrowRight aria-hidden />
-            </Button>
-            <Button variant="ghost" className="!h-12 !px-5 !text-[15px]" onClick={onLater}>
-              {t.invite.later}
-            </Button>
-            <span className="mono text-[12px] text-fg3 max-sm:w-full">{interpolate(t.invite.meta, { count: stepCount })}</span>
-          </div>
-          <p className="m-0 text-[13px] text-fg3">{t.invite.laterHint}</p>
+        </div>
+        <ul className="m-0 grid list-none gap-2.5 rounded-md bg-well p-3.5">
+          {t.invite.gains.map((gain, index) => {
+            const Icon = GAIN_ICONS[index] ?? Layers
+            return (
+              <li key={gain} className="flex items-center gap-2.5 text-[13.5px]">
+                <Icon className="h-4 w-4 flex-none text-accent-text" aria-hidden />
+                {gain}
+              </li>
+            )
+          })}
+        </ul>
+        <p className="m-0 text-[13px] text-fg3">
+          {interpolate(t.invite.meta, { count: stepCount })}. {t.invite.laterHint}
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button ref={startRef} variant="primary" onClick={onStart}>
+            {t.invite.start}
+            <ArrowRight aria-hidden />
+          </Button>
+          <Button variant="ghost" onClick={onLater}>
+            {t.invite.later}
+          </Button>
         </div>
       </div>
     </div>,

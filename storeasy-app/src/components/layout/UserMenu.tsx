@@ -32,7 +32,7 @@ export function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
       placement="top-start"
       className="w-[260px]"
       trigger={
-        <button type="button" className="me" aria-label={t.userMenu.label}>
+        <button type="button" className="me" aria-label={t.userMenu.label} data-tour="user-menu">
           <Avatar initials={initialsOf(name)} />
           <span className="min-w-0 flex-1">
             <b className="truncate">{name}</b>

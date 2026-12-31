@@ -115,7 +115,13 @@ export function OrgSwitcher({ onNavigate }: { onNavigate?: () => void }) {
         }
         entries={entries}
       />
-      <Modal open={creating} onClose={() => setCreating(false)} title={t.organization.newTitle} description={t.organization.newSubtitle}>
+      <Modal
+        variant="drawer"
+        open={creating}
+        onClose={() => setCreating(false)}
+        title={t.organization.newTitle}
+        description={t.organization.newSubtitle}
+      >
         <CreateOrganizationForm
           onCancel={() => setCreating(false)}
           onCreated={(organizationId) => {

@@ -11,7 +11,6 @@ interface StepText {
 export const tourEn = {
   label: 'Guided tour',
   invite: {
-    eyebrow: 'Welcome to storeasy',
     title: 'Shall we get to know storeasy in 2 minutes?',
     body: 'A short tour shows what each section is for, so afterwards you find everything on the first try.',
     gains: ['Three stores, one screen', 'Nothing reaches a store without approval', 'Every job, live'],
@@ -47,8 +46,8 @@ export const tourEn = {
       body: 'Each app is one card with its App Store, Google Play and Microsoft Store records under it. Add a store connection and your apps come in on their own.',
     },
     topbar: {
-      title: 'Top bar',
-      body: 'Running jobs, the theme and the bell. Rejections, finished jobs and deadlines land in the bell.',
+      title: 'Notifications and your account',
+      body: 'Rejections, finished jobs and deadlines land in the bell. The theme, the language and signing out are in your account menu.',
     },
     app: {
       title: 'One app',
@@ -56,7 +55,7 @@ export const tourEn = {
     },
     appTabs: {
       title: 'App sections',
-      body: 'Readiness, texts, media, releases, money and more. Each tab gathers one job, and an edit turns into a change plan.',
+      body: 'Readiness, texts, media, releases, money and more. The menu groups them by job, and an edit turns into a change plan.',
     },
     mute: {
       title: 'Mute alerts',
@@ -114,7 +113,6 @@ export type TourDictionary = typeof tourEn
 export const tourTr: TourDictionary = {
   label: 'Tanıtım turu',
   invite: {
-    eyebrow: "storeasy'ye hoş geldin",
     title: "storeasy'yi 2 dakikada tanıyalım mı?",
     body: 'Kısa bir turda her bölümün ne işe yaradığını görürsün; sonra aradığını ilk seferde bulursun.',
     gains: ['Üç mağaza, tek ekran', 'Onaysız hiçbir şey mağazaya gitmez', 'Her iş canlı önünde'],
@@ -150,8 +148,8 @@ export const tourTr: TourDictionary = {
       body: 'Her uygulama tek kart; App Store, Google Play ve Microsoft Store kayıtları altında toplanır. Mağaza bağlantısı ekleyince uygulamaların kendiliğinden gelir.',
     },
     topbar: {
-      title: 'Üst çubuk',
-      body: 'Çalışan işler, tema ve bildirim zili burada. Retler, biten işler ve yaklaşan tarihler zile düşer.',
+      title: 'Bildirimler ve hesabın',
+      body: 'Retler, biten işler ve yaklaşan tarihler zile düşer. Tema, dil ve çıkış hesap menünde.',
     },
     app: {
       title: 'Bir uygulama',
@@ -159,7 +157,7 @@ export const tourTr: TourDictionary = {
     },
     appTabs: {
       title: 'Uygulamanın bölümleri',
-      body: 'Hazırlık, metinler, görseller, sürümler, gelirler ve fazlası. Her sekme bir işi toplar; yaptığın düzenleme bir değişiklik planına dönüşür.',
+      body: 'Hazırlık, metinler, görseller, sürümler, gelirler ve fazlası. Menü bunları işe göre gruplar; yaptığın düzenleme bir değişiklik planına dönüşür.',
     },
     mute: {
       title: 'Uyarıları sessize al',

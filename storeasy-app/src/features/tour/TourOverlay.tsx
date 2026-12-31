@@ -216,10 +216,10 @@ export function TourOverlay({
           <div className="tour-progress" aria-hidden>
             <i style={{ width: `${((index + 1) / total) * 100}%` }} />
           </div>
-          <h2 id={titleId} className="m-0 mt-3 font-display text-[19px] font-bold leading-tight tracking-tight">
+          <h2 id={titleId} className="h2 mt-3">
             {text.title}
           </h2>
-          <p id={bodyId} className="m-0 mt-1.5 text-[14px] leading-relaxed text-fg2">
+          <p id={bodyId} className="m-0 mt-1.5 text-[13.5px] text-fg2">
             {text.body}
           </p>
           <div className="mt-4 flex items-center gap-2">

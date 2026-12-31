@@ -13,6 +13,7 @@ import { useDeployment } from '@/features/access/publicSettings'
 import { useOrganization } from '@/lib/org/OrganizationContext'
 import { cn } from '@/lib/utils/cn'
 import { Brand } from './Logo'
+import { NotificationBell } from './NotificationBell'
 import { OrgSwitcher } from './OrgSwitcher'
 import { UserMenu } from './UserMenu'
 
@@ -48,8 +49,11 @@ function NavEntry({ item, onNavigate, liveCount }: { item: NavItem; onNavigate?:
   )
 }
 
-/** The menu: logo, organization switcher, groups filtered by permission, the person and the license line. */
-export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+/**
+ * The menu: logo, organization switcher, groups filtered by permission; the person, the bell and the license line at its
+ * foot. In the drawer the bell stays on the slim bar (`bell` off), so only one polls.
+ */
+export function Sidebar({ onNavigate, bell }: { onNavigate?: () => void; bell?: boolean }) {
   const t = useT()
   const { can } = useOrganization()
   const { isManager } = useAuth()
@@ -89,7 +93,10 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           })}
       </nav>
       <div className="side-f">
-        <UserMenu onNavigate={onNavigate} />
+        <div className="side-me" data-tour={bell ? 'topbar' : undefined}>
+          <UserMenu onNavigate={onNavigate} />
+          {bell ? <NotificationBell /> : null}
+        </div>
         <div className="lic">
           <span>
             {t.footer.license} ·{' '}

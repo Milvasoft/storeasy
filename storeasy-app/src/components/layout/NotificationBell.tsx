@@ -6,7 +6,7 @@ import { useT } from '@/lib/i18n/I18nContext'
 import { NotificationCenterBell } from '@/features/notifications/NotificationCenterBell'
 
 /**
- * The bell in the top bar (design 14.19). With the Notifications section on it is the notification center's bell (live
+ * The bell at the foot of the menu, or on the slim bar (design 14.19). With the Notifications section on it is the notification center's bell (live
  * counter, newest notifications); with it off the bell opens a short note instead of an empty list.
  */
 export function NotificationBell() {
@@ -20,7 +20,7 @@ export function NotificationBell() {
       label={t.notifications.label}
       className="w-[320px]"
       trigger={
-        <IconButton label={t.notifications.label}>
+        <IconButton label={t.notifications.label} ghost data-tour="bell">
           <Bell aria-hidden />
         </IconButton>
       }

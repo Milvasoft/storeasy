@@ -3,39 +3,34 @@ import { useLocation } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { Menu as MenuIcon } from 'lucide-react'
 import { EmailVerificationBanner } from '@/components/account/EmailVerificationBanner'
-import { ThemeMenuButton } from '@/components/common/ThemeSwitcher'
 import { Banner } from '@/components/ui/Feedback'
 import { Modal } from '@/components/ui/Modal'
 import { Button, IconButton } from '@/components/ui/primitives'
 import { TopProgress } from '@/components/ui/TopProgress'
 import { useActivity } from '@/lib/activity/ActivityContext'
 import { activeJobCount } from '@/lib/activity/hatState'
+import { useIsCompact } from '@/lib/hooks/useIsCompact'
 import { useOnlineStatus } from '@/lib/hooks/useOnlineStatus'
 import { useT } from '@/lib/i18n/I18nContext'
 import { interpolate } from '@/lib/i18n/interpolate'
 import { navItemFor, navLabel } from '@/lib/nav/nav'
-import { useOrganization } from '@/lib/org/OrganizationContext'
 import { showToast } from '@/lib/toast/toast'
 import { useDeployment } from '@/features/access/publicSettings'
 import { TourProvider } from '@/features/tour/TourProvider'
 import { NotificationBell } from './NotificationBell'
 import { Sidebar } from './Sidebar'
 
-function Breadcrumb() {
+/** The name of the open page in the slim bar. */
+function PageName() {
   const t = useT()
   const { pathname } = useLocation()
-  const { current } = useOrganization()
   const { singleTeam } = useDeployment()
   const item = navItemFor(pathname, singleTeam)
-  const last = item ? navLabel(item.key, t) : pathname.startsWith('/account') ? t.account.title : t.states.notFoundShort
+  const name = item ? navLabel(item.key, t) : pathname.startsWith('/account') ? t.account.title : t.states.notFoundShort
   return (
-    <nav className="crumb" aria-label={t.nav.breadcrumb}>
-      <span className="max-lg:hidden">{current?.Name}</span>
-      <span className="sep max-lg:hidden" aria-hidden>
-        /
-      </span>
-      <b aria-current="page">{last}</b>
-    </nav>
+    <p className="crumb m-0" data-testid="page-name">
+      <b>{name}</b>
+    </p>
   )
 }
 
@@ -91,51 +86,66 @@ function OfflineBanner() {
 }
 
 /**
- * The app shell (design 19 section 7): a 248 px menu on the left from 1024 px, a drawer below; a 60 px top bar with the
- * breadcrumb, the live pill, the theme menu and the bell. The page owns everything under the bar. The guided tour (its
- * first visit invitation included) runs inside the shell.
+ * The app shell (design 19 section 7): from 1024 px the menu on the left holds everything, the bell and the account
+ * included, and the page starts at the top. Below, a slim bar (menu, page name, running jobs, bell) with the menu in a
+ * drawer. The guided tour (its first visit invitation included) runs inside the shell.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const t = useT()
+  const compact = useIsCompact()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const { pathname } = useLocation()
 
   useEffect(() => {
     setDrawerOpen(false)
-  }, [pathname])
+  }, [pathname, compact])
 
   return (
     <TourProvider>
+      <a href="#main" className="skip">
+        {t.nav.skip}
+      </a>
       <div className="flex min-h-full">
-        <aside className="side sticky top-0 h-screen max-lg:!hidden" aria-label={t.nav.label}>
-          <Sidebar />
-        </aside>
-        <Modal
-          open={drawerOpen}
-          onClose={() => setDrawerOpen(false)}
-          variant="drawer"
-          side="left"
-          bare
-          label={t.nav.label}
-          panelClassName="side !w-[300px] max-w-[85vw]"
-        >
-          <Sidebar onNavigate={() => setDrawerOpen(false)} />
-        </Modal>
+        {compact ? (
+          <Modal
+            open={drawerOpen}
+            onClose={() => setDrawerOpen(false)}
+            variant="drawer"
+            side="left"
+            bare
+            label={t.nav.label}
+            panelClassName="side !w-[300px] max-w-[85vw]"
+          >
+            <Sidebar onNavigate={() => setDrawerOpen(false)} />
+          </Modal>
+        ) : (
+          <aside className="side sticky top-0 h-screen" aria-label={t.nav.label}>
+            <Sidebar bell />
+          </aside>
+        )}
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="bar" data-tour="topbar">
-            <IconButton label={t.nav.openMenu} ghost className="lg:!hidden" onClick={() => setDrawerOpen(true)} data-tour="menu-button">
-              <MenuIcon aria-hidden />
-            </IconButton>
-            <Breadcrumb />
-            <span className="ml-auto flex items-center gap-1.5 sm:gap-2.5">
-              <LivePill />
-              <ThemeMenuButton />
-              <NotificationBell />
-            </span>
-          </header>
+          {compact ? (
+            <header className="bar" data-tour="topbar">
+              <IconButton
+                label={t.nav.openMenu}
+                ghost
+                aria-haspopup="dialog"
+                aria-expanded={drawerOpen}
+                onClick={() => setDrawerOpen(true)}
+                data-tour="menu-button"
+              >
+                <MenuIcon aria-hidden />
+              </IconButton>
+              <PageName />
+              <span className="ml-auto flex items-center gap-1.5">
+                <LivePill />
+                <NotificationBell />
+              </span>
+            </header>
+          ) : null}
           <OfflineBanner />
           <EmailVerificationBanner />
-          <main id="main" className="content relative">
+          <main id="main" tabIndex={-1} className="content relative">
             <TopProgress />
             {children}
           </main>
