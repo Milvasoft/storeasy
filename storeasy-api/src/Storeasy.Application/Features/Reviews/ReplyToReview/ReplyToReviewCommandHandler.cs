@@ -60,7 +60,7 @@ public record ReplyToReviewCommandHandler(IStoreasyRepositoryBase<StoreReview> R
         if (claimed == 0)
             return Response<long>.Error(0, MessageKey.ReviewReplyInProgress);
 
-        var jobIds = await _storeJobQueue.EnqueueAsync([new StoreJobRequest(request.OrganizationId, StoreJobKind.ReplyToReview, new ReplyToReviewPayload(review.Id, body, _currentUser.Id), review.Store, review.AppId)], cancellationToken);
+        var jobIds = await _storeJobQueue.EnqueueAsync([new StoreJobRequest(request.OrganizationId, StoreJobKind.ReplyToReview, new ReplyToReviewPayload(review.Id, body, _currentUser.GetUserId()), review.Store, review.AppId)], cancellationToken);
 
         await _reviewRepository.ExecuteUpdateAsync(review.Id, new SetPropertyBuilder<StoreReview>().SetPropertyValue(r => r.ReplyJobId, (long?)jobIds[0]), cancellationToken);
 

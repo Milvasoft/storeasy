@@ -17,7 +17,7 @@ public record DeleteWebPushSubscriptionCommandHandler(IStoreasyRepositoryBase<We
     /// <inheritdoc/>
     public async Task<Response<int>> Handle(DeleteWebPushSubscriptionCommand request, CancellationToken cancellationToken)
     {
-        var userId = _currentUser.GetRequiredId();
+        var userId = _currentUser.GetRequiredUserId<int>();
         var endpoint = request.Endpoint?.Trim();
 
         var id = await _subscriptionRepository.GetFirstOrDefaultAsync(s => s.UserId == userId && ((request.Id.HasValue && s.Id == request.Id.Value) || (endpoint != null && s.Endpoint == endpoint)),

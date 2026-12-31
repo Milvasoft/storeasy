@@ -39,7 +39,7 @@ public record DeleteRoleCommandHandler(IStoreasyRepositoryBase<Role> RoleReposit
         if (role == null)
             return Response<int>.Error(0, MessageKey.RoleNotFound);
 
-        var actor = await _userRepository.GetPlatformPermissionsAsync(_currentUser.GetRequiredId(), cancellationToken);
+        var actor = await _userRepository.GetPlatformPermissionsAsync(_currentUser.GetRequiredUserId<int>(), cancellationToken);
 
         if (!PlatformPermissions.CanGrant(actor, await _rolePermissionRelationRepository.GetRolePermissionNamesAsync([request.RoleId], cancellationToken)))
             return Response<int>.Error(0, MessageKey.PermissionEscalation);

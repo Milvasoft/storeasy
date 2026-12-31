@@ -29,7 +29,7 @@ public sealed class VerifiedEmailBehavior<TRequest, TResponse>(ICurrentUser curr
         if (!required)
             return await next(cancellationToken);
 
-        var userId = _currentUser.GetRequiredId();
+        var userId = _currentUser.GetRequiredUserId<int>();
 
         var allowed = await _userRepository.GetFirstOrDefaultAsync(u => u.Id == userId,
                                                                    projection: u => (bool?)(u.EmailConfirmed || u.UserType == UserType.Manager),

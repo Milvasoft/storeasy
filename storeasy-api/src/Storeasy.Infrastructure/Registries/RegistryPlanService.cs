@@ -1,4 +1,5 @@
 ﻿using Milvasoft.Components.Rest.MilvaResponse;
+using Milvasoft.Identity.Accessor;
 using Storeasy.Application.Dtos.NotificationDtos;
 using Storeasy.Application.Dtos.RegistryDtos;
 using Storeasy.Application.Interfaces;
@@ -627,7 +628,7 @@ public sealed class RegistryPlanService(IStoreasyRepositoryBase<TrackedPackage> 
             return MessageKey.PlanExpired;
         }
 
-        var access = _organizationAccess.Current ?? await _organizationAccess.GetAccessAsync(organizationId, _currentUser.GetRequiredId(), cancellationToken);
+        var access = _organizationAccess.Current ?? await _organizationAccess.GetAccessAsync(organizationId, _currentUser.GetRequiredUserId<int>(), cancellationToken);
 
         return access?.Allows(plan.RequiredPermission) == true ? null : MessageKey.OrganizationForbidden;
     }

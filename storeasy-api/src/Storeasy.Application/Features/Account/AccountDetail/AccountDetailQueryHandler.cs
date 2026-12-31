@@ -23,7 +23,7 @@ public class AccountDetailQueryHandler(IStoreasyRepositoryBase<User> userReposit
     /// <inheritdoc/>
     public async Task<Response<AccountDetailDto>> Handle(AccountDetailQuery request, CancellationToken cancellationToken)
     {
-        var currentUserId = _currentUser.GetRequiredId();
+        var currentUserId = _currentUser.GetRequiredUserId<int>();
 
         var user = await _userRepository.GetByIdAsync(currentUserId, projection: AccountDetailDto.Projection, cancellationToken: cancellationToken);
 

@@ -23,7 +23,7 @@ public record GetPersonalAccessTokenListQueryHandler(IStoreasyRepositoryBase<Per
     /// <inheritdoc/>
     public async Task<Response<List<PersonalAccessTokenDto>>> Handle(GetPersonalAccessTokenListQuery request, CancellationToken cancellationToken)
     {
-        var userId = _currentUser.GetRequiredId();
+        var userId = _currentUser.GetRequiredUserId<int>();
         var now = _timeProvider.GetUtcNow().UtcDateTime;
         var listedSince = now.AddDays(-30);
 

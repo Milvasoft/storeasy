@@ -27,7 +27,7 @@ public record SaveWebPushSubscriptionCommandHandler(IStoreasyRepositoryBase<WebP
         if (!_options.Enabled)
             return Response<int>.Error(0, MessageKey.WebPushDisabled);
 
-        var userId = _currentUser.GetRequiredId();
+        var userId = _currentUser.GetRequiredUserId<int>();
         var endpoint = request.Endpoint.Trim();
         var userAgent = request.UserAgent?.Length > 300 ? request.UserAgent[..300] : request.UserAgent;
 

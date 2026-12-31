@@ -1,4 +1,6 @@
-﻿using Storeasy.Application.Interfaces;
+﻿using Milvasoft.Identity.Accessor;
+using Storeasy.Application.Interfaces;
+using Storeasy.Application.Utils.Extensions;
 using Storeasy.Application.Utils.Helpers;
 using Storeasy.Domain.Enums;
 using Storeasy.Domain.Stores;
@@ -38,7 +40,7 @@ public class AuditTrail(IStoreasyRepositoryBase<StoreAuditLog> auditRepository, 
         var entry = new StoreAuditLog
         {
             OrganizationId = organizationId,
-            UserId = isSystem ? null : _currentUser.Id,
+            UserId = isSystem ? null : _currentUser.GetUserId(),
             UserName = isSystem ? _systemUserName : _currentUser.UserName,
             Channel = Channel,
             Action = action,
@@ -64,7 +66,7 @@ public class AuditTrail(IStoreasyRepositoryBase<StoreAuditLog> auditRepository, 
         var rows = entries.Select(e => new StoreAuditLog
         {
             OrganizationId = e.OrganizationId,
-            UserId = e.UserName != null ? e.UserId : isSystem ? null : _currentUser.Id,
+            UserId = e.UserName != null ? e.UserId : isSystem ? null : _currentUser.GetUserId(),
             UserName = e.UserName ?? (isSystem ? _systemUserName : _currentUser.UserName),
             Channel = e.Channel ?? Channel,
             Action = e.Action,

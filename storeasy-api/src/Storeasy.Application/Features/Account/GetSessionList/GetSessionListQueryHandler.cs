@@ -27,7 +27,7 @@ public class GetSessionListQueryHandler(IStoreasyRepositoryBase<UserSession> ses
     /// <inheritdoc/>
     public async Task<Response<List<AccountSessionDto>>> Handle(GetSessionListQuery request, CancellationToken cancellationToken)
     {
-        var userId = _currentUser.GetRequiredId();
+        var userId = _currentUser.GetRequiredUserId<int>();
         var now = _timeProvider.GetUtcNow().UtcDateTime;
         var currentToken = _httpContextAccessor.GetTokenFromHeader(allowMissingScheme: true);
 

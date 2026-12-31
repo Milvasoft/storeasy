@@ -29,6 +29,21 @@ public static partial class StoreasyExtensions
     public static string CurrentUserName(this HttpContext httpContext) => httpContext.User.Identity.Name;
 
     /// <summary>
+    /// Gets the current user's id from the token, or null when anonymous / not present (a CI or upload token has no user).
+    /// </summary>
+    /// <param name="currentUser"></param>
+    /// <returns></returns>
+    public static int? GetUserId(this ICurrentUser currentUser) => currentUser.TryGetUserId<int>(out var userId) ? userId : null;
+
+    /// <summary>
+    /// Gets the current user's type from the token, or null when anonymous / not present.
+    /// </summary>
+    /// <param name="currentUser"></param>
+    /// <returns></returns>
+    public static UserType? GetUserType(this ICurrentUser currentUser)
+        => Enum.TryParse<UserType>(currentUser.FindClaimValue(GlobalConstant.UserTypeClaimName), out var userType) ? userType : null;
+
+    /// <summary>
     /// Get current user type from claims.
     /// </summary>
     /// <param name="httpContext"></param>

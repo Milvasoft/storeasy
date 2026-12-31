@@ -9,12 +9,14 @@ using Milvasoft.Caching.Redis;
 using Milvasoft.Caching.Redis.Accessor;
 using Milvasoft.Core.Abstractions;
 using Milvasoft.DataAccess.EfCore;
+using Milvasoft.Identity.Builder;
 using Milvasoft.Interception.Decorator;
 using Milvasoft.Interception.Ef;
 using Milvasoft.JobScheduling;
 using Storeasy.Application;
 using Storeasy.Application.Interfaces;
 using Storeasy.Application.Utils.Aspects.UserActivityLogAspect;
+using Storeasy.Application.Utils.Constants;
 using Storeasy.Application.Utils.Extensions;
 using Storeasy.Application.Utils.Helpers;
 using Storeasy.Application.Utils.Models;
@@ -68,7 +70,7 @@ public static class InfraServiceCollectionExtensions
     public static IServiceCollection AddInfrastructureServices(this IServiceCollection services, IConfigurationManager configurationManager)
     {
         services.AddScoped<IMilvaLogger, StoreasyDbLogger>();
-        services.AddScoped<ICurrentUser, CurrentUser>();
+        services.AddMilvaCurrentUser(options => options.UserIdClaimType = GlobalConstant.UserIdClaimName);
         services.AddScoped<ISecurityStampStore, SecurityStampStore>();
         services.AddSingleton<ITokenRevocationList, TokenRevocationList>();
         services.AddScoped<IPermissionManager, PermissionManager>();

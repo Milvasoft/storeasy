@@ -85,7 +85,7 @@ public record InviteMemberCommandHandler(IStoreasyRepositoryBase<OrganizationInv
             CustomRoleId = target.CustomRoleId,
             TokenHash = SecureTokens.Hash(token),
             ExpiryDate = now.Add(OrganizationInvitation.Lifetime),
-            InviterUserId = _currentUser.GetRequiredId(),
+            InviterUserId = _currentUser.GetRequiredUserId<int>(),
         };
 
         await _invitationRepository.AddAsync(invitation, cancellationToken);

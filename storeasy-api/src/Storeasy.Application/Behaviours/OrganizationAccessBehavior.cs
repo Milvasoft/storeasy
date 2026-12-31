@@ -53,7 +53,7 @@ public sealed class OrganizationAccessBehavior<TRequest, TResponse>(ICurrentUser
             return await next(cancellationToken);
         }
 
-        var userId = _currentUser.GetRequiredId();
+        var userId = _currentUser.GetRequiredUserId<int>();
 
         var access = await _organizationAccess.GetAccessAsync(organizationRequest.OrganizationId, userId, cancellationToken) ?? throw new MilvaUserFriendlyException(MessageKey.OrganizationNotFound);
 

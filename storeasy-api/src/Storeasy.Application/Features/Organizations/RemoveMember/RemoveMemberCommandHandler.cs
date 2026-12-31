@@ -37,7 +37,7 @@ public record RemoveMemberCommandHandler(IStoreasyRepositoryBase<OrganizationMem
         if (member == null)
             return Response<int>.Error(0, MessageKey.OrganizationMemberNotFound);
 
-        var isSelf = member.UserId == _currentUser.GetRequiredId();
+        var isSelf = member.UserId == _currentUser.GetRequiredUserId<int>();
 
         if (!isSelf && (_organizationAccess.Current == null || !OrgRoleRules.CanRemove(_organizationAccess.Current, OrgAccess.Of(member.Role, member.CustomRoleId, member.Permissions))))
             return Response<int>.Error(0, MessageKey.OrganizationForbidden);

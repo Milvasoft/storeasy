@@ -1,6 +1,7 @@
 ﻿using Milvasoft.Components.Rest.MilvaResponse;
 using Milvasoft.Core.Abstractions.Localization;
 using Milvasoft.DataAccess.EfCore.Utils;
+using Milvasoft.Identity.Accessor;
 using Storeasy.Application.Dtos.ActivityDtos;
 using Storeasy.Application.Dtos.IntakeDtos;
 using Storeasy.Application.Dtos.StoreJobDtos;
@@ -495,7 +496,7 @@ public sealed partial class ArtifactIntakeService(IStoreasyRepositoryBase<Artifa
             TrustedPublisherId = _currentToken.TrustedPublisherId,
             CiTokenId = _currentToken.Kind == TokenKind.CiToken ? (int?)_currentToken.TokenId : null,
             CiTokenPrefix = _currentToken.Kind == TokenKind.CiToken ? _currentToken.Prefix : null,
-            UserId = _currentToken.IsMachine ? null : _currentUser.Id,
+            UserId = _currentToken.IsMachine ? null : _currentUser.GetUserId(),
             UserName = _currentToken.IsMachine ? null : _currentUser.UserName,
             Steps = [.. Enum.GetValues<ArtifactStepKind>().Select(kind => new ArtifactStep { Kind = kind })],
         };

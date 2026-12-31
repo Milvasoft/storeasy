@@ -33,7 +33,7 @@ public record CreatePersonalAccessTokenCommandHandler(IStoreasyRepositoryBase<Pe
         if (!request.ReadOnly && _organizationAccess.Current?.CanWrite != true)
             return Response<PersonalAccessTokenCreatedDto>.Error(null, MessageKey.OrganizationForbidden);
 
-        var userId = _currentUser.GetRequiredId();
+        var userId = _currentUser.GetRequiredUserId<int>();
         var now = _timeProvider.GetUtcNow().UtcDateTime;
         var name = request.Name.Trim();
 

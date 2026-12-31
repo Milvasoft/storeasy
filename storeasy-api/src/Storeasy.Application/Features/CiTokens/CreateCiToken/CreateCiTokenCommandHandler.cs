@@ -65,7 +65,7 @@ public record CreateCiTokenCommandHandler(IStoreasyRepositoryBase<CiToken> Token
             AppIds = appIds,
             Scopes = [CiToken.ArtifactsWriteScope],
             ExpiryDate = now.AddDays(request.ExpiryDays),
-            CreatedByUserId = _currentUser.Id,
+            CreatedByUserId = _currentUser.GetUserId(),
             CreatedByUserName = _currentUser.UserName,
         };
 

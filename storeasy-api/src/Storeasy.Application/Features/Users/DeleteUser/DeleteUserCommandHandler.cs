@@ -47,7 +47,7 @@ public record DeleteUserCommandHandler(IStoreasyRepositoryBase<User> UserReposit
         if (user == null)
             return Response<int>.Error(0, MessageKey.UserNotFound);
 
-        var actor = await _userRepository.GetPlatformPermissionsAsync(_currentUser.GetRequiredId(), cancellationToken);
+        var actor = await _userRepository.GetPlatformPermissionsAsync(_currentUser.GetRequiredUserId<int>(), cancellationToken);
 
         if (!PlatformPermissions.CanGrant(actor, await _userRepository.GetPlatformPermissionsAsync(request.UserId, cancellationToken)))
             return Response<int>.Error(0, MessageKey.PermissionEscalation);

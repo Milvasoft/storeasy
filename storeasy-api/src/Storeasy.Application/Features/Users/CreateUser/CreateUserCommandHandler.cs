@@ -30,7 +30,7 @@ public record CreateUserCommandHandler(IStoreasyRepositoryBase<User> UserReposit
     public async Task<Response<int>> Handle(CreateUserCommand request, CancellationToken cancellationToken)
     {
         // Only a holder of full privilege gives roles granting full privilege or a permission it does not hold itself.
-        var actor = await _userRepository.GetPlatformPermissionsAsync(_currentUser.GetRequiredId(), cancellationToken);
+        var actor = await _userRepository.GetPlatformPermissionsAsync(_currentUser.GetRequiredUserId<int>(), cancellationToken);
 
         if (!PlatformPermissions.CanGrant(actor, await _rolePermissionRelationRepository.GetRolePermissionNamesAsync(request.RoleIdList?.Distinct().ToList(), cancellationToken)))
             return Response<int>.Error(0, MessageKey.PermissionEscalation);

@@ -42,7 +42,7 @@ public record UpdateRoleCommandHandler(IStoreasyRepositoryBase<Role> RoleReposit
     /// <inheritdoc/>
     public async Task<Response<int>> Handle(UpdateRoleCommand request, CancellationToken cancellationToken)
     {
-        var actor = await _userRepository.GetPlatformPermissionsAsync(_currentUser.GetRequiredId(), cancellationToken);
+        var actor = await _userRepository.GetPlatformPermissionsAsync(_currentUser.GetRequiredUserId<int>(), cancellationToken);
         var current = await _rolePermissionRelationRepository.GetRolePermissionNamesAsync([request.Id], cancellationToken);
         var permissionIds = request.PermissionIdList.IsUpdated ? request.PermissionIdList.Value?.Distinct().ToList() ?? [] : null;
         var granted = permissionIds == null ? [] : await _permissionRepository.GetPermissionNamesAsync(permissionIds, cancellationToken);

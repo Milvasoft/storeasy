@@ -28,7 +28,7 @@ public record UpdateNotificationPreferenceCommandHandler(IStoreasyRepositoryBase
         if (NotificationKinds.IsLocked(request.Kind) && (!request.InApp || !request.Email))
             return Response<NotificationPreferenceDto>.Error(null, MessageKey.NotificationKindLocked);
 
-        var userId = _currentUser.GetRequiredId();
+        var userId = _currentUser.GetRequiredUserId<int>();
         var now = _timeProvider.GetUtcNow().UtcDateTime;
 
         var updated = await _preferenceRepository.ExecuteUpdateAsync(p => p.UserId == userId && p.Kind == request.Kind,

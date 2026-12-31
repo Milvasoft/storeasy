@@ -26,7 +26,7 @@ public record MarkReviewsReadCommandHandler(IStoreasyRepositoryBase<StoreReview>
     /// <inheritdoc/>
     public async Task<Response<int>> Handle(MarkReviewsReadCommand request, CancellationToken cancellationToken)
     {
-        var userId = _currentUser.GetRequiredId();
+        var userId = _currentUser.GetRequiredUserId<int>();
         var requested = request.ReviewIds.Distinct().ToList();
 
         var reviews = await _reviewRepository.GetAllAsync(r => requested.Contains(r.Id) && r.OrganizationId == request.OrganizationId,

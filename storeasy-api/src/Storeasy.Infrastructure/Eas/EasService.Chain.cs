@@ -471,7 +471,7 @@ public sealed partial class EasService
 
     private async Task<bool> AllowsAsync(int organizationId, OrgPermission permission, CancellationToken cancellationToken)
     {
-        var access = _organizationAccess.Current ?? await _organizationAccess.GetAccessAsync(organizationId, _currentUser.GetRequiredId(), cancellationToken);
+        var access = _organizationAccess.Current ?? await _organizationAccess.GetAccessAsync(organizationId, _currentUser.GetRequiredUserId<int>(), cancellationToken);
 
         return access?.Allows(permission) == true;
     }

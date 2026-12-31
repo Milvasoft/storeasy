@@ -25,7 +25,7 @@ public record GetReviewListQueryHandler(IStoreasyRepositoryBase<StoreReview> Rev
         request.RowCount = request.RowCount.ClampRowCount(20);
         request.Sorting ??= new SortRequest { SortBy = nameof(ReviewListDto.ReviewDate), Type = Milvasoft.Components.Rest.Enums.SortType.Desc };
 
-        var userId = _currentUser.GetRequiredId();
+        var userId = _currentUser.GetRequiredUserId<int>();
         var locale = request.Locale?.Trim().ToLower();
         var search = request.Search?.Trim().ToLower();
 

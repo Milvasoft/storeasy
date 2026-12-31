@@ -35,7 +35,7 @@ public record SendTestWebPushCommandHandler(IStoreasyRepositoryBase<WebPushSubsc
         if (!_options.Enabled)
             return Response<int>.Error(0, MessageKey.WebPushDisabled);
 
-        var userId = _currentUser.GetRequiredId();
+        var userId = _currentUser.GetRequiredUserId<int>();
 
         var subscriptions = await _subscriptionRepository.GetAllAsync(s => s.UserId == userId, projection: s => new WebPushSubscription { Id = s.Id }, cancellationToken: cancellationToken);
 

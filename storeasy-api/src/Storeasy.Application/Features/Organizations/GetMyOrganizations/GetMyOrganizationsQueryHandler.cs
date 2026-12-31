@@ -21,7 +21,7 @@ public class GetMyOrganizationsQueryHandler(IStoreasyRepositoryBase<Organization
     /// <inheritdoc/>
     public async Task<Response<List<MyOrganizationDto>>> Handle(GetMyOrganizationsQuery request, CancellationToken cancellationToken)
     {
-        var userId = _currentUser.GetRequiredId();
+        var userId = _currentUser.GetRequiredUserId<int>();
 
         var organizations = await _memberRepository.GetAllAsync(m => m.UserId == userId && !m.Organization.IsDeleted,
                                                                 projection: MyOrganizationDto.Projection,

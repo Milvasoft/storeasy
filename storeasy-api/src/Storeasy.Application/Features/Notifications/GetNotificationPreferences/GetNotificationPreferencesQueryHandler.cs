@@ -20,7 +20,7 @@ public record GetNotificationPreferencesQueryHandler(IStoreasyRepositoryBase<Not
     /// <inheritdoc/>
     public async Task<Response<List<NotificationPreferenceDto>>> Handle(GetNotificationPreferencesQuery request, CancellationToken cancellationToken)
     {
-        var userId = _currentUser.GetRequiredId();
+        var userId = _currentUser.GetRequiredUserId<int>();
 
         var saved = (await _preferenceRepository.GetAllAsync(p => p.UserId == userId,
                                                              projection: p => new NotificationPreference { Kind = p.Kind, InApp = p.InApp, Email = p.Email, WebPush = p.WebPush },

@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Milvasoft.Components.Rest.MilvaResponse;
 using Milvasoft.DataAccess.EfCore.Utils;
+using Milvasoft.Identity.Accessor;
 using Storeasy.Application.Dtos.StorefrontDtos;
 using Storeasy.Application.Interfaces;
 using Storeasy.Application.Utils.Constants;
@@ -142,7 +143,7 @@ public sealed class StorefrontPageService(IStoreasyRepositoryBase<Storefront> st
         if (store == null)
             return null;
 
-        var isMember = _currentUser.Id is int userId
+        var isMember = _currentUser.TryGetUserId<int>(out var userId)
                        && await _memberRepository.GetFirstOrDefaultAsync(m => m.OrganizationId == store.OrganizationId && m.UserId == userId, projection: m => (int?)m.Id, cancellationToken: cancellationToken) != null;
 
         return new Visit(store.Id, store.OrganizationId, store.Title, store.Description, store.IsOpen, store.LogoKey, isMember);

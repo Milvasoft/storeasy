@@ -1,6 +1,8 @@
-﻿using Storeasy.Application.Dtos.ActivityDtos;
+﻿using Milvasoft.Identity.Accessor;
+using Storeasy.Application.Dtos.ActivityDtos;
 using Storeasy.Application.Interfaces;
 using Storeasy.Application.Utils.Constants;
+using Storeasy.Application.Utils.Extensions;
 using Storeasy.Application.Utils.Models;
 using Storeasy.Domain.Enums;
 using Storeasy.Domain.Stores;
@@ -51,7 +53,7 @@ public class StoreJobQueue(IStoreasyRepositoryBase<StoreJob> jobRepository,
             Payload = request.Payload == null ? null : JsonSerializer.Serialize(request.Payload),
             Status = StoreJobStatus.Queued,
             Channel = _auditTrail.Channel,
-            RequestedByUserId = isUser ? _currentUser.Id : null,
+            RequestedByUserId = isUser ? _currentUser.GetUserId() : null,
             RequestedByUserName = isUser ? _currentUser.UserName : _systemUserName,
             MaxAttempts = Math.Max(1, request.MaxAttempts ?? _options.DefaultMaxAttempts),
             NextAttemptDate = now,

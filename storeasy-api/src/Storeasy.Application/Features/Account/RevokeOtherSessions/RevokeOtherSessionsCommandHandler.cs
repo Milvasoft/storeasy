@@ -34,7 +34,7 @@ public record RevokeOtherSessionsCommandHandler(IStoreasyRepositoryBase<UserSess
     /// <inheritdoc/>
     public async Task<Response<int>> Handle(RevokeOtherSessionsCommand request, CancellationToken cancellationToken)
     {
-        var userId = _currentUser.GetRequiredId();
+        var userId = _currentUser.GetRequiredUserId<int>();
         var currentToken = _httpContextAccessor.GetTokenFromHeader(allowMissingScheme: true);
 
         var others = await _sessionRepository.GetAllAsync(s => s.UserId == userId && s.AccessToken != currentToken, UserSession.Projections.CurrentSession, cancellationToken: cancellationToken);

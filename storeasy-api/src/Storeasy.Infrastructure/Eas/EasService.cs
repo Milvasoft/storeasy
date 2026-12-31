@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Milvasoft.Components.Rest.MilvaResponse;
 using Milvasoft.Core.Abstractions.Localization;
+using Milvasoft.Identity.Accessor;
 using Storeasy.Application.Dtos.EasDtos;
 using Storeasy.Application.Dtos.NotificationDtos;
 using Storeasy.Application.Interfaces;

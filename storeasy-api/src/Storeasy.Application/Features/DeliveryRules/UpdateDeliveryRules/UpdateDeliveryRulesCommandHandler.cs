@@ -57,7 +57,7 @@ public record UpdateDeliveryRulesCommandHandler(IStoreasyRepositoryBase<Delivery
             TargetName = string.IsNullOrWhiteSpace(r.TargetName) ? r.TargetId?.Trim() : r.TargetName.Trim(),
             OnWarning = r.OnWarning,
             RolloutFraction = r.Target == DeliveryTarget.PlayTrack ? r.RolloutFraction : null,
-            UpdatedByUserId = _currentUser.Id,
+            UpdatedByUserId = _currentUser.GetUserId(),
             UpdatedByUserName = _currentUser.UserName,
             UpdatedDate = now,
         }).ToList();

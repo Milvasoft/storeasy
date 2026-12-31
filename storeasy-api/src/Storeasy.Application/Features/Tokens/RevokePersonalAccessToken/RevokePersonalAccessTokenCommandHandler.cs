@@ -26,7 +26,7 @@ public record RevokePersonalAccessTokenCommandHandler(IStoreasyRepositoryBase<Pe
     /// <inheritdoc/>
     public async Task<Response<int>> Handle(RevokePersonalAccessTokenCommand request, CancellationToken cancellationToken)
     {
-        var userId = _currentUser.GetRequiredId();
+        var userId = _currentUser.GetRequiredUserId<int>();
 
         var token = await _tokenRepository.GetFirstOrDefaultAsync(t => t.Id == request.TokenId && t.UserId == userId && t.RevokeDate == null,
                                                                   projection: t => new PersonalAccessToken { Id = t.Id, OrganizationId = t.OrganizationId, Prefix = t.Prefix, Name = t.Name },

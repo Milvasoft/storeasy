@@ -1,6 +1,7 @@
 ﻿using FluentAssertions;
 using Milvasoft.Components.Rest.MilvaResponse;
 using Milvasoft.DataAccess.EfCore.Utils;
+using Milvasoft.Identity.Accessor;
 using Moq;
 using Storeasy.Application.Dtos.OrganizationDtos;
 using Storeasy.Application.Features.AiSettings.SetAiKey;

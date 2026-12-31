@@ -1,11 +1,13 @@
 ﻿using Milvasoft.Components.Rest.MilvaResponse;
 using Milvasoft.DataAccess.EfCore.Utils;
+using Milvasoft.Identity.Accessor;
 using Storeasy.Application.Dtos.ActivityDtos;
 using Storeasy.Application.Dtos.ContentDtos;
 using Storeasy.Application.Dtos.StoreJobDtos;
 using Storeasy.Application.Interfaces;
 using Storeasy.Application.Utils.Constants;
 using Storeasy.Application.Utils.Content;
+using Storeasy.Application.Utils.Extensions;
 using Storeasy.Application.Utils.Models;
 using Storeasy.Domain.Content;
 using Storeasy.Domain.Enums;
@@ -80,7 +82,7 @@ public sealed class ChangePlanService(IStoreasyRepositoryBase<ChangePlan> planRe
             Status = ChangePlanStatus.Pending,
             Title = Trim(draft.Title, ChangePlan.TitleMaxLength),
             Source = _auditTrail.Channel,
-            CreatedByUserId = _currentUser.Id,
+            CreatedByUserId = _currentUser.GetUserId(),
             CreatedByUserName = _currentUser.UserName,
             RequiredPermission = permission,
             ConfirmText = draft.ConfirmText != null ? Trim(draft.ConfirmText, ChangePlan.TitleMaxLength) : ChangePlanRules.NeedsConfirmation(draft.Kind, draft.Track) ? Trim(ChangePlanRules.ConfirmationText(app.AppName, versionString), ChangePlan.TitleMaxLength) : null,
@@ -177,7 +179,7 @@ public sealed class ChangePlanService(IStoreasyRepositoryBase<ChangePlan> planRe
 
         var approved = await _planRepository.ExecuteUpdateAsync(p => p.Id == plan.Id && p.Status == ChangePlanStatus.Pending && p.ExpiryDate > now,
                                                                 new SetPropertyBuilder<ChangePlan>().SetPropertyValue(p => p.Status, ChangePlanStatus.Approved)
-                                                                                                    .SetPropertyValue(p => p.DecidedByUserId, _currentUser.Id)
+                                                                                                    .SetPropertyValue(p => p.DecidedByUserId, _currentUser.GetUserId())
                                                                                                     .SetPropertyValue(p => p.DecidedByUserName, _currentUser.UserName)
                                                                                                     .SetPropertyValue(p => p.DecisionChannel, (ActionChannel?)_auditTrail.Channel)
                                                                                                     .SetPropertyValue(p => p.DecisionDate, (DateTime?)now),
@@ -263,7 +265,7 @@ public sealed class ChangePlanService(IStoreasyRepositoryBase<ChangePlan> planRe
 
         var decided = await _planRepository.ExecuteUpdateAsync(p => p.Id == plan.Id && p.Status == ChangePlanStatus.Pending,
                                                                new SetPropertyBuilder<ChangePlan>().SetPropertyValue(p => p.Status, status)
-                                                                                                   .SetPropertyValue(p => p.DecidedByUserId, _currentUser.Id)
+                                                                                                   .SetPropertyValue(p => p.DecidedByUserId, _currentUser.GetUserId())
                                                                                                    .SetPropertyValue(p => p.DecidedByUserName, _currentUser.UserName)
                                                                                                    .SetPropertyValue(p => p.DecisionChannel, (ActionChannel?)_auditTrail.Channel)
                                                                                                    .SetPropertyValue(p => p.DecisionNote, Trim(note, ChangePlan.DecisionNoteMaxLength))
@@ -303,7 +305,7 @@ public sealed class ChangePlanService(IStoreasyRepositoryBase<ChangePlan> planRe
     /// </summary>
     private async Task<bool> AllowsAsync(int organizationId, OrgPermission permission, CancellationToken cancellationToken)
     {
-        var access = _organizationAccess.Current ?? await _organizationAccess.GetAccessAsync(organizationId, _currentUser.GetRequiredId(), cancellationToken);
+        var access = _organizationAccess.Current ?? await _organizationAccess.GetAccessAsync(organizationId, _currentUser.GetRequiredUserId<int>(), cancellationToken);
 
         return access?.Allows(permission) == true;
     }

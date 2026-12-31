@@ -22,7 +22,7 @@ public record UpdateProfileCommandHandler(IStoreasyRepositoryBase<User> UserRepo
     /// <inheritdoc/>
     public async Task<Response<int>> Handle(UpdateProfileCommand request, CancellationToken cancellationToken)
     {
-        var userId = _currentUser.GetRequiredId();
+        var userId = _currentUser.GetRequiredUserId<int>();
         var language = string.IsNullOrWhiteSpace(request.Language) ? null : LanguagesSeed.Seed.First(l => string.Equals(l.Code, request.Language.Trim(), StringComparison.OrdinalIgnoreCase)).Code;
 
         var updated = await _userRepository.ExecuteUpdateAsync(u => u.Id == userId,

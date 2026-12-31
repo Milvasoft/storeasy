@@ -1,4 +1,5 @@
-﻿global using Storeasy.Application.Dtos;
+﻿global using Milvasoft.Identity.Accessor;
+global using Storeasy.Application.Dtos;
 global using Storeasy.Application.Interfaces;
 global using Storeasy.Application.Utils.Aspects.UserActivityLogAspect;
 global using Storeasy.Application.Utils.Attributes;

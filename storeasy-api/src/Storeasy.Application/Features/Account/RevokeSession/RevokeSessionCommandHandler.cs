@@ -29,7 +29,7 @@ public record RevokeSessionCommandHandler(IStoreasyRepositoryBase<UserSession> S
     /// <inheritdoc/>
     public async Task<Response<long>> Handle(RevokeSessionCommand request, CancellationToken cancellationToken)
     {
-        var userId = _currentUser.GetRequiredId();
+        var userId = _currentUser.GetRequiredUserId<int>();
 
         var session = await _sessionRepository.GetFirstOrDefaultAsync(s => s.Id == request.Id && s.UserId == userId, UserSession.Projections.CurrentSession, cancellationToken: cancellationToken);
 

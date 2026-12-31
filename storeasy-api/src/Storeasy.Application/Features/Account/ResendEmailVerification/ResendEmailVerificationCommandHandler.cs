@@ -23,7 +23,7 @@ public record ResendEmailVerificationCommandHandler(IStoreasyRepositoryBase<User
     /// <inheritdoc/>
     public async Task<Response> Handle(ResendEmailVerificationCommand request, CancellationToken cancellationToken)
     {
-        var userId = _currentUser.GetRequiredId();
+        var userId = _currentUser.GetRequiredUserId<int>();
 
         var user = await _userRepository.GetFirstOrDefaultAsync(u => u.Id == userId,
                                                                 projection: u => new { u.Id, u.Email, u.Name, u.EmailConfirmed },

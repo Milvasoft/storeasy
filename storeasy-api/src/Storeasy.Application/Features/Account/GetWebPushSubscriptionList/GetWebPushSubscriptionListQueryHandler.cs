@@ -18,7 +18,7 @@ public class GetWebPushSubscriptionListQueryHandler(IStoreasyRepositoryBase<WebP
     /// <inheritdoc/>
     public async Task<Response<List<WebPushSubscriptionDto>>> Handle(GetWebPushSubscriptionListQuery request, CancellationToken cancellationToken)
     {
-        var userId = _currentUser.GetRequiredId();
+        var userId = _currentUser.GetRequiredUserId<int>();
 
         var subscriptions = await _subscriptionRepository.GetAllAsync(s => s.UserId == userId,
                                                                       projection: s => new WebPushSubscription { Id = s.Id, Endpoint = s.Endpoint, UserAgent = s.UserAgent, CreationDate = s.CreationDate, LastSuccessDate = s.LastSuccessDate },

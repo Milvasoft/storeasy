@@ -50,7 +50,7 @@ public record CreateTrustedPublisherCommandHandler(IStoreasyRepositoryBase<Trust
             AzureProject = azure ? Clean(request.Project) : null,
             ServiceConnection = azure ? Clean(request.ServiceConnection) : null,
             Issuer = request.Provider == OidcProvider.GitLab ? Clean(request.Issuer)?.TrimEnd('/') : null,
-            CreatedByUserId = _currentUser.Id,
+            CreatedByUserId = _currentUser.GetUserId(),
             CreatedByUserName = _currentUser.UserName,
         };
 

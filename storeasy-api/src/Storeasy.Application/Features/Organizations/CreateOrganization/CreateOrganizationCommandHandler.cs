@@ -30,7 +30,7 @@ public record CreateOrganizationCommandHandler(IStoreasyRepositoryBase<Organizat
     /// <inheritdoc/>
     public async Task<Response<int>> Handle(CreateOrganizationCommand request, CancellationToken cancellationToken)
     {
-        var userId = _currentUser.GetRequiredId();
+        var userId = _currentUser.GetRequiredUserId<int>();
 
         if (_deploymentOptions.IsSingleTeam)
         {

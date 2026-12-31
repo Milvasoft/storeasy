@@ -114,7 +114,7 @@
             <param name="organizationAccess"></param>
             <param name="currentToken"></param>
         </member>
-        <member name="M:Storeasy.Application.Behaviours.OrganizationAccessBehavior`2.#ctor(Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.IOrganizationAccess,Storeasy.Application.Interfaces.ICurrentToken)">
+        <member name="M:Storeasy.Application.Behaviours.OrganizationAccessBehavior`2.#ctor(Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.IOrganizationAccess,Storeasy.Application.Interfaces.ICurrentToken)">
             <summary>
             Checks <see cref="T:Storeasy.Application.Utils.Attributes.OrgAuthAttribute"/> before the handler runs. A caller who is not a member gets
             <see cref="F:Storeasy.Application.Utils.Constants.MessageKey.OrganizationNotFound"/> (404, so organization ids cannot be probed); a member whose role lacks
@@ -326,7 +326,7 @@
             <param name="currentUser"></param>
             <param name="userRepository"></param>
         </member>
-        <member name="M:Storeasy.Application.Behaviours.VerifiedEmailBehavior`2.#ctor(Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User})">
+        <member name="M:Storeasy.Application.Behaviours.VerifiedEmailBehavior`2.#ctor(Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User})">
             <summary>
             Checks <see cref="T:Storeasy.Application.Utils.Attributes.VerifiedEmailRequiredAttribute"/> before the handler runs. The flag is read from the database on
             each such request (one primary key read; these requests are rare writes), so a verification takes effect at once.
@@ -15953,7 +15953,7 @@
             <param name="externalLoginRepository"></param>
             <param name="currentUser"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Account.AccountDetail.AccountDetailQueryHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.UserExternalLogin},Storeasy.Application.Interfaces.ICurrentUser)">
+        <member name="M:Storeasy.Application.Features.Account.AccountDetail.AccountDetailQueryHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.UserExternalLogin},Milvasoft.Identity.Accessor.ICurrentUser)">
             <summary>
             Handles the query for retrieving the account details. The account is always the authenticated
             caller's own: the id comes from the token, never from the request.
@@ -16104,7 +16104,7 @@
             <param name="SubscriptionRepository"></param>
             <param name="CurrentUser"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Account.DeleteWebPushSubscription.DeleteWebPushSubscriptionCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.WebPushSubscription},Storeasy.Application.Interfaces.ICurrentUser)">
+        <member name="M:Storeasy.Application.Features.Account.DeleteWebPushSubscription.DeleteWebPushSubscriptionCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.WebPushSubscription},Milvasoft.Identity.Accessor.ICurrentUser)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Account.DeleteWebPushSubscription.DeleteWebPushSubscriptionCommand"/>. Another user's subscription is reported as not found.
             </summary>
@@ -16173,7 +16173,7 @@
             <param name="notificationRepository"></param>
             <param name="currentUser"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Account.GetAccountNotifications.GetAccountNotificationsQueryHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.InternalNotification},Storeasy.Application.Interfaces.ICurrentUser)">
+        <member name="M:Storeasy.Application.Features.Account.GetAccountNotifications.GetAccountNotificationsQueryHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.InternalNotification},Milvasoft.Identity.Accessor.ICurrentUser)">
             <summary>
             Handles the query for retrieving the caller's own notifications. The recipient comes from the token, never from the request.
             </summary>
@@ -16204,7 +16204,7 @@
             <param name="httpContextAccessor"></param>
             <param name="timeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Account.GetSessionList.GetSessionListQueryHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.UserSession},Storeasy.Application.Interfaces.ICurrentUser,Microsoft.AspNetCore.Http.IHttpContextAccessor,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.Account.GetSessionList.GetSessionListQueryHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.UserSession},Milvasoft.Identity.Accessor.ICurrentUser,Microsoft.AspNetCore.Http.IHttpContextAccessor,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Account.GetSessionList.GetSessionListQuery"/>. Expired sessions are left out; tokens never leave the server.
             </summary>
@@ -16228,7 +16228,7 @@
             <param name="subscriptionRepository"></param>
             <param name="currentUser"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Account.GetWebPushSubscriptionList.GetWebPushSubscriptionListQueryHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.WebPushSubscription},Storeasy.Application.Interfaces.ICurrentUser)">
+        <member name="M:Storeasy.Application.Features.Account.GetWebPushSubscriptionList.GetWebPushSubscriptionListQueryHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.WebPushSubscription},Milvasoft.Identity.Accessor.ICurrentUser)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Account.GetWebPushSubscriptionList.GetWebPushSubscriptionListQuery"/>.
             </summary>
@@ -16526,7 +16526,7 @@
             <param name="CurrentUser"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Account.MarkTourPromptSeen.MarkTourPromptSeenCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User},Storeasy.Application.Interfaces.ICurrentUser,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.Account.MarkTourPromptSeen.MarkTourPromptSeenCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User},Milvasoft.Identity.Accessor.ICurrentUser,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Account.MarkTourPromptSeen.MarkTourPromptSeenCommand"/> with one conditional update of the caller's row. Repeating it keeps
             the first date.
@@ -16742,7 +16742,7 @@
             <param name="CurrentUser"></param>
             <param name="AccountMailer"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Account.ResendEmailVerification.ResendEmailVerificationCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User},Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.IAccountMailer)">
+        <member name="M:Storeasy.Application.Features.Account.ResendEmailVerification.ResendEmailVerificationCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User},Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.IAccountMailer)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Account.ResendEmailVerification.ResendEmailVerificationCommand"/>. The account is always the caller's own (from the token).
             </summary>
@@ -16869,7 +16869,7 @@
             <param name="CurrentUser"></param>
             <param name="HttpContextAccessor"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Account.RevokeOtherSessions.RevokeOtherSessionsCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.UserSession},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.UserSessionHistory},Storeasy.Application.Interfaces.ITokenRevocationList,Storeasy.Application.Interfaces.IRealtimeConnections,Storeasy.Application.Interfaces.ICurrentUser,Microsoft.AspNetCore.Http.IHttpContextAccessor)">
+        <member name="M:Storeasy.Application.Features.Account.RevokeOtherSessions.RevokeOtherSessionsCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.UserSession},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.UserSessionHistory},Storeasy.Application.Interfaces.ITokenRevocationList,Storeasy.Application.Interfaces.IRealtimeConnections,Milvasoft.Identity.Accessor.ICurrentUser,Microsoft.AspNetCore.Http.IHttpContextAccessor)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Account.RevokeOtherSessions.RevokeOtherSessionsCommand"/>. The current session is recognized by its access token.
             </summary>
@@ -16922,7 +16922,7 @@
             <param name="RealtimeConnections"></param>
             <param name="CurrentUser"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Account.RevokeSession.RevokeSessionCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.UserSession},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.UserSessionHistory},Storeasy.Application.Interfaces.ITokenRevocationList,Storeasy.Application.Interfaces.IRealtimeConnections,Storeasy.Application.Interfaces.ICurrentUser)">
+        <member name="M:Storeasy.Application.Features.Account.RevokeSession.RevokeSessionCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.UserSession},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.UserSessionHistory},Storeasy.Application.Interfaces.ITokenRevocationList,Storeasy.Application.Interfaces.IRealtimeConnections,Milvasoft.Identity.Accessor.ICurrentUser)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Account.RevokeSession.RevokeSessionCommand"/>. Another user's session is reported as not found.
             </summary>
@@ -16986,7 +16986,7 @@
             <param name="CurrentUser"></param>
             <param name="Options"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Account.SaveWebPushSubscription.SaveWebPushSubscriptionCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.WebPushSubscription},Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Utils.Models.WebPushOptions)">
+        <member name="M:Storeasy.Application.Features.Account.SaveWebPushSubscription.SaveWebPushSubscriptionCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.WebPushSubscription},Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Utils.Models.WebPushOptions)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Account.SaveWebPushSubscription.SaveWebPushSubscriptionCommand"/>. A user keeps at most <see cref="F:Storeasy.Domain.WebPushSubscription.MaxPerUser"/>
             browsers; the oldest beyond that are dropped.
@@ -17031,7 +17031,7 @@
             <param name="Options"></param>
             <param name="AppOptions"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Account.SendTestWebPush.SendTestWebPushCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.WebPushSubscription},Storeasy.Application.Interfaces.IWebPushQueue,Storeasy.Application.Interfaces.ICurrentUser,Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer,Storeasy.Application.Utils.Models.WebPushOptions,Storeasy.Application.Utils.Models.AppOptions)">
+        <member name="M:Storeasy.Application.Features.Account.SendTestWebPush.SendTestWebPushCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.WebPushSubscription},Storeasy.Application.Interfaces.IWebPushQueue,Milvasoft.Identity.Accessor.ICurrentUser,Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer,Storeasy.Application.Utils.Models.WebPushOptions,Storeasy.Application.Utils.Models.AppOptions)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Account.SendTestWebPush.SendTestWebPushCommand"/>.
             </summary>
@@ -17116,7 +17116,7 @@
             <param name="UserRepository"></param>
             <param name="CurrentUser"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Account.UpdateProfile.UpdateProfileCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User},Storeasy.Application.Interfaces.ICurrentUser)">
+        <member name="M:Storeasy.Application.Features.Account.UpdateProfile.UpdateProfileCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User},Milvasoft.Identity.Accessor.ICurrentUser)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Account.UpdateProfile.UpdateProfileCommand"/> with one conditional update of the caller's row. The language is stored in
             the instance's spelling (tr-TR).
@@ -17312,7 +17312,7 @@
             <param name="Options"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.AiSettings.SetAiKey.SetAiKeyCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationAiSetting},Storeasy.Application.Interfaces.IReplyDraftWriter,Storeasy.Application.Interfaces.ISecretProtector,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Utils.Models.AiOptions,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.AiSettings.SetAiKey.SetAiKeyCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationAiSetting},Storeasy.Application.Interfaces.IReplyDraftWriter,Storeasy.Application.Interfaces.ISecretProtector,Storeasy.Application.Interfaces.IAuditTrail,Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Utils.Models.AiOptions,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.AiSettings.SetAiKey.SetAiKeyCommand"/>. No [Log]: the request carries the key, and the audit log already records the
             change without it.
@@ -18603,7 +18603,7 @@
             <param name="AuditTrail"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.ArtifactSources.SaveArtifactSource.SaveArtifactSourceCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Intake.ArtifactPullSource},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.ISecretProtector,Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.ArtifactSources.SaveArtifactSource.SaveArtifactSourceCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Intake.ArtifactPullSource},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.ISecretProtector,Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.ArtifactSources.SaveArtifactSource.SaveArtifactSourceCommand"/>. Not logged: the response carries the secret.
             </summary>
@@ -19532,7 +19532,7 @@
             <param name="Localizer"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.AsoExperiments.SaveAsoExperiment.SaveAsoExperimentCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Experiments.AsoExperiment},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Assets.Asset},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Content.ChangePlan},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Storeasy.Application.Interfaces.IStoreContentService,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.ICurrentUser,Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.AsoExperiments.SaveAsoExperiment.SaveAsoExperimentCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Experiments.AsoExperiment},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Assets.Asset},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Content.ChangePlan},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Storeasy.Application.Interfaces.IStoreContentService,Storeasy.Application.Interfaces.IAuditTrail,Milvasoft.Identity.Accessor.ICurrentUser,Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.AsoExperiments.SaveAsoExperiment.SaveAsoExperimentCommand"/>: checks the store record (it must belong to the app and its store must
             support the kind), the variants (<see cref="M:Storeasy.Application.Utils.Experiments.AsoExperimentPlanner.Validate(Storeasy.Domain.Enums.AsoExperimentKind,System.Nullable{System.Int32},System.Collections.Generic.IReadOnlyList{Storeasy.Domain.JsonModels.AsoExperimentVariant})"/>) and that every asset they use is an
@@ -20626,7 +20626,7 @@
             <param name="Options"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.AsoKeywords.TrackAsoKeywords.TrackAsoKeywordsCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreContentService,Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Aso.AsoTrackedKeyword},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Aso.AsoKeywordRank},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Aso.AsoKeywordMetric},Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.ICurrentUser,Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer,Storeasy.Application.Utils.Models.AsoOptions,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.AsoKeywords.TrackAsoKeywords.TrackAsoKeywordsCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreContentService,Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Aso.AsoTrackedKeyword},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Aso.AsoKeywordRank},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Aso.AsoKeywordMetric},Storeasy.Application.Interfaces.IAuditTrail,Milvasoft.Identity.Accessor.ICurrentUser,Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer,Storeasy.Application.Utils.Models.AsoOptions,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.AsoKeywords.TrackAsoKeywords.TrackAsoKeywordsCommand"/>: checks the store, the organization's limit of active keywords, adds new
             rows and puts untracked ones back (their history continues), updates the competitor choice of already tracked ones and
@@ -20963,7 +20963,7 @@
             <param name="AuditTrail"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.AssistedSteps.CompleteAssistedStep.CompleteAssistedStepCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.AssistedStep},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Assets.Asset},Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.AssistedSteps.CompleteAssistedStep.CompleteAssistedStepCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.AssistedStep},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Assets.Asset},Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.AssistedSteps.CompleteAssistedStep.CompleteAssistedStepCommand"/>.
             </summary>
@@ -21121,7 +21121,7 @@
             <param name="Localizer"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.AssistedSteps.HandOffAssistedStep.HandOffAssistedStepCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.AssistedStep},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.SavedAnswer},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.IRulesCatalog,Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.AssistedSteps.HandOffAssistedStep.HandOffAssistedStepCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.AssistedStep},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.SavedAnswer},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.IRulesCatalog,Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.AssistedSteps.HandOffAssistedStep.HandOffAssistedStepCommand"/>.
             </summary>
@@ -22012,7 +22012,7 @@
             <param name="AuditTrail"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.CiTokens.CreateCiToken.CreateCiTokenCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Intake.CiToken},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.CiTokens.CreateCiToken.CreateCiTokenCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Intake.CiToken},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.CiTokens.CreateCiToken.CreateCiTokenCommand"/>. Not logged: the response carries the token value.
             </summary>
@@ -22600,7 +22600,7 @@
             <param name="TransactionRunner"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.DeliveryRules.UpdateDeliveryRules.UpdateDeliveryRulesCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Intake.DeliveryRule},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.ITransactionRunner,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.DeliveryRules.UpdateDeliveryRules.UpdateDeliveryRulesCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Intake.DeliveryRule},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.ITransactionRunner,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.DeliveryRules.UpdateDeliveryRules.UpdateDeliveryRulesCommand"/>.
             </summary>
@@ -27479,7 +27479,7 @@
             <param name="PreferenceRepository"></param>
             <param name="CurrentUser"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Notifications.GetNotificationPreferences.GetNotificationPreferencesQueryHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Notifications.NotificationPreference},Storeasy.Application.Interfaces.ICurrentUser)">
+        <member name="M:Storeasy.Application.Features.Notifications.GetNotificationPreferences.GetNotificationPreferencesQueryHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Notifications.NotificationPreference},Milvasoft.Identity.Accessor.ICurrentUser)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Notifications.GetNotificationPreferences.GetNotificationPreferencesQuery"/>.
             </summary>
@@ -27529,7 +27529,7 @@
             <param name="CurrentUser"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Notifications.UpdateNotificationPreference.UpdateNotificationPreferenceCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Notifications.NotificationPreference},Storeasy.Application.Interfaces.ICurrentUser,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.Notifications.UpdateNotificationPreference.UpdateNotificationPreferenceCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Notifications.NotificationPreference},Milvasoft.Identity.Accessor.ICurrentUser,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Notifications.UpdateNotificationPreference.UpdateNotificationPreferenceCommand"/>.
             </summary>
@@ -27582,7 +27582,7 @@
             <param name="AuditTrail"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Organizations.AcceptInvitation.AcceptInvitationCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationInvitation},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationMember},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User},Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.IOrganizationAccess,Storeasy.Application.Interfaces.IAuditTrail,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.Organizations.AcceptInvitation.AcceptInvitationCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationInvitation},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationMember},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User},Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.IOrganizationAccess,Storeasy.Application.Interfaces.IAuditTrail,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Organizations.AcceptInvitation.AcceptInvitationCommand"/>. The invitation is consumed with a conditional update first, so two
             concurrent accepts of the same token cannot both add a membership
@@ -27842,7 +27842,7 @@
             <param name="AuditTrail"></param>
             <param name="DeploymentOptions"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Organizations.CreateOrganization.CreateOrganizationCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.Organization},Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Utils.Models.DeploymentOptions)">
+        <member name="M:Storeasy.Application.Features.Organizations.CreateOrganization.CreateOrganizationCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.Organization},Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Utils.Models.DeploymentOptions)">
             <summary>
             Handles organization creation. The organization and the owner membership are written together. A single team
             instance has exactly one organization: once it exists, another one is refused with
@@ -28009,7 +28009,7 @@
             <param name="currentUser"></param>
             <param name="fileStorage"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Organizations.GetMyOrganizations.GetMyOrganizationsQueryHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationMember},Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.IFileStorage)">
+        <member name="M:Storeasy.Application.Features.Organizations.GetMyOrganizations.GetMyOrganizationsQueryHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationMember},Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.IFileStorage)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Organizations.GetMyOrganizations.GetMyOrganizationsQuery"/>.
             </summary>
@@ -28117,7 +28117,7 @@
             <param name="AuditTrail"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Organizations.InviteMember.InviteMemberCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationInvitation},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationMember},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.Organization},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationRole},Storeasy.Application.Interfaces.IAccountMailer,Storeasy.Application.Interfaces.IOrganizationAccess,Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.Organizations.InviteMember.InviteMemberCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationInvitation},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationMember},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.Organization},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationRole},Storeasy.Application.Interfaces.IAccountMailer,Storeasy.Application.Interfaces.IOrganizationAccess,Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Organizations.InviteMember.InviteMemberCommand"/>. A previous pending invitation for the same e-mail is revoked, so only the
             newest link works. The invitation e-mail goes out after the writes (best effort; the token is also returned).
@@ -28195,7 +28195,7 @@
             <param name="AuditTrail"></param>
             <param name="RealtimeConnections"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Organizations.RemoveMember.RemoveMemberCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationMember},Storeasy.Application.Interfaces.IOrganizationAccess,Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.IRealtimeConnections)">
+        <member name="M:Storeasy.Application.Features.Organizations.RemoveMember.RemoveMemberCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationMember},Storeasy.Application.Interfaces.IOrganizationAccess,Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.IRealtimeConnections)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Organizations.RemoveMember.RemoveMemberCommand"/>.
             </summary>
@@ -29240,7 +29240,7 @@
             <param name="Options"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.PreReviews.StartPreReview.StartPreReviewCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.PreReview},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationAiSetting},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Stores.StoreJob},Storeasy.Application.Interfaces.IStoreContentService,Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.ICurrentUser,Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer,Storeasy.Application.Utils.Models.AiOptions,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.PreReviews.StartPreReview.StartPreReviewCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.PreReview},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationAiSetting},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Stores.StoreJob},Storeasy.Application.Interfaces.IStoreContentService,Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IAuditTrail,Milvasoft.Identity.Accessor.ICurrentUser,Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer,Storeasy.Application.Utils.Models.AiOptions,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.PreReviews.StartPreReview.StartPreReviewCommand"/>: checks the store record, the key and that no pre-review of the record is
             still running, saves a queued pre-review with the organization's model and the request's language, queues its job (one
@@ -31140,7 +31140,7 @@
             <param name="OrgWebhookPublisher"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Rejections.CloseRejectionCase.CloseRejectionCaseCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.RejectionCase},Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.IOrgWebhookPublisher,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.Rejections.CloseRejectionCase.CloseRejectionCaseCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.RejectionCase},Storeasy.Application.Interfaces.IAuditTrail,Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.IOrgWebhookPublisher,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Rejections.CloseRejectionCase.CloseRejectionCaseCommand"/>.
             </summary>
@@ -31326,7 +31326,7 @@
             <param name="CurrentUser"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Rejections.MarkRejectionReplySent.MarkRejectionReplySentCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.RejectionCase},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.AssistedStep},Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.ICurrentUser,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.Rejections.MarkRejectionReplySent.MarkRejectionReplySentCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.RejectionCase},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.AssistedStep},Storeasy.Application.Interfaces.IAuditTrail,Milvasoft.Identity.Accessor.ICurrentUser,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Rejections.MarkRejectionReplySent.MarkRejectionReplySentCommand"/>.
             </summary>
@@ -31399,7 +31399,7 @@
             <param name="CurrentUser"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Rejections.OpenRejectionCase.OpenRejectionCaseCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.RejectionCase},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.AssistedStep},Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.ICurrentUser,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.Rejections.OpenRejectionCase.OpenRejectionCaseCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.RejectionCase},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.AssistedStep},Storeasy.Application.Interfaces.IAuditTrail,Milvasoft.Identity.Accessor.ICurrentUser,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Rejections.OpenRejectionCase.OpenRejectionCaseCommand"/>.
             </summary>
@@ -31468,7 +31468,7 @@
             <param name="CurrentUser"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Rejections.UpdateRejectionChecklist.UpdateRejectionChecklistCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.RejectionCase},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationMember},Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.ICurrentUser,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.Rejections.UpdateRejectionChecklist.UpdateRejectionChecklistCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.RejectionCase},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationMember},Storeasy.Application.Interfaces.IAuditTrail,Milvasoft.Identity.Accessor.ICurrentUser,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Rejections.UpdateRejectionChecklist.UpdateRejectionChecklistCommand"/>. Assignees must be members of the organization; the done date
             is set when an item becomes done.
@@ -31534,7 +31534,7 @@
             <param name="CurrentUser"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Rejections.UpdateRejectionReplyDraft.UpdateRejectionReplyDraftCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.RejectionCase},Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.ICurrentUser,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.Rejections.UpdateRejectionReplyDraft.UpdateRejectionReplyDraftCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.RejectionCase},Storeasy.Application.Interfaces.IAuditTrail,Milvasoft.Identity.Accessor.ICurrentUser,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Rejections.UpdateRejectionReplyDraft.UpdateRejectionReplyDraftCommand"/>. Saved often (the editor saves while typing), so it writes no
             audit entry; the timeline gets one line per author.
@@ -31595,7 +31595,7 @@
             <param name="CurrentUser"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Rejections.UpdateRejectionText.UpdateRejectionTextCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.RejectionCase},Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.ICurrentUser,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.Rejections.UpdateRejectionText.UpdateRejectionTextCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.RejectionCase},Storeasy.Application.Interfaces.IAuditTrail,Milvasoft.Identity.Accessor.ICurrentUser,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Rejections.UpdateRejectionText.UpdateRejectionTextCommand"/>.
             </summary>
@@ -32343,7 +32343,7 @@
             <param name="ReviewRepository"></param>
             <param name="CurrentUser"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Reviews.GetReviewList.GetReviewListQueryHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.StoreReview},Storeasy.Application.Interfaces.ICurrentUser)">
+        <member name="M:Storeasy.Application.Features.Reviews.GetReviewList.GetReviewListQueryHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.StoreReview},Milvasoft.Identity.Accessor.ICurrentUser)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Reviews.GetReviewList.GetReviewListQuery"/>. The read mark is the caller's own.
             </summary>
@@ -32423,7 +32423,7 @@
             <param name="CurrentUser"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Reviews.MarkReviewsRead.MarkReviewsReadCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.StoreReview},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.ReviewRead},Storeasy.Application.Interfaces.ICurrentUser,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.Reviews.MarkReviewsRead.MarkReviewsReadCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.StoreReview},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.ReviewRead},Milvasoft.Identity.Accessor.ICurrentUser,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Reviews.MarkReviewsRead.MarkReviewsReadCommand"/>. Only the organization's reviews are marked.
             </summary>
@@ -32489,7 +32489,7 @@
             <param name="AuditTrail"></param>
             <param name="CurrentUser"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Reviews.ReplyToReview.ReplyToReviewCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.StoreReview},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.SavedReply},Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.ICurrentUser)">
+        <member name="M:Storeasy.Application.Features.Reviews.ReplyToReview.ReplyToReviewCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.StoreReview},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Feedback.SavedReply},Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IAuditTrail,Milvasoft.Identity.Accessor.ICurrentUser)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Reviews.ReplyToReview.ReplyToReviewCommand"/>. The review shows "sending" until the job publishes the reply.
             </summary>
@@ -32695,7 +32695,7 @@
             <param name="PermissionRepository"></param>
             <param name="CurrentUser"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Roles.CreateRole.CreateRoleCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Role},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Permission},Storeasy.Application.Interfaces.ICurrentUser)">
+        <member name="M:Storeasy.Application.Features.Roles.CreateRole.CreateRoleCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Role},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Permission},Milvasoft.Identity.Accessor.ICurrentUser)">
             <summary>
             Handles the creation of the role. Only a holder of full privilege grants full privilege or a permission it does not
             hold itself (<see cref="M:Storeasy.Application.Utils.PermissionManager.PlatformPermissions.CanGrant(System.Collections.Generic.IReadOnlyCollection{System.String},System.Collections.Generic.IEnumerable{System.String})"/>).
@@ -32750,7 +32750,7 @@
             <param name="CurrentUser"></param>
             <param name="SecurityStampStore"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Roles.DeleteRole.DeleteRoleCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Role},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.RolePermissionRelation},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.UserRoleRelation},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User},Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.ISecurityStampStore)">
+        <member name="M:Storeasy.Application.Features.Roles.DeleteRole.DeleteRoleCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Role},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.RolePermissionRelation},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.UserRoleRelation},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User},Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.ISecurityStampStore)">
             <summary>
             Handles the deletion of the role. Only a holder of full privilege deletes a role granting a permission the actor does
             not hold. Its members' session stamps are rotated, so tokens carrying the removed permissions stop working.
@@ -32884,7 +32884,7 @@
             <param name="SecurityStampStore"></param>
             <param name="TransactionRunner"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Roles.UpdateRole.UpdateRoleCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Role},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.RolePermissionRelation},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.UserRoleRelation},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Permission},Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.ISecurityStampStore,Storeasy.Application.Interfaces.ITransactionRunner)">
+        <member name="M:Storeasy.Application.Features.Roles.UpdateRole.UpdateRoleCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Role},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.RolePermissionRelation},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.UserRoleRelation},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Permission},Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.ISecurityStampStore,Storeasy.Application.Interfaces.ITransactionRunner)">
             <summary>
             Handles the update of the role. Only a holder of full privilege changes a role that grants (or would grant) full
             privilege or a permission the actor does not hold. When the permissions change, the session stamp of every member of
@@ -33121,7 +33121,7 @@
             <param name="CurrentUser"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.RuleWatcher.ApproveRuleProposal.ApproveRuleProposalCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Rules.RuleProposal},Storeasy.Application.Interfaces.IRulesCatalog,Storeasy.Application.Interfaces.IRuleImpactFinder,Storeasy.Application.Interfaces.INotificationDispatcher,Storeasy.Application.Interfaces.ICurrentUser,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.RuleWatcher.ApproveRuleProposal.ApproveRuleProposalCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Rules.RuleProposal},Storeasy.Application.Interfaces.IRulesCatalog,Storeasy.Application.Interfaces.IRuleImpactFinder,Storeasy.Application.Interfaces.INotificationDispatcher,Milvasoft.Identity.Accessor.ICurrentUser,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.RuleWatcher.ApproveRuleProposal.ApproveRuleProposalCommand"/>. The decision is a conditional update, so two admins deciding at once
             get one success and one conflict.
@@ -33307,7 +33307,7 @@
             <param name="ProposalRepository"></param>
             <param name="CurrentUser"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.RuleWatcher.PrepareRuleProposal.PrepareRuleProposalCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Rules.RuleProposal},Storeasy.Application.Interfaces.ICurrentUser)">
+        <member name="M:Storeasy.Application.Features.RuleWatcher.PrepareRuleProposal.PrepareRuleProposalCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Rules.RuleProposal},Milvasoft.Identity.Accessor.ICurrentUser)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.RuleWatcher.PrepareRuleProposal.PrepareRuleProposalCommand"/>.
             </summary>
@@ -33359,7 +33359,7 @@
             <param name="CurrentUser"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.RuleWatcher.RejectRuleProposal.RejectRuleProposalCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Rules.RuleProposal},Storeasy.Application.Interfaces.ICurrentUser,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.RuleWatcher.RejectRuleProposal.RejectRuleProposalCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Rules.RuleProposal},Milvasoft.Identity.Accessor.ICurrentUser,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.RuleWatcher.RejectRuleProposal.RejectRuleProposalCommand"/>.
             </summary>
@@ -34234,7 +34234,7 @@
             <param name="AuditTrail"></param>
             <param name="CurrentUser"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.StoreMetrics.EnableAppleAnalytics.EnableAppleAnalyticsCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.StoreMetricFeed},Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.ICurrentUser)">
+        <member name="M:Storeasy.Application.Features.StoreMetrics.EnableAppleAnalytics.EnableAppleAnalyticsCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Analytics.StoreMetricFeed},Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IAuditTrail,Milvasoft.Identity.Accessor.ICurrentUser)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.StoreMetrics.EnableAppleAnalytics.EnableAppleAnalyticsCommand"/>: checks the confirmation and the record, writes the audit entry and
             queues the <see cref="F:Storeasy.Domain.Enums.StoreJobKind.EnableAppleAnalytics"/> job (which reuses a request that already exists at Apple).
@@ -35740,7 +35740,7 @@
             <param name="AuditTrail"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Tokens.CreatePersonalAccessToken.CreatePersonalAccessTokenCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Tokens.PersonalAccessToken},Storeasy.Application.Interfaces.IOrganizationAccess,Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.Tokens.CreatePersonalAccessToken.CreatePersonalAccessTokenCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Tokens.PersonalAccessToken},Storeasy.Application.Interfaces.IOrganizationAccess,Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Tokens.CreatePersonalAccessToken.CreatePersonalAccessTokenCommand"/>. Not logged: the response carries the token value.
             </summary>
@@ -35798,7 +35798,7 @@
             <param name="CiTokenRepository"></param>
             <param name="UploadTokenRepository"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Tokens.GetCurrentToken.GetCurrentTokenQueryHandler.#ctor(Storeasy.Application.Interfaces.ICurrentToken,Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.Organization},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Tokens.PersonalAccessToken},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Intake.CiToken},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Intake.UploadToken})">
+        <member name="M:Storeasy.Application.Features.Tokens.GetCurrentToken.GetCurrentTokenQueryHandler.#ctor(Storeasy.Application.Interfaces.ICurrentToken,Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.Organization},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Tokens.PersonalAccessToken},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Intake.CiToken},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Intake.UploadToken})">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Tokens.GetCurrentToken.GetCurrentTokenQuery"/>.
             </summary>
@@ -35844,7 +35844,7 @@
             <param name="CurrentUser"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Tokens.GetPersonalAccessTokenList.GetPersonalAccessTokenListQueryHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Tokens.PersonalAccessToken},Storeasy.Application.Interfaces.ICurrentUser,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.Tokens.GetPersonalAccessTokenList.GetPersonalAccessTokenListQueryHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Tokens.PersonalAccessToken},Milvasoft.Identity.Accessor.ICurrentUser,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Tokens.GetPersonalAccessTokenList.GetPersonalAccessTokenListQuery"/>.
             </summary>
@@ -35883,7 +35883,7 @@
             <param name="AuditTrail"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Tokens.RevokePersonalAccessToken.RevokePersonalAccessTokenCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Tokens.PersonalAccessToken},Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.Tokens.RevokePersonalAccessToken.RevokePersonalAccessTokenCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Tokens.PersonalAccessToken},Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Tokens.RevokePersonalAccessToken.RevokePersonalAccessTokenCommand"/>.
             </summary>
@@ -35976,7 +35976,7 @@
             <param name="CurrentUser"></param>
             <param name="AuditTrail"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.TrustedPublishers.CreateTrustedPublisher.CreateTrustedPublisherCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Intake.TrustedPublisher},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail)">
+        <member name="M:Storeasy.Application.Features.TrustedPublishers.CreateTrustedPublisher.CreateTrustedPublisherCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Intake.TrustedPublisher},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.TrustedPublishers.CreateTrustedPublisher.CreateTrustedPublisherCommand"/>.
             </summary>
@@ -36197,7 +36197,7 @@
             <param name="RolePermissionRelationRepository"></param>
             <param name="CurrentUser"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Users.CreateUser.CreateUserCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User},Milvasoft.Identity.Abstract.IMilvaUserManager{Storeasy.Domain.User,System.Int32},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.RolePermissionRelation},Storeasy.Application.Interfaces.ICurrentUser)">
+        <member name="M:Storeasy.Application.Features.Users.CreateUser.CreateUserCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User},Milvasoft.Identity.Abstract.IMilvaUserManager{Storeasy.Domain.User,System.Int32},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.RolePermissionRelation},Milvasoft.Identity.Accessor.ICurrentUser)">
             <summary>
             Handles the creation of the user.
             </summary>
@@ -36255,7 +36255,7 @@
             <param name="CurrentUser"></param>
             <param name="Localizer"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Users.DeleteUser.DeleteUserCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationMember},Storeasy.Application.Interfaces.ISecurityStampStore,Storeasy.Application.Interfaces.IOrganizationAccess,Storeasy.Application.Interfaces.ITransactionRunner,Storeasy.Application.Interfaces.ICurrentUser,Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer)">
+        <member name="M:Storeasy.Application.Features.Users.DeleteUser.DeleteUserCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationMember},Storeasy.Application.Interfaces.ISecurityStampStore,Storeasy.Application.Interfaces.IOrganizationAccess,Storeasy.Application.Interfaces.ITransactionRunner,Milvasoft.Identity.Accessor.ICurrentUser,Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer)">
             <summary>
             Handles the deletion of the user. A user who is the last owner of an organization is not deleted (409 naming the
             organizations: give them another owner first). Otherwise the user's organization memberships are removed with the
@@ -36418,7 +36418,7 @@
             <param name="RolePermissionRelationRepository"></param>
             <param name="CurrentUser"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Users.UpdateUser.UpdateUserCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.UserRoleRelation},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.UserSession},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.UserSessionHistory},Storeasy.Application.Interfaces.ISecurityStampStore,Storeasy.Application.Interfaces.ITransactionRunner,System.Lazy{Milvasoft.Identity.Concrete.Options.MilvaIdentityOptions},System.Lazy{Milvasoft.Identity.Abstract.IMilvaPasswordHasher},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.RolePermissionRelation},Storeasy.Application.Interfaces.ICurrentUser)">
+        <member name="M:Storeasy.Application.Features.Users.UpdateUser.UpdateUserCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.User},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.UserRoleRelation},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.UserSession},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.UserSessionHistory},Storeasy.Application.Interfaces.ISecurityStampStore,Storeasy.Application.Interfaces.ITransactionRunner,System.Lazy{Milvasoft.Identity.Concrete.Options.MilvaIdentityOptions},System.Lazy{Milvasoft.Identity.Abstract.IMilvaPasswordHasher},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.RolePermissionRelation},Milvasoft.Identity.Accessor.ICurrentUser)">
             <summary>
             Handles the update of the user. The changes and the session revocation commit together
             (<see cref="T:Storeasy.Application.Interfaces.ITransactionRunner"/>); the revocation stamp is rotated after the commit, so a concurrent request cannot
@@ -37149,7 +37149,7 @@
             <param name="CurrentUser"></param>
             <param name="TimeProvider"></param>
         </member>
-        <member name="M:Storeasy.Application.Features.Webhooks.TestOrgWebhook.TestOrgWebhookCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Notifications.OrganizationWebhook},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Notifications.WebhookDelivery},Storeasy.Application.Interfaces.IOrgWebhookSender,Storeasy.Application.Interfaces.ICurrentUser,System.TimeProvider)">
+        <member name="M:Storeasy.Application.Features.Webhooks.TestOrgWebhook.TestOrgWebhookCommandHandler.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Notifications.OrganizationWebhook},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Notifications.WebhookDelivery},Storeasy.Application.Interfaces.IOrgWebhookSender,Milvasoft.Identity.Accessor.ICurrentUser,System.TimeProvider)">
             <summary>
             Handles <see cref="T:Storeasy.Application.Features.Webhooks.TestOrgWebhook.TestOrgWebhookCommand"/>.
             </summary>
@@ -40009,39 +40009,6 @@
         <member name="M:Storeasy.Application.Interfaces.ICurrentToken.AllowsApp(System.Int32)">
             <summary>
             Whether a CI or upload token may act on <paramref name="appId"/>; always true for other callers.
-            </summary>
-        </member>
-        <member name="T:Storeasy.Application.Interfaces.ICurrentUser">
-            <summary>
-            Ambient accessor for the authenticated caller, resolved from the request's already-validated
-            JWT claims (never from the database and never by re-parsing the token). Replaces the
-            "read the user name from the token, then SELECT the user to get its id" round trip: the id is
-            carried in the token, so handlers read it straight from here.
-            </summary>
-        </member>
-        <member name="P:Storeasy.Application.Interfaces.ICurrentUser.Id">
-            <summary>
-            The current user's id from the token, or null when the request is anonymous.
-            </summary>
-        </member>
-        <member name="P:Storeasy.Application.Interfaces.ICurrentUser.UserName">
-            <summary>
-            The current user's user name from the token, or null when anonymous.
-            </summary>
-        </member>
-        <member name="P:Storeasy.Application.Interfaces.ICurrentUser.UserType">
-            <summary>
-            The current user's type from the token, or null when anonymous / not present.
-            </summary>
-        </member>
-        <member name="P:Storeasy.Application.Interfaces.ICurrentUser.IsAuthenticated">
-            <summary>
-            Whether the request carries an authenticated identity.
-            </summary>
-        </member>
-        <member name="M:Storeasy.Application.Interfaces.ICurrentUser.GetRequiredId">
-            <summary>
-            The current user's id, throwing an unauthorized (401) response when it is not present.
             </summary>
         </member>
         <member name="T:Storeasy.Application.Interfaces.IDashboardService">
@@ -52152,6 +52119,20 @@
             Gets current user name via HttpContextAccessor.
             </summary>
             <param name="httpContext"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Extensions.StoreasyExtensions.GetUserId(Milvasoft.Identity.Accessor.ICurrentUser)">
+            <summary>
+            Gets the current user's id from the token, or null when anonymous / not present (a CI or upload token has no user).
+            </summary>
+            <param name="currentUser"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Storeasy.Application.Utils.Extensions.StoreasyExtensions.GetUserType(Milvasoft.Identity.Accessor.ICurrentUser)">
+            <summary>
+            Gets the current user's type from the token, or null when anonymous / not present.
+            </summary>
+            <param name="currentUser"></param>
             <returns></returns>
         </member>
         <member name="M:Storeasy.Application.Utils.Extensions.StoreasyExtensions.GetCurrentUserType(Microsoft.AspNetCore.Http.HttpContext)">

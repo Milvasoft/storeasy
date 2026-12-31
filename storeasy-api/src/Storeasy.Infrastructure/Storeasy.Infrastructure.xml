@@ -1089,7 +1089,7 @@
             Reads the running submissions from Expo; reports the ended ones. Returns how many changed.
             </summary>
         </member>
-        <member name="M:Storeasy.Infrastructure.Eas.EasService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Eas.ExpoConnection},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Eas.EasProjectLink},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Eas.EasBuild},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Storeasy.Application.Interfaces.ISecretProtector,Storeasy.Infrastructure.Eas.EasSecretReader,Storeasy.Application.Interfaces.IEasUsageService,Storeasy.Infrastructure.Eas.EasUsageCache,Storeasy.Application.Interfaces.IEasPreflightService,Storeasy.Application.Interfaces.IExpoApi,Storeasy.Application.Interfaces.IRegistryGitHub,Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IArtifactIntakeService,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.INotificationDispatcher,Storeasy.Application.Interfaces.ICurrentUser,Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer,Storeasy.Application.Interfaces.IFeatureFlagService,Storeasy.Application.Utils.Models.EasOptions,System.TimeProvider,Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Eas.EasSubmission},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.Build},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Intake.ArtifactSession},Storeasy.Application.Interfaces.IStoreContentService,Storeasy.Application.Interfaces.IChangePlanService,Storeasy.Application.Interfaces.IOrganizationAccess,Storeasy.Infrastructure.Persistence.Context.StoreasyDbContext)">
+        <member name="M:Storeasy.Infrastructure.Eas.EasService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Eas.ExpoConnection},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Eas.EasProjectLink},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Eas.EasBuild},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Storeasy.Application.Interfaces.ISecretProtector,Storeasy.Infrastructure.Eas.EasSecretReader,Storeasy.Application.Interfaces.IEasUsageService,Storeasy.Infrastructure.Eas.EasUsageCache,Storeasy.Application.Interfaces.IEasPreflightService,Storeasy.Application.Interfaces.IExpoApi,Storeasy.Application.Interfaces.IRegistryGitHub,Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IArtifactIntakeService,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.INotificationDispatcher,Milvasoft.Identity.Accessor.ICurrentUser,Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer,Storeasy.Application.Interfaces.IFeatureFlagService,Storeasy.Application.Utils.Models.EasOptions,System.TimeProvider,Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Eas.EasSubmission},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.Build},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Intake.ArtifactSession},Storeasy.Application.Interfaces.IStoreContentService,Storeasy.Application.Interfaces.IChangePlanService,Storeasy.Application.Interfaces.IOrganizationAccess,Storeasy.Infrastructure.Persistence.Context.StoreasyDbContext)">
             <summary>
             <see cref="T:Storeasy.Application.Interfaces.IEasService"/> (docs/eas-builds.md). Builds are started only on a member's request with the typed
             confirmation: Expo builds from the GitHub repository linked to the project on expo.dev (<c>createGitHubBuild</c>), so no
@@ -2378,7 +2378,7 @@
             <param name="options"></param>
             <param name="timeProvider"></param>
         </member>
-        <member name="M:Storeasy.Infrastructure.Intake.ArtifactIntakeService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Intake.ArtifactSession},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Intake.IntakeSetting},Storeasy.Application.Interfaces.IFileStorage,Storeasy.Application.Interfaces.IArtifactStorage,Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.IActivityPublisher,Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.ICurrentToken,Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer,Storeasy.Application.Utils.Models.IntakeOptions,System.TimeProvider)">
+        <member name="M:Storeasy.Infrastructure.Intake.ArtifactIntakeService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Intake.ArtifactSession},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.StoreApp},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Intake.IntakeSetting},Storeasy.Application.Interfaces.IFileStorage,Storeasy.Application.Interfaces.IArtifactStorage,Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.IActivityPublisher,Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.ICurrentToken,Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer,Storeasy.Application.Utils.Models.IntakeOptions,System.TimeProvider)">
             <summary>
             Default <see cref="T:Storeasy.Application.Interfaces.IArtifactIntakeService"/>. A session's file goes straight to the bucket through presigned part URLs
             (the API never sees the bytes). Opening is idempotent per file: an open session of the same app and SHA-256 is resumed
@@ -4840,7 +4840,7 @@
             <param name="featureFlagService"></param>
             <param name="timeProvider"></param>
         </member>
-        <member name="M:Storeasy.Infrastructure.Registries.RegistryPlanService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Registries.TrackedPackage},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Registries.PackageGroup},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Registries.TrackedPackageVersion},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Registries.RegistryPlan},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Registries.RegistryConnection},Storeasy.Application.Interfaces.ISecretProtector,Storeasy.Application.Interfaces.IRegistryGitHub,Storeasy.Application.Interfaces.IRegistryWriter,Storeasy.Application.Interfaces.IPackageRegistryReader,Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IOrganizationAccess,Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.INotificationDispatcher,Storeasy.Application.Utils.Models.RegistryOptions,Storeasy.Application.Interfaces.IFeatureFlagService,System.TimeProvider)">
+        <member name="M:Storeasy.Infrastructure.Registries.RegistryPlanService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Registries.TrackedPackage},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Registries.PackageGroup},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Registries.TrackedPackageVersion},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Registries.RegistryPlan},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Registries.RegistryConnection},Storeasy.Application.Interfaces.ISecretProtector,Storeasy.Application.Interfaces.IRegistryGitHub,Storeasy.Application.Interfaces.IRegistryWriter,Storeasy.Application.Interfaces.IPackageRegistryReader,Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IOrganizationAccess,Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.INotificationDispatcher,Storeasy.Application.Utils.Models.RegistryOptions,Storeasy.Application.Interfaces.IFeatureFlagService,System.TimeProvider)">
             <summary>
             <see cref="T:Storeasy.Application.Interfaces.IRegistryPlanService"/> (docs/package-registries.md). Releases are started in the repository's CI on GitHub
             (a version bump commit, a tag or a workflow dispatch) and followed until the registries show the version; operations
@@ -5889,7 +5889,7 @@
             <param name="currentUser"></param>
             <param name="timeProvider"></param>
         </member>
-        <member name="M:Storeasy.Infrastructure.Services.AuditTrail.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Stores.StoreAuditLog},Storeasy.Application.Interfaces.ICurrentUser,System.TimeProvider)">
+        <member name="M:Storeasy.Infrastructure.Services.AuditTrail.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Stores.StoreAuditLog},Milvasoft.Identity.Accessor.ICurrentUser,System.TimeProvider)">
             <summary>
             Default <see cref="T:Storeasy.Application.Interfaces.IAuditTrail"/>.
             </summary>
@@ -5925,7 +5925,7 @@
             <param name="timeProvider"></param>
             <param name="extensions"></param>
         </member>
-        <member name="M:Storeasy.Infrastructure.Services.ChangePlanService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Content.ChangePlan},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Stores.StoreJob},Storeasy.Application.Interfaces.IStoreContentService,Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.IActivityPublisher,Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.IOrganizationAccess,Storeasy.Application.Interfaces.IRulesCatalog,Storeasy.Application.Utils.Models.StoreApiOptions,System.TimeProvider,System.Collections.Generic.IEnumerable{Storeasy.Application.Interfaces.IChangePlanExtension})">
+        <member name="M:Storeasy.Infrastructure.Services.ChangePlanService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Content.ChangePlan},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Stores.StoreJob},Storeasy.Application.Interfaces.IStoreContentService,Storeasy.Application.Interfaces.IStoreJobQueue,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.IActivityPublisher,Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.IOrganizationAccess,Storeasy.Application.Interfaces.IRulesCatalog,Storeasy.Application.Utils.Models.StoreApiOptions,System.TimeProvider,System.Collections.Generic.IEnumerable{Storeasy.Application.Interfaces.IChangePlanExtension})">
             <summary>
             Default <see cref="T:Storeasy.Application.Interfaces.IChangePlanService"/>. Approval is a single conditional UPDATE (pending and not expired), so two
             members approving at once queue one job; the store is read again before it and a changed fingerprint refuses the
@@ -5999,37 +5999,6 @@
             <inheritdoc/>
         </member>
         <member name="P:Storeasy.Infrastructure.Services.CurrentToken.TrustedPublisherId">
-            <inheritdoc/>
-        </member>
-        <member name="T:Storeasy.Infrastructure.Services.CurrentUser">
-            <summary>
-            Reads the authenticated caller from the request's already-validated claims principal. No database
-            access and no token re-parsing: the JWT middleware has already validated the token and populated
-            <see cref="P:Microsoft.AspNetCore.Http.HttpContext.User"/>, so the id, user name and type are read straight from its claims.
-            </summary>
-            <param name="httpContextAccessor"></param>
-        </member>
-        <member name="M:Storeasy.Infrastructure.Services.CurrentUser.#ctor(Microsoft.AspNetCore.Http.IHttpContextAccessor)">
-            <summary>
-            Reads the authenticated caller from the request's already-validated claims principal. No database
-            access and no token re-parsing: the JWT middleware has already validated the token and populated
-            <see cref="P:Microsoft.AspNetCore.Http.HttpContext.User"/>, so the id, user name and type are read straight from its claims.
-            </summary>
-            <param name="httpContextAccessor"></param>
-        </member>
-        <member name="P:Storeasy.Infrastructure.Services.CurrentUser.IsAuthenticated">
-            <inheritdoc/>
-        </member>
-        <member name="P:Storeasy.Infrastructure.Services.CurrentUser.Id">
-            <inheritdoc/>
-        </member>
-        <member name="P:Storeasy.Infrastructure.Services.CurrentUser.UserName">
-            <inheritdoc/>
-        </member>
-        <member name="P:Storeasy.Infrastructure.Services.CurrentUser.UserType">
-            <inheritdoc/>
-        </member>
-        <member name="M:Storeasy.Infrastructure.Services.CurrentUser.GetRequiredId">
             <inheritdoc/>
         </member>
         <member name="T:Storeasy.Infrastructure.Services.DeveloperService">
@@ -7348,7 +7317,7 @@
             app shown to members, and an app shown to people with the link needs its key.
             </summary>
         </member>
-        <member name="M:Storeasy.Infrastructure.Storefronts.StorefrontPageService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Storefronts.Storefront},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Storefronts.StorefrontApp},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Storefronts.StorefrontRelease},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Storefronts.StorefrontDownloadDay},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationMember},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Assets.Asset},Storeasy.Application.Interfaces.IFileStorage,Storeasy.Application.Interfaces.ICurrentUser,System.TimeProvider)">
+        <member name="M:Storeasy.Infrastructure.Storefronts.StorefrontPageService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Storefronts.Storefront},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Storefronts.StorefrontApp},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Storefronts.StorefrontRelease},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Storefronts.StorefrontDownloadDay},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.OrganizationMember},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Assets.Asset},Storeasy.Application.Interfaces.IFileStorage,Milvasoft.Identity.Accessor.ICurrentUser,System.TimeProvider)">
             <summary>
             <see cref="T:Storeasy.Application.Interfaces.IStorefrontPageService"/>: what a visitor sees and downloads. A closed store opens for members only; so does an
             app shown to members, and an app shown to people with the link needs its key.
@@ -7374,7 +7343,7 @@
             the package in the build intake; nothing is copied.
             </summary>
         </member>
-        <member name="M:Storeasy.Infrastructure.Storefronts.StorefrontService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Storefronts.Storefront},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Storefronts.StorefrontApp},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Storefronts.StorefrontRelease},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Storefronts.StorefrontDownloadDay},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Intake.ArtifactSession},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Assets.Asset},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.Organization},Storeasy.Application.Interfaces.IFileStorage,Storeasy.Application.Interfaces.IArtifactStorage,Storeasy.Application.Interfaces.ILogoImageNormalizer,Storeasy.Application.Interfaces.ITransactionRunner,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.ICurrentUser,Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer,Storeasy.Application.Utils.Models.DeploymentOptions,Storeasy.Application.Utils.Models.StorefrontOptions,Storeasy.Application.Utils.Models.AppOptions,System.TimeProvider)">
+        <member name="M:Storeasy.Infrastructure.Storefronts.StorefrontService.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Storefronts.Storefront},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Storefronts.StorefrontApp},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Storefronts.StorefrontRelease},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Storefronts.StorefrontDownloadDay},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Apps.App},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Intake.ArtifactSession},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Assets.Asset},Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Organizations.Organization},Storeasy.Application.Interfaces.IFileStorage,Storeasy.Application.Interfaces.IArtifactStorage,Storeasy.Application.Interfaces.ILogoImageNormalizer,Storeasy.Application.Interfaces.ITransactionRunner,Storeasy.Application.Interfaces.IAuditTrail,Milvasoft.Identity.Accessor.ICurrentUser,Milvasoft.Core.Abstractions.Localization.IMilvaLocalizer,Storeasy.Application.Utils.Models.DeploymentOptions,Storeasy.Application.Utils.Models.StorefrontOptions,Storeasy.Application.Utils.Models.AppOptions,System.TimeProvider)">
             <summary>
             <see cref="T:Storeasy.Application.Interfaces.IStorefrontService"/>: the store, the pages of its apps and the releases people download. A release points at
             the package in the build intake; nothing is copied.
@@ -7661,7 +7630,7 @@
             <param name="options"></param>
             <param name="timeProvider"></param>
         </member>
-        <member name="M:Storeasy.Infrastructure.StoreJobs.StoreJobQueue.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Stores.StoreJob},Storeasy.Application.Interfaces.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.IActivityPublisher,Storeasy.Application.Utils.Models.StoreJobOptions,System.TimeProvider)">
+        <member name="M:Storeasy.Infrastructure.StoreJobs.StoreJobQueue.#ctor(Storeasy.Application.Interfaces.IStoreasyRepositoryBase{Storeasy.Domain.Stores.StoreJob},Milvasoft.Identity.Accessor.ICurrentUser,Storeasy.Application.Interfaces.IAuditTrail,Storeasy.Application.Interfaces.IActivityPublisher,Storeasy.Application.Utils.Models.StoreJobOptions,System.TimeProvider)">
             <summary>
             Default <see cref="T:Storeasy.Application.Interfaces.IStoreJobQueue"/>.
             </summary>

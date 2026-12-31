@@ -39,7 +39,7 @@ public record AcceptInvitationCommandHandler(IStoreasyRepositoryBase<Organizatio
     /// <inheritdoc/>
     public async Task<Response<int>> Handle(AcceptInvitationCommand request, CancellationToken cancellationToken)
     {
-        var userId = _currentUser.GetRequiredId();
+        var userId = _currentUser.GetRequiredUserId<int>();
         var now = _timeProvider.GetUtcNow().UtcDateTime;
         var tokenHash = SecureTokens.Hash(request.Token);
 

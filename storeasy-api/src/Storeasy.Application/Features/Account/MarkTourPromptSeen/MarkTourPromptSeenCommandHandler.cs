@@ -25,7 +25,7 @@ public record MarkTourPromptSeenCommandHandler(IStoreasyRepositoryBase<User> Use
     /// <inheritdoc/>
     public async Task<Response<int>> Handle(MarkTourPromptSeenCommand request, CancellationToken cancellationToken)
     {
-        var userId = _currentUser.GetRequiredId();
+        var userId = _currentUser.GetRequiredUserId<int>();
         DateTime? now = _timeProvider.GetUtcNow().UtcDateTime;
 
         await _userRepository.ExecuteUpdateAsync(u => u.Id == userId && u.TourPromptSeenDate == null,

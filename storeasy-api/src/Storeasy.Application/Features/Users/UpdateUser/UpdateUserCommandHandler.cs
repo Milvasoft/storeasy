@@ -49,7 +49,7 @@ public record UpdateUserCommandHandler(IStoreasyRepositoryBase<User> UserReposit
     public async Task<Response<int>> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
     {
         // Only a holder of full privilege changes a user who can do more than the actor, or gives roles beyond the actor's own.
-        var actor = await _userRepository.GetPlatformPermissionsAsync(_currentUser.GetRequiredId(), cancellationToken);
+        var actor = await _userRepository.GetPlatformPermissionsAsync(_currentUser.GetRequiredUserId<int>(), cancellationToken);
         var target = await _userRepository.GetPlatformPermissionsAsync(request.Id, cancellationToken);
         var granted = request.RoleIdList.IsUpdated ? await _rolePermissionRelationRepository.GetRolePermissionNamesAsync(request.RoleIdList.Value?.Distinct().ToList(), cancellationToken) : [];
 

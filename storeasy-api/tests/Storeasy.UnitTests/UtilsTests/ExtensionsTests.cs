@@ -1,12 +1,14 @@
 ﻿using FluentAssertions;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 using Milvasoft.Core.Exceptions;
 using Milvasoft.Identity.Abstract;
+using Milvasoft.Identity.Accessor;
 using Milvasoft.Middlewares.Http;
 using Storeasy.Application.Utils.Constants;
 using Storeasy.Application.Utils.Extensions;
 using Storeasy.Domain.Enums;
-using Storeasy.Infrastructure.Services;
+using Storeasy.UnitTests.TestSupport;
 using Moq;
 using System.Net;
 using System.Security.Claims;
@@ -115,33 +117,56 @@ public class ExtensionsTests
             new(GlobalConstant.UserIdClaimName, "42"),
             new(GlobalConstant.UserTypeClaimName, nameof(UserType.Manager))
         ];
-        var httpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(claims, "TestAuthType")) };
-        var currentUser = new CurrentUser(new HttpContextAccessor { HttpContext = httpContext });
+        using var serviceProvider = InfrastructureServices.Create(new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(claims, "TestAuthType")) });
+        using var scope = serviceProvider.CreateScope();
+        var currentUser = scope.ServiceProvider.GetRequiredService<ICurrentUser>();
 
         // Act & Assert
         currentUser.IsAuthenticated.Should().BeTrue();
-        currentUser.Id.Should().Be(42);
-        currentUser.GetRequiredId().Should().Be(42);
+        currentUser.GetUserId().Should().Be(42);
+        currentUser.GetRequiredUserId<int>().Should().Be(42);
         currentUser.UserName.Should().Be("test-user");
-        currentUser.UserType.Should().Be(UserType.Manager);
+        currentUser.GetUserType().Should().Be(UserType.Manager);
     }
 
     [Fact]
-    public void CurrentUser_GetRequiredId_ShouldThrowUnauthorized_WhenTheIdClaimIsMissing()
+    public async Task CurrentUser_GetRequiredUserId_ShouldAnswer401_WhenTheIdClaimIsMissing()
     {
         // Arrange
         var httpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity()) };
-        var currentUser = new CurrentUser(new HttpContextAccessor { HttpContext = httpContext });
+        using var serviceProvider = InfrastructureServices.Create(httpContext);
+        using var scope = serviceProvider.CreateScope();
+        var currentUser = scope.ServiceProvider.GetRequiredService<ICurrentUser>();
+
+        httpContext.RequestServices = scope.ServiceProvider;
 
         // Act
-        var act = () => currentUser.GetRequiredId();
+        var act = () => currentUser.GetRequiredUserId<int>();
+
+        await ExceptionHandling.Create(_ => Task.FromResult(currentUser.GetRequiredUserId<int>())).InvokeAsync(httpContext);
 
         // Assert
-        act.Should().Throw<MilvaUserFriendlyException>();
+        act.Should().Throw<MilvaUserFriendlyException>().WithMessage(MessageKey.Unauthorized);
         httpContext.Response.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
         currentUser.IsAuthenticated.Should().BeFalse();
-        currentUser.Id.Should().BeNull();
-        currentUser.UserType.Should().BeNull();
+        currentUser.GetUserId().Should().BeNull();
+        currentUser.GetUserType().Should().BeNull();
+    }
+
+    [Fact]
+    public void CurrentUser_ShouldHaveNoUserId_ForAMachineToken()
+    {
+        // Arrange: a CI or upload token is authenticated and has a name, but no user.
+        List<Claim> claims = [new(ClaimTypes.Name, "ci-token"), new(TokenClaimNames.Kind, "2")];
+        using var serviceProvider = InfrastructureServices.Create(new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(claims, "TestAuthType")) });
+        using var scope = serviceProvider.CreateScope();
+        var currentUser = scope.ServiceProvider.GetRequiredService<ICurrentUser>();
+
+        // Act & Assert
+        currentUser.IsAuthenticated.Should().BeTrue();
+        currentUser.UserName.Should().Be("ci-token");
+        currentUser.GetUserId().Should().BeNull();
+        currentUser.GetUserType().Should().BeNull();
     }
 
     [Fact]

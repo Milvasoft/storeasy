@@ -2,6 +2,7 @@
 using Milvasoft.Components.Rest.MilvaResponse;
 using Milvasoft.Core.Abstractions.Localization;
 using Milvasoft.DataAccess.EfCore.Utils;
+using Milvasoft.Identity.Accessor;
 using Storeasy.Application.Dtos.StorefrontDtos;
 using Storeasy.Application.Interfaces;
 using Storeasy.Application.Utils.Constants;
@@ -136,7 +137,7 @@ public sealed class StorefrontService(IStoreasyRepositoryBase<Storefront> storeR
     /// administrator's consent only.
     /// </summary>
     private bool MayCreate(int organizationId)
-        => _deployment.IsSingleTeam || _options.Organizations.Contains(organizationId) || _currentUser.UserType == UserType.Manager;
+        => _deployment.IsSingleTeam || _options.Organizations.Contains(organizationId) || _currentUser.GetUserType() == UserType.Manager;
 
     #endregion
 

@@ -29,7 +29,7 @@ public record CreateRoleCommandHandler(IStoreasyRepositoryBase<Role> RoleReposit
     /// <inheritdoc/>
     public async Task<Response<int>> Handle(CreateRoleCommand request, CancellationToken cancellationToken)
     {
-        var actor = await _userRepository.GetPlatformPermissionsAsync(_currentUser.GetRequiredId(), cancellationToken);
+        var actor = await _userRepository.GetPlatformPermissionsAsync(_currentUser.GetRequiredUserId<int>(), cancellationToken);
         var granted = await _permissionRepository.GetPermissionNamesAsync(request.PermissionIdList?.Distinct().ToList(), cancellationToken);
 
         if (!PlatformPermissions.CanGrant(actor, granted))
