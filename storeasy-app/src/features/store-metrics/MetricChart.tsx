@@ -156,17 +156,19 @@ export function MetricChart({ points, label, formatValue, formatDate, height = 2
       <figcaption className="min-h-[20px] text-xs text-fg2" aria-live="polite">
         {hovered ? `${formatDate(hovered.date)}: ${hovered.value == null ? '-' : formatValue(hovered.value)}` : null}
       </figcaption>
-      <table className="sr-only">
-        <caption>{label}</caption>
-        <tbody>
-          {points.map((point) => (
-            <tr key={point.date}>
-              <th scope="row">{formatDate(point.date)}</th>
-              <td>{point.value == null ? '-' : formatValue(point.value)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="sr-only">
+        <table>
+          <caption>{label}</caption>
+          <tbody>
+            {points.map((point) => (
+              <tr key={point.date}>
+                <th scope="row">{formatDate(point.date)}</th>
+                <td>{point.value == null ? '-' : formatValue(point.value)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   )
 }

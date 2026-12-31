@@ -317,7 +317,7 @@ function StorePages({ app }: { app: AppDetailDto }) {
           return (
             <li key={record.StoreAppId} className="grid min-w-0 gap-2">
               <StoreTag store={record.Store} small />
-              <span className="grid grid-cols-2 gap-2 [&>a]:min-w-0 [&>a]:justify-center [&>a]:overflow-hidden [&>a]:px-2.5">
+              <span className="grid grid-cols-2 gap-2 [&>a]:min-w-0 [&>a]:justify-center [&>a]:overflow-hidden [&>a]:leading-5 [&>a]:px-2.5">
                 {links.publicUrl ? (
                   <a
                     className="btn sm"
@@ -383,8 +383,8 @@ function Overview({ app, connections, started }: { app: AppDetailDto; connection
   const t = useT()
   const builds = (app.Builds ?? []).slice(0, 5)
   return (
-    <div className="grid gap-5">
-      <div className="g3">
+    <div className="grid gap-3.5">
+      <div className="grid gap-3.5 md:grid-cols-[repeat(auto-fit,minmax(300px,1fr))]">
         {recordsOf(app).map((record) => (
           <RecordCard
             key={record.StoreAppId}
@@ -408,7 +408,7 @@ function Overview({ app, connections, started }: { app: AppDetailDto; connection
             <BuildsTable builds={builds} records={app.Stores ?? []} compact />
           )}
         </section>
-        <aside className="grid content-start gap-4">
+        <aside className="grid content-start gap-3.5">
           <StorePages app={app} />
           <OnTheLine app={app} started={started} />
         </aside>

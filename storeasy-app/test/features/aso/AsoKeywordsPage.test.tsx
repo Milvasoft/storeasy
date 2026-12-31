@@ -45,7 +45,7 @@ describe('AsoKeywordsPage', () => {
     expect(within(row).getByRole('img', { name: 'pusula: Son 30 gündeki sıra' })).toBeInTheDocument()
     expect(within(row).getByText('62')).toBeInTheDocument()
     expect(within(row).getByRole('link', { name: 'pusula' })).toHaveAttribute('href', '/apps/101/keywords/501?store=apple')
-    expect(screen.getByText(/Tahmini popülerlik/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Tahmini popülerlik/ })).toBeInTheDocument()
     expect(lastRequestTo('/aso-keywords')?.query).toMatchObject({ AppId: '101', Store: String(StoreKind.Apple) })
   })
 
@@ -259,7 +259,7 @@ describe('AsoKeywordsPage', () => {
   it('has no keywords field helper for Google Play and says where its data comes from', async () => {
     render('?store=google')
 
-    expect(await screen.findByText(/Google Play'in arama API'si yok/)).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: /Google Play'in arama API'si yok/ })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Anahtar kelime alanı (App Store)' })).not.toBeInTheDocument()
   })
 

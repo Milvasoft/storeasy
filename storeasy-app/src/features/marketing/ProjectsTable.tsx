@@ -131,7 +131,7 @@ export function ProjectsTable({
                             {t.projects.linkSite}
                           </Button>
                         ) : (
-                          <span className="text-xs text-fg3">{contents(project, t) || t.projects.noSite}</span>
+                          <span className="whitespace-normal text-xs text-fg3">{contents(project, t) || t.projects.noSite}</span>
                         )}
                       </span>
                     </span>

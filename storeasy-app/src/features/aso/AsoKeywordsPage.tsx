@@ -672,12 +672,11 @@ function Keywords({ context }: { context: WorkspaceContext }) {
 
   return (
     <>
-      <PageHeader title={t.title} subtitle={t.subtitle} />
-      <div className="mb-3 grid gap-2">
-        <Callout tone="info">{t.notes.estimated}</Callout>
-        {context.store === StoreKind.Google ? <Callout tone="info">{t.notes.googlePlay}</Callout> : null}
-      </div>
-      <div className="grid gap-4">
+      <PageHeader
+        title={t.title}
+        subtitle={[t.subtitle, t.notes.estimated, context.store === StoreKind.Google ? t.notes.googlePlay : null].filter(Boolean).join(' ')}
+      />
+      <div className="grid gap-3.5">
         <TrackedCard context={context} />
         <ResearchCard context={context} country={country} onCountry={setCountry} />
         {context.store === StoreKind.Apple ? <CoverageCard context={context} /> : null}

@@ -156,7 +156,7 @@ export function ExportPanel({ editor, canEdit }: { editor: TemplateEditor; canEd
       </div>
       <aside className="card grid content-start gap-3 p-4" aria-label={s.export.summary}>
         <h3 className="h3">{s.export.willProduce}</h3>
-        <p className="font-display text-3xl font-semibold" role="status">
+        <p className="text-[20px] font-semibold leading-7 tabular-nums" role="status">
           {interpolate(s.export.images, { count: plan.data.Total })}
         </p>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={s.export.locales}>

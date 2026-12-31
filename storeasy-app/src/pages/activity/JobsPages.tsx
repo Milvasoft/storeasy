@@ -161,6 +161,7 @@ export function JobsPage({ appId }: { appId?: number } = {}) {
       key: 'job',
       header: t.jobs.job,
       role: 'main',
+      className: 'sm:min-w-[220px]',
       cell: (job) => (
         <span className="grid min-w-0">
           <b className="truncate">{[appName(job.AppId), jobKindLabel(job.Kind, t)].filter(Boolean).join(' · ')}</b>
@@ -171,7 +172,7 @@ export function JobsPage({ appId }: { appId?: number } = {}) {
       ),
     },
     { key: 'store', header: t.jobs.store, cell: (job) => (job.Store ? <StoreTag store={job.Store} small /> : '-') },
-    { key: 'channel', header: t.jobs.channel, cell: (job) => <Tag>{channelLabel(job.Channel, t)}</Tag> },
+    { key: 'channel', header: t.jobs.channel, className: 'sm:max-xl:hidden', cell: (job) => <Tag>{channelLabel(job.Channel, t)}</Tag> },
     { key: 'requestedBy', header: t.jobs.requestedBy, role: 'hidePhone', cell: (job) => job.RequestedByUserName ?? t.jobs.system },
     {
       key: 'status',
@@ -186,6 +187,7 @@ export function JobsPage({ appId }: { appId?: number } = {}) {
     {
       key: 'attempt',
       header: t.jobs.attempt,
+      className: 'sm:max-xl:hidden',
       role: 'hidePhone',
       cell: (job) => (
         <span className="tabular-nums">{interpolate(t.jobs.attemptOf, { attempt: Math.max(1, job.Attempt), max: job.MaxAttempts })}</span>
@@ -196,7 +198,7 @@ export function JobsPage({ appId }: { appId?: number } = {}) {
       header: t.jobs.duration,
       cell: (job) => {
         const ms = jobDuration(job.StartDate, job.EndDate, now)
-        return <span className="tabular-nums">{ms === null ? '-' : formatDuration(ms, t)}</span>
+        return <span className="whitespace-nowrap tabular-nums">{ms === null ? '-' : formatDuration(ms, t)}</span>
       },
     },
     {

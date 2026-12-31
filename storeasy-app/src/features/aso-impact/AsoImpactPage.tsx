@@ -232,25 +232,27 @@ export function PairedChart({
           <span aria-hidden>━</span> {t.chart.after}
         </li>
       </ul>
-      <table className="sr-only">
-        <caption>{label}</caption>
-        <thead>
-          <tr>
-            <th scope="col">#</th>
-            <th scope="col">{t.chart.before}</th>
-            <th scope="col">{t.chart.after}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {Array.from({ length }, (_, index) => (
-            <tr key={index}>
-              <th scope="row">{interpolate(t.chart.day, { n: index + 1 })}</th>
-              <td>{before[index] && value(before[index]) != null ? formatValue(value(before[index]) as number) : '-'}</td>
-              <td>{after[index] && value(after[index]) != null ? formatValue(value(after[index]) as number) : '-'}</td>
+      <div className="sr-only">
+        <table>
+          <caption>{label}</caption>
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">{t.chart.before}</th>
+              <th scope="col">{t.chart.after}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {Array.from({ length }, (_, index) => (
+              <tr key={index}>
+                <th scope="row">{interpolate(t.chart.day, { n: index + 1 })}</th>
+                <td>{before[index] && value(before[index]) != null ? formatValue(value(before[index]) as number) : '-'}</td>
+                <td>{after[index] && value(after[index]) != null ? formatValue(value(after[index]) as number) : '-'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </figure>
   )
 }
