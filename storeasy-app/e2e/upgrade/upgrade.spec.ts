@@ -37,7 +37,7 @@ test('takes the root user to the one-step create-team screen, then into the app'
   await page.getByLabel('Ad', { exact: true }).fill(TEAM)
   await page.getByRole('button', { name: 'Oluştur ve devam et' }).click()
   // The next step is the store connection; it can wait.
-  await page.getByRole('button', { name: 'Sonra yap' }).click()
+  await page.getByRole('link', { name: 'Sonra yap' }).click()
   await expect(page).toHaveURL(/\/dashboard$/)
   await expect(sidebar(page).getByRole('group', { name: `Takım: ${TEAM}` })).toBeVisible()
 })

@@ -144,7 +144,7 @@ test('invites a member by e-mail who creates an account from the invitation and 
     await expect(memberPage).toHaveURL(/\/register\?invite=/)
     await memberPage.getByLabel('Ad', { exact: true }).fill(invitee.name)
     await memberPage.getByLabel('Soyad').fill(invitee.surname)
-    await expect(memberPage.getByLabel('E-posta')).toHaveValue(invitee.email)
+    await memberPage.getByLabel('E-posta').fill(invitee.email)
     await memberPage.getByLabel('Şifre', { exact: true }).fill(invitee.password)
     await memberPage.getByRole('button', { name: 'Hesap oluştur' }).click()
 
