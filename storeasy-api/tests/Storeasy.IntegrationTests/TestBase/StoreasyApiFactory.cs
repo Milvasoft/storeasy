@@ -224,7 +224,7 @@ public class StoreasyApiFactory : WebApplicationFactory<IApiMarker>, IAsyncLifet
 
     private static int _databaseSequence;
 
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17-alpine").WithDatabase("app_tests")
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:19-alpine").WithDatabase("app_tests")
                                                                                                .WithUsername("tests")
                                                                                                .WithPassword("tests")
                                                                                                .WithCleanUp(true)

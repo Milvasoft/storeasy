@@ -17,7 +17,7 @@ This document is a guide to what you need to know about the project. Running sto
 |---|---|---|
 | .NET 11 SDK | build, run, tests | `global.json` selects Microsoft.Testing.Platform for `dotnet test`. |
 | Visual Studio 2022 17.13+ / Rider | IDE | The solution is a `.slnx` file. |
-| PostgreSql (17 recommended) | the application database | Any reachable server; `docker-compose.yml` runs one locally. |
+| PostgreSql (19 recommended) | the application database | Any reachable server; `docker-compose.yml` runs one locally. |
 | Redis (7) | required at runtime | Shared state of every instance; `docker-compose.yml` runs one locally. |
 | Seq | logs when `MILVA_ENV` is `test` or `prod` | Optional locally; `docker-compose.yml` runs one (`SeqUri=http://localhost:5341`). |
 | OpenTelemetry collector | logs, metrics, traces when `MILVA_ENV=prod` | Optional; nothing is exported while `OpenTelemetry:CollectorUrl` is empty. |

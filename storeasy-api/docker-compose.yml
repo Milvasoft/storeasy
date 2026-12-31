@@ -3,6 +3,8 @@
 # Milvasoft:Caching:Redis:ConnectionString, whose default (localhost:6379) points at the service below.
 # PostgreSql is optional: point ConnectionStrings:DefaultConnectionString at it
 # (Host=localhost;Port=5432;Database=<your database>;Username=postgres;Password=postgres) or use your own server.
+# The volume carries the major version: PostgreSQL 19 cannot open the files of 17. Data of the older postgres-data volume
+# stays there; move it with pg_dump and pg_restore if you need it.
 # Seq is optional: the log sink of MILVA_ENV=test and prod; set SeqUri to http://localhost:5341 to use it (UI on the same url).
 # SeaweedFS is the local S3 (Storage:S3 in appsettings.Development.json): S3 API on http://localhost:8333 (path style),
 # master UI on http://localhost:9333. Its S3 credentials come from seaweedfs/s3.json (local only values, never use them
@@ -19,7 +21,7 @@ services:
       - redis-data:/data
 
   postgres:
-    image: postgres:17-alpine
+    image: postgres:19-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
@@ -27,7 +29,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - postgres19-data:/var/lib/postgresql
 
   seq:
     image: datalust/seq:2024.3
@@ -66,6 +68,6 @@ services:
 
 volumes:
   redis-data:
-  postgres-data:
+  postgres19-data:
   seq-data:
   seaweedfs-data:
