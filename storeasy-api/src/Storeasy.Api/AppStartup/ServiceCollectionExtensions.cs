@@ -527,6 +527,8 @@ public static partial class StartupExtensions
                     .Enrich.With(new RemoveTypeTagEnricher())
                     .Enrich.With(new SecretRedactingEnricher());
 
+        loggerConfig.Filter.ByExcluding(LogNoiseFilter.IsExpectedTokenFailure);
+
         return loggerConfig;
     }
 }

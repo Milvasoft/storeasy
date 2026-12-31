@@ -194,6 +194,20 @@
             Dummy class for integration test.
             </summary>
         </member>
+        <member name="T:Storeasy.Api.AppStartup.LogNoiseFilter">
+            <summary>
+            Events kept out of the log, applied to the Serilog pipeline.
+            </summary>
+        </member>
+        <member name="M:Storeasy.Api.AppStartup.LogNoiseFilter.IsExpectedTokenFailure(Serilog.Events.LogEvent)">
+            <summary>
+            True for the "Exception occurred while processing message." error of an expired or invalid token. OnAuthenticationFailed
+            answers those with 419/401 by throwing <see cref="T:Milvasoft.Core.Exceptions.MilvaUserFriendlyException"/>, which JwtBearerHandler logs as an
+            error on every such request. Any other exception there (e.g. the signing keys could not be fetched) is a real one and stays.
+            </summary>
+            <param name="logEvent">The log event.</param>
+            <returns>True when the event is the expected token failure.</returns>
+        </member>
         <member name="T:Storeasy.Api.AppStartup.RequestSteps">
             <summary>
             Makes every place a request goes to visible as a step of its trace: database commands, Redis, messages and outgoing HTTP calls (object storage and gRPC included).
